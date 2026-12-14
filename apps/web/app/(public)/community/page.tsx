@@ -3,12 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { PageGlow } from "@/components/page-glow";
-import {
-  communityBoard,
-  communityEvents,
-  communityTelegramUrl,
-  communityThreads,
-} from "@/lib/mock/community";
+import { communityBoard, communityEvents, communityThreads } from "@/lib/mock/community";
+import { contact } from "@/lib/mock/contact";
 import { routes } from "@/lib/navigation";
 
 const TABS = ["events", "forum", "ctf"] as const;
@@ -36,7 +32,7 @@ export default async function CommunityPage() {
             <p className="text-17 text-subtle m-0 leading-[1.6]">{t("lead")}</p>
           </div>
           <Button asChild size="lg" className="px-[21px] py-[13px]">
-            <a href={communityTelegramUrl}>{t("telegram")}</a>
+            <a href={contact.telegramGroupUrl}>{t("telegram")}</a>
           </Button>
         </div>
 

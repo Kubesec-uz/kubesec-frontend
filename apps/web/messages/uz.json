@@ -299,7 +299,11 @@
     "contactEyebrow": "// aloqa",
     "contactTitle": "Biz bilan bogʻlaning",
     "contactText": "Hamkorlik, jamoa tarifi yoki savollar boʻyicha yozing.",
-    "contacts": ["Email: [EMAIL]", "Telegram: [TELEGRAM]", "Manzil: Toshkent, Oʻzbekiston"],
+    "contacts": {
+      "email": "Email: {value}",
+      "telegram": "Telegram: {value}",
+      "address": "Manzil: Toshkent, Oʻzbekiston"
+    },
     "name": "Ismingiz",
     "email": "Email",
     "message": "Xabar",

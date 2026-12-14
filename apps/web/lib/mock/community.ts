@@ -1,8 +1,5 @@
 /** Community.dc.html: events, forum threads and the CTF table (placeholders kept). */
 
-/** The design links the Telegram button to "#": the real group URL is pending. */
-export const communityTelegramUrl = "#";
-
 export const communityEvents = [
   {
     type: "meetup",
