@@ -141,5 +141,32 @@
       "description": "Tavsif"
     },
     "cover": "Muqova rasmi"
+  },
+  "labs": {
+    "title": "Lablar va klasterlar",
+    "subtitle": "Lab shablonlari va klaster pullari",
+    "add": "+ Yangi lab shabloni",
+    "usage": "{pool} yuklamasi",
+    "templates": "Lab shablonlari",
+    "columns": {
+      "template": "LAB SHABLONI",
+      "course": "KURS",
+      "manifest": "MANIFEST",
+      "avgTime": "OʻRTACHA VAQT",
+      "success": "MUVAFFAQIYAT",
+      "status": "HOLAT"
+    },
+    "status": {
+      "active": "Faol",
+      "testing": "Test qilinmoqda",
+      "disabled": "Oʻchirilgan"
+    },
+    "sessions": "Faol sessiyalar",
+    "stop": "Toʻxtatish",
+    "stopFor": "Toʻxtatish: {session}",
+    "stopTitle": "Sessiyani toʻxtatasizmi?",
+    "stopText": "Foydalanuvchining lab klasteri oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi.",
+    "cancel": "Bekor qilish",
+    "confirmStop": "Ha, toʻxtatish"
   }
 }
