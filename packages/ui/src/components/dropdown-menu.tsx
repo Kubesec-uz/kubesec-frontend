@@ -14,6 +14,7 @@ export const DropdownMenuRadioGroup = Menu.RadioGroup;
  * - `select` — "Kurslarim ▾", "Mashhurlari ▾" (44px, 10px radius, #0C1018)
  * - `chip`   — "DEK ▾", "2026 ▾" (small, 8px radius; hit area grown to 44px)
  * - `nav`    — header links with "▾" ("O'rganish ▾")
+ * - `bare`   — no box: the admin row menu "•••" (pass `indicator={false}`; hit area grown to 44px)
  */
 export const dropdownTriggerVariants = cva(
   "inline-flex items-center gap-1 whitespace-nowrap font-body transition-colors",
@@ -24,6 +25,7 @@ export const dropdownTriggerVariants = cva(
           "min-h-11 rounded-input border border-line-strong bg-surface px-3.5 text-14 text-body hover:border-line-stronger",
         chip: "touch-target rounded-sm border border-line-strong px-3 py-2 text-13 text-body hover:border-line-stronger",
         nav: "text-15 text-body hover:text-fg data-[state=open]:text-fg",
+        bare: "touch-target text-body hover:text-fg data-[state=open]:text-fg",
       },
     },
     defaultVariants: { look: "select" },
@@ -32,14 +34,19 @@ export const dropdownTriggerVariants = cva(
 
 export function DropdownMenuTrigger({
   look,
+  indicator = true,
   className,
   children,
   ...props
-}: ComponentProps<typeof Menu.Trigger> & VariantProps<typeof dropdownTriggerVariants>) {
+}: ComponentProps<typeof Menu.Trigger> &
+  VariantProps<typeof dropdownTriggerVariants> & {
+    /** The "▾" after the label. */
+    indicator?: boolean;
+  }) {
   return (
     <Menu.Trigger className={cn(dropdownTriggerVariants({ look }), className)} {...props}>
       {children}
-      <span aria-hidden="true">▾</span>
+      {indicator ? <span aria-hidden="true">▾</span> : null}
     </Menu.Trigger>
   );
 }
