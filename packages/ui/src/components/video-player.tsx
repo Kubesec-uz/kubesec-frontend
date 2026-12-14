@@ -172,7 +172,8 @@ export function VideoPlayer({
             type="button"
             onClick={nextSpeed}
             disabled={!live}
-            aria-label={labels.speed}
+            // The name keeps the visible text (WCAG 2.5.3 label in name).
+            aria-label={`${labels.speed} ${SPEEDS[speed]}x`}
             className={control}
           >
             {`${SPEEDS[speed]}x`}
@@ -184,7 +185,7 @@ export function VideoPlayer({
             type="button"
             onClick={() => setShowCaptions((on) => !on)}
             disabled={!live}
-            aria-label={labels.captions}
+            aria-label={`${labels.captions} CC`}
             aria-pressed={showCaptions}
             className={control}
           >

@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <AdminNav
                   items={sidebarItems.map(({ key, href }) => ({ label: nav(key), href }))}
                   homeHref={routes.overview}
-                  homeLabel={t("home")}
+                  homeLabel={t("logoHome")}
                   navLabel={nav("label")}
                   badgeLabel={t("badge")}
                   user={admin}

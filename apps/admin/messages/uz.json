@@ -2,6 +2,7 @@
   "common": {
     "siteName": "KubeSec.uz Admin",
     "home": "Umumiy koʻrinish",
+    "logoHome": "KubeSec.uz Admin — umumiy koʻrinish",
     "badge": "Admin",
     "menuOpen": "Menyuni ochish",
     "menuClose": "Menyuni yopish",

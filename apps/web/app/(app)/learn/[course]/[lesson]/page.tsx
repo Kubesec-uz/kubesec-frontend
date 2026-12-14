@@ -51,7 +51,7 @@ export default async function LessonPage({ params }: { params: Params }) {
               >
                 {t("report")}
               </Link>
-              <Link href={routes.profile} aria-label={tc("profile")}>
+              <Link href={routes.profile} aria-label={`${tc("profile")} ${learner.initials}`}>
                 <Avatar initials={learner.initials} size={34} />
               </Link>
             </div>

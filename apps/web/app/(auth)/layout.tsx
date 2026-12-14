@@ -10,7 +10,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   return (
     <div className="flex min-h-screen flex-wrap">
       <aside className="border-line bg-surface box-content flex min-w-0 flex-[1_1_480px] flex-col justify-between gap-10 border-r p-12">
-        <Link href="/" aria-label={tc("home")} className="self-start">
+        <Link href="/" aria-label={tc("logoHome")} className="self-start">
           <Logo size="2xl" />
         </Link>
         <div className="flex max-w-[520px] flex-col gap-5">

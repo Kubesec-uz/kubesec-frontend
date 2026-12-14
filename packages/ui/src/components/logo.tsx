@@ -127,6 +127,8 @@ export function Logo({
     <span className={cn("flex items-center gap-2.5", className)}>
       <LogoMark size={size} />
       <Wordmark size={size} />
+      {/* A space for the text alternative ("KubeSec.uz Admin"); flex layout ignores it. */}
+      {children ? " " : null}
       {children}
     </span>
   );

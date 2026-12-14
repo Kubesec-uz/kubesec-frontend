@@ -43,7 +43,10 @@ export function ActivityCard({
       </h2>
       <div className="flex gap-2">
         <DropdownMenu>
-          <DropdownMenuTrigger look="chip" aria-label={`${t("month")}: ${months[month]!.long}`}>
+          <DropdownMenuTrigger
+            look="chip"
+            aria-label={`${t("month")}: ${months[month]!.short} (${months[month]!.long})`}
+          >
             {months[month]!.short}
           </DropdownMenuTrigger>
           <DropdownMenuContent>

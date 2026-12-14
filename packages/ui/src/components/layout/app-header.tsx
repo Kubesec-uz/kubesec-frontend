@@ -107,7 +107,8 @@ export function AppHeader({
           </IconButton>
           <Link
             href={user.href}
-            aria-label={user.label}
+            // The name keeps the visible initials (WCAG 2.5.3 label in name).
+            aria-label={`${user.label} ${user.initials}`}
             className="text-body hover:text-fg flex items-center gap-1.5"
           >
             <Avatar initials={user.initials} size={36} />

@@ -1306,7 +1306,7 @@ export default async function ShowcasePage() {
                 }))}
                 activeHref={`/ui?admin=${encodeURIComponent("/users")}#layout`}
                 homeHref="/ui#layout"
-                homeLabel={t("common.home")}
+                homeLabel={t("common.logoHome")}
                 navLabel={t("nav.label")}
                 badgeLabel="Admin"
                 user={{ initials: m.userInitials, name: "[ISM]", role: "Super admin" }}

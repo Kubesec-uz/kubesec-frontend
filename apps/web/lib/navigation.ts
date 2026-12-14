@@ -89,7 +89,7 @@ export async function getPublicHeaderProps(
     items,
     activeHref,
     homeHref: routes.home,
-    homeLabel: t("common.home"),
+    homeLabel: t("common.logoHome"),
     navLabel: t("nav.label"),
     login: { label: t("nav.login"), href: routes.login },
     register: { label: t("nav.register"), href: routes.register },
@@ -106,7 +106,7 @@ export async function getFooterProps(): Promise<{
   return {
     tagline: t("footer.tagline"),
     copyright: t("footer.copyright"),
-    homeLabel: t("common.home"),
+    homeLabel: t("common.logoHome"),
     columns: [
       {
         title: t("footer.learn"),
@@ -145,7 +145,7 @@ export async function getAppHeaderProps(
   return {
     active,
     homeHref: routes.home,
-    homeLabel: t("common.home"),
+    homeLabel: t("common.logoHome"),
     navLabel: t("nav.label"),
     items: [
       { id: "learn", label: t("nav.learn"), href: routes.learn, exact: true },
