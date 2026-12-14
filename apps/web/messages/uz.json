@@ -1,0 +1,76 @@
+{
+  "common": {
+    "siteName": "KubeSec.uz",
+    "home": "Bosh sahifa",
+    "cabinet": "Kabinet",
+    "profile": "Profil",
+    "menuOpen": "Menyuni ochish",
+    "menuClose": "Menyuni yopish",
+    "breadcrumb": "Sahifa yoʻli",
+    "pagination": "Sahifalar",
+    "page": "{n}-sahifa",
+    "previous": "Oldingi",
+    "next": "Keyingi",
+    "more": "Batafsil →",
+    "unread": "Oʻqilmagan",
+    "done": "Tugatilgan",
+    "levels": {
+      "1": "Boshlangʻich",
+      "2": "Oʻrta",
+      "3": "Yuqori"
+    },
+    "hours": "[N] soat"
+  },
+  "nav": {
+    "label": "Asosiy menyu",
+    "learn": "Oʻrganish",
+    "practice": "Amaliyot",
+    "ctf": "CTF",
+    "docs": "Darsliklar",
+    "pricing": "Narxlar",
+    "companies": "Kompaniyalar uchun",
+    "community": "Hamjamiyat",
+    "login": "Kirish",
+    "register": "Roʻyxatdan oʻtish",
+    "notifications": "Bildirishnomalar",
+    "learnMenu": {
+      "courses": "Kurslar",
+      "paths": "Oʻquv yoʻllari",
+      "docs": "Darsliklar",
+      "articles": "Maqolalar"
+    },
+    "practiceMenu": {
+      "labs": "Lab muhitlari",
+      "servers": "Serverlarim"
+    },
+    "ctfMenu": {
+      "leaderboard": "Reyting",
+      "competitions": "Musobaqalar"
+    }
+  },
+  "footer": {
+    "tagline": "Oʻzbek tilidagi DevOps va Kubernetes xavfsizligi taʼlim platformasi.",
+    "learn": "Oʻrganish",
+    "practice": "Amaliyot",
+    "company": "Kompaniya",
+    "courses": "Kurslar",
+    "docs": "Darsliklar",
+    "articles": "Maqolalar",
+    "labs": "Lablar",
+    "exams": "Imtihonlar",
+    "ctf": "CTF reyting",
+    "about": "Biz haqimizda",
+    "pricing": "Narxlar",
+    "community": "Hamjamiyat",
+    "copyright": "© 2026 KubeSec.uz"
+  },
+  "showcase": {
+    "title": "KubeSec UI — komponentlar",
+    "intro": "Barcha umumiy komponentlar va ularning holatlari. Faqat ishlab chiqish uchun.",
+    "toc": "Boʻlimlar"
+  },
+  "empty": {
+    "title": "Hech narsa topilmadi",
+    "reset": "Filtrlarni tozalash"
+  }
+}
