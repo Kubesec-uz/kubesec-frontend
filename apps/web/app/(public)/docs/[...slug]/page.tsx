@@ -157,7 +157,7 @@ export default async function DocPage({ params }: Params) {
               <Button
                 type="submit"
                 size="md"
-                className="text-14 min-h-11 self-start px-[18px] py-0"
+                className="text-14 min-h-11 self-start px-[17px] py-0"
               >
                 {t("send")}
               </Button>

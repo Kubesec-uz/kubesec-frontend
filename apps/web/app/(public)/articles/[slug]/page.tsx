@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: Params) {
               <Button
                 type="submit"
                 size="md"
-                className="text-14 min-h-11 self-start px-[22px] py-0"
+                className="text-14 min-h-11 self-start px-[21px] py-0"
               >
                 {t("send")}
               </Button>
