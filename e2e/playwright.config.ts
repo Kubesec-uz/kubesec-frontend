@@ -21,6 +21,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     ...devices["Desktop Chrome"],
+    // CI sets PLAYWRIGHT_CHANNEL=chrome: Playwright's Chromium on Linux has no H.264/AAC, which
+    // the lesson's HLS test stream uses. Locally the bundled Chromium is used by default.
+    ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
     trace: "retain-on-failure",
