@@ -134,8 +134,8 @@ Details:
 ## Learner app (Phase 3)
 
 - **Design v2:** the 17 changed sources differ only in the header nav or the admin sidebar. The v2
-  `site/` export and screenshots draw some lists empty (for example the Dashboard tabs, cards and
-  heatmap), so the v1 renders are the reference for page bodies.
+  `site/` export and screenshots drew some lists empty (for example the Dashboard tabs, cards and
+  heatmap). This is fixed in v2.1 (see Phase 5).
 - **`/classes` and `/live`** return the not-found page until Phase 6.
 - **Sign-in:** with Keycloak configured, cabinet pages need a session; signed-out visitors go to
   `/login`. Without Keycloak (local stub), the design's placeholder learner (`[ISM]`, "JA") is shown.
@@ -249,12 +249,19 @@ The full list of differences is in [remaining-differences.md](remaining-differen
   with ARIA table roles (`table`, `row`, `columnheader`, `cell`). A `<table>` element cannot
   reproduce that layout at 390px.
 - **Module chevron:** uses the browser's button font (13.333px Arial), as the design's buttons do.
-- **Proposed, needs approval: Exam terminal height.** At 390px the terminal panel is at least
-  480px tall. The design's panel is as tall as its text (232px), but xterm needs a fixed height and
-  the terminal region has a 240px minimum. It is the same reason as the Lab terminal entry above.
-- **Proposed, needs approval: Lab header at 390px.** The status and the two buttons keep one-line
-  labels and wrap to a second row (+56px). The design squeezes the buttons into two-line labels.
-  The alternative is to let the labels wrap, as drawn.
+- **Exam terminal height (approved):** at 390px the terminal panel is at least 480px tall. The
+  design's panel is as tall as its text (232px). A usable terminal on mobile matters more than the
+  drawn height; this is the same decision as the Lab terminal.
+- **Lab header at 390px (approved):** the status and the two buttons keep one-line labels and wrap
+  to a second row (+56px). The design squeezes the buttons into two-line labels. One-line labels
+  are easier to read and keep the 44px targets.
+- **Design package v2.1:** prepared from the v2 package, as agreed. In `design/site/*.html` only,
+  `<sc-for` / `</sc-for>` became `<template data-scfor` / `</template>` and `<sc-if` / `</sc-if>`
+  became `<template data-scif` / `</template>`. `design/source` keeps the original syntax. The
+  runtime (`assets/runtime.js`) already expands these templates. Then the Dashboard, Leaderboard,
+  Playgrounds, Profile and Settings screenshots were rendered again from `design/site`, full page,
+  at 1440×900 and 390×900. Their lists, tabs and heatmaps are now drawn, so the v1 renders are no
+  longer needed. This is the single design copy.
 
 ## Infrastructure
 
