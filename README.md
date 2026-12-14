@@ -121,8 +121,9 @@ Images are pushed only from `main` and `v*` tags, to `ghcr.io/<owner>/kubesec-we
 tag. Pull requests build and test the images without pushing. The only credential is
 `GITHUB_TOKEN`.
 
-Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly updates for the
-actions, the npm (pnpm) packages and the Docker base image. `.gitlab-ci.yml` is kept for later
+Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly, grouped minor and
+patch updates for the actions, the npm (pnpm) packages and the Docker base image. Major versions
+are upgraded as planned tasks. `.gitlab-ci.yml` is kept for later
 self-hosting; see [docs/decisions.md](docs/decisions.md).
 
 To lint the workflows locally, run [actionlint](https://github.com/rhysd/actionlint) from the repo

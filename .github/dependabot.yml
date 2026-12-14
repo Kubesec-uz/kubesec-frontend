@@ -1,5 +1,7 @@
 # Weekly dependency updates. GitHub Actions are pinned to commit SHAs with the version in a
 # comment; Dependabot updates both. Minor and patch updates are grouped to keep the PR count low.
+# Semver-major updates are ignored in every ecosystem: major upgrades (Node, TypeScript, ESLint, …)
+# are planned as separate tasks (docs/decisions.md).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,8 +9,11 @@ updates:
     schedule:
       interval: weekly
     groups:
-      github-actions:
-        patterns: ["*"]
+      github-actions-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # pnpm workspace: Dependabot reads pnpm-lock.yaml through the npm ecosystem.
   - package-ecosystem: npm
@@ -19,9 +24,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # The Node base image in the Dockerfile (a literal FROM line, so Dependabot can read it).
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    groups:
+      docker-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
