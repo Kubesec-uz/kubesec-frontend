@@ -662,5 +662,53 @@
     "verifyText": "Ish beruvchi sertifikatni ID orqali tekshirishi mumkin:",
     "copy": "Havolani nusxalash",
     "copied": "Havola nusxalandi"
+  },
+  "settings": {
+    "title": "Sozlamalar",
+    "subtitle": "Hisob, xavfsizlik, bildirishnomalar va obuna",
+    "personal": "Shaxsiy maʼlumotlar",
+    "fields": {
+      "name": "Ism familiya",
+      "email": "Email",
+      "role": "Lavozim",
+      "github": "GitHub"
+    },
+    "save": "Saqlash",
+    "security": "Xavfsizlik",
+    "password": "Parol",
+    "passwordChanged": "Oxirgi oʻzgartirish: {date}",
+    "change": "Oʻzgartirish",
+    "twoFactor": "Ikki bosqichli autentifikatsiya (2FA)",
+    "twoFactorText": "Hisobingizni qoʻshimcha himoyalang",
+    "enable": "Yoqish",
+    "sessions": "Faol sessiyalar",
+    "sessionsCount": "{n} ta qurilma",
+    "manage": "Boshqarish",
+    "notifications": "Bildirishnomalar",
+    "toggles": {
+      "courses": {
+        "label": "Yangi kurslar haqida email",
+        "text": "Oyiga koʻpi bilan 2 marta"
+      },
+      "reminders": {
+        "label": "Lab va imtihon eslatmalari",
+        "text": "Telegram va email orqali"
+      },
+      "community": {
+        "label": "Hamjamiyat tadbirlari",
+        "text": "Meetup va CTF eʼlonlari"
+      }
+    },
+    "subscription": "Obuna",
+    "planStatus": "{plan} · faol",
+    "nextPayment": "Keyingi toʻlov: {date} · {price}",
+    "changePlan": "Tarifni oʻzgartirish",
+    "payments": "Toʻlovlar tarixi",
+    "deleteTitle": "Hisobni oʻchirish",
+    "deleteText": "Barcha maʼlumotlar butunlay oʻchiriladi va qaytarib boʻlmaydi.",
+    "delete": "Oʻchirish",
+    "deleteConfirmTitle": "Hisobni oʻchirasizmi?",
+    "cancel": "Bekor qilish",
+    "deleteConfirm": "Ha, oʻchirish"
   }
 }
