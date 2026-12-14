@@ -126,9 +126,10 @@ Details:
 - **Community:** forum threads are not links (no forum screen).
 - **Auth:** login, register, forgot-password and verify are separate routes with one layout. Login
   and register go through Keycloak; without it configured (local stub) they continue to `/learn`.
-- **Login has no password field** (decided): the password is entered on Keycloak's page, so a field
-  here would never be sent. Login is email (sent as `login_hint`) → "Kirish", plus GitHub and
-  Telegram.
+- **Login and Register have no password field** (decided): the password is entered on Keycloak's
+  page, so a field here would never be sent. Login is email (sent as `login_hint`) → "Kirish";
+  Register is name and email (`login_hint`, `prompt=create`) → "Roʻyxatdan oʻtish". Both keep the
+  GitHub and Telegram buttons.
 
 ## Learner app (Phase 3)
 
@@ -148,8 +149,9 @@ Details:
 - **Lab:** the terminal uses the mock socket and opens on the design's transcript. "Tekshirish"
   marks the lab as passed (mock). "Qayta boshlash" resets the task and opens a fresh shell.
   "Labni to'xtatish" asks first, then returns to `/learn`. "Keyingi lab →" → `/courses`.
-  **The `privileged-pod.yaml` tab content is not in the design**: it is a minimal manifest that
-  matches the drawn error (review pending).
+  **Agent-authored content:** the `privileged-pod.yaml` tab is not in the design. The agent wrote
+  it as a minimal manifest that matches the drawn error (pod "debug", `privileged: true`). Kept
+  (approved), pending review.
 - **Exam:** the design draws only question 3; the other nine are `[SAVOL]` / `[JAVOB]`
   placeholders, and the Maslahat tab shows `[MASLAHAT]`. "Javobni tasdiqlash" records the choice
   and moves to the next unanswered question; with nothing chosen, it moves focus to the choices.
@@ -194,8 +196,4 @@ Details:
 
 ## Open questions
 
-- **Lab file tab:** review the `privileged-pod.yaml` content (`lib/mock/lab.ts`).
 - **Lesson video:** an HLS test stream URL for `NEXT_PUBLIC_LESSON_HLS_URL`.
-
-- **Register password field:** Register still shows "Parol" as designed. With Keycloak it is not sent
-  either (the password is set on Keycloak's page). Remove it like on Login?

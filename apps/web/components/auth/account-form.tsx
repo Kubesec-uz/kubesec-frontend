@@ -39,18 +39,7 @@ export async function AccountForm({ mode }: { mode: "login" | "register" }) {
           placeholder={t("emailPlaceholder")}
         />
       </Field>
-      {/* Login: the password is entered on Keycloak's page, so no field here (decisions.md). */}
-      {login ? null : (
-        <Field label={t("password")}>
-          <Input
-            tone="card"
-            type="password"
-            name="password"
-            autoComplete="new-password"
-            placeholder={t("passwordPlaceholder")}
-          />
-        </Field>
-      )}
+      {/* The password is entered on Keycloak's page, so neither form has a field (decisions.md). */}
       {login ? (
         <Link
           href={routes.forgotPassword}
