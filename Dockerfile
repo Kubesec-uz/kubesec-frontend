@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+#
+# One Dockerfile for both Next.js apps (standalone output, non-root).
+#   docker buildx build --build-arg APP=web   -t kubesec-web .
+#   docker buildx build --build-arg APP=admin -t kubesec-admin .
+# The container listens on 3000.
+
+ARG NODE_IMAGE=node:22.24.0-alpine
+
+# ── base: Node + pnpm (version from package.json "packageManager", via corepack) ──
+FROM ${NODE_IMAGE} AS base
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    NEXT_TELEMETRY_DISABLED=1 \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+WORKDIR /repo
+
+# ── deps: download every package from the lockfile only (cached until it changes) ──
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm fetch --frozen-lockfile
+
+# ── build: install offline from the fetched store, build one app ──
+FROM deps AS build
+ARG APP=web
+COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --offline
+RUN pnpm --filter "@kubesec/${APP}" build
+
+# ── runtime: only the standalone server, its traced node_modules and static assets ──
+FROM ${NODE_IMAGE} AS runtime
+ARG APP=web
+LABEL org.opencontainers.image.title="kubesec-${APP}" \
+      org.opencontainers.image.description="KubeSec.uz ${APP} (Next.js standalone)"
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+WORKDIR /app
+# The official image ships an unprivileged "node" user (uid/gid 1000).
+COPY --link --from=build --chown=1000:1000 /repo/apps/${APP}/.next/standalone ./
+COPY --link --from=build --chown=1000:1000 /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
+WORKDIR /app/apps/${APP}
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+CMD ["node", "server.js"]
