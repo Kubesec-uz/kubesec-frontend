@@ -242,5 +242,31 @@
       "saveDraft": "Qoralama sifatida saqlash",
       "publish": "Nashr qilish"
     }
+  },
+  "payments": {
+    "title": "Toʻlovlar va obunalar",
+    "subtitle": "Payme, Click va Uzcard/Humo orqali tushumlar",
+    "export": "Eksport (CSV)",
+    "stats": {
+      "revenue": "BU OY TUSHUM",
+      "subscriptions": "FAOL OBUNALAR",
+      "cancelled": "BEKOR QILINGANLAR",
+      "refunded": "QAYTARILGAN TOʻLOVLAR"
+    },
+    "table": "Tranzaksiyalar",
+    "columns": {
+      "transaction": "TRANZAKSIYA",
+      "user": "FOYDALANUVCHI",
+      "plan": "TARIF",
+      "method": "USUL",
+      "amount": "SUMMA",
+      "status": "HOLAT"
+    },
+    "status": {
+      "paid": "Toʻlangan",
+      "pending": "Kutilmoqda",
+      "failed": "Xato",
+      "refunded": "Qaytarilgan"
+    }
   }
 }
