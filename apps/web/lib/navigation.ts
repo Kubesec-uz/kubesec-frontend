@@ -18,6 +18,7 @@ export const routes = {
   docs: "/docs",
   articles: "/articles",
   pricing: "/pricing",
+  checkout: "/checkout",
   about: "/about",
   community: "/community",
   login: "/login",
@@ -41,6 +42,7 @@ export async function getPublicHeaderProps(
     {
       label: t("nav.learn"),
       href: routes.courses,
+      match: [routes.courses, routes.articles],
       items: [
         { label: t("nav.learnMenu.courses"), href: routes.courses },
         { label: t("nav.learnMenu.paths"), href: routes.paths },
@@ -51,6 +53,7 @@ export async function getPublicHeaderProps(
     {
       label: t("nav.practice"),
       href: routes.play,
+      match: [routes.play],
       items: [
         { label: t("nav.practiceMenu.labs"), href: routes.play },
         { label: t("nav.practiceMenu.servers"), href: routes.playServers },
@@ -59,13 +62,15 @@ export async function getPublicHeaderProps(
     {
       label: t("nav.ctf"),
       href: routes.ctf,
+      // The design highlights "CTF" on the community page.
+      match: [routes.ctf, routes.community],
       items: [
         { label: t("nav.ctfMenu.leaderboard"), href: routes.ctf },
         { label: t("nav.ctfMenu.competitions"), href: routes.ctfCompetitions },
       ],
     },
-    { label: t("nav.docs"), href: routes.docs },
-    { label: t("nav.pricing"), href: routes.pricing },
+    { label: t("nav.docs"), href: routes.docs, match: [routes.docs] },
+    { label: t("nav.pricing"), href: routes.pricing, match: [routes.pricing, routes.checkout] },
     { label: t("nav.companies"), href: routes.about, tone: "warning" },
   ];
   return {

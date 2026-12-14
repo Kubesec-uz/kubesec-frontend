@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
 import { buttonVariants } from "../button";
@@ -18,11 +19,13 @@ export type PublicNavItem = NavLink & {
   items?: NavLink[];
   /** "Kompaniyalar uchun" is amber. */
   tone?: "default" | "warning";
+  /** Path prefixes that make this item the current section (e.g. ["/courses", "/articles"]). */
+  match?: string[];
 };
 
 export type PublicHeaderProps = {
   items: PublicNavItem[];
-  /** href of the current section; that item is shown white and semibold. */
+  /** href of the current section; overrides matching on the current path. */
   activeHref?: string;
   homeHref?: string;
   homeLabel: string;
@@ -47,6 +50,9 @@ export function PublicHeader({
   login,
   register,
 }: PublicHeaderProps) {
+  const pathname = usePathname() ?? "";
+  const matches = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  const current = activeHref ?? items.find((item) => item.match?.some(matches))?.href;
   return (
     <header className="border-line bg-overlay-header border-b">
       <div className="max-w-page mx-auto box-content flex flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -55,7 +61,7 @@ export function PublicHeader({
         </Link>
         <nav aria-label={navLabel} className="text-15 flex flex-wrap items-center gap-[26px]">
           {items.map((item) => {
-            const active = item.href === activeHref;
+            const active = item.href === current;
             const color = cn(
               item.tone === "warning"
                 ? "text-warning hover:text-warning-light"
