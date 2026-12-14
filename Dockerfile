@@ -5,7 +5,10 @@
 #   docker buildx build --build-arg APP=admin -t kubesec-admin .
 # The container listens on 3000.
 
-ARG NODE_IMAGE=node:22.24.0-alpine
+# The Node image is a literal FROM line, so Dependabot can update it. `--build-arg NODE_IMAGE=…`
+# (GitLab CI) still overrides it: the default names the stage below.
+ARG NODE_IMAGE=node-image
+FROM node:22.24.0-alpine AS node-image
 
 # ── base: Node + pnpm (version from package.json "packageManager", via corepack) ──
 FROM ${NODE_IMAGE} AS base
