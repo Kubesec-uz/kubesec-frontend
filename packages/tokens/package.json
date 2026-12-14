@@ -1,0 +1,24 @@
+{
+  "name": "@kubesec/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./generated/theme.css",
+    "./fonts/*": "./fonts/*",
+    "./kubesec-logo.svg": "./kubesec-logo.svg"
+  },
+  "scripts": {
+    "generate": "node scripts/build-theme.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

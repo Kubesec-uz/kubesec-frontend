@@ -1,0 +1,58 @@
+{
+  "color": {
+    "bg": {
+      "base": "#07090F",
+      "surface": "#0C1018",
+      "card": "#11151F",
+      "code": "#05070C",
+      "accentSoft": "#0C1631",
+      "successSoft": "#052E22",
+      "warningSoft": "#1C1408",
+      "dangerSoft": "#2A0E12"
+    },
+    "border": {
+      "default": "#1C2230",
+      "strong": "#2A3242",
+      "stronger": "#3A4458",
+      "accent": "#1E3A8A"
+    },
+    "text": {
+      "primary": "#F9FAFB",
+      "body": "#D1D5DB",
+      "bodyAlt": "#E5E7EB",
+      "muted": "#A1A9B8",
+      "subtle": "#9CA3AF"
+    },
+    "brand": {
+      "primary": "#2563EB",
+      "accent": "#60A5FA",
+      "accentHover": "#93C5FD",
+      "green": "#10D47A",
+      "greenLight": "#34D399"
+    },
+    "status": {
+      "warning": "#FBBF24",
+      "danger": "#F87171"
+    }
+  },
+  "gradient": {
+    "cta": "linear-gradient(90deg, #60A5FA, #34D399)",
+    "ctaText": "#07090F"
+  },
+  "font": {
+    "heading": "Space Grotesk",
+    "body": "Inter",
+    "mono": "JetBrains Mono"
+  },
+  "radius": {
+    "pill": "999px",
+    "card": "16px",
+    "cardLarge": "20px",
+    "input": "10px",
+    "badge": "999px"
+  },
+  "layout": {
+    "containerMax": "1240px",
+    "pagePaddingX": "24px"
+  }
+}

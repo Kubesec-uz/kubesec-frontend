@@ -1,0 +1,114 @@
+{
+  "$comment": "Values used by design/source/*.dc.html that design/tokens.json does not name. This file may only ADD keys; it must never redefine a key from design-tokens.json (enforced by tests).",
+  "color": {
+    "bg": {
+      "navActive": "#E5ECF7",
+      "white": "#FFFFFF"
+    },
+    "border": {
+      "success": "#065F46",
+      "warning": "#5C4410",
+      "danger": "#7F1D1D",
+      "ctf": "#3B2A0B",
+      "hint": "#78350F"
+    },
+    "text": {
+      "accentPale": "#DBEAFE",
+      "accentPaleAlt": "#BFDBFE",
+      "warningLight": "#FCD34D",
+      "dangerLight": "#FCA5A5",
+      "greenPale": "#6EE7B7",
+      "disabled": "#6B7280",
+      "faint": "#4B5563"
+    },
+    "status": {
+      "dangerSolid": "#DC2626",
+      "silver": "#CBD5E1",
+      "bronze": "#F59E0B"
+    },
+    "overlay": {
+      "header": "rgba(7, 9, 15, 0.9)",
+      "panel": "rgba(5, 7, 12, 0.85)",
+      "navPill": "rgba(12, 16, 24, 0.8)",
+      "scrim": "rgba(3, 6, 14, 0.75)",
+      "playButton": "rgba(249, 250, 251, 0.92)",
+      "dot": "rgba(255, 255, 255, 0.06)",
+      "grid": "rgba(255, 255, 255, 0.035)"
+    }
+  },
+  "gradient": {
+    "chartBar": "linear-gradient(180deg, #60A5FA, #2563EB)",
+    "certificate": "linear-gradient(160deg, #0C1631, #0C1018 70%)",
+    "glowPage": "radial-gradient(ellipse 70% 520px at 50% 0%, rgba(37, 99, 235, 0.18), transparent 70%)",
+    "glowPageSoft": "radial-gradient(ellipse 70% 360px at 50% 0%, rgba(37, 99, 235, 0.14), transparent 70%)",
+    "glowAppHero": "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(37, 99, 235, 0.22), transparent 70%)",
+    "glowAppHeroWarning": "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(251, 191, 36, 0.14), transparent 70%)",
+    "glowAppHeroSuccess": "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(16, 212, 122, 0.16), transparent 70%)",
+    "dotGrid": "radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)",
+    "cover": {
+      "navy": "linear-gradient(135deg, #1E3A8A, #0C1631)",
+      "blue": "linear-gradient(135deg, #2563EB, #0C1631)",
+      "cyan": "linear-gradient(135deg, #0E7490, #0C1631)",
+      "green": "linear-gradient(135deg, #0E7A4F, #0C1018)",
+      "amber": "linear-gradient(135deg, #78350F, #0C1018)",
+      "rust": "linear-gradient(135deg, #7C2D12, #0C1018)"
+    }
+  },
+  "shadow": {
+    "navActive": "inset 3px 0 0 #60A5FA",
+    "heroGlow": "0 -20px 80px rgba(37, 99, 235, 0.18)"
+  },
+  "radius": {
+    "xs": "6px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "14px",
+    "xl": "18px",
+    "xxl": "22px",
+    "xxxl": "24px"
+  },
+  "fontSize": {
+    "10": "10px",
+    "11": "11px",
+    "12": "12px",
+    "13": "13px",
+    "14": "14px",
+    "15": "15px",
+    "16": "16px",
+    "17": "17px",
+    "18": "18px",
+    "19": "19px",
+    "20": "20px",
+    "21": "21px",
+    "22": "22px",
+    "24": "24px",
+    "26": "26px",
+    "28": "28px",
+    "30": "30px",
+    "32": "32px",
+    "34": "34px",
+    "36": "36px",
+    "38": "38px",
+    "40": "40px",
+    "42": "42px",
+    "44": "44px",
+    "46": "46px",
+    "48": "48px",
+    "52": "52px",
+    "60": "60px",
+    "72": "72px",
+    "120": "120px"
+  },
+  "tracking": {
+    "tight": "-0.03em",
+    "3": "0.03em",
+    "4": "0.04em",
+    "5": "0.05em",
+    "6": "0.06em",
+    "8": "0.08em"
+  },
+  "layout": {
+    "containerNarrow": "1200px",
+    "sidebar": "260px"
+  }
+}

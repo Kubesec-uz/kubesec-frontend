@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 14 64 72" width="64" height="72">
+<defs>
+<linearGradient id="ksHex" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#1E9BF5"/>
+<stop offset="1" stop-color="#0838D4"/>
+</linearGradient>
+<linearGradient id="ksRim" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="1" stop-color="#A9D6D0"/>
+</linearGradient>
+<linearGradient id="ksL" x1="0" y1="0" x2="0.6" y2="1">
+<stop offset="0" stop-color="#05E57A"/>
+<stop offset="1" stop-color="#00B56E"/>
+</linearGradient>
+<linearGradient id="ksR" x1="0.2" y1="0" x2="0.8" y2="1">
+<stop offset="0" stop-color="#00AE68"/>
+<stop offset="1" stop-color="#00867A"/>
+</linearGradient>
+<filter id="ksShadow" x="-30%" y="-30%" width="160%" height="160%">
+<feDropShadow dx="1.6" dy="2.2" stdDeviation="1.8" flood-color="#021A6B" flood-opacity="0.45"/>
+</filter>
+</defs>
+<path d="M50 19l27 15.5v31L50 81 23 65.5v-31z" fill="url(#ksHex)" stroke="url(#ksHex)" stroke-width="7" stroke-linejoin="round"/>
+<path d="M50 27.5c6 4 12 7 19 8V48c0 11-8 19.5-19 24-11-4.5-19-13-19-24V35.5c7-1 13-4 19-8z" fill="url(#ksRim)" filter="url(#ksShadow)"/>
+<path d="M50 31.2c5.4 3.4 10.8 6 16.2 6.9v10.1c0 9.4-6.6 16.8-16.2 20.8-9.6-4-16.2-11.4-16.2-20.8V38.1c5.4-.9 10.8-3.5 16.2-6.9z" fill="#0B8A55"/>
+<path d="M50 32.6c-5 3.2-10 5.6-15 6.5v9.1c0 8.7 6.1 15.6 15 19.4z" fill="url(#ksL)"/>
+<path d="M50 32.6c5 3.2 10 5.6 15 6.5v9.1c0 8.7-6.1 15.6-15 19.4z" fill="url(#ksR)"/>
+</svg>
