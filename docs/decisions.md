@@ -265,14 +265,33 @@ The full list of differences is in [remaining-differences.md](remaining-differen
 
 ## Infrastructure
 
-- **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
+- **Docker image:** not built locally (no Docker daemon). The GitHub Actions image job builds and
+  smoke-tests it in every run. The Node image is a literal `FROM` line, so Dependabot can update
+  it. GitLab's `--build-arg NODE_IMAGE` still overrides it, because the ARG's default names that
+  stage.
+- **Two CI definitions:** GitHub is the source of truth. `.github/workflows/ci.yml` is the CI that
+  gates changes. It runs the checks and the Playwright suite, pushes the images to GHCR, and scans
+  them with Trivy. `.gitlab-ci.yml` stays unchanged for later self-hosting on GitLab, with its own
+  registry. It is not maintained in step: when the project moves, bring it up to the GitHub
+  workflow first (e2e, smoke test, scan).
+- **GitHub Actions security:** every action is pinned to a full commit SHA with its version in a
+  comment, and Dependabot updates both weekly. The only credential is `GITHUB_TOKEN`. The default
+  permission is `contents: read`; only the image job has `packages: write`, and the scan job has
+  `security-events: write` to upload SARIF. Images are pushed only from `main` and `v*` tags, never
+  from pull requests, and fork pull requests get a read-only token. `run:` scripts read workflow
+  values through `env`, not through inline `${{ }}`.
+- **e2e browser in CI:** Google Chrome (`PLAYWRIGHT_CHANNEL=chrome`). Playwright's Chromium on Linux
+  has no H.264/AAC, which the lesson's test stream uses. Locally the bundled Chromium is the
+  default; macOS Chromium plays the stream.
+- **Image scan:** Trivy reports HIGH and CRITICAL findings to code scanning, and the job fails on
+  CRITICAL. Unfixed vulnerabilities are not ignored.
 - **Lesson test stream (dev only):** `pnpm --filter @kubesec/web dev:hls` (needs ffmpeg) writes a
   30 s VOD stream to `apps/web/public/dev-hls/`: testsrc2 video and a 440 Hz tone, H.264/AAC in
   fMP4 segments. `.env.example` points `NEXT_PUBLIC_LESSON_HLS_URL` at `/dev-hls/lesson.m3u8`. No
   external URL is used. The folder is git-ignored and in `.dockerignore`, and the image copies only
   `.next/standalone` and `.next/static`. The segments are `.m4s`, not `.ts`: `next build`
-  type-checks `.ts` files, and `public/` is excluded from `tsconfig.json`. Plays in Chrome and
-  Chromium.
+  type-checks `.ts` files, and `public/` is excluded from `tsconfig.json`. Plays in Chrome, and
+  in Chromium on macOS.
 
 ## Later tasks
 
