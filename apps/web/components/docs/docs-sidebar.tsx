@@ -22,7 +22,10 @@ export function DocsSidebar({ group, slug }: { group: string; slug: string }) {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className="border-line box-content flex max-w-[280px] min-w-0 flex-[1_1_240px] flex-col gap-5 border-r px-5 py-7">
+    <nav
+      aria-label={t("root")}
+      className="border-line box-content flex max-w-[280px] min-w-0 flex-[1_1_240px] flex-col gap-5 border-r px-5 py-7"
+    >
       <SearchInput
         tone="card"
         label={t("searchLabel")}
@@ -31,7 +34,7 @@ export function DocsSidebar({ group, slug }: { group: string; slug: string }) {
         onChange={(event) => setQuery(event.target.value)}
         wrapperClassName="px-3"
       />
-      <nav aria-label={t("root")} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {groups.map((g) => (
           <div key={g.slug} className="flex flex-col gap-0.5">
             <span
@@ -67,7 +70,7 @@ export function DocsSidebar({ group, slug }: { group: string; slug: string }) {
           </div>
         ))}
         {groups.length === 0 ? <EmptyResults className="px-3 py-6" /> : null}
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 }
