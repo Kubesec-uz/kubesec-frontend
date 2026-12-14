@@ -275,5 +275,34 @@
     "commentLabel": "Izohingiz",
     "commentPlaceholder": "Fikringizni yozing…",
     "send": "Yuborish"
+  },
+  "about": {
+    "eyebrow": "// biz haqimizda",
+    "title": "Kubernetes xavfsizligini oʻzbek tilida oʻrgatamiz",
+    "lead": "KubeSec.uz — real production tajribasiga ega DevOps muhandislari tomonidan yaratilgan taʼlim platformasi. Maqsadimiz: Oʻzbekistonda bulut va konteyner xavfsizligi boʻyicha mutaxassislar sonini oshirish.",
+    "values": [
+      {
+        "title": "Amaliyot birinchi",
+        "text": "Har bir mavzu haqiqiy klasterdagi lab bilan mustahkamlanadi."
+      },
+      {
+        "title": "Ona tilida",
+        "text": "Murakkab mavzular sodda oʻzbek tilida tushuntiriladi."
+      },
+      {
+        "title": "Ochiq hamjamiyat",
+        "text": "Meetup, CTF va forum orqali bir-birimizdan oʻrganamiz."
+      }
+    ],
+    "teamTitle": "Jamoa",
+    "photo": "Rasm",
+    "contactEyebrow": "// aloqa",
+    "contactTitle": "Biz bilan bogʻlaning",
+    "contactText": "Hamkorlik, jamoa tarifi yoki savollar boʻyicha yozing.",
+    "contacts": ["Email: [EMAIL]", "Telegram: [TELEGRAM]", "Manzil: Toshkent, Oʻzbekiston"],
+    "name": "Ismingiz",
+    "email": "Email",
+    "message": "Xabar",
+    "send": "Yuborish"
   }
 }
