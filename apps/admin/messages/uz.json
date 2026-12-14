@@ -53,5 +53,46 @@
   "pools": {
     "healthy": "Sogʻlom",
     "high": "Yuklama yuqori"
+  },
+  "users": {
+    "title": "Foydalanuvchilar",
+    "count": "[N] ta foydalanuvchi",
+    "export": "Eksport (CSV)",
+    "add": "+ Foydalanuvchi qoʻshish",
+    "search": "Ism yoki email boʻyicha qidirish…",
+    "filters": "Tarif va holat boʻyicha filtr",
+    "filter": {
+      "all": "Barchasi",
+      "pro": "Pro",
+      "free": "Bepul",
+      "blocked": "Bloklangan"
+    },
+    "table": "Foydalanuvchilar",
+    "columns": {
+      "user": "FOYDALANUVCHI",
+      "email": "EMAIL",
+      "plan": "TARIF",
+      "status": "HOLAT",
+      "registered": "ROʻYXATDAN OʻTGAN",
+      "actions": "Amallar"
+    },
+    "plan": {
+      "pro": "Pro",
+      "free": "Bepul",
+      "team": "Jamoa"
+    },
+    "status": {
+      "active": "Faol",
+      "blocked": "Bloklangan",
+      "invited": "Taklif yuborilgan"
+    },
+    "actionsFor": "Amallar: {name}",
+    "block": "Bloklash",
+    "unblock": "Blokdan chiqarish",
+    "empty": "Hech narsa topilmadi",
+    "reset": "Filtrlarni tozalash",
+    "range": "1–20 / [N]",
+    "previous": "Oldingi",
+    "next": "Keyingi"
   }
 }
