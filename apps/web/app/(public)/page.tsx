@@ -118,7 +118,7 @@ export default async function HomePage() {
               {proofAvatars.map((color, i) => (
                 <span
                   key={color}
-                  className="border-surface size-[34px] rounded-full border-2"
+                  className="border-surface size-[38px] rounded-full border-2"
                   style={{ backgroundColor: color, marginLeft: i ? -10 : 0 }}
                 />
               ))}
@@ -182,7 +182,7 @@ export default async function HomePage() {
                 ))}
                 <Link
                   href={routes.courses}
-                  className="rounded-card border-line-stronger font-heading text-22 text-fg hover:text-fg mt-[26px] flex min-h-[220px] flex-col items-center justify-center gap-2.5 border border-dashed font-bold"
+                  className="rounded-card border-line-stronger font-heading text-22 text-fg hover:text-fg mt-[26px] flex min-h-[222px] flex-col items-center justify-center gap-2.5 border border-dashed font-bold"
                 >
                   {t("courses.all")}
                   <span aria-hidden="true" className="text-28 text-accent">

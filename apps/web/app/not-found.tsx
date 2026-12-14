@@ -36,7 +36,7 @@ export default async function NotFound() {
         </div>
         <TerminalOutput
           size="lg"
-          className="rounded-card border-line bg-code min-w-0 flex-[1_1_420px] border p-6"
+          className="rounded-card border-line bg-code box-content min-w-0 flex-[1_1_420px] border p-6"
         >
           <Prompt>$</Prompt> kubectl get page /siz-qidirgan-sahifa{"\n"}
           <Warn>Error from server (NotFound):</Warn>
