@@ -594,5 +594,39 @@
     },
     "typesTitle": "TURI",
     "requestEnv": "+ YANGI MUHIT SOʻRASH"
+  },
+  "ctf": {
+    "title": "CTF va reyting",
+    "subtitle": "Bayroqlarni toping, KUBE ball yigʻing va eng yaxshilar qatoriga kiring.",
+    "periodLabel": "Davr",
+    "periods": ["Hafta", "Oy", "Barcha vaqt"],
+    "active": "FAOL MUSOBAQA",
+    "activeText": "Zaif klasterdan {flags} ta bayroqni toping · {time} qoldi",
+    "enter": "ARENAGA KIRISH →",
+    "statsTitle": "Sizning natijalaringiz",
+    "stats": {
+      "rank": "SIZNING OʻRNINGIZ",
+      "kube": "KUBE BALL",
+      "flags": "BAYROQLAR",
+      "competitions": "MUSOBAQALAR"
+    },
+    "rankValue": "#{rank}",
+    "tabsLabel": "CTF boʻlimlari",
+    "tabs": {
+      "board": "REYTING",
+      "competitions": "MUSOBAQALAR",
+      "flags": "MENING BAYROQLARIM"
+    },
+    "podiumLabel": "Eng yaxshi uchlik",
+    "kube": "{n} KUBE",
+    "tableCaption": "Reyting jadvali",
+    "cols": {
+      "rank": "OʻRIN",
+      "user": "FOYDALANUVCHI",
+      "flags": "BAYROQLAR",
+      "labs": "LABLAR",
+      "kube": "KUBE"
+    },
+    "you": "Siz"
   }
 }
