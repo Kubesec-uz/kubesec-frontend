@@ -275,47 +275,57 @@ export default async function HomePage() {
           </div>
           <div className="border-line-strong bg-base box-content min-w-0 flex-[1_1_480px] rounded-xl border p-5">
             <div className="mb-3.5 flex items-center justify-between">
-              <span className="font-heading text-20 text-fg font-bold">{t("business.teams")}</span>
+              <span id="home-teams" className="font-heading text-20 text-fg font-bold">
+                {t("business.teams")}
+              </span>
               <span className="bg-brand text-13 rounded-sm px-3.5 py-2 font-semibold text-white">
                 {t("business.createTeam")}
               </span>
             </div>
-            <div className="border-line overflow-hidden rounded-md border">
-              <table className="text-13 w-full border-collapse">
-                <thead>
-                  <tr className="bg-surface text-12 text-subtle text-left">
-                    <th scope="col" className="w-2/5 px-3.5 py-2.5 font-normal">
-                      {t("business.colName")}
-                    </th>
-                    <th scope="col" className="w-1/5 px-3.5 py-2.5 font-normal">
-                      {t("business.colMembers")}
-                    </th>
-                    <th scope="col" className="w-2/5 px-3.5 py-2.5 font-normal">
-                      {t("business.colCourses")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {homeTeams.map((team) => (
-                    <tr key={team.abbr} className="border-line border-t">
-                      <td className="px-3.5 py-3">
-                        <span className="text-body-alt flex items-center gap-2.5">
-                          <Monogram size={26} bg={team.color} fg="var(--color-base)">
-                            {team.abbr}
-                          </Monogram>
-                          {team.name}
-                        </span>
-                      </td>
-                      <td className="text-subtle px-3.5 py-3">{t("business.members")}</td>
-                      <td className="px-3.5 py-3">
-                        <span className="border-line-strong text-11 text-body rounded-xs border px-2 py-[3px]">
-                          {team.course}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* The design draws flex rows (2:1:2, min-content widths), not a table layout: the
+                ARIA table roles keep the table semantics on that exact layout. */}
+            <div
+              role="table"
+              aria-labelledby="home-teams"
+              className="border-line overflow-hidden rounded-md border"
+            >
+              <div role="rowgroup">
+                <div role="row" className="bg-surface text-12 text-subtle flex px-3.5 py-2.5">
+                  <span role="columnheader" className="flex-[2]">
+                    {t("business.colName")}
+                  </span>
+                  <span role="columnheader" className="flex-1">
+                    {t("business.colMembers")}
+                  </span>
+                  <span role="columnheader" className="flex-[2]">
+                    {t("business.colCourses")}
+                  </span>
+                </div>
+              </div>
+              <div role="rowgroup">
+                {homeTeams.map((team) => (
+                  <div
+                    key={team.abbr}
+                    role="row"
+                    className="border-line text-13 flex items-center border-t px-3.5 py-3"
+                  >
+                    <span role="cell" className="text-body-alt flex flex-[2] items-center gap-2.5">
+                      <Monogram size={26} bg={team.color} fg="var(--color-base)">
+                        {team.abbr}
+                      </Monogram>
+                      {team.name}
+                    </span>
+                    <span role="cell" className="text-subtle flex-1">
+                      {t("business.members")}
+                    </span>
+                    <span role="cell" className="flex flex-[2] gap-1.5">
+                      <span className="border-line-strong text-11 text-body rounded-xs border px-2 py-[3px]">
+                        {team.course}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
