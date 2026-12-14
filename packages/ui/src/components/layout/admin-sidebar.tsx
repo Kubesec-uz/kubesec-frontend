@@ -90,7 +90,7 @@ export function AdminSidebar(props: AdminSidebarProps) {
         <SidebarBody {...props} />
       </aside>
 
-      <div className="border-line bg-code sticky top-0 z-40 flex items-center justify-between border-b px-4 py-2 lg:hidden">
+      <header className="border-line bg-code sticky top-0 z-40 flex items-center justify-between border-b px-4 py-2 lg:hidden">
         <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
           <Logo size="sm">
             <Badge variant="solid" tone="warning" size="sm">
@@ -114,7 +114,7 @@ export function AdminSidebar(props: AdminSidebarProps) {
             <SidebarBody {...props} onNavigate={() => setOpen(false)} />
           </DrawerContent>
         </Dialog>
-      </div>
+      </header>
     </>
   );
 }
