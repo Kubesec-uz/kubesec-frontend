@@ -1,5 +1,7 @@
 # KubeSec.uz UI
 
+[![CI](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml)
+
 The KubeSec.uz learning site (`apps/web`) and its admin (`apps/admin`), built 1:1 from the design
 package `kubesec-ui-design`. The UI is in Uzbek (Latin). All data is mock data from `lib/mock/`.
 
@@ -101,6 +103,30 @@ To use servers that are already running, set their addresses:
 yourself, run `node scripts/serve-standalone.mjs <web|admin> [port]`.
 
 The HTML report is in `e2e/playwright-report/`.
+
+## CI
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pushes to `main`,
+on `v*` tags and on pull requests:
+
+| Job    | What it does                                                                                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| checks | `pnpm install --frozen-lockfile`, Prettier, then lint, typecheck and unit tests (Turbo).                                                                                              |
+| e2e    | Generates the HLS test stream (ffmpeg), builds web and admin, and runs `pnpm e2e` in Google Chrome. If it fails, the Playwright report and traces are kept as an artifact for 7 days. |
+| image  | Builds the Dockerfile for `web` and `admin` with Buildx and the GitHub Actions cache, then starts each container and checks `GET /` (`scripts/smoke-test.sh`).                        |
+| scan   | Scans each image with Trivy, uploads the result to code scanning, and fails on CRITICAL findings.                                                                                     |
+
+Images are pushed only from `main` and `v*` tags, to `ghcr.io/<owner>/kubesec-web` and
+`ghcr.io/<owner>/kubesec-admin`. Each image gets a `sha-<short>` tag, plus `main` or the version
+tag. Pull requests build and test the images without pushing. The only credential is
+`GITHUB_TOKEN`.
+
+Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly updates for the
+actions, the npm (pnpm) packages and the Docker base image. `.gitlab-ci.yml` is kept for later
+self-hosting; see [docs/decisions.md](docs/decisions.md).
+
+To lint the workflows locally, run [actionlint](https://github.com/rhysd/actionlint) from the repo
+root. If `shellcheck` is installed, actionlint also checks the `run:` scripts.
 
 ## Visual comparison with the design
 
