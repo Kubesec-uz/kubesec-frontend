@@ -356,5 +356,45 @@
     "updatePassword": "Parolni yangilash",
     "noCode": "Kod kelmadimi?",
     "resend": "Qayta yuborish"
+  },
+  "checkout": {
+    "title": "Pro tarifiga oʻtish",
+    "period": "MUDDAT",
+    "periods": {
+      "monthly": {
+        "title": "Oylik",
+        "price": "[NARX] / oy",
+        "summary": "Pro · oylik"
+      },
+      "yearly": {
+        "title": "Yillik",
+        "price": "[NARX] / yil · [N]% tejash",
+        "summary": "Pro · yillik"
+      }
+    },
+    "method": "TOʻLOV USULI",
+    "methods": {
+      "payme": {
+        "title": "Payme",
+        "text": "Ilova orqali"
+      },
+      "click": {
+        "title": "Click",
+        "text": "Ilova orqali"
+      },
+      "card": {
+        "title": "Uzcard / Humo",
+        "text": "Karta orqali"
+      }
+    },
+    "secure": "Toʻlov xavfsiz toʻlov tizimi sahifasida amalga oshiriladi. Karta maʼlumotlari KubeSec serverlarida saqlanmaydi.",
+    "orderTitle": "Buyurtma",
+    "price": "[NARX]",
+    "discount": "Chegirma",
+    "discountValue": "−[NARX]",
+    "total": "Jami",
+    "promo": "Promokod",
+    "promoPlaceholder": "KUBESEC2026",
+    "pay": "Toʻlovga oʻtish"
   }
 }
