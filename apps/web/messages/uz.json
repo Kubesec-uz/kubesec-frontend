@@ -469,5 +469,30 @@
       "NOY",
       "DEK"
     ]
+  },
+  "lesson": {
+    "contents": "Kurs mundarijasi",
+    "backToCourse": "← Kurs sahifasiga qaytish",
+    "courseProgress": "Kurs progressi",
+    "progressDone": "{pct}% tugatildi",
+    "lessonsCount": "[N]/[N] dars",
+    "modules": "{n} ta modul",
+    "lessons": "{n} ta dars",
+    "filterLabel": "Darslar filtri",
+    "filters": {
+      "all": "HAMMASI",
+      "labs": "FAQAT LABLAR"
+    },
+    "report": "⚑ MUAMMO HAQIDA XABAR BERISH",
+    "previous": "← Oldingi dars",
+    "next": "Keyingi: {name} →",
+    "player": {
+      "play": "Ijro etish",
+      "pause": "Pauza",
+      "progress": "Video progressi",
+      "speed": "Tezlik",
+      "captions": "Subtitrlar",
+      "fullscreen": "Toʻliq ekran"
+    }
   }
 }

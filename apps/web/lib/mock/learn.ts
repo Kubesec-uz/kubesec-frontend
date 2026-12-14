@@ -158,12 +158,20 @@ export function getLearnCourse(slug: string) {
   return learnCourses.find((course) => course.slug === slug);
 }
 
-/** Video lessons in course order, with the module each belongs to. */
+/**
+ * A video lesson with its module and neighbours. As in Lesson.dc.html, "Oldingi dars" is the
+ * previous video lesson and "Keyingi" the next practical step (lab or test) after it.
+ */
 export function getVideoLesson(course: LearnCourse, slug: string) {
   const flat = course.modules.flatMap((module) => module.items.map((item) => ({ item, module })));
   const index = flat.findIndex(({ item }) => item.slug === slug && item.kind === "video");
   if (index < 0) return undefined;
-  return { ...flat[index]!, previous: flat[index - 1]?.item, next: flat[index + 1]?.item };
+  const previous = flat
+    .slice(0, index)
+    .reverse()
+    .find(({ item }) => item.kind === "video")?.item;
+  const next = flat.slice(index + 1).find(({ item }) => item.kind !== "video")?.item;
+  return { ...flat[index]!, previous, next };
 }
 
 /** The dashboard's "KEYINGISI" lesson. */
@@ -274,3 +282,14 @@ export const dashboardMonthActivity: ActivityLevel[] = (() => {
 /** The design shows December 2026; the selectors offer the agreed years. */
 export const activityYears = ["2025", "2026"];
 export const activityDefault = { month: 11, year: "2026" };
+
+/**
+ * Lesson.dc.html player. Without a stream the player shows the design's static state
+ * ("00:24 / [MM:SS]", 8%). Set NEXT_PUBLIC_LESSON_HLS_URL to an HLS test playlist to play it.
+ */
+export const lessonPlayer = {
+  src: process.env.NEXT_PUBLIC_LESSON_HLS_URL || null,
+  position: "00:24",
+  duration: "[MM:SS]",
+  progress: 8,
+};

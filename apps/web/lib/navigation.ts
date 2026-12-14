@@ -39,6 +39,13 @@ export const routes = {
   notifications: "/notifications",
 } as const;
 
+/** Learner routes for a course item: video lesson, lab or the course exam (PROMPT.md routes). */
+export function learnItemHref(course: string, item: { slug: string; kind: string }) {
+  if (item.kind === "lab") return `${routes.learn}/${course}/lab/${item.slug}`;
+  if (item.kind === "quiz") return `${routes.learn}/${course}/exam`;
+  return `${routes.learn}/${course}/${item.slug}`;
+}
+
 export async function getPublicHeaderProps(
   activeHref?: string,
 ): Promise<Omit<PublicHeaderProps, "user">> {
