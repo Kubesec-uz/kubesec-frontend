@@ -251,5 +251,29 @@
     "commentLabel": "Izohingiz",
     "commentPlaceholder": "Savol yoki fikringizni yozing…",
     "send": "Yuborish"
+  },
+  "articles": {
+    "eyebrow": "// blog",
+    "title": "Maqolalar",
+    "searchLabel": "Maqola qidirish",
+    "searchPlaceholder": "Maqola qidirish…",
+    "all": "Barchasi",
+    "tagsLabel": "Teglar",
+    "featured": "tanlangan · {tag}",
+    "featuredMeta": "{author} · {date} · {minutes} daqiqa",
+    "cardMeta": "{author} · {date}"
+  },
+  "articleDetail": {
+    "crumb": "Maqolalar",
+    "readTime": "{date} · {minutes} daqiqa oʻqish",
+    "cover": "Muqova rasmi",
+    "share": "Ulashish:",
+    "telegram": "Telegram",
+    "linkedin": "LinkedIn",
+    "copyLink": "Havolani nusxalash",
+    "commentsTitle": "Izohlar ([N])",
+    "commentLabel": "Izohingiz",
+    "commentPlaceholder": "Fikringizni yozing…",
+    "send": "Yuborish"
   }
 }
