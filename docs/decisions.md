@@ -150,8 +150,9 @@ Details:
   marks the lab as passed (mock). "Qayta boshlash" resets the task and opens a fresh shell.
   "Labni to'xtatish" asks first, then returns to `/learn`. "Keyingi lab →" → `/courses`.
   **Agent-authored content:** the `privileged-pod.yaml` tab is not in the design. The agent wrote
-  it as a minimal manifest that matches the drawn error (pod "debug", `privileged: true`). Kept
-  (approved), pending review.
+  it as a minimal manifest that matches the drawn error (pod "debug", `privileged: true`).
+  Approved with two changes: the image is pinned (`busybox:1.37.0`), and the container runs
+  `sleep 3600` so it would not exit at once if the pod were ever admitted.
 - **Exam:** the design draws only question 3; the other nine are `[SAVOL]` / `[JAVOB]`
   placeholders, and the Maslahat tab shows `[MASLAHAT]`. "Javobni tasdiqlash" records the choice
   and moves to the next unanswered question; with nothing chosen, it moves focus to the choices.
@@ -198,8 +199,10 @@ Details:
 - **Sign-in:** Auth.js with Keycloak (stub), like the web app. Without Keycloak the design's
   placeholder admin is shown. With Keycloak every page needs a session; signed-out visitors go to
   `/signin`, which redirects to Keycloak (there is no admin sign-in screen). When
-  `AUTH_ADMIN_ROLE` is set, the user needs that realm role (`realm_access.roles` in the access
-  token); otherwise a no-access notice is shown (new copy). The sidebar role label stays
+  `AUTH_ADMIN_ROLE` is set (agreed: `kubesec-admin`), the user needs that realm role; otherwise a
+  no-access notice is shown (new copy). The role is read from `realm_access.roles` in the access
+  token, where Keycloak's default "roles" client scope puts realm roles. **To verify** with a
+  decoded token once Keycloak is set up. The sidebar role label stays
   "Super admin" until roles come from the API.
 - **Overview:** the chart bars keep the drawn heights; the design labels the chart as a sample.
   "Hisobot yuklab olish" is `#`.
