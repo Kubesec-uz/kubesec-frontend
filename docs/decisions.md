@@ -236,6 +236,26 @@ Details:
 - **New copy:** "Bloklash", "Blokdan chiqarish", the stop-session dialog, the no-access notice,
   and screen-reader names (row menus, filters, toolbar "Qalin" / "Kursiv", load bars).
 
+## Phase 5 (visual check)
+
+The full list of differences is in [remaining-differences.md](remaining-differences.md).
+
+- **Visual comparison:** `pnpm visual` (`e2e/visual/compare.mjs`) screenshots every designed route
+  at 1440×900 and 390×900, the viewports of the design renders. It scrolls through the page first,
+  because xterm draws only while it is on screen. The script writes the screenshots, diff images
+  and a report to `e2e/visual-report/` (git-ignored). The percentage is a review aid, not a gate:
+  a section that moves 1px marks everything under it as different.
+- **Home "Jamoalar" table:** built like the design, as flex rows (2:1:2, widths from the content)
+  with ARIA table roles (`table`, `row`, `columnheader`, `cell`). A `<table>` element cannot
+  reproduce that layout at 390px.
+- **Module chevron:** uses the browser's button font (13.333px Arial), as the design's buttons do.
+- **Proposed, needs approval: Exam terminal height.** At 390px the terminal panel is at least
+  480px tall. The design's panel is as tall as its text (232px), but xterm needs a fixed height and
+  the terminal region has a 240px minimum. It is the same reason as the Lab terminal entry above.
+- **Proposed, needs approval: Lab header at 390px.** The status and the two buttons keep one-line
+  labels and wrap to a second row (+56px). The design squeezes the buttons into two-line labels.
+  The alternative is to let the labels wrap, as drawn.
+
 ## Infrastructure
 
 - **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
