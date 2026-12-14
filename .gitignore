@@ -13,3 +13,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 .pnpm-store/
+
+# Dev-only HLS test stream (apps/web: pnpm dev:hls)
+apps/web/public/dev-hls/

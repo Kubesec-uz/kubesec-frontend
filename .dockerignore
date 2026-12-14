@@ -17,3 +17,6 @@ docs
 **/*.key
 Dockerfile
 .dockerignore
+
+# Dev-only HLS test stream: never part of the build context or image
+**/public/dev-hls

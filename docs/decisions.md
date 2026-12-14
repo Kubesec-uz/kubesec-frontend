@@ -189,11 +189,14 @@ Details:
 ## Infrastructure
 
 - **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
+- **Lesson test stream (dev only):** `pnpm --filter @kubesec/web dev:hls` (needs ffmpeg) writes a
+  30 s VOD stream to `apps/web/public/dev-hls/`: testsrc2 video and a 440 Hz tone, H.264/AAC in
+  fMP4 segments. `.env.example` points `NEXT_PUBLIC_LESSON_HLS_URL` at `/dev-hls/lesson.m3u8`. No
+  external URL is used. The folder is git-ignored and in `.dockerignore`, and the image copies only
+  `.next/standalone` and `.next/static`. The segments are `.m4s`, not `.ts`: `next build`
+  type-checks `.ts` files, and `public/` is excluded from `tsconfig.json`. Plays in Chrome and
+  Chromium.
 
 ## Later tasks
 
 - **Keycloak login theme matching the Auth design.**
-
-## Open questions
-
-- **Lesson video:** an HLS test stream URL for `NEXT_PUBLIC_LESSON_HLS_URL`.
