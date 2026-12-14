@@ -94,5 +94,52 @@
     "range": "1–20 / [N]",
     "previous": "Oldingi",
     "next": "Keyingi"
+  },
+  "courses": {
+    "title": "Kurslar",
+    "count": "[N] ta kurs",
+    "add": "+ Yangi kurs",
+    "columns": {
+      "course": "KURS",
+      "code": "KOD",
+      "level": "DARAJA",
+      "students": "TALABALAR",
+      "status": "HOLAT",
+      "updated": "YANGILANGAN"
+    },
+    "level": {
+      "beginner": "Boshlangʻich",
+      "intermediate": "Oʻrta",
+      "advanced": "Yuqori"
+    },
+    "status": {
+      "published": "Nashr qilingan",
+      "draft": "Qoralama",
+      "review": "Koʻrib chiqilmoqda"
+    }
+  },
+  "courseEditor": {
+    "breadcrumb": "Kurslar / {code} / Tahrirlash",
+    "preview": "Oldindan koʻrish",
+    "save": "Saqlash",
+    "structure": "Kurs tuzilishi",
+    "addLesson": "+ dars",
+    "addLessonTo": "Dars qoʻshish: {module}",
+    "addModule": "+ Modul qoʻshish",
+    "kind": {
+      "video": "video",
+      "text": "matn",
+      "lab": "lab",
+      "test": "test"
+    },
+    "details": "Kurs maʼlumotlari",
+    "fields": {
+      "name": "Nomi",
+      "code": "Kod",
+      "level": "Daraja",
+      "price": "Narx",
+      "description": "Tavsif"
+    },
+    "cover": "Muqova rasmi"
   }
 }
