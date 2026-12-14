@@ -710,5 +710,11 @@
     "deleteConfirmTitle": "Hisobni oʻchirasizmi?",
     "cancel": "Bekor qilish",
     "deleteConfirm": "Ha, oʻchirish"
+  },
+  "notifications": {
+    "title": "Bildirishnomalar",
+    "unread": "{n} ta oʻqilmagan",
+    "markAll": "Hammasini oʻqilgan deb belgilash",
+    "listLabel": "Bildirishnomalar roʻyxati"
   }
 }
