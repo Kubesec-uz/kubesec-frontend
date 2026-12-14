@@ -405,5 +405,69 @@
   },
   "learner": {
     "metaTitle": "Kabinet"
+  },
+  "dashboard": {
+    "welcome": "Xush kelibsiz, {name}",
+    "subtitle": "Qolgan joyingizdan davom eting",
+    "courseTag": "KURS",
+    "next": "KEYINGISI",
+    "continue": "DAVOM ETTIRISH →",
+    "courseProgress": "Kurs progressi",
+    "statsTitle": "UMUMIY FAOLLIK",
+    "aiTitle": "AI",
+    "aiAccent": "yordamchi",
+    "aiText": "Kubernetes boʻyicha savollaringizga javob",
+    "mainTabsLabel": "Kurslar boʻlimlari",
+    "mainTabs": {
+      "mine": "MENING OʻQISHLARIM",
+      "all": "BARCHA KURSLAR",
+      "paths": "OʻQUV YOʻLLARI"
+    },
+    "subTabs": {
+      "active": "JARAYONDA ([N])",
+      "done": "TUGATILGAN ([N])",
+      "saved": "SAQLANGAN ([N])"
+    },
+    "coursesMenu": {
+      "courses": "Kurslarim",
+      "paths": "Oʻquv yoʻllari",
+      "labs": "Lablar"
+    },
+    "seeAll": "HAMMASINI KOʻRISH ›",
+    "author": "[MUALLIF]",
+    "activityTitle": "OYLIK FAOLLIK",
+    "activityHint": "Har bir katak — bir kun. Toʻqroq rang = koʻproq faollik.",
+    "activityAlt": "{month} {year} faolligi",
+    "month": "Oy",
+    "year": "Yil",
+    "recsTitle": "Siz uchun tavsiyalar",
+    "months": [
+      "Yanvar",
+      "Fevral",
+      "Mart",
+      "Aprel",
+      "May",
+      "Iyun",
+      "Iyul",
+      "Avgust",
+      "Sentabr",
+      "Oktabr",
+      "Noyabr",
+      "Dekabr"
+    ],
+    "monthsShort": [
+      "YAN",
+      "FEV",
+      "MAR",
+      "APR",
+      "MAY",
+      "IYN",
+      "IYL",
+      "AVG",
+      "SEN",
+      "OKT",
+      "NOY",
+      "DEK"
+    ]
   }
 }

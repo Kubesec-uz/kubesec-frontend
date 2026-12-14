@@ -1,0 +1,95 @@
+"use client";
+
+import {
+  DashboardCourseCard,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@kubesec/ui";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import type { DashboardCourse } from "@/lib/mock/learn";
+import { routes } from "@/lib/navigation";
+
+const SETS = ["active", "done", "saved"] as const;
+
+/**
+ * Dashboard "my courses": JARAYONDA / TUGATILGAN / SAQLANGAN switch the course set
+ * (Dashboard.dc.html). "Kurslarim" opens the agreed menu, whose items are links.
+ */
+export function DashboardCourses({
+  courses,
+  hrefs,
+}: {
+  courses: Record<(typeof SETS)[number], DashboardCourse[]>;
+  /** Card link per course slug (lesson player, or the catalog page). */
+  hrefs: Record<string, string>;
+}) {
+  const t = useTranslations("dashboard");
+  const tc = useTranslations("common");
+
+  return (
+    <Tabs
+      defaultValue="active"
+      variant="nav"
+      size="sm"
+      className="flex min-w-0 flex-[999_1_640px] flex-col gap-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabsList>
+          {SETS.map((set) => (
+            <TabsTrigger key={set} value={set}>
+              {t(`subTabs.${set}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <DropdownMenu>
+          <DropdownMenuTrigger>{t("coursesMenu.courses")}</DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href={routes.learn}>{t("coursesMenu.courses")}</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={routes.paths}>{t("coursesMenu.paths")}</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={routes.play}>{t("coursesMenu.labs")}</Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {SETS.map((set) => (
+        <TabsContent key={set} value={set}>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-4 p-0">
+            {courses[set].map((course) => (
+              <li key={course.slug} className="flex">
+                <DashboardCourseCard
+                  className="flex-1"
+                  href={hrefs[course.slug] ?? routes.courses}
+                  title={course.title}
+                  plan={course.plan}
+                  level={course.level}
+                  levelLabel={tc(`levels.${course.level}`)}
+                  author={t("author")}
+                  progress={course.progress}
+                  progressLabel={t("courseProgress")}
+                />
+              </li>
+            ))}
+          </ul>
+        </TabsContent>
+      ))}
+      <Link
+        href={routes.courses}
+        className="text-13 tracking-5 text-fg hover:text-fg self-start font-semibold underline"
+      >
+        {t("seeAll")}
+      </Link>
+    </Tabs>
+  );
+}
