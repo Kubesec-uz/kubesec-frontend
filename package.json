@@ -11,6 +11,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "e2e": "pnpm --filter @kubesec/e2e e2e",
+    "visual": "pnpm --filter @kubesec/e2e visual",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

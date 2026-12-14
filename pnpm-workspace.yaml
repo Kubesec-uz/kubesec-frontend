@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "e2e"
 
 # Build scripts are off by default. These two come with next-intl's optional message
 # extractor and ship prebuilt binaries, so their install scripts are not needed.

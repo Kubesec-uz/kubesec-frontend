@@ -1,0 +1,50 @@
+import { createRequire } from "node:module";
+import { expect, test } from "@playwright/test";
+import routes from "../routes.json" with { type: "json" };
+import { ADMIN_URL, WEB_URL } from "./env";
+import { watchErrors } from "./helpers";
+
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+
+type AxeResult = { id: string; impact: string; nodes: { target: string[] }[] };
+
+const widths = [
+  { name: "1440", width: 1440 },
+  { name: "390", width: 390 },
+];
+
+const all = [
+  ...routes.web.map((r) => ({ ...r, app: "web", base: WEB_URL })),
+  ...routes.admin.map((r) => ({ ...r, app: "admin", base: ADMIN_URL })),
+];
+
+for (const route of all) {
+  for (const { name, width } of widths) {
+    test(`${route.app} ${route.path} @${name}`, async ({ page }) => {
+      const watch = watchErrors(page);
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto(route.base + route.path);
+      expect(response?.status()).toBe(route.status ?? 200);
+      await page.evaluate(() => document.fonts.ready);
+
+      // Nothing may stick out sideways (tables and tab strips scroll inside their own box).
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, "horizontal overflow").toBeLessThanOrEqual(width);
+
+      await page.addScriptTag({ path: axePath });
+      const violations = await page.evaluate(async () => {
+        // @ts-expect-error axe is injected above
+        const result = await window.axe.run(document, {
+          resultTypes: ["violations"],
+        });
+        return result.violations as AxeResult[];
+      });
+      expect(
+        violations.map(
+          (v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+        ),
+      ).toEqual([]);
+      watch.expectNone();
+    });
+  }
+}

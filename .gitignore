@@ -16,3 +16,6 @@ test-results/
 
 # Dev-only HLS test stream (apps/web: pnpm dev:hls)
 apps/web/public/dev-hls/
+
+# e2e visual comparison output (pnpm visual)
+e2e/visual-report/
