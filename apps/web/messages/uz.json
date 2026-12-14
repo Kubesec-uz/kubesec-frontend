@@ -72,5 +72,12 @@
   "empty": {
     "title": "Hech narsa topilmadi",
     "reset": "Filtrlarni tozalash"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Bu sahifa klasterda topilmadi",
+    "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
+    "home": "Bosh sahifaga qaytish",
+    "courses": "Kurslar"
   }
 }
