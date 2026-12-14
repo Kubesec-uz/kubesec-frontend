@@ -1,0 +1,100 @@
+import type { SVGProps } from "react";
+
+/** Icons copied path-for-path from design/source. All are decorative (aria-hidden). */
+type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+
+function Svg({ size = 16, strokeWidth = 1.8, children, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const LearnIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 9l10-5 10 5-10 5z" />
+    <path d="M6 11v5c3 2 9 2 12 0v-5" />
+  </Svg>
+);
+export const PracticeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 9l3 3-3 3M12 15h5" />
+  </Svg>
+);
+export const FlagIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+  </Svg>
+);
+export const CommunityIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8" r="3" />
+    <path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 100-6M21 20c0-2-1.5-4-4-4.6" />
+  </Svg>
+);
+export const BellIcon = (p: IconProps) => (
+  <Svg size={20} {...p}>
+    <path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8" />
+    <path d="M10 21h4" />
+  </Svg>
+);
+export const SearchIcon = (p: IconProps) => (
+  <Svg strokeWidth={2} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.5-3.5" />
+  </Svg>
+);
+export const VideoIcon = (p: IconProps) => (
+  <Svg size={18} {...p}>
+    <rect x="3" y="6" width="13" height="12" rx="2" />
+    <path d="M16 10l5-3v10l-5-3" />
+  </Svg>
+);
+export const TerminalIcon = (p: IconProps) => (
+  <Svg size={18} {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 9l3 3-3 3" />
+  </Svg>
+);
+export const CertificateIcon = (p: IconProps) => (
+  <Svg size={18} {...p}>
+    <circle cx="12" cy="9" r="5" />
+    <path d="M9 13.5L8 21l4-2 4 2-1-7.5" />
+  </Svg>
+);
+export const BookIcon = (p: IconProps) => (
+  <Svg size={18} {...p}>
+    <path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3z" />
+  </Svg>
+);
+export const UserIcon = (p: IconProps) => (
+  <Svg size={14} strokeWidth={2} {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+  </Svg>
+);
+/** Not in the design: used only by the mobile menu buttons (compact header, admin drawer). */
+export const MenuIcon = (p: IconProps) => (
+  <Svg size={20} strokeWidth={2} {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Svg>
+);
+export const CloseIcon = (p: IconProps) => (
+  <Svg size={20} strokeWidth={2} {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);
