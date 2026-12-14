@@ -83,6 +83,7 @@ export {
   Warn,
 } from "./components/terminal/terminal-output";
 export { Tooltip, TooltipProvider } from "./components/tooltip";
+export { VideoPlayer, type VideoPlayerLabels } from "./components/video-player";
 export { Container, Eyebrow, Overline, StarRating } from "./components/typography";
 
 export { AdminPageHeader } from "./components/layout/admin-page-header";

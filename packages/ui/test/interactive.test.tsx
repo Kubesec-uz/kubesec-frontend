@@ -30,6 +30,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  VideoPlayer,
   TerminalPanel,
 } from "../src";
 import { createMockShellSocket } from "../src/components/terminal/mock-socket";
@@ -332,5 +333,31 @@ describe("createMockShellSocket", () => {
     socket.close();
     expect(socket.readyState).toBe(3);
     vi.useRealTimers();
+  });
+});
+
+describe("VideoPlayer", () => {
+  it("shows the static design state and disables controls without a source", () => {
+    render(
+      <VideoPlayer
+        title="Pod Security Admission"
+        placeholder={{ position: "00:24", duration: "[MM:SS]", progress: 8 }}
+        labels={{
+          play: "Ijro etish",
+          pause: "Pauza",
+          progress: "Video progressi",
+          speed: "Tezlik",
+          captions: "Subtitrlar",
+          fullscreen: "To'liq ekran",
+        }}
+      />,
+    );
+    expect(screen.getByText("Pod Security Admission")).toBeInTheDocument();
+    expect(screen.getByText("00:24 / [MM:SS]")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ijro etish" })).toBeDisabled();
+    expect(screen.getByRole("progressbar", { name: "Video progressi" })).toHaveAttribute(
+      "aria-valuenow",
+      "8",
+    );
   });
 });
