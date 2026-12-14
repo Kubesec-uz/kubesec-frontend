@@ -5,7 +5,7 @@ import { identityProviderAction, loginAction, registerAction } from "@/lib/auth-
 import { routes } from "@/lib/navigation";
 
 const IDP_BUTTON =
-  "min-w-[160px] flex-1 rounded-md border border-line-strong p-[13px] text-center text-15 text-body-alt transition-colors hover:border-line-stronger hover:text-fg";
+  "min-w-[188px] flex-1 rounded-md border border-line-strong p-[13px] text-center text-15 text-body-alt transition-colors hover:border-line-stronger hover:text-fg";
 
 /** Auth.dc.html "login" and "register" states (separate routes, same form). */
 export async function AccountForm({ mode }: { mode: "login" | "register" }) {
