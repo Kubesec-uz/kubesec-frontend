@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { Checkbox as CheckboxPrimitive } from "radix-ui";
+import { Checkbox as CheckboxPrimitive, RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
@@ -24,7 +24,7 @@ const boxVariants = cva(
       },
       shape: {
         square: "rounded-[4px]",
-        /** The catalog's "Tarif" group draws round boxes. */
+        /** The catalog's "Tarif" group draws round boxes (single-select: RadioOption). */
         round: "rounded-full",
       },
     },
@@ -74,6 +74,49 @@ export function CheckboxOption({
       )}
     >
       <Checkbox tone={tone} size={size} shape={shape} {...props} />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/** A single-select filter group (catalog "Tarif"): arrow keys move between its RadioOptions. */
+export function RadioOptionGroup(props: ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  return <RadioGroupPrimitive.Root {...props} />;
+}
+
+/** A CheckboxOption row for a RadioOptionGroup: the same box, round, marked ✓ when selected. */
+export function RadioOption({
+  label,
+  value,
+  tone,
+  size,
+  className,
+  id,
+  disabled,
+}: {
+  label: ReactNode;
+  value: string;
+  tone?: VariantProps<typeof boxVariants>["tone"];
+  size?: VariantProps<typeof boxVariants>["size"];
+  className?: string;
+  id?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label
+      className={cn(
+        "touch-target text-15 text-body flex min-h-[34px] cursor-pointer items-center gap-2.5 select-none",
+        className,
+      )}
+    >
+      <RadioGroupPrimitive.Item
+        id={id}
+        value={value}
+        disabled={disabled}
+        className={boxVariants({ tone, size, shape: "round" })}
+      >
+        <RadioGroupPrimitive.Indicator aria-hidden="true">✓</RadioGroupPrimitive.Indicator>
+      </RadioGroupPrimitive.Item>
       <span>{label}</span>
     </label>
   );

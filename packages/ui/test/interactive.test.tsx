@@ -21,6 +21,8 @@ import {
   OtpInput,
   QuizOption,
   QuizOptions,
+  RadioOption,
+  RadioOptionGroup,
   SegmentedControl,
   SegmentedControlItem,
   Switch,
@@ -99,6 +101,22 @@ describe("CheckboxOption", () => {
     const box = screen.getByRole("checkbox", { name: "CKS" });
     await user.click(screen.getByText("CKS"));
     expect(box).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+describe("RadioOption", () => {
+  it("keeps one option selected", async () => {
+    const user = userEvent.setup();
+    render(
+      <RadioOptionGroup aria-label="Tarif">
+        <RadioOption value="free" label="Bepul" />
+        <RadioOption value="pro" label="Pro" />
+      </RadioOptionGroup>,
+    );
+    await user.click(screen.getByText("Bepul"));
+    await user.click(screen.getByText("Pro"));
+    expect(screen.getByRole("radio", { name: "Pro" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Bepul" })).toHaveAttribute("aria-checked", "false");
   });
 });
 

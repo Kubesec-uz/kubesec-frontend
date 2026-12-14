@@ -9,7 +9,7 @@ export { Breadcrumb, type Crumb } from "./components/breadcrumb";
 export { Button, buttonVariants, type ButtonProps } from "./components/button";
 export { Card, cardVariants } from "./components/card";
 export { CertificateCard } from "./components/certificate-card";
-export { Checkbox, CheckboxOption } from "./components/checkbox";
+export { Checkbox, CheckboxOption, RadioOption, RadioOptionGroup } from "./components/checkbox";
 export {
   CatalogCourseCard,
   DashboardCourseCard,
