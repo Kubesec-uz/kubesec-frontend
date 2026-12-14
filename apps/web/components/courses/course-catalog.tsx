@@ -1,6 +1,13 @@
 "use client";
 
-import { CatalogCourseCard, CheckboxOption, SearchInput, type CourseLevel } from "@kubesec/ui";
+import {
+  CatalogCourseCard,
+  CheckboxOption,
+  RadioOption,
+  RadioOptionGroup,
+  SearchInput,
+  type CourseLevel,
+} from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import { EmptyResults } from "@/components/empty-results";
@@ -9,12 +16,15 @@ import { routes } from "@/lib/navigation";
 
 const LEVELS: CourseLevel[] = [1, 2, 3];
 
-type Group = keyof typeof catalogFilters;
+const CHECKBOX_GROUPS = (Object.keys(catalogFilters) as (keyof typeof catalogFilters)[]).filter(
+  (group) => group !== "plan",
+);
 
 /**
  * The /courses filter column and results grid (Courses.dc.html).
  * Level and search narrow the list. Plan, track and certificate have no per-course data in
- * the design, so those boxes toggle but do not filter until the API provides it.
+ * the design, so those boxes toggle but do not filter until the API provides it. "Tarif" is
+ * single-select (round boxes); the other groups are multi-select.
  */
 export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("courses");
@@ -22,6 +32,7 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
   const tEmpty = useTranslations("empty");
   const [query, setQuery] = useState(initialQuery);
   const [levels, setLevels] = useState<CourseLevel[]>([]);
+  const [plan, setPlan] = useState("");
   const [toggles, setToggles] = useState<Record<string, boolean>>({});
 
   const needle = query.trim().toLocaleLowerCase("uz");
@@ -37,6 +48,7 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
   const clear = () => {
     setQuery("");
     setLevels([]);
+    setPlan("");
     setToggles({});
   };
 
@@ -50,7 +62,12 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
         >
           {t("clear")}
         </button>
-        {(Object.keys(catalogFilters) as Group[]).map((group) => (
+        <FilterGroup title={t("groups.plan")} radio={{ value: plan, onValueChange: setPlan }}>
+          {catalogFilters.plan.map((label) => (
+            <RadioOption key={label} value={label} label={label} />
+          ))}
+        </FilterGroup>
+        {CHECKBOX_GROUPS.map((group) => (
           <FilterGroup key={group} title={t(`groups.${group}`)}>
             {catalogFilters[group].map((label) => {
               const key = `${group}:${label}`;
@@ -58,7 +75,6 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
                 <CheckboxOption
                   key={key}
                   label={label}
-                  shape={group === "plan" ? "round" : "square"}
                   checked={Boolean(toggles[key])}
                   onCheckedChange={(on) => setToggles((prev) => ({ ...prev, [key]: on === true }))}
                 />
@@ -139,17 +155,36 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
   );
 }
 
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+function FilterGroup({
+  title,
+  radio,
+  children,
+}: {
+  title: string;
+  /** Single-select group: rendered as a radiogroup. */
+  radio?: { value: string; onValueChange: (value: string) => void };
+  children: ReactNode;
+}) {
   const id = useId();
-  return (
-    <div
-      role="group"
+  const className = "border-line flex flex-col gap-1 border-b pb-4";
+  const heading = (
+    <span id={id} className="font-heading text-17 text-fg pb-1.5 font-bold">
+      {title}
+    </span>
+  );
+  return radio ? (
+    <RadioOptionGroup
       aria-labelledby={id}
-      className="border-line flex flex-col gap-1 border-b pb-4"
+      className={className}
+      value={radio.value}
+      onValueChange={radio.onValueChange}
     >
-      <span id={id} className="font-heading text-17 text-fg pb-1.5 font-bold">
-        {title}
-      </span>
+      {heading}
+      {children}
+    </RadioOptionGroup>
+  ) : (
+    <div role="group" aria-labelledby={id} className={className}>
+      {heading}
       {children}
     </div>
   );
