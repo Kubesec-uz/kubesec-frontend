@@ -4,7 +4,9 @@
     "home": "Umumiy koʻrinish",
     "badge": "Admin",
     "menuOpen": "Menyuni ochish",
-    "menuClose": "Menyuni yopish"
+    "menuClose": "Menyuni yopish",
+    "forbiddenTitle": "Bu boʻlimga kirish huquqingiz yoʻq",
+    "forbiddenText": "Admin paneli faqat administrator roli bor foydalanuvchilar uchun."
   },
   "nav": {
     "label": "Admin menyusi",
