@@ -64,7 +64,7 @@ export function ProgressRing({
   return (
     <span
       className={cn(
-        "text-10 text-body flex size-9 shrink-0 items-center justify-center rounded-full border-2 font-semibold",
+        "text-10 text-body flex size-10 shrink-0 items-center justify-center rounded-full border-2 font-semibold",
         highlighted ? "border-accent" : "border-line-strong",
         className,
       )}

@@ -80,7 +80,7 @@ export function Field({
 
 const searchVariants = cva(
   [
-    "flex min-h-11 items-center gap-2 rounded-input border border-line-strong px-3.5 text-subtle",
+    "flex min-h-[46px] items-center gap-2 rounded-input border border-line-strong px-3.5 text-subtle",
     "transition-colors hover:border-line-stronger",
     "has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-accent",
   ],

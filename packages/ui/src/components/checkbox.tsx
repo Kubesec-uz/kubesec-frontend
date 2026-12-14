@@ -19,8 +19,8 @@ const boxVariants = cva(
         green: "data-[state=checked]:border-green-light data-[state=checked]:bg-green-light",
       },
       size: {
-        sm: "size-4 text-10",
-        md: "size-[18px] text-11",
+        sm: "size-[19px] text-10",
+        md: "size-[21px] text-11",
       },
       shape: {
         square: "rounded-[4px]",

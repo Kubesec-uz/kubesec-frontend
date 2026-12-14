@@ -83,7 +83,7 @@ export function CatalogCourseCard({
         className,
       )}
     >
-      <div className="relative flex h-[150px] items-end p-3.5" style={{ background: cover }}>
+      <div className="relative flex h-[178px] items-end p-3.5" style={{ background: cover }}>
         <Tag variant="solid" fill={tagColor} className="absolute top-3 left-3">
           {tag}
         </Tag>
