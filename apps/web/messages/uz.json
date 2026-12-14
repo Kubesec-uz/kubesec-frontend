@@ -241,5 +241,15 @@
     "descriptionTitle": "Tavsif",
     "enroll": "Kursga yozilish",
     "lessons": "{count} ta dars"
+  },
+  "docs": {
+    "root": "Darsliklar",
+    "searchLabel": "Darsliklardan qidirish",
+    "searchPlaceholder": "Qidirish…",
+    "toc": "Ushbu sahifada",
+    "commentsTitle": "Izohlar",
+    "commentLabel": "Izohingiz",
+    "commentPlaceholder": "Savol yoki fikringizni yozing…",
+    "send": "Yuborish"
   }
 }
