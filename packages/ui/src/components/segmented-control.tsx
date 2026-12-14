@@ -11,6 +11,7 @@ import { cn } from "../lib/cn";
  * - `warning`  — lesson sidebar (HAMMASI / FAQAT LABLAR): active = amber pill
  * - `gradient` — auth (Kirish / Ro'yxatdan o'tish): active = gradient pill, full width
  * - `chip`     — article tags: separate bordered chips, active = white
+ * - `accent`   — playground cluster size (1 node / 3 node / HA): blue track, full width
  */
 const rootVariants = cva("flex", {
   variants: {
@@ -19,6 +20,7 @@ const rootVariants = cva("flex", {
       warning: "w-fit rounded-pill border border-line-strong p-[3px]",
       gradient: "rounded-md border border-line bg-card p-1",
       chip: "flex-wrap gap-2",
+      accent: "rounded-input border border-line-accent bg-accent-soft p-[3px]",
     },
   },
   defaultVariants: { variant: "light" },
@@ -35,6 +37,8 @@ const itemVariants = cva(
           "touch-target min-h-[34px] rounded-pill px-4 text-12 font-semibold tracking-4 text-body hover:text-fg data-[state=on]:bg-warning data-[state=on]:text-base",
         gradient:
           "min-h-11 flex-1 rounded-[9px] text-14 font-medium text-body hover:text-fg data-[state=on]:rounded-pill data-[state=on]:bg-gradient-cta data-[state=on]:font-semibold data-[state=on]:text-base",
+        accent:
+          "touch-target flex-1 rounded-sm p-[7px] text-13 text-body hover:text-fg data-[state=on]:bg-line-accent data-[state=on]:font-semibold data-[state=on]:text-fg",
         chip: "touch-target min-h-10 rounded-pill border border-line-strong px-4 text-14 font-medium text-body hover:text-fg data-[state=on]:border-brand data-[state=on]:bg-fg data-[state=on]:text-base",
       },
     },

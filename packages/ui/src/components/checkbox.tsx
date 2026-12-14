@@ -19,6 +19,8 @@ const boxVariants = cva(
         green: "data-[state=checked]:border-green-light data-[state=checked]:bg-green-light",
       },
       size: {
+        /** Lab environment filters (18px). */
+        xs: "size-[18px] text-11",
         sm: "size-[19px] text-10",
         md: "size-[21px] text-11",
       },
