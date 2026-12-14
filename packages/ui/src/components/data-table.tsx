@@ -1,0 +1,103 @@
+import type { ReactNode } from "react";
+import { cn } from "../lib/cn";
+
+export type Column<Row> = {
+  key: string;
+  header: ReactNode;
+  /** Defaults to `row[key]`. */
+  cell?: (row: Row) => ReactNode;
+  align?: "left" | "right";
+  /** Visually hide the header text (e.g. the actions column) but keep it for screen readers. */
+  hideHeader?: boolean;
+  className?: string;
+};
+
+/**
+ * Table inside a rounded card that scrolls sideways on narrow screens.
+ * `admin`: 14px rows, 13/18 padding, header strip on #05070C.
+ * `leaderboard`: 15px rows, 14/20 padding, header on the card background.
+ */
+export function DataTable<Row>({
+  columns,
+  rows,
+  rowKey,
+  caption,
+  variant = "admin",
+  minWidth = 640,
+  rowClassName,
+  className,
+}: {
+  columns: Column<Row>[];
+  rows: Row[];
+  rowKey: (row: Row, index: number) => string;
+  /** Read by screen readers; visually hidden. */
+  caption: string;
+  variant?: "admin" | "leaderboard";
+  minWidth?: number;
+  rowClassName?: (row: Row) => string | undefined;
+  className?: string;
+}) {
+  const pad = variant === "admin" ? "px-[18px] py-[13px]" : "px-5 py-3.5";
+  return (
+    <div
+      className={cn(
+        "rounded-card border-line-strong bg-surface relative overflow-x-auto border",
+        className,
+      )}
+      // Scrollable regions must be reachable by keyboard (axe: scrollable-region-focusable).
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      role="region"
+      aria-label={caption}
+    >
+      <table
+        className={cn("w-full border-collapse", variant === "admin" ? "text-14" : "text-15")}
+        style={{ minWidth }}
+      >
+        <caption className="visually-hidden">{caption}</caption>
+        <thead>
+          <tr
+            className={cn(
+              "text-12 tracking-6 text-subtle text-left",
+              variant === "admin" && "bg-code",
+            )}
+          >
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                className={cn(
+                  pad,
+                  "font-semibold",
+                  col.align === "right" ? "text-right" : "text-left",
+                )}
+              >
+                {col.hideHeader ? (
+                  <span className="visually-hidden">{col.header}</span>
+                ) : (
+                  col.header
+                )}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={rowKey(row, i)} className={cn("border-line border-t", rowClassName?.(row))}>
+              {columns.map((col) => (
+                <td
+                  key={col.key}
+                  className={cn(pad, col.align === "right" && "text-right", col.className)}
+                >
+                  {col.cell
+                    ? col.cell(row)
+                    : String((row as Record<string, unknown>)[col.key] ?? "")}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
