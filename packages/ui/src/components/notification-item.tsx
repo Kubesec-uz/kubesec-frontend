@@ -24,7 +24,7 @@ export function NotificationItem({
   return (
     <li
       className={cn(
-        "border-line flex items-center gap-3.5 border-t px-5 py-4 first:border-t-0",
+        "border-line flex items-center gap-3.5 border-t px-5 py-4",
         unread ? "bg-accent-soft" : "bg-transparent",
         className,
       )}
