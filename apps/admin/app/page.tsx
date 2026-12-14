@@ -6,6 +6,7 @@ import { labPools, poolTone } from "@/lib/mock/labs";
 import { eventTone, overviewStats, recentEvents, signupBars } from "@/lib/mock/overview";
 import { missingTarget } from "@/lib/mock/targets";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
+import { outlineButton } from "@/lib/buttons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("overview");
@@ -22,7 +23,7 @@ export default async function OverviewPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          <Button asChild variant="outline" size="md">
+          <Button asChild {...outlineButton}>
             <a href={missingTarget}>{t("report")}</a>
           </Button>
         }
