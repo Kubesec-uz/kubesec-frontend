@@ -60,6 +60,8 @@
   --color-overlay-dot: rgba(255, 255, 255, 0.06); /* extensions.json: color.overlay.dot */
   --color-overlay-grid: rgba(255, 255, 255, 0.035); /* extensions.json: color.overlay.grid */
   --color-overlay-hero-pill: rgba(12, 22, 49, 0.8); /* extensions.json: color.overlay.heroPill */
+  --color-overlay-hero-chip: rgba(255, 255, 255, 0.16); /* extensions.json: color.overlay.heroChip */
+  --color-overlay-hero-avatar: rgba(255, 255, 255, 0.2); /* extensions.json: color.overlay.heroAvatar */
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -158,6 +160,8 @@
   --gradient-home-ctf-card: linear-gradient(160deg, #1C1408, #0C1018 60%);
   --gradient-home-cta-green: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(16, 212, 122, 0.14), transparent 70%);
   --gradient-home-cta-blue: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(37, 99, 235, 0.2), transparent 70%);
+  --gradient-course-hero: linear-gradient(135deg, #2563EB, #1E3A8A 55%, #0E7A4F);
+  --gradient-course-preview: linear-gradient(135deg, #1E3A8A, #07090F);
 }
 
 @utility bg-gradient-cta {
@@ -250,4 +254,12 @@
 
 @utility bg-gradient-home-cta-blue {
   background-image: var(--gradient-home-cta-blue);
+}
+
+@utility bg-gradient-course-hero {
+  background-image: var(--gradient-course-hero);
+}
+
+@utility bg-gradient-course-preview {
+  background-image: var(--gradient-course-preview);
 }

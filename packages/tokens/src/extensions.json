@@ -34,7 +34,9 @@
       "playButton": "rgba(249, 250, 251, 0.92)",
       "dot": "rgba(255, 255, 255, 0.06)",
       "grid": "rgba(255, 255, 255, 0.035)",
-      "heroPill": "rgba(12, 22, 49, 0.8)"
+      "heroPill": "rgba(12, 22, 49, 0.8)",
+      "heroChip": "rgba(255, 255, 255, 0.16)",
+      "heroAvatar": "rgba(255, 255, 255, 0.2)"
     }
   },
   "gradient": {
@@ -63,6 +65,10 @@
       "ctfCard": "linear-gradient(160deg, #1C1408, #0C1018 60%)",
       "ctaGreen": "radial-gradient(ellipse 60% 80% at 50% 100%, rgba(16, 212, 122, 0.14), transparent 70%)",
       "ctaBlue": "radial-gradient(ellipse 60% 80% at 50% 0%, rgba(37, 99, 235, 0.2), transparent 70%)"
+    },
+    "course": {
+      "hero": "linear-gradient(135deg, #2563EB, #1E3A8A 55%, #0E7A4F)",
+      "preview": "linear-gradient(135deg, #1E3A8A, #07090F)"
     }
   },
   "shadow": {
