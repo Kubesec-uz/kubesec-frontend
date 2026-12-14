@@ -52,9 +52,12 @@ export function Pagination({
       )}
       {pages.map((n) =>
         renderLink(n, n, {
+          // Only the current page is ringed (34px); the others are plain numbers, as designed.
           className: cn(
-            "touch-target flex size-[34px] items-center justify-center rounded-full",
-            n === page ? "border border-fg text-body" : "text-body hover:text-fg",
+            "touch-target text-body",
+            n === page
+              ? "flex size-[34px] items-center justify-center rounded-full border border-fg"
+              : "hover:text-fg",
           ),
           "aria-current": n === page ? "page" : undefined,
           "aria-label": pageLabel(n),
