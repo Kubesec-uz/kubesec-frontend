@@ -140,5 +140,81 @@
         "a": "Xodimlarini oʻqitmoqchi boʻlgan kompaniyalar va oʻquv markazlari uchun."
       }
     ]
+  },
+  "home": {
+    "pill": "Oʻzbek tilidagi birinchi Kubernetes xavfsizlik platformasi",
+    "titleLine1": "Klasterni buzib koʻring.",
+    "titleLine2": "Keyin himoyalang.",
+    "lead": "DevOps, Kubernetes va bulut xavfsizligini haqiqiy muhitda oʻrganing. Amaliy koʻnikma oling va sertifikatga tayyorlaning.",
+    "start": "Bepul boshlash",
+    "findPath": "Oʻquv yoʻlingizni toping →",
+    "checks": ["Karta talab qilinmaydi", "Lab bir zumda ochiladi", "Oʻzbek tilida"],
+    "demo": {
+      "task": "Vazifa",
+      "hint": "Maslahat",
+      "timer": "⏱ 59:27",
+      "counter": "3 / 8",
+      "question": "team-a namespaceʼida qaysi Pod Security darajasi yoqilgan?",
+      "terminal": "Terminal 1",
+      "stop": "Labni toʻxtatish"
+    },
+    "proof": {
+      "students": "[N]+",
+      "studentsText": "talaba oʻqimoqda",
+      "rating": "[N]/5 baho"
+    },
+    "courses": {
+      "title": "Koʻnikma, kasb, sertifikat — bir joyda",
+      "lead": "Kurslar, oʻquv yoʻllari va kasb treklari — maqsadingizga moslab.",
+      "cta": "Kurslarni koʻrish",
+      "tabsLabel": "Kurs turlari",
+      "tabs": {
+        "top": "Top kurslar",
+        "career": "Kasb treklari",
+        "paths": "Oʻquv yoʻllari",
+        "cert": "Sertifikatlar"
+      },
+      "author": "[MUALLIF]",
+      "all": "Barcha kurslar"
+    },
+    "labs": {
+      "eyebrow": "KUBESEC LABS",
+      "title": "Brauzerdagi haqiqiy klaster",
+      "text": "Har bir lab uchun alohida Kubernetes muhiti. Hujumni takrorlang, himoyani yozing — tizim natijani avtomatik tekshiradi.",
+      "cta": "Labni sinash"
+    },
+    "ctf": {
+      "eyebrow": "KUBESEC CTF",
+      "title": "Klasterdan qochish musobaqalari",
+      "text": "Zaif klasterlardan bayroqlarni toping, KUBE ball yigʻing va reytingda yuqorilang.",
+      "cta": "Reytingni koʻrish →",
+      "user": "[FOYDALANUVCHI]",
+      "score": "[N] KUBE"
+    },
+    "business": {
+      "eyebrow": "KOMPANIYALAR UCHUN",
+      "titleStart": "Jamoangizni oʻqiting va ",
+      "titleAccent": "sertifikatlang",
+      "text": "Bank, telekom va IT kompaniyalari uchun: xodimlarga kurs biriktiring, progressni kuzating, shaxsiy lab muhitida mashq qildiring.",
+      "plans": "Tariflar",
+      "demo": "Demo soʻrash",
+      "teams": "Jamoalar",
+      "createTeam": "+ Jamoa yaratish",
+      "colName": "NOMI",
+      "colMembers": "AʼZOLAR",
+      "colCourses": "KURSLAR",
+      "members": "[N]"
+    },
+    "quotes": {
+      "title": "Talabalarimiz nima deydi",
+      "text": "[TALABA FIKRI — haqiqiy sharh matni shu yerga]",
+      "name": "[ISM FAMILIYA]",
+      "role": "[LAVOZIM, KOMPANIYA]"
+    },
+    "cta": {
+      "title": "Birinchi labingizni bugun boshlang",
+      "text": "Roʻyxatdan oʻtish bir daqiqa oladi. Karta talab qilinmaydi.",
+      "button": "Bepul boshlash"
+    }
   }
 }
