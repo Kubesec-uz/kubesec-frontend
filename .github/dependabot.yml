@@ -1,0 +1,27 @@
+# Weekly dependency updates. GitHub Actions are pinned to commit SHAs with the version in a
+# comment; Dependabot updates both. Minor and patch updates are grouped to keep the PR count low.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # pnpm workspace: Dependabot reads pnpm-lock.yaml through the npm ecosystem.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  # The Node base image in the Dockerfile (a literal FROM line, so Dependabot can read it).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
