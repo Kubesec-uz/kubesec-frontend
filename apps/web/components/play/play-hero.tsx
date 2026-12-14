@@ -69,7 +69,7 @@ export async function PlayHero({ active }: { active: "labs" | "servers" }) {
             >
               <span
                 aria-hidden="true"
-                className="border-line-strong text-18 text-body flex size-[52px] items-center justify-center self-center rounded-full border font-mono"
+                className="border-line-strong text-18 text-body box-content flex size-[52px] items-center justify-center self-center rounded-full border font-mono"
               >
                 &gt;_
               </span>
@@ -113,10 +113,11 @@ export async function PlayHero({ active }: { active: "labs" | "servers" }) {
           aria-label={t("tabsLabel")}
           className="max-w-page mx-auto box-content flex justify-center gap-10 px-6"
         >
-          <TabLink tone="green" active={active === "labs"}>
+          {/* Drawn as 15px padding + 2px line (49px), not the 52px nav tabs of the cabinet. */}
+          <TabLink tone="green" active={active === "labs"} className="min-h-[49px]">
             <Link href={routes.play}>{t("tabs.labs")}</Link>
           </TabLink>
-          <TabLink tone="green" active={active === "servers"}>
+          <TabLink tone="green" active={active === "servers"} className="min-h-[49px]">
             <Link href={routes.playServers}>{t("tabs.servers")}</Link>
           </TabLink>
         </nav>
