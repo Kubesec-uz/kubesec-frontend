@@ -357,6 +357,7 @@ export const adminNav = [
   { label: "Kurslar", href: "/courses" },
   { label: "Lablar va klasterlar", href: "/labs" },
   { label: "Imtihonlar", href: "/exams" },
+  { label: "Jonli darslar", href: "/live" },
   { label: "Maqolalar", href: "/content" },
   { label: "Toʻlovlar", href: "/payments" },
   { label: "Sozlamalar", href: "/settings" },

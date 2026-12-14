@@ -216,7 +216,7 @@ export default async function ShowcasePage() {
 
   const userColumns: Column<UserRow>[] = [
     { key: "name", header: m.adminUserColumns.user, className: "font-medium text-fg" },
-    { key: "email", header: m.adminUserColumns.email, className: "text-subtle" },
+    { key: "email", header: m.adminUserColumns.email, className: "text-body" },
     {
       key: "plan",
       header: m.adminUserColumns.plan,
@@ -227,7 +227,7 @@ export default async function ShowcasePage() {
       header: m.adminUserColumns.status,
       cell: (r) => <Badge tone={r.statusTone}>{r.status}</Badge>,
     },
-    { key: "date", header: m.adminUserColumns.registered, className: "text-subtle" },
+    { key: "date", header: m.adminUserColumns.registered, className: "text-body" },
     {
       key: "actions",
       header: "Amallar",
