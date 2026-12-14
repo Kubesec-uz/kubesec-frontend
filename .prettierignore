@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next/
+dist/
+coverage/
+**/generated/**
+# Verbatim copy of design/tokens.json
+packages/tokens/src/design-tokens.json
+.pnpm-store/

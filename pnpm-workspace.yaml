@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Build scripts are off by default. These two come with next-intl's optional message
+# extractor and ship prebuilt binaries, so their install scripts are not needed.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
