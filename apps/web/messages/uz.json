@@ -304,5 +304,23 @@
     "email": "Email",
     "message": "Xabar",
     "send": "Yuborish"
+  },
+  "community": {
+    "eyebrow": "// hamjamiyat",
+    "title": "Birga oʻrganamiz",
+    "lead": "Meetuplar, CTF musobaqalari va savol-javob forumi — Kubernetes xavfsizligiga qiziquvchilar uchun.",
+    "telegram": "Telegram guruh",
+    "tabsLabel": "Hamjamiyat",
+    "tabs": {
+      "events": "Tadbirlar",
+      "forum": "Forum",
+      "ctf": "CTF reyting"
+    },
+    "register": "Roʻyxatdan oʻtish",
+    "replies": "[N] javob",
+    "colRank": "Oʻrin",
+    "colUser": "Ishtirokchi",
+    "colSolved": "Yechilgan",
+    "colScore": "Ball"
   }
 }
