@@ -280,6 +280,10 @@ The full list of differences is in [remaining-differences.md](remaining-differen
   `security-events: write` to upload SARIF. Images are pushed only from `main` and `v*` tags, never
   from pull requests, and fork pull requests get a read-only token. `run:` scripts read workflow
   values through `env`, not through inline `${{ }}`.
+- **Dependabot: minor and patch only.** Every ecosystem (npm, Docker, GitHub Actions) ignores
+  semver-major updates (`version-update:semver-major` for `*`). Minor and patch updates are grouped
+  per ecosystem. Major upgrades, such as Node, TypeScript or ESLint, are planned as separate tasks,
+  because they usually need code or config changes and a full visual and e2e recheck.
 - **e2e browser in CI:** Google Chrome (`PLAYWRIGHT_CHANNEL=chrome`). Playwright's Chromium on Linux
   has no H.264/AAC, which the lesson's test stream uses. Locally the bundled Chromium is the
   default; macOS Chromium plays the stream.
