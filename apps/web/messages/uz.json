@@ -628,5 +628,39 @@
       "kube": "KUBE"
     },
     "you": "Siz"
+  },
+  "profile": {
+    "metaTitle": "Profil",
+    "joined": "aʼzo boʻlgan: {date}",
+    "skillsLabel": "Koʻnikmalar",
+    "github": "GitHub",
+    "edit": "Profilni tahrirlash",
+    "tabsLabel": "Profil boʻlimlari",
+    "tabs": {
+      "overview": "UMUMIY",
+      "certificates": "SERTIFIKATLAR",
+      "badges": "YUTUQLAR"
+    },
+    "stats": {
+      "courses": "TUGATILGAN KURSLAR",
+      "labs": "TUGATILGAN LABLAR",
+      "ctf": "CTF OʻRNI",
+      "kube": "KUBE BALL"
+    },
+    "activityTitle": "FAOLLIK — OXIRGI 6 OY",
+    "activityAlt": "Oxirgi 6 oydagi faollik (namuna)",
+    "activityHint": "Namuna koʻrinish — haqiqiy faollik maʼlumotlari bilan toʻldiriladi."
+  },
+  "certificates": {
+    "title": "Sertifikatlar",
+    "subtitle": "Tugatilgan kurslar uchun berilgan sertifikatlar",
+    "verified": "Tasdiqlangan",
+    "meta": "ID: {id} · {date}",
+    "pdf": "PDF",
+    "pdfDownload": "PDF yuklab olish",
+    "share": "Ulashish",
+    "verifyText": "Ish beruvchi sertifikatni ID orqali tekshirishi mumkin:",
+    "copy": "Havolani nusxalash",
+    "copied": "Havola nusxalandi"
   }
 }
