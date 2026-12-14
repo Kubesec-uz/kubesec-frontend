@@ -8,7 +8,7 @@
 # The Node image is a literal FROM line, so Dependabot can update it. `--build-arg NODE_IMAGE=…`
 # (GitLab CI) still overrides it: the default names the stage below.
 ARG NODE_IMAGE=node-image
-FROM node:22.24.0-alpine AS node-image
+FROM node:26.15.0-alpine AS node-image
 
 # ── base: Node + pnpm (version from package.json "packageManager", via corepack) ──
 FROM ${NODE_IMAGE} AS base
