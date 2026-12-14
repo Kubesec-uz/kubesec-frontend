@@ -96,7 +96,7 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
             iconPosition="end"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            wrapperClassName="box-content min-w-[220px] flex-[0_1_340px]"
+            wrapperClassName="min-w-[250px] flex-[0_1_370px]"
           />
         </div>
         {list.length > 0 ? (
