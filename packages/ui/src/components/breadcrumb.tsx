@@ -13,6 +13,7 @@ export function Breadcrumb({
   renderLink,
   label,
   className,
+  currentClassName = "text-body-alt",
 }: {
   items: Crumb[];
   separator?: "chevron" | "slash";
@@ -20,6 +21,8 @@ export function Breadcrumb({
   /** Accessible name, e.g. "Sahifa yo'li". */
   label: string;
   className?: string;
+  /** Colour of the current (last) crumb; the article page shows its tag in accent. */
+  currentClassName?: string;
 }) {
   return (
     <nav
@@ -41,7 +44,7 @@ export function Breadcrumb({
             <Fragment key={i}>
               <li>
                 {last ? (
-                  <span aria-current="page" className="text-body-alt">
+                  <span aria-current="page" className={currentClassName}>
                     {item.label}
                   </span>
                 ) : item.href ? (

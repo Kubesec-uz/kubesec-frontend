@@ -16,6 +16,7 @@ export type Column<Row> = {
  * Table inside a rounded card that scrolls sideways on narrow screens.
  * `admin`: 14px rows, 13/18 padding, header strip on #05070C.
  * `leaderboard`: 15px rows, 14/20 padding, header on the card background.
+ * `community`: like leaderboard, but 13px medium header on #0C1018, rows on #11151F, #1C2230 border.
  */
 export function DataTable<Row>({
   columns,
@@ -32,7 +33,7 @@ export function DataTable<Row>({
   rowKey: (row: Row, index: number) => string;
   /** Read by screen readers; visually hidden. */
   caption: string;
-  variant?: "admin" | "leaderboard";
+  variant?: "admin" | "leaderboard" | "community";
   minWidth?: number;
   rowClassName?: (row: Row) => string | undefined;
   className?: string;
@@ -41,7 +42,8 @@ export function DataTable<Row>({
   return (
     <div
       className={cn(
-        "rounded-card border-line-strong bg-surface relative overflow-x-auto border",
+        "rounded-card bg-surface relative overflow-x-auto border",
+        variant === "community" ? "border-line" : "border-line-strong",
         className,
       )}
       // Scrollable regions must be reachable by keyboard (axe: scrollable-region-focusable).
@@ -58,7 +60,8 @@ export function DataTable<Row>({
         <thead>
           <tr
             className={cn(
-              "text-12 tracking-6 text-subtle text-left",
+              "text-subtle text-left",
+              variant === "community" ? "text-13" : "text-12 tracking-6",
               variant === "admin" && "bg-code",
             )}
           >
@@ -68,7 +71,7 @@ export function DataTable<Row>({
                 scope="col"
                 className={cn(
                   pad,
-                  "font-semibold",
+                  variant === "community" ? "font-medium" : "font-semibold",
                   col.align === "right" ? "text-right" : "text-left",
                 )}
               >
@@ -83,7 +86,14 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={rowKey(row, i)} className={cn("border-line border-t", rowClassName?.(row))}>
+            <tr
+              key={rowKey(row, i)}
+              className={cn(
+                "border-line border-t",
+                variant === "community" && "bg-card",
+                rowClassName?.(row),
+              )}
+            >
               {columns.map((col) => (
                 <td
                   key={col.key}

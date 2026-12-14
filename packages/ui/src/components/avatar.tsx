@@ -8,6 +8,7 @@ const SIZES = {
   34: "size-[34px] text-13",
   36: "size-9 text-13",
   38: "size-[38px] text-14",
+  44: "size-11 text-15",
   56: "size-14 text-18",
   60: "size-[60px] text-20",
   96: "size-24 text-34 font-heading font-bold",
