@@ -231,5 +231,15 @@
     "count": "Kurslar ([N])",
     "search": "Kurs qidirish",
     "author": "[MUALLIF]"
+  },
+  "courseDetail": {
+    "crumb": "Kurslar",
+    "ratingLabel": "Aʼlo",
+    "reviews": "[N] ta sharh",
+    "outcomesTitle": "Nimalarni oʻrganasiz",
+    "syllabusTitle": "Kurs dasturi",
+    "descriptionTitle": "Tavsif",
+    "enroll": "Kursga yozilish",
+    "lessons": "{count} ta dars"
   }
 }
