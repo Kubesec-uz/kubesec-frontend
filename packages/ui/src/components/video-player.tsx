@@ -128,7 +128,11 @@ export function VideoPlayer({
         onTimeUpdate={(e) =>
           setTime({ current: e.currentTarget.currentTime, duration: e.currentTarget.duration })
         }
-        onDurationChange={(e) => setTime((t) => ({ ...t, duration: e.currentTarget.duration }))}
+        onDurationChange={(e) => {
+          // Read now: React clears `currentTarget` before a queued updater runs.
+          const duration = e.currentTarget.duration;
+          setTime((t) => ({ ...t, duration }));
+        }}
       >
         <track
           kind="captions"

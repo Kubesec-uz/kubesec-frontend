@@ -395,4 +395,32 @@ describe("VideoPlayer", () => {
       "8",
     );
   });
+
+  it("takes the duration from the video without crashing on a queued state update", () => {
+    const { container } = render(
+      <VideoPlayer
+        title="Pod Security Admission"
+        src="/dev-hls/lesson.m3u8"
+        placeholder={{ position: "00:24", duration: "[MM:SS]", progress: 8 }}
+        labels={{
+          play: "Ijro etish",
+          pause: "Pauza",
+          progress: "Video progressi",
+          speed: "Tezlik",
+          captions: "Subtitrlar",
+          fullscreen: "To'liq ekran",
+        }}
+      />,
+    );
+    const video = container.querySelector("video")!;
+    Object.defineProperty(video, "duration", { value: 125 });
+    // With another update queued (the speed click), React runs the duration updater later,
+    // after it has cleared the event's `currentTarget`.
+    act(() => {
+      screen.getByRole("button", { name: "Tezlik 1x" }).click();
+      video.dispatchEvent(new Event("durationchange"));
+    });
+    expect(screen.getByText("00:00 / 02:05")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tezlik 1.25x" })).toBeInTheDocument();
+  });
 });
