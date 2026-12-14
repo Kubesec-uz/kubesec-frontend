@@ -36,12 +36,15 @@ export function XtermTerminal({
   connect,
   label,
   fontSize = 14,
+  lineHeight = 1.25,
   className,
 }: {
   connect: () => TerminalSocket;
   /** Accessible name, e.g. "Lab terminali". */
   label: string;
   fontSize?: number;
+  /** Multiple of the cell height (xterm); about 1.4 gives the lab design's 24.5px lines. */
+  lineHeight?: number;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -67,7 +70,7 @@ export function XtermTerminal({
         theme: THEME,
         fontFamily,
         fontSize,
-        lineHeight: 1.25,
+        lineHeight,
         cursorBlink: true,
         convertEol: false,
         screenReaderMode: true,
@@ -97,14 +100,17 @@ export function XtermTerminal({
       disposed = true;
       cleanup();
     };
-  }, [fontSize]);
+  }, [fontSize, lineHeight]);
 
+  // The padding sits on the outer box: FitAddon measures the host's full height and does not
+  // subtract the host's own padding, so a padded host gets too many rows and overflows.
   return (
     <div
-      ref={host}
       role="region"
       aria-label={label}
       className={cn("bg-code h-full min-h-[240px] w-full p-4 font-mono", className)}
-    />
+    >
+      <div ref={host} className="size-full" />
+    </div>
   );
 }
