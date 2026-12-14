@@ -79,5 +79,66 @@
     "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
     "home": "Bosh sahifaga qaytish",
     "courses": "Kurslar"
+  },
+  "pricing": {
+    "eyebrow": "// narxlar",
+    "title": "Oʻzingizga mos tarifni tanlang",
+    "lead": "Bepul boshlang, tayyor boʻlganingizda Proʼga oʻting.",
+    "featured": "Tavsiya etiladi",
+    "plans": {
+      "free": {
+        "name": "Bepul",
+        "price": "0 soʻm",
+        "cta": "Bepul boshlash",
+        "features": [
+          "Kirish kurslari",
+          "Barcha darsliklar va maqolalar",
+          "[N] ta amaliy lab",
+          "Hamjamiyat va forum"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "[NARX] / oy",
+        "cta": "Proʼga oʻtish",
+        "features": [
+          "Barcha kurslar",
+          "Cheksiz labʼlar",
+          "Imtihonlar va sertifikatlar",
+          "CTF musobaqalarda ishtirok",
+          "CKS tayyorgarlik toʻplami"
+        ]
+      },
+      "team": {
+        "name": "Jamoa",
+        "price": "[NARX]",
+        "cta": "Bogʻlanish",
+        "features": [
+          "Proʼdagi hamma narsa",
+          "Jamoa paneli va hisobotlar",
+          "Xodimlar progressini kuzatish",
+          "Shaxsiy lab muhiti"
+        ]
+      }
+    },
+    "faqTitle": "Koʻp beriladigan savollar",
+    "faq": [
+      {
+        "q": "Bepul tarifda nimalar bor?",
+        "a": "Kirish kurslari, darsliklar va bir nechta labʼlar bepul. Qolgan kontent Pro tarifida."
+      },
+      {
+        "q": "Lab uchun oʻz klasterim kerakmi?",
+        "a": "Yoʻq. Har bir lab uchun klaster brauzerda avtomatik ochiladi."
+      },
+      {
+        "q": "Sertifikat beriladimi?",
+        "a": "Ha, kursni tugatganingizda profilingizda sertifikat paydo boʻladi."
+      },
+      {
+        "q": "Jamoa tarifi kimlar uchun?",
+        "a": "Xodimlarini oʻqitmoqchi boʻlgan kompaniyalar va oʻquv markazlari uchun."
+      }
+    ]
   }
 }

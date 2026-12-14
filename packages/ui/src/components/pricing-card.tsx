@@ -14,6 +14,7 @@ export function PricingCard({
   action,
   featured,
   featuredLabel,
+  headingLevel = 3,
   className,
 }: {
   name: ReactNode;
@@ -23,8 +24,11 @@ export function PricingCard({
   featured?: boolean;
   /** e.g. "Tavsiya etiladi" */
   featuredLabel?: ReactNode;
+  /** Heading level of the plan name, to fit the page outline. */
+  headingLevel?: 2 | 3;
   className?: string;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
       className={cn(
@@ -38,7 +42,7 @@ export function PricingCard({
           {featuredLabel}
         </Badge>
       ) : null}
-      <h3 className="font-heading text-22 text-fg m-0 font-semibold">{name}</h3>
+      <Heading className="font-heading text-22 text-fg m-0 font-semibold">{name}</Heading>
       <div className="flex items-baseline gap-1.5">
         <span className="font-heading text-40 text-fg font-bold">{price}</span>
       </div>
