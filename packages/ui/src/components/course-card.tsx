@@ -207,10 +207,10 @@ export function DashboardCourseCard({
         <div className="flex items-center justify-between">
           <Tag variant="accent">{plan}</Tag>
           <span aria-hidden="true" className="flex gap-1.5">
-            <span className="border-line-stronger text-10 text-fg flex size-[30px] items-center justify-center rounded-full border">
+            <span className="border-line-stronger text-10 text-fg box-content flex size-[30px] items-center justify-center rounded-full border">
               ▶
             </span>
-            <span className="border-line-stronger text-12 text-fg flex size-[30px] items-center justify-center rounded-full border">
+            <span className="border-line-stronger text-12 text-fg box-content flex size-[30px] items-center justify-center rounded-full border">
               ⌑
             </span>
           </span>
@@ -255,7 +255,7 @@ export function RecommendationCard({
         <Tag variant="outline">{kind}</Tag>
         <span
           aria-hidden="true"
-          className="border-line-stronger text-10 text-fg flex size-[30px] items-center justify-center rounded-full border"
+          className="border-line-stronger text-10 text-fg box-content flex size-[30px] items-center justify-center rounded-full border"
         >
           ▶
         </span>
