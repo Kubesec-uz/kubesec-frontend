@@ -14,6 +14,7 @@ export function CertificateCard({
   verifiedLabel,
   actions,
   compact,
+  headingLevel = 3,
   className,
 }: {
   title: ReactNode;
@@ -23,8 +24,11 @@ export function CertificateCard({
   verifiedLabel: ReactNode;
   actions: ReactNode;
   compact?: boolean;
+  /** h2 when the cards come straight under the page h1. */
+  headingLevel?: 2 | 3;
   className?: string;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
       className={cn(
@@ -39,9 +43,11 @@ export function CertificateCard({
           {verifiedLabel}
         </Badge>
       </div>
-      <h3 className={cn("font-heading text-fg m-0 font-bold", compact ? "text-17" : "text-20")}>
+      <Heading
+        className={cn("font-heading text-fg m-0 font-bold", compact ? "text-17" : "text-20")}
+      >
         {title}
-      </h3>
+      </Heading>
       <span className="text-12 text-subtle font-mono">{meta}</span>
       <div className={cn("flex flex-wrap", compact ? "text-13 gap-3" : "gap-2.5")}>{actions}</div>
     </article>
