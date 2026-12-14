@@ -30,9 +30,12 @@ rendered sizes:
 
 ## Mobile (the design has no media queries)
 
-- **AppHeader:** compact below 768px. The pill nav moves into a right-side drawer.
+- **AppHeader (design v2):** six items. When they do not fit, the pill nav scrolls sideways and
+  the active item is scrolled into view. This replaces the Phase 1 drawer.
 - **Admin sidebar:** a top bar with a left drawer below 1024px.
-- **Lesson:** the video player comes first.
+- **Lesson:** the video player comes first (agreed). The poster title is 24px.
+- **Lab terminal:** at least 640px tall, so the opening transcript fits at 390px, where xterm
+  hard-wraps it.
 - **Full-width nav tab strips** (dashboard, CTF, profile): scroll sideways below 768px instead of overflowing the page.
 - **Touch targets:** the visual size is kept; the hit area grows to 44×44 (`touch-target` utility).
 
@@ -127,6 +130,60 @@ Details:
   here would never be sent. Login is email (sent as `login_hint`) → "Kirish", plus GitHub and
   Telegram.
 
+## Learner app (Phase 3)
+
+- **Design v2:** the 17 changed sources differ only in the header nav or the admin sidebar. The v2
+  `site/` export and screenshots draw some lists empty (for example the Dashboard tabs, cards and
+  heatmap), so the v1 renders are the reference for page bodies.
+- **`/classes` and `/live`** return the not-found page until Phase 6.
+- **Sign-in:** with Keycloak configured, cabinet pages need a session; signed-out visitors go to
+  `/login`. Without Keycloak (local stub), the design's placeholder learner (`[ISM]`, "JA") is shown.
+- **Dashboard:** course cards open the lesson (Pod Security Standards) or the course page. The
+  month and year selectors change the label only. The tabs are links: Kurslarim → `/learn`, Barcha
+  kurslar → `/courses`, O'quv yo'llari → `/courses?view=paths`.
+- **Lesson:** "Muammo haqida xabar berish" → `/about#contact`. "Keyingi" opens the next practical
+  item (lab or test) and "Oldingi" the previous video, as drawn. The stream comes from
+  `NEXT_PUBLIC_LESSON_HLS_URL`; when it is empty, the player shows the drawn static state. The
+  progress bar has no click-to-seek, because that cannot be done with a keyboard.
+- **Lab:** the terminal uses the mock socket and opens on the design's transcript. "Tekshirish"
+  marks the lab as passed (mock). "Qayta boshlash" resets the task and opens a fresh shell.
+  "Labni to'xtatish" asks first, then returns to `/learn`. "Keyingi lab →" → `/courses`.
+  **The `privileged-pod.yaml` tab content is not in the design**: it is a minimal manifest that
+  matches the drawn error (review pending).
+- **Exam:** the design draws only question 3; the other nine are `[SAVOL]` / `[JAVOB]`
+  placeholders, and the Maslahat tab shows `[MASLAHAT]`. "Javobni tasdiqlash" records the choice
+  and moves to the next unanswered question; with nothing chosen, it moves focus to the choices.
+  "+" opens more terminals. "Yakunlash" asks first, then opens the result page. Both test items in
+  the course ("Modul testi", "Yakuniy imtihon") open this exam.
+- **Exam result:** "Sertifikatni ko'rish" → `/profile/certificates`, "Kursga qaytish" →
+  `/courses/[course]`. Its answer list does not match the exam's question 3; both are kept as drawn.
+- **Playgrounds:** every "start" link opens the one lab screen (the design links them all to
+  Lab). "ARENAGA KIRISH" → `/ctf`, "+ YANGI MUHIT SO'RASH" → `/community`. Type and search filter
+  the list. "Yangilari" keeps the design's order until environments have a date. The three pages
+  are drawn as designed; pages 2 and 3 show the empty state. The cluster size choice does not change
+  the target.
+- **`/play/servers`** (menu "Serverlarim", strip "SERVERLARIM") has no screen: it shows the
+  Playgrounds hero and strip over the empty state.
+- **CTF:** the tabs work in the page; `/ctf/competitions` opens on "MUSOBAQALAR". "MUSOBAQALAR" and
+  "MENING BAYROQLARIM" show the empty state. The period switch changes nothing yet. "ARENAGA
+  KIRISH" opens the lab, as drawn. Podium names wrap at 390px, where the design's names overflow.
+- **Profile:** the tabs work in the page. GitHub, PDF and Ulashish links are `#` until accounts and
+  certificates come from the API.
+- **Certificates:** "Havolani nusxalash" copies `kubesec.uz/verify/[SERT-ID]`.
+- **Settings:** Parol, 2FA and Faol sessiyalar open Keycloak's account console (`<issuer>/account`;
+  `#` without Keycloak). "Tarifni o'zgartirish" → `/pricing`; "To'lovlar tarixi" is `#` (no screen).
+  "Saqlash" and the delete confirmation post to no-op actions. The switches keep their state on
+  the page only.
+- **Notifications:** "Hammasini o'qilgan deb belgilash" marks the rows read on the page and is then
+  disabled. The `[N]` count stays as drawn.
+- **Glyph fallback:** next/font's size-adjusted Arial fallback is off. Glyphs the fonts lack
+  (→ ✓ ▾ ●) now come from `system-ui`, as in the design. The cost is a small layout shift while
+  the fonts load.
+- **Pagination:** only the current page has the 34px ring. The Phase 1 component drew a ring box
+  for every page.
+- **New copy** (not in the design): the confirmation dialogs (stop lab, finish exam, delete
+  account), "Havola nusxalandi", and screen-reader names (tab lists, terminals, podium, timer).
+
 ## Infrastructure
 
 - **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
@@ -136,6 +193,9 @@ Details:
 - **Keycloak login theme matching the Auth design.**
 
 ## Open questions
+
+- **Lab file tab:** review the `privileged-pod.yaml` content (`lib/mock/lab.ts`).
+- **Lesson video:** an HLS test stream URL for `NEXT_PUBLIC_LESSON_HLS_URL`.
 
 - **Register password field:** Register still shows "Parol" as designed. With Keycloak it is not sent
   either (the password is set on Keycloak's page). Remove it like on Login?
