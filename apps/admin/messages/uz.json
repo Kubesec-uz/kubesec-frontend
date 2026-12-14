@@ -168,5 +168,37 @@
     "stopText": "Foydalanuvchining lab klasteri oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi.",
     "cancel": "Bekor qilish",
     "confirmStop": "Ha, toʻxtatish"
+  },
+  "exams": {
+    "title": "Imtihonlar",
+    "count": "[N] ta imtihon",
+    "add": "+ Yangi imtihon",
+    "filters": "Holat boʻyicha filtr",
+    "all": "Barchasi",
+    "columns": {
+      "exam": "IMTIHON",
+      "course": "KURS",
+      "questions": "SAVOLLAR",
+      "passMark": "OʻTISH BALI",
+      "status": "HOLAT"
+    }
+  },
+  "examBuilder": {
+    "title": "Imtihon tuzuvchi",
+    "breadcrumb": "Imtihonlar / {exam}",
+    "preview": "Oldindan koʻrish",
+    "save": "Saqlash",
+    "settings": "Sozlamalar",
+    "fields": {
+      "timeLimit": "Vaqt chegarasi",
+      "passMark": "Oʻtish bali",
+      "attempts": "Urinishlar soni",
+      "text": "Savol matni"
+    },
+    "question": "{n}-savol · bitta javobli",
+    "correctLegend": "Toʻgʻri javobni tanlang",
+    "correct": "Toʻgʻri javob",
+    "addOption": "+ Variant",
+    "addQuestion": "+ Yangi savol"
   }
 }
