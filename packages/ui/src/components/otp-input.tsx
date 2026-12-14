@@ -17,7 +17,7 @@ export type OtpInputProps = {
 };
 
 /**
- * One box per digit (52×60, JetBrains Mono 22/600). Typing moves forward, Backspace moves
+ * One box per digit (54×62 outer: 52×60 content-box plus border, JetBrains Mono 22/600). Typing moves forward, Backspace moves
  * back, arrow keys move between boxes, and pasting a code fills all boxes.
  */
 export function OtpInput({
@@ -85,7 +85,7 @@ export function OtpInput({
             if (d) focus(i + 1);
           }}
           className={cn(
-            "border-line-strong bg-card text-22 text-fg h-[60px] w-[52px] rounded-md border text-center font-mono font-semibold",
+            "border-line-strong bg-card text-22 text-fg h-[62px] w-[54px] rounded-md border text-center font-mono font-semibold",
             "focus-visible:border-accent focus-visible:outline-offset-0",
           )}
         />

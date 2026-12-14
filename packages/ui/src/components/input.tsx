@@ -12,8 +12,8 @@ export const inputVariants = cva(
   {
     variants: {
       size: {
-        md: "min-h-[46px]",
-        lg: "min-h-12",
+        md: "min-h-12",
+        lg: "min-h-[50px]",
       },
       tone: {
         /** Page background — settings, contact form, admin forms. */

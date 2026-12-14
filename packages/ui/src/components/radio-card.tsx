@@ -21,7 +21,7 @@ export function RadioCard({
   return (
     <RadioGroup.Item
       className={cn(
-        "border-line-strong bg-surface flex flex-[1_1_200px] flex-col gap-1 rounded-lg border p-[18px] text-left",
+        "border-line-strong bg-surface flex flex-[1_1_238px] flex-col gap-1 rounded-lg border p-[18px] text-left",
         "hover:border-line-stronger transition-colors",
         "data-[state=checked]:border-accent data-[state=checked]:bg-accent-soft",
         className,
@@ -29,7 +29,7 @@ export function RadioCard({
       {...props}
     >
       <span className="text-16 text-fg font-semibold">{title}</span>
-      {description ? <span className="text-13 text-subtle">{description}</span> : null}
+      {description ? <span className="text-14 text-muted">{description}</span> : null}
     </RadioGroup.Item>
   );
 }
