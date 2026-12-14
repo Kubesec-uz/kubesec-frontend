@@ -402,5 +402,8 @@
     "promo": "Promokod",
     "promoPlaceholder": "KUBESEC2026",
     "pay": "Toʻlovga oʻtish"
+  },
+  "learner": {
+    "metaTitle": "Kabinet"
   }
 }
