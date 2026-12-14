@@ -2,7 +2,26 @@
   "common": {
     "siteName": "KubeSec.uz Admin",
     "home": "Umumiy koʻrinish",
+    "badge": "Admin",
     "menuOpen": "Menyuni ochish",
     "menuClose": "Menyuni yopish"
+  },
+  "nav": {
+    "label": "Admin menyusi",
+    "overview": "Umumiy koʻrinish",
+    "users": "Foydalanuvchilar",
+    "courses": "Kurslar",
+    "labs": "Lablar va klasterlar",
+    "exams": "Imtihonlar",
+    "live": "Jonli darslar",
+    "content": "Maqolalar",
+    "payments": "Toʻlovlar",
+    "settings": "Sozlamalar"
+  },
+  "notFound": {
+    "title": "Bu sahifa klasterda topilmadi",
+    "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
+    "home": "Bosh sahifaga qaytish",
+    "homeComment": "bosh sahifa"
   }
 }
