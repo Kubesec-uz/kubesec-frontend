@@ -186,6 +186,53 @@ Details:
 - **New copy** (not in the design): the confirmation dialogs (stop lab, finish exam, delete
   account), "Havola nusxalandi", and screen-reader names (tab lists, terminals, podium, timer).
 
+## Admin app (Phase 4)
+
+- **Shell:** the sidebar is 269px wide (240px content-box + 14px padding + 1px border), as drawn;
+  Phase 1 had 240px. "Jonli darslar" (`/live`, design v2) shows the not-found page inside the
+  shell until Phase 6. The admin 404 uses the site's NotFound copy and terminal.
+- **Design artifact not reproduced:** in AdminCourseEditor (Kurs ma'lumotlari), AdminExams (Savol
+  matni) and AdminContent (Muharrir) the form labels keep `flex: 1 1 220px` inside a column, so
+  each field grows to 220px tall with empty space under it. Here the fields take their own height.
+  The editor's status pill is centred, not stretched to the button height.
+- **Sign-in:** Auth.js with Keycloak (stub), like the web app. Without Keycloak the design's
+  placeholder admin is shown. With Keycloak every page needs a session; signed-out visitors go to
+  `/signin`, which redirects to Keycloak (there is no admin sign-in screen). When
+  `AUTH_ADMIN_ROLE` is set, the user needs that realm role (`realm_access.roles` in the access
+  token); otherwise a no-access notice is shown (new copy). The sidebar role label stays
+  "Super admin" until roles come from the API.
+- **Overview:** the chart bars keep the drawn heights; the design labels the chart as a sample.
+  "Hisobot yuklab olish" is `#`.
+- **Users:** search (name, email) and the pills (Barchasi, Pro, Bepul, Bloklangan) filter the
+  list on the page. "•••" opens a menu with "Bloklash" / "Blokdan chiqarish" (new copy), which
+  changes the status on the page. "Eksport (CSV)" and "+ Foydalanuvchi qo'shish" are `#`. The
+  pager buttons are inactive until users come from the API.
+- **Courses:** each title opens `/courses/[id]`; only POD-210 has an editor, the others are not
+  found (one designed detail page per type). "+ Yangi kurs" opens the POD-210 editor, as the
+  design links it.
+- **Course editor:** "Saqlash" posts the form to a no-op action. "Oldindan ko'rish" opens the
+  public course page (`NEXT_PUBLIC_WEB_URL`, `#` when empty). "+ dars" and "+ Modul qo'shish"
+  are `#`; the "⋮⋮" handles are decorative (no reordering yet).
+- **Labs:** "To'xtatish" asks first (new copy), then removes the session from the page.
+  "+ Yangi lab shabloni" is `#`.
+- **Exams list (`/exams`):** design gap (agreed). Header and table as AdminCourses, status pills
+  as AdminUsers (links, `?status=`). Rows: the POD-210 final exam and two `[IMTIHON]`
+  placeholders. "+ Yangi imtihon" opens the POD-210 builder.
+- **Exam builder:** the correct answer is a radio choice; the green border and "To'g'ri javob"
+  follow it. "Oldindan ko'rish" opens the learner exam on the public site. "+ Variant" and
+  "+ Yangi savol" are `#`. "Saqlash" posts to a no-op action.
+- **Articles:** "+ Yangi maqola" jumps to the editor. The toolbar inserts Markdown into the text
+  field. The title and text are drawn as values; here they are placeholders in the same colour.
+  Both buttons post to no-op actions.
+- **Payments:** "Eksport (CSV)" is `#`.
+- **Settings:** the fields and switches are one form; "Saqlash" posts it to a no-op action. The
+  role "•••" buttons are inactive (no actions in the design).
+- **Outline buttons** are 12/22 + border as drawn (the Phase 1 pager used a 2px smaller size).
+  Table status pills do not grow rows (44px, as drawn).
+- **Glyphs:** "⋮⋮" comes from `system-ui`, as in the design; its width depends on the OS font.
+- **New copy:** "Bloklash", "Blokdan chiqarish", the stop-session dialog, the no-access notice,
+  and screen-reader names (row menus, filters, toolbar "Qalin" / "Kursiv", load bars).
+
 ## Infrastructure
 
 - **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
