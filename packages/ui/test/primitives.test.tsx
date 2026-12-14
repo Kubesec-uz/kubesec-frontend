@@ -7,6 +7,7 @@ import {
   Breadcrumb,
   Button,
   buttonVariants,
+  CertificateCard,
   EmptyState,
   IconButton,
   LogoMark,
@@ -168,9 +169,39 @@ describe("Pagination", () => {
     expect(screen.getByRole("link", { name: "1-sahifa" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /Keyingi/ })).toHaveAttribute("href", "?page=2");
   });
+
+  it("rings only the current page", () => {
+    render(
+      <Pagination
+        page={2}
+        pageCount={3}
+        renderLink={renderLink}
+        previousLabel="Oldingi"
+        nextLabel="Keyingi"
+        pageLabel={(n) => `${n}-sahifa`}
+        label="Sahifalar"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "2-sahifa" })).toHaveClass("rounded-full");
+    expect(screen.getByRole("link", { name: "1-sahifa" })).not.toHaveClass("rounded-full");
+    expect(screen.getByRole("link", { name: "3-sahifa" })).not.toHaveClass("rounded-full");
+  });
 });
 
 describe("Content blocks", () => {
+  it("lets a certificate card title be a level-2 heading", () => {
+    render(
+      <CertificateCard
+        headingLevel={2}
+        title="Pod Security Standards"
+        meta="ID: [SERT-ID] · [SANA]"
+        verifiedLabel="Tasdiqlangan"
+        actions={null}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Pod Security Standards" })).toBeTruthy();
+  });
+
   it("renders pricing features as a list", () => {
     render(
       <PricingCard
