@@ -11,18 +11,29 @@ const trackVariants = cva("w-full overflow-hidden bg-line", {
   defaultVariants: { size: "md", shape: "rounded" },
 });
 
+const fills = {
+  accent: "bg-accent",
+  gradient: "bg-gradient-cta",
+  success: "bg-green-light",
+  warning: "bg-warning",
+};
+
 export type ProgressBarProps = Omit<ComponentProps<"div">, "children"> &
   VariantProps<typeof trackVariants> & {
     /** 0–100 */
     value: number;
-    fill?: "accent" | "gradient";
+    /** success / warning: cluster load bars (admin labs). */
+    fill?: "accent" | "gradient" | "success" | "warning";
     /** Accessible name, e.g. "Kurs progressi". */
     label: string;
+    /** Round the end of the fill too (admin labs); elsewhere the design's fill is square. */
+    roundedFill?: boolean;
   };
 
 export function ProgressBar({
   value,
   fill = "accent",
+  roundedFill,
   size,
   shape,
   label,
@@ -41,7 +52,7 @@ export function ProgressBar({
       {...props}
     >
       <div
-        className={cn("h-full", fill === "gradient" ? "bg-gradient-cta" : "bg-accent")}
+        className={cn("h-full", fills[fill], roundedFill && "rounded-pill")}
         style={{ width: `${pct}%` }}
       />
     </div>
