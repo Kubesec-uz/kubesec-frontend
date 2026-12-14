@@ -268,5 +268,25 @@
       "failed": "Xato",
       "refunded": "Qaytarilgan"
     }
+  },
+  "settings": {
+    "title": "Sozlamalar",
+    "subtitle": "Platforma, rollar va integratsiyalar",
+    "save": "Saqlash",
+    "general": "Umumiy",
+    "fields": {
+      "name": "Platforma nomi",
+      "supportEmail": "Qoʻllab-quvvatlash emaili"
+    },
+    "roles": "Rollar",
+    "columns": {
+      "role": "ROL",
+      "permissions": "HUQUQLAR",
+      "members": "AʼZOLAR",
+      "actions": "Amallar"
+    },
+    "actionsFor": "Amallar: {role}",
+    "integrations": "Integratsiyalar",
+    "security": "Xavfsizlik"
   }
 }
