@@ -89,7 +89,8 @@ export function PagerSimple({
   next?: (className: string) => ReactNode;
   className?: string;
 }) {
-  const btn = buttonVariants({ variant: "outline", size: "md" });
+  // 12/22 padding + 1px border in the design: lg height, 22px sides.
+  const btn = cn(buttonVariants({ variant: "outline", size: "lg" }), "px-[22px]");
   return (
     <div className={cn("text-14 text-subtle flex items-center justify-between", className)}>
       <span>{summary}</span>

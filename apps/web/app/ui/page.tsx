@@ -1318,10 +1318,10 @@ export default async function ShowcasePage() {
                   subtitle="[N] ta foydalanuvchi"
                   actions={
                     <>
-                      <Button variant="outline" size="md">
+                      <Button variant="outline" className="px-[22px]">
                         Eksport (CSV)
                       </Button>
-                      <Button size="md">+ Foydalanuvchi qoʻshish</Button>
+                      <Button>+ Foydalanuvchi qoʻshish</Button>
                     </>
                   }
                 />
