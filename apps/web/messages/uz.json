@@ -548,5 +548,51 @@
     "reviewTitle": "Javoblar tahlili",
     "correct": "Toʻgʻri",
     "wrong": "Xato"
+  },
+  "play": {
+    "welcome": "Salom {name}, amaliyot maydoniga xush kelibsiz",
+    "subtitle": "Haqiqiy klaster ishga tushiring, oʻz serveringizni oling yoki CTFʼda kuchingizni sinang.",
+    "cluster": {
+      "title": "Kubernetes klaster",
+      "meta": "Lab muhiti",
+      "sizeLabel": "Klaster hajmi",
+      "sizes": ["1 node", "3 node", "HA"],
+      "ready": "Klasteringiz ishga tushishga tayyor",
+      "text": "kubectl allaqachon sozlangan, hech narsa oʻrnatish shart emas.",
+      "launch": "KLASTERNI ISHGA TUSHIRISH"
+    },
+    "server": {
+      "title": "Linux server",
+      "meta": "Virtual mashina",
+      "ready": "Bir daqiqada oʻz serveringiz",
+      "text": "Ubuntu, Rocky yoki Alpine — root huquqi bilan.",
+      "create": "+ YANGI SERVER YARATISH"
+    },
+    "ctf": {
+      "title": "CTF arena",
+      "meta": "Musobaqalar",
+      "left": "{time} qoldi",
+      "rank": "SIZNING OʻRNINGIZ",
+      "rankValue": "#{rank}",
+      "flags": "BAYROQLAR",
+      "enter": "ARENAGA KIRISH →"
+    },
+    "tabsLabel": "Amaliyot boʻlimlari",
+    "tabs": {
+      "labs": "LAB MUHITLARI",
+      "servers": "SERVERLARIM"
+    },
+    "allTitle": "Barcha lab muhitlari",
+    "serversTitle": "Serverlarim",
+    "search": "Muhit qidirish",
+    "searchPlaceholder": "Muhit qidirish…",
+    "sortLabel": "Saralash",
+    "sort": {
+      "popular": "Mashhurlari",
+      "newest": "Yangilari",
+      "az": "A–Z"
+    },
+    "typesTitle": "TURI",
+    "requestEnv": "+ YANGI MUHIT SOʻRASH"
   }
 }
