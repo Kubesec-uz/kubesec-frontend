@@ -6,8 +6,9 @@ const MARK_SIZE = {
   xs: [23, 26], // exam top bar
   sm: [25, 28], // footer, admin sidebar, certificate cards
   md: [27, 30], // app header
-  lg: [28, 32], // public header, auth
+  lg: [28, 32], // public header
   xl: [30, 34], // lab top bar
+  "2xl": [32, 36], // auth brand panel
 } as const;
 
 export type LogoSize = keyof typeof MARK_SIZE;
@@ -19,6 +20,7 @@ const WORDMARK_SIZE: Record<LogoSize, string> = {
   md: "text-19",
   lg: "text-20",
   xl: "text-20",
+  "2xl": "text-20",
 };
 
 /**

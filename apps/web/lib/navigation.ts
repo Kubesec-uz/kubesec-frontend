@@ -23,6 +23,8 @@ export const routes = {
   community: "/community",
   login: "/login",
   register: "/register",
+  forgotPassword: "/forgot-password",
+  verify: "/verify",
   learn: "/learn",
   play: "/play",
   playServers: "/play/servers",
