@@ -531,5 +531,22 @@
     "terminalTab": "Terminal {n}",
     "addTerminal": "Yangi terminal",
     "ready": "klaster tayyor"
+  },
+  "examResult": {
+    "title": "Imtihon natijasi",
+    "passMark": "oʻtish bali: {value}",
+    "passedTitle": "Tabriklaymiz, imtihondan oʻtdingiz!",
+    "passedText": "Sertifikat profilingizga qoʻshildi. Xato javoblarni quyida koʻrib chiqing.",
+    "certificate": "Sertifikatni koʻrish",
+    "backToCourse": "Kursga qaytish",
+    "stats": {
+      "correct": "TOʻGʻRI JAVOBLAR",
+      "wrong": "XATO JAVOBLAR",
+      "time": "SARFLANGAN VAQT",
+      "kube": "OLINGAN KUBE"
+    },
+    "reviewTitle": "Javoblar tahlili",
+    "correct": "Toʻgʻri",
+    "wrong": "Xato"
   }
 }
