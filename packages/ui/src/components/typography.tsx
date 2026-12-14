@@ -38,7 +38,7 @@ export function Container({
   return (
     <Comp
       className={cn(
-        "mx-auto w-full px-6",
+        "mx-auto box-content px-6",
         width === "page" ? "max-w-page" : "max-w-narrow",
         className,
       )}

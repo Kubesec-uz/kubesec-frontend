@@ -8,7 +8,7 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-/** Centred modal: scrim rgba(3,6,14,.75); card #11151F, 18px radius, 28px padding, max 440px. */
+/** Centred modal: scrim rgba(3,6,14,.75); card #11151F, 18px radius, 28px padding, max 440px content-box (498px outer). */
 export function DialogContent({
   className,
   children,
@@ -20,7 +20,7 @@ export function DialogContent({
       <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
         <DialogPrimitive.Content
           className={cn(
-            "border-line bg-card pointer-events-auto flex w-full max-w-[440px] flex-col gap-4 rounded-xl border p-7",
+            "border-line bg-card pointer-events-auto flex w-full max-w-[498px] flex-col gap-4 rounded-xl border p-7",
             className,
           )}
           {...props}

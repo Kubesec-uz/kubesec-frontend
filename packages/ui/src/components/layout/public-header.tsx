@@ -49,7 +49,7 @@ export function PublicHeader({
 }: PublicHeaderProps) {
   return (
     <header className="border-line bg-overlay-header border-b">
-      <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+      <div className="max-w-page mx-auto box-content flex flex-wrap items-center justify-between gap-4 px-6 py-4">
         <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
           <Logo size="lg" />
         </Link>

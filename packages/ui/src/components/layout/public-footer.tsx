@@ -21,7 +21,7 @@ export function PublicFooter({
 }) {
   return (
     <footer className="border-line border-t">
-      <div className="max-w-narrow mx-auto flex flex-wrap justify-between gap-8 px-6 pt-12 pb-8">
+      <div className="max-w-narrow mx-auto box-content flex flex-wrap justify-between gap-8 px-6 pt-12 pb-8">
         <div className="flex flex-[1_1_280px] flex-col gap-3">
           <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg self-start">
             <Logo size="sm" />
@@ -43,7 +43,7 @@ export function PublicFooter({
           </nav>
         ))}
       </div>
-      <div className="max-w-narrow border-line text-13 text-subtle mx-auto border-t px-6 pt-5 pb-8">
+      <div className="max-w-narrow border-line text-13 text-subtle mx-auto box-content border-t px-6 pt-5 pb-8">
         {copyright}
       </div>
     </footer>
