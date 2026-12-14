@@ -12,6 +12,8 @@ export const inputVariants = cva(
   {
     variants: {
       size: {
+        /** 46px: admin forms. */
+        sm: "min-h-[46px]",
         md: "min-h-12",
         lg: "min-h-[50px]",
       },

@@ -76,8 +76,9 @@ function SidebarBody({
 }
 
 /**
- * Admin navigation. From 1024px up it is the design's fixed 240px column; below that it
- * becomes a top bar with a drawer (agreed: the design stacks the whole sidebar above the page).
+ * Admin navigation. From 1024px up it is the design's column: 240px of content (content-box)
+ * + 14px padding each side + 1px border = 269px. Below that it becomes a top bar with a drawer
+ * (agreed: the design stacks the whole sidebar above the page).
  */
 export function AdminSidebar(props: AdminSidebarProps) {
   const [open, setOpen] = useState(false);
@@ -85,7 +86,7 @@ export function AdminSidebar(props: AdminSidebarProps) {
 
   return (
     <>
-      <aside className="border-line bg-code sticky top-0 hidden h-screen w-60 shrink-0 overflow-y-auto border-r lg:block">
+      <aside className="border-line bg-code sticky top-0 hidden h-screen w-[269px] shrink-0 overflow-y-auto border-r lg:block">
         <SidebarBody {...props} />
       </aside>
 
