@@ -10,10 +10,15 @@ import localFont from "next/font/local";
  */
 
 // next/font reads its options at build time: values must be literals, not constants.
+//
+// adjustFontFallback is off: next/font would otherwise put a metric-adjusted Arial in front of
+// the stack, and glyphs these fonts lack (→ ✓ ▾ ●) would come from Arial. The design draws
+// them with the next family in its stack (system-ui / monospace).
 
 const interLatin = localFont({
   variable: "--ks-inter-latin",
   display: "swap",
+  adjustFontFallback: false,
   src: [
     { path: "../../tokens/fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../../tokens/fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
@@ -25,6 +30,7 @@ const interLatin = localFont({
 const interCyrillic = localFont({
   variable: "--ks-inter-cyrillic",
   display: "swap",
+  adjustFontFallback: false,
   preload: false,
   declarations: [
     { prop: "unicode-range", value: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116" },
@@ -40,6 +46,7 @@ const interCyrillic = localFont({
 const spaceGrotesk = localFont({
   variable: "--ks-space-grotesk",
   display: "swap",
+  adjustFontFallback: false,
   src: [
     {
       path: "../../tokens/fonts/space-grotesk-latin-500-normal.woff2",
@@ -62,6 +69,7 @@ const spaceGrotesk = localFont({
 const monoLatin = localFont({
   variable: "--ks-mono-latin",
   display: "swap",
+  adjustFontFallback: false,
   src: [
     {
       path: "../../tokens/fonts/jetbrains-mono-latin-400-normal.woff2",
@@ -89,6 +97,7 @@ const monoLatin = localFont({
 const monoCyrillic = localFont({
   variable: "--ks-mono-cyrillic",
   display: "swap",
+  adjustFontFallback: false,
   preload: false,
   declarations: [
     { prop: "unicode-range", value: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116" },
