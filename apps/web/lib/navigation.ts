@@ -129,9 +129,10 @@ export async function getFooterProps(): Promise<{
   };
 }
 
+/** The learner header; the active item follows the path unless `active` is given. */
 export async function getAppHeaderProps(
-  active: AppSection | undefined,
   user: { initials: string },
+  active?: AppSection,
 ): Promise<AppHeaderProps> {
   const t = await getTranslations();
   return {
@@ -140,7 +141,7 @@ export async function getAppHeaderProps(
     homeLabel: t("common.home"),
     navLabel: t("nav.label"),
     items: [
-      { id: "learn", label: t("nav.learn"), href: routes.learn },
+      { id: "learn", label: t("nav.learn"), href: routes.learn, exact: true },
       { id: "classes", label: t("nav.classes"), href: routes.classes },
       { id: "live", label: t("nav.live"), href: routes.live },
       { id: "practice", label: t("nav.practice"), href: routes.play },

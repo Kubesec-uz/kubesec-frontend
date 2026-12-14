@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import {
   BellIcon,
@@ -27,10 +28,22 @@ const ICONS: Record<AppSection, (p: { size?: number }) => ReactNode> = {
   community: CommunityIcon,
 };
 
-export type AppNavItem = { id: AppSection; label: string; href: string };
+export type AppNavItem = {
+  id: AppSection;
+  label: string;
+  href: string;
+  /** Highlight only on the href itself, not on routes below it. */
+  exact?: boolean;
+};
+
+function matches(item: AppNavItem, path: string) {
+  if (path === item.href) return true;
+  return !item.exact && path.startsWith(`${item.href}/`);
+}
 
 export type AppHeaderProps = {
   items: AppNavItem[];
+  /** Defaults to the item matching the current path; none when nothing matches. */
   active?: AppSection;
   homeHref: string;
   homeLabel: string;
@@ -53,6 +66,8 @@ export function AppHeader({
   notifications,
   user,
 }: AppHeaderProps) {
+  const pathname = usePathname();
+  const current = active ?? items.find((item) => matches(item, pathname))?.id;
   const activeRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -60,7 +75,7 @@ export function AppHeader({
     const nav = link?.parentElement;
     if (!link || !nav || nav.scrollWidth <= nav.clientWidth) return;
     nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-  }, [active]);
+  }, [current]);
 
   return (
     <header className="px-6 py-4">
@@ -76,9 +91,9 @@ export function AppHeader({
           {items.map((item) => (
             <PillLink
               key={item.id}
-              ref={item.id === active ? activeRef : undefined}
+              ref={item.id === current ? activeRef : undefined}
               item={item}
-              active={item.id === active}
+              active={item.id === current}
             />
           ))}
         </nav>

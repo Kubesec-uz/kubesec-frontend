@@ -211,7 +211,7 @@ export default async function ShowcasePage() {
   const [publicHeader, footer, appHeader] = await Promise.all([
     getPublicHeaderProps(routes.courses),
     getFooterProps(),
-    getAppHeaderProps("learn", { initials: m.userInitials }),
+    getAppHeaderProps({ initials: m.userInitials }, "learn"),
   ]);
 
   const userColumns: Column<UserRow>[] = [
