@@ -494,5 +494,22 @@
       "captions": "Subtitrlar",
       "fullscreen": "Toʻliq ekran"
     }
+  },
+  "lab": {
+    "ready": "klaster tayyor",
+    "restart": "Qayta boshlash",
+    "stop": "Labni toʻxtatish",
+    "stopTitle": "Labni toʻxtatasizmi?",
+    "stopText": "Klaster oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi. Progressingiz saqlanib qoladi.",
+    "cancel": "Bekor qilish",
+    "confirmStop": "Ha, toʻxtatish",
+    "eyebrow": "// vazifa",
+    "verify": "Tekshirish",
+    "hint": "Maslahat",
+    "passed": "✓ Barcha tekshiruvlar oʻtdi. Lab yakunlandi.",
+    "nextLab": "Keyingi lab →",
+    "workspace": "Lab ish maydoni",
+    "tabs": "Lab oynalari",
+    "terminal": "Lab terminali"
   }
 }
