@@ -211,6 +211,20 @@ describe("DropdownMenu", () => {
   });
 });
 
+describe("DropdownMenuTrigger", () => {
+  it("can drop the arrow for a named icon-like trigger", () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger look="bare" indicator={false} aria-label="Amallar: [ISM]">
+          •••
+        </DropdownMenuTrigger>
+      </DropdownMenu>,
+    );
+    const trigger = screen.getByRole("button", { name: "Amallar: [ISM]" });
+    expect(trigger).toHaveTextContent(/^•••$/);
+  });
+});
+
 describe("QuizOptions", () => {
   it("is a radio group", async () => {
     const user = userEvent.setup();

@@ -121,6 +121,19 @@ describe("Progress", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
 
+  it("rounds the fill end only when asked (admin cluster bars)", () => {
+    const { container } = render(
+      <>
+        <ProgressBar value={40} label="a" fill="success" roundedFill />
+        <ProgressBar value={40} label="b" fill="warning" />
+      </>,
+    );
+    const [a, b] = [...container.querySelectorAll('[role="progressbar"] > div')];
+    expect(a).toHaveClass("bg-green-light", "rounded-pill");
+    expect(b).toHaveClass("bg-warning");
+    expect(b).not.toHaveClass("rounded-pill");
+  });
+
   it("reports the current step", () => {
     render(<StepProgress label="Savollar" steps={["done", "done", "current", "todo"]} />);
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
