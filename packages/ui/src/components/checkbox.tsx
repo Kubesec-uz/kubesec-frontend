@@ -2,7 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 const boxVariants = cva(
@@ -48,7 +48,8 @@ export function Checkbox({ className, tone, size, shape, ...props }: CheckboxPro
 
 /**
  * A filter row: box + label, the whole row clickable (catalog 34px rows, lab filter 40px rows;
- * both grow their hit area to 44px).
+ * both grow their hit area to 44px). The row is a <label> wrapping the control, so a click
+ * anywhere on it, including the enlarged hit area, reaches the control.
  */
 export function CheckboxOption({
   label,
@@ -57,28 +58,23 @@ export function CheckboxOption({
   size,
   shape,
   className,
-  id,
   ...props
 }: Omit<CheckboxProps, "children"> & {
   label: ReactNode;
   density?: "compact" | "comfortable";
 }) {
-  const autoId = useId();
-  const boxId = id ?? autoId;
   return (
-    <div
+    <label
       className={cn(
-        "touch-target text-15 flex items-center",
+        "touch-target text-15 flex cursor-pointer items-center select-none",
         density === "compact"
           ? "text-body min-h-[34px] gap-2.5"
           : "text-body-alt min-h-10 gap-3 px-1",
         className,
       )}
     >
-      <Checkbox id={boxId} tone={tone} size={size} shape={shape} {...props} />
-      <label htmlFor={boxId} className="cursor-pointer select-none">
-        {label}
-      </label>
-    </div>
+      <Checkbox tone={tone} size={size} shape={shape} {...props} />
+      <span>{label}</span>
+    </label>
   );
 }
