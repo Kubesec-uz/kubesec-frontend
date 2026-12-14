@@ -59,6 +59,7 @@
   --color-overlay-play-button: rgba(249, 250, 251, 0.92); /* extensions.json: color.overlay.playButton */
   --color-overlay-dot: rgba(255, 255, 255, 0.06); /* extensions.json: color.overlay.dot */
   --color-overlay-grid: rgba(255, 255, 255, 0.035); /* extensions.json: color.overlay.grid */
+  --color-overlay-hero-pill: rgba(12, 22, 49, 0.8); /* extensions.json: color.overlay.heroPill */
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -149,6 +150,14 @@
   --gradient-cover-green: linear-gradient(135deg, #0E7A4F, #0C1018);
   --gradient-cover-amber: linear-gradient(135deg, #78350F, #0C1018);
   --gradient-cover-rust: linear-gradient(135deg, #7C2D12, #0C1018);
+  --gradient-home-hero-glow: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(37, 99, 235, 0.28), transparent 70%);
+  --gradient-home-grid-line-h: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  --gradient-home-grid-line-v: linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  --gradient-home-section-green: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(16, 212, 122, 0.07), transparent 70%);
+  --gradient-home-labs-card: linear-gradient(160deg, #0C1631, #0C1018 60%);
+  --gradient-home-ctf-card: linear-gradient(160deg, #1C1408, #0C1018 60%);
+  --gradient-home-cta-green: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(16, 212, 122, 0.14), transparent 70%);
+  --gradient-home-cta-blue: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(37, 99, 235, 0.2), transparent 70%);
 }
 
 @utility bg-gradient-cta {
@@ -209,4 +218,36 @@
 
 @utility bg-gradient-cover-rust {
   background-image: var(--gradient-cover-rust);
+}
+
+@utility bg-gradient-home-hero-glow {
+  background-image: var(--gradient-home-hero-glow);
+}
+
+@utility bg-gradient-home-grid-line-h {
+  background-image: var(--gradient-home-grid-line-h);
+}
+
+@utility bg-gradient-home-grid-line-v {
+  background-image: var(--gradient-home-grid-line-v);
+}
+
+@utility bg-gradient-home-section-green {
+  background-image: var(--gradient-home-section-green);
+}
+
+@utility bg-gradient-home-labs-card {
+  background-image: var(--gradient-home-labs-card);
+}
+
+@utility bg-gradient-home-ctf-card {
+  background-image: var(--gradient-home-ctf-card);
+}
+
+@utility bg-gradient-home-cta-green {
+  background-image: var(--gradient-home-cta-green);
+}
+
+@utility bg-gradient-home-cta-blue {
+  background-image: var(--gradient-home-cta-blue);
 }

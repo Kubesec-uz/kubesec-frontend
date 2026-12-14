@@ -15,6 +15,7 @@ export function TerminalPanel({
   onTabChange,
   onAddTab,
   addTabLabel,
+  decorativeAdd,
   tabStyle = "sans",
   status,
   children,
@@ -31,6 +32,8 @@ export function TerminalPanel({
   onAddTab?: () => void;
   /** Accessible name of the "+" button, e.g. "Yangi terminal". */
   addTabLabel?: string;
+  /** Show the "+" as decoration only (previews without a working terminal). */
+  decorativeAdd?: boolean;
   tabStyle?: "sans" | "mono";
   /** Right side of the bar: "● klaster tayyor", "Labni to'xtatish". */
   status?: ReactNode;
@@ -103,6 +106,10 @@ export function TerminalPanel({
             >
               +
             </button>
+          ) : decorativeAdd ? (
+            <span aria-hidden="true" className="text-subtle">
+              +
+            </span>
           ) : null}
         </div>
         {status}

@@ -33,7 +33,8 @@
       "scrim": "rgba(3, 6, 14, 0.75)",
       "playButton": "rgba(249, 250, 251, 0.92)",
       "dot": "rgba(255, 255, 255, 0.06)",
-      "grid": "rgba(255, 255, 255, 0.035)"
+      "grid": "rgba(255, 255, 255, 0.035)",
+      "heroPill": "rgba(12, 22, 49, 0.8)"
     }
   },
   "gradient": {
@@ -52,6 +53,16 @@
       "green": "linear-gradient(135deg, #0E7A4F, #0C1018)",
       "amber": "linear-gradient(135deg, #78350F, #0C1018)",
       "rust": "linear-gradient(135deg, #7C2D12, #0C1018)"
+    },
+    "home": {
+      "heroGlow": "radial-gradient(ellipse 60% 50% at 50% 0%, rgba(37, 99, 235, 0.28), transparent 70%)",
+      "gridLineH": "linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px)",
+      "gridLineV": "linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px)",
+      "sectionGreen": "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(16, 212, 122, 0.07), transparent 70%)",
+      "labsCard": "linear-gradient(160deg, #0C1631, #0C1018 60%)",
+      "ctfCard": "linear-gradient(160deg, #1C1408, #0C1018 60%)",
+      "ctaGreen": "radial-gradient(ellipse 60% 80% at 50% 100%, rgba(16, 212, 122, 0.14), transparent 70%)",
+      "ctaBlue": "radial-gradient(ellipse 60% 80% at 50% 0%, rgba(37, 99, 235, 0.2), transparent 70%)"
     }
   },
   "shadow": {

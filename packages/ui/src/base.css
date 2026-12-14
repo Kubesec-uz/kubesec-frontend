@@ -123,6 +123,24 @@
     6px 6px;
 }
 
+/* Home hero: blue glow over a 48px grid (Main.dc.html). */
+@utility bg-home-hero {
+  background-color: var(--color-base);
+  background-image:
+    var(--gradient-home-hero-glow), var(--gradient-home-grid-line-h),
+    var(--gradient-home-grid-line-v);
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
+/* Home closing call to action: green glow below, blue glow above. */
+@utility bg-home-cta {
+  background-color: var(--color-surface);
+  background-image: var(--gradient-home-cta-green), var(--gradient-home-cta-blue);
+}
+
 /* Gradient text ("Keyin himoyalang." on the home page). */
 @utility text-gradient-cta {
   background-image: var(--gradient-cta);
