@@ -511,5 +511,25 @@
     "workspace": "Lab ish maydoni",
     "tabs": "Lab oynalari",
     "terminal": "Lab terminali"
+  },
+  "exam": {
+    "timeLeft": "Qolgan vaqt",
+    "finish": "Yakunlash",
+    "finishTitle": "Imtihonni yakunlaysizmi?",
+    "finishText": "Javoblaringiz yuboriladi va natijangiz koʻrsatiladi. Javoblarni keyin oʻzgartirib boʻlmaydi.",
+    "cancel": "Bekor qilish",
+    "confirmFinish": "Ha, yakunlash",
+    "panes": "Savol va maslahat",
+    "question": "Savol",
+    "hint": "Maslahat",
+    "previous": "Oldingi",
+    "next": "Keyingi",
+    "counter": "{n} / {total}",
+    "confirm": "Javobni tasdiqlash",
+    "workspace": "Imtihon terminali",
+    "terminals": "Terminallar",
+    "terminalTab": "Terminal {n}",
+    "addTerminal": "Yangi terminal",
+    "ready": "klaster tayyor"
   }
 }
