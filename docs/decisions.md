@@ -104,33 +104,38 @@ Details:
 - **Links into Phase 3 routes:** "Labni sinash" and the Docs callout →
   `/learn/pod-security-standards/lab/pod-security-03`; "Kursga yozilish" →
   `/learn/pod-security-standards/privileged-baseline-restricted`.
-- **Pricing buttons:** Bepul → `/register`, Pro → `/checkout`, Jamoa "Bogʻlanish" → `/about`. The
-  design links all three to Auth, and nothing links to Checkout.
+- **Pricing buttons (approved):** Bepul → `/register`, Pro → `/checkout`, Jamoa "Bogʻlanish" →
+  `/about`. The design links all three to Auth, and nothing links to Checkout.
+- **Link targets with no dedicated screen (approved):** Footer "Lablar" → `/play`, "Imtihonlar" →
+  `/learn`, "CTF reyting" → `/ctf`. Header "Kompaniyalar uchun" → `/about`.
 - **Header section on Community:** "CTF" is highlighted, as drawn.
 - **Signed-in header:** the avatar shows only with a session. Screenshots are taken signed out.
 - **Courses filters:** level and search filter the list. Plan, track and certificate have no course
-  data, so they toggle without filtering until the API provides it. The count stays "[N]".
+  data, so they toggle without filtering until the API provides it. The count stays "[N]". "Tarif"
+  is single-select (radio), matching its round boxes; the other groups are multi-select.
 - **Checkout summary** follows the selected period: "Pro · oylik" (designed) or "Pro · yillik"
   (derived from "Yillik").
 - **Forms without an API** post to no-op server actions: comments (Docs, ArticleDetail), contact
   (About), payment (Checkout), resend code (Verify). The reset flow goes forgot-password → verify
   → login.
-- **Community:** the Telegram button keeps the design's `#` until the group URL is known. Forum
-  threads are not links (no forum screen).
+- **Real contact values pending:** the community Telegram URL (the design's `#`) and the About
+  contact email and Telegram (`[EMAIL]`, `[TELEGRAM]`) are one constant, `lib/mock/contact.ts`.
+- **Community:** forum threads are not links (no forum screen).
 - **Auth:** login, register, forgot-password and verify are separate routes with one layout. Login
   and register go through Keycloak; without it configured (local stub) they continue to `/learn`.
+- **Login has no password field** (decided): the password is entered on Keycloak's page, so a field
+  here would never be sent. Login is email (sent as `login_hint`) → "Kirish", plus GitHub and
+  Telegram.
 
 ## Infrastructure
 
 - **Docker image:** not built locally (no Docker daemon). It is verified in the first CI run.
 
+## Later tasks
+
+- **Keycloak login theme matching the Auth design.**
+
 ## Open questions
 
-- **Password field with Keycloak:** Login and Register show email and password as designed, but with
-  the Keycloak redirect flow the password is entered on Keycloak's page; the field is not sent. Keep
-  it, remove it, or use a Keycloak login theme that matches this page?
-- **Link targets with no dedicated screen:**
-  - Footer: "Lablar" → `/play`, "Imtihonlar" → `/learn`, "CTF reyting" → `/ctf`.
-  - Header: "Kompaniyalar uchun" → `/about`.
-- **Courses "Tarif" filter:** drawn with round boxes, but each option toggles on its own (multi-select).
-- **Real values pending:** community Telegram URL; contact email and Telegram on About.
+- **Register password field:** Register still shows "Parol" as designed. With Keycloak it is not sent
+  either (the password is set on Keycloak's page). Remove it like on Login?
