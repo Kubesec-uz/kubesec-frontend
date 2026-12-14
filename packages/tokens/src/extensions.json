@@ -73,6 +73,9 @@
     },
     "lesson": {
       "poster": "linear-gradient(135deg, #1E3A8A, #0C1631 55%, #07090F)"
+    },
+    "exam": {
+      "passed": "linear-gradient(135deg, #052E22, #0C1018 70%)"
     }
   },
   "shadow": {

@@ -164,6 +164,7 @@
   --gradient-course-hero: linear-gradient(135deg, #2563EB, #1E3A8A 55%, #0E7A4F);
   --gradient-course-preview: linear-gradient(135deg, #1E3A8A, #07090F);
   --gradient-lesson-poster: linear-gradient(135deg, #1E3A8A, #0C1631 55%, #07090F);
+  --gradient-exam-passed: linear-gradient(135deg, #052E22, #0C1018 70%);
 }
 
 @utility bg-gradient-cta {
@@ -268,4 +269,8 @@
 
 @utility bg-gradient-lesson-poster {
   background-image: var(--gradient-lesson-poster);
+}
+
+@utility bg-gradient-exam-passed {
+  background-image: var(--gradient-exam-passed);
 }
