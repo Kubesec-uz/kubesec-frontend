@@ -15,9 +15,11 @@
     "@kubesec/tokens": "workspace:*",
     "@kubesec/ui": "workspace:*",
     "next": "16.5.1",
+    "next-auth": "5.0.0-beta.32",
     "next-intl": "4.17.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
