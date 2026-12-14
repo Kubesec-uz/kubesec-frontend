@@ -200,5 +200,47 @@
     "correct": "Toʻgʻri javob",
     "addOption": "+ Variant",
     "addQuestion": "+ Yangi savol"
+  },
+  "content": {
+    "title": "Maqolalar",
+    "subtitle": "Blog va darsliklar kontenti",
+    "add": "+ Yangi maqola",
+    "columns": {
+      "title": "SARLAVHA",
+      "tag": "TEG",
+      "author": "MUALLIF",
+      "status": "HOLAT",
+      "views": "KOʻRISHLAR",
+      "date": "SANA"
+    },
+    "status": {
+      "published": "Nashr qilingan",
+      "scheduled": "Rejalashtirilgan",
+      "draft": "Qoralama"
+    },
+    "editor": {
+      "heading": "Muharrir",
+      "title": "Sarlavha",
+      "titlePlaceholder": "Maqola sarlavhasi",
+      "toolbar": "Formatlash",
+      "tools": {
+        "bold": "B",
+        "italic": "I",
+        "h2": "H2",
+        "h3": "H3",
+        "code": "Kod",
+        "link": "Havola",
+        "image": "Rasm",
+        "list": "Roʻyxat"
+      },
+      "toolLabels": {
+        "bold": "Qalin",
+        "italic": "Kursiv"
+      },
+      "text": "Matn",
+      "textPlaceholder": "Maqola matnini shu yerga yozing… (Markdown qoʻllab-quvvatlanadi)",
+      "saveDraft": "Qoralama sifatida saqlash",
+      "publish": "Nashr qilish"
+    }
   }
 }
