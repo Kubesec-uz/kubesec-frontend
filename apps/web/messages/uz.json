@@ -216,5 +216,20 @@
       "text": "Roʻyxatdan oʻtish bir daqiqa oladi. Karta talab qilinmaydi.",
       "button": "Bepul boshlash"
     }
+  },
+  "courses": {
+    "title": "Oʻz oʻquv yoʻlingizni quring",
+    "leadCount": "[N]+ kurs",
+    "leadText": " — maqsadingizga mos oʻquv yoʻlini tuzing.",
+    "clear": "Filtrlarni tozalash",
+    "groups": {
+      "plan": "Tarif",
+      "track": "Kasb treki",
+      "cert": "Sertifikat",
+      "level": "Daraja"
+    },
+    "count": "Kurslar ([N])",
+    "search": "Kurs qidirish",
+    "author": "[MUALLIF]"
   }
 }
