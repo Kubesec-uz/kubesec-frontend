@@ -23,5 +23,35 @@
     "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
     "home": "Bosh sahifaga qaytish",
     "homeComment": "bosh sahifa"
+  },
+  "overview": {
+    "title": "Umumiy koʻrinish",
+    "subtitle": "Platforma holati va asosiy koʻrsatkichlar",
+    "report": "Hisobot yuklab olish",
+    "stats": {
+      "users": "JAMI FOYDALANUVCHILAR",
+      "subscriptions": "FAOL OBUNALAR",
+      "revenue": "OYLIK DAROMAD",
+      "labSessions": "FAOL LAB SESSIYALARI"
+    },
+    "delta": "+[N]% bu oy",
+    "signups": "Yangi roʻyxatdan oʻtishlar (12 oy)",
+    "chartNote": "Namuna grafik — haqiqiy analitika bilan toʻldiriladi",
+    "clusters": "Lab klasterlari",
+    "events": "Oxirgi hodisalar",
+    "columns": {
+      "event": "OXIRGI HODISALAR",
+      "type": "TURI",
+      "time": "VAQT"
+    },
+    "eventTypes": {
+      "payment": "Toʻlov",
+      "lab": "Lab",
+      "content": "Kontent"
+    }
+  },
+  "pools": {
+    "healthy": "Sogʻlom",
+    "high": "Yuklama yuqori"
   }
 }
