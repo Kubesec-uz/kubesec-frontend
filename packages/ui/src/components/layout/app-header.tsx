@@ -1,27 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import {
   BellIcon,
-  CloseIcon,
+  ClassroomIcon,
   CommunityIcon,
   FlagIcon,
   LearnIcon,
-  MenuIcon,
+  LiveIcon,
   PracticeIcon,
 } from "../../icons";
 import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
-import { Dialog, DialogClose, DialogTrigger, DrawerContent } from "../dialog";
 import { IconButton, IndicatorDot } from "../icon-button";
 import { Logo } from "../logo";
-import { Dialog as DialogPrimitive } from "radix-ui";
 
-export type AppSection = "learn" | "practice" | "ctf" | "community";
+export type AppSection = "learn" | "classes" | "live" | "practice" | "ctf" | "community";
 
 const ICONS: Record<AppSection, (p: { size?: number }) => ReactNode> = {
   learn: LearnIcon,
+  classes: ClassroomIcon,
+  live: LiveIcon,
   practice: PracticeIcon,
   ctf: FlagIcon,
   community: CommunityIcon,
@@ -37,13 +37,12 @@ export type AppHeaderProps = {
   navLabel: string;
   notifications: { href: string; label: string; unread?: boolean };
   user: { initials: string; href: string; label: string };
-  menu: { open: string; close: string };
 };
 
 /**
- * Learner header: logo, centred pill nav, bell, avatar.
- * Below 768px the pill nav moves into a drawer (agreed compact header: the design's pill
- * nav cannot fit 390px and overflows to ~515px).
+ * Learner header (design v2): logo, centred pill nav, bell, avatar. The row wraps; the pill
+ * nav is at most the row's width and scrolls sideways when its six items do not fit (390px:
+ * logo, nav and actions on three rows). The active item is scrolled into view.
  */
 export function AppHeader({
   items,
@@ -53,23 +52,34 @@ export function AppHeader({
   navLabel,
   notifications,
   user,
-  menu,
 }: AppHeaderProps) {
-  const [open, setOpen] = useState(false);
+  const activeRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const link = activeRef.current;
+    const nav = link?.parentElement;
+    if (!link || !nav || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+  }, [active]);
 
   return (
     <header className="px-6 py-4">
-      <div className="max-w-page mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4">
         <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
           <Logo size="md" />
         </Link>
 
         <nav
           aria-label={navLabel}
-          className="rounded-pill border-line-strong bg-overlay-nav-pill hidden gap-1 border p-1 md:flex"
+          className="rounded-pill border-line-strong bg-overlay-nav-pill relative flex max-w-full gap-1 overflow-x-auto border p-1 whitespace-nowrap"
         >
           {items.map((item) => (
-            <PillLink key={item.id} item={item} active={item.id === active} />
+            <PillLink
+              key={item.id}
+              ref={item.id === active ? activeRef : undefined}
+              item={item}
+              active={item.id === active}
+            />
           ))}
         </nav>
 
@@ -88,37 +98,6 @@ export function AppHeader({
             <Avatar initials={user.initials} size={36} />
             <span aria-hidden="true">▾</span>
           </Link>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <IconButton aria-label={menu.open} className="md:hidden">
-                <MenuIcon />
-              </IconButton>
-            </DialogTrigger>
-            <DrawerContent side="right" aria-describedby={undefined}>
-              <div className="border-line flex items-center justify-between border-b px-4 py-3">
-                <DialogPrimitive.Title className="visually-hidden">
-                  {navLabel}
-                </DialogPrimitive.Title>
-                <Logo size="md" />
-                <DialogClose asChild>
-                  <IconButton aria-label={menu.close}>
-                    <CloseIcon />
-                  </IconButton>
-                </DialogClose>
-              </div>
-              <nav aria-label={navLabel} className="flex flex-col gap-1 p-3">
-                {items.map((item) => (
-                  <PillLink
-                    key={item.id}
-                    item={item}
-                    active={item.id === active}
-                    onNavigate={() => setOpen(false)}
-                    block
-                  />
-                ))}
-              </nav>
-            </DrawerContent>
-          </Dialog>
         </div>
       </div>
     </header>
@@ -128,23 +107,20 @@ export function AppHeader({
 function PillLink({
   item,
   active,
-  block,
-  onNavigate,
+  ref,
 }: {
   item: AppNavItem;
   active: boolean;
-  block?: boolean;
-  onNavigate?: () => void;
+  ref?: Ref<HTMLAnchorElement>;
 }) {
   const Icon = ICONS[item.id];
   return (
     <Link
+      ref={ref}
       href={item.href}
-      onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "rounded-pill text-15 flex items-center gap-2 px-4 py-[9px]",
-        block && "min-h-11",
+        "rounded-pill text-15 flex shrink-0 items-center gap-2 px-4 py-[9px]",
         active
           ? "bg-nav-active text-base font-semibold hover:text-base"
           : "text-body hover:bg-card hover:text-fg",

@@ -1271,7 +1271,7 @@ export default async function ShowcasePage() {
               />
             </div>
           </Demo>
-          <Demo label="AppHeader (pill nav; drawer below md)" className="flex flex-col">
+          <Demo label="AppHeader (pill nav scrolls sideways when narrow)" className="flex flex-col">
             <div className="rounded-card border-line overflow-hidden border">
               <AppHeader {...appHeader} />
             </div>

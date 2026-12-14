@@ -29,6 +29,20 @@ export const LearnIcon = (p: IconProps) => (
     <path d="M6 11v5c3 2 9 2 12 0v-5" />
   </Svg>
 );
+/** "Sinfxona" (v2 app nav). */
+export const ClassroomIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 21h18M5 21V9l7-5 7 5v12" />
+    <path d="M10 21v-5h4v5" />
+  </Svg>
+);
+/** "Jonli darslar" (v2 app nav). */
+export const LiveIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="2" />
+    <path d="M8 16a6 6 0 010-8M16 8a6 6 0 010 8M5 19a10 10 0 010-14M19 5a10 10 0 010 14" />
+  </Svg>
+);
 export const PracticeIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="4" width="18" height="16" rx="2" />

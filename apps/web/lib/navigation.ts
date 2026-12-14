@@ -26,6 +26,9 @@ export const routes = {
   forgotPassword: "/forgot-password",
   verify: "/verify",
   learn: "/learn",
+  /** Phase 6 screens (design v2): the not-found page until then. */
+  classes: "/classes",
+  live: "/live",
   play: "/play",
   playServers: "/play/servers",
   ctf: "/ctf",
@@ -138,12 +141,13 @@ export async function getAppHeaderProps(
     navLabel: t("nav.label"),
     items: [
       { id: "learn", label: t("nav.learn"), href: routes.learn },
+      { id: "classes", label: t("nav.classes"), href: routes.classes },
+      { id: "live", label: t("nav.live"), href: routes.live },
       { id: "practice", label: t("nav.practice"), href: routes.play },
       { id: "ctf", label: t("nav.ctf"), href: routes.ctf },
       { id: "community", label: t("nav.community"), href: routes.community },
     ],
     notifications: { href: routes.notifications, label: t("nav.notifications"), unread: true },
     user: { initials: user.initials, href: routes.profile, label: t("common.profile") },
-    menu: { open: t("common.menuOpen"), close: t("common.menuClose") },
   };
 }
