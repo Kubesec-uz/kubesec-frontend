@@ -82,7 +82,9 @@ export function ModuleItem({
             </span>
             <span className={cn("text-subtle", card ? "text-13" : "text-12")}>{meta}</span>
           </span>
-          <span aria-hidden="true" className="text-body">
+          {/* The design leaves the chevron in the browser's button font (13.333px Arial); it is
+              narrower than Inter's fallback, which gives long titles room for one line. */}
+          <span aria-hidden="true" className="text-body font-[Arial,sans-serif] text-[13.333px]">
             <span className="group-data-[state=open]:hidden">⌄</span>
             <span className="hidden group-data-[state=open]:inline">⌃</span>
           </span>
