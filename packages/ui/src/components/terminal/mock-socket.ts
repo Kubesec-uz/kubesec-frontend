@@ -20,6 +20,11 @@ export type MockShellOptions = {
   unknown?: string;
   /** Simulated connection delay in ms. */
   latency?: number;
+  /**
+   * Commands shown as already run when the terminal opens (a design's transcript). `display`
+   * is the line as typed, e.g. split with a "\\" continuation; the output comes from `commands`.
+   */
+  history?: { command: string; display?: string }[];
 };
 
 const OPEN = 1;
@@ -32,6 +37,7 @@ export function createMockShellSocket({
   commands = {},
   unknown = "{cmd}: command not found",
   latency = 150,
+  history = [],
 }: MockShellOptions): TerminalSocket {
   const listeners: Record<string, Set<(e?: { data: string }) => void>> = {
     open: new Set(),
@@ -44,7 +50,7 @@ export function createMockShellSocket({
   const emit = (data: string) => listeners.message?.forEach((l) => l({ data }));
   const showPrompt = () => emit(`${BLUE}${prompt}${RESET}`);
 
-  const run = (cmd: string) => {
+  const output = (cmd: string) => {
     const trimmed = cmd.trim();
     if (trimmed === "clear") {
       emit("\x1b[2J\x1b[H");
@@ -52,12 +58,21 @@ export function createMockShellSocket({
       const out = commands[trimmed] ?? unknown.replace("{cmd}", trimmed.split(/\s+/)[0] ?? trimmed);
       emit(out.replace(/\r?\n/g, "\r\n") + "\r\n");
     }
+  };
+
+  const run = (cmd: string) => {
+    output(cmd);
     showPrompt();
   };
 
   const timer = setTimeout(() => {
     state.readyState = OPEN;
     listeners.open?.forEach((l) => l());
+    for (const { command, display } of history) {
+      showPrompt();
+      emit((display ?? command).replace(/\r?\n/g, "\r\n") + "\r\n");
+      output(command);
+    }
     showPrompt();
   }, latency);
 

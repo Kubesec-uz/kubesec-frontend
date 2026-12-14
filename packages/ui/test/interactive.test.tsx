@@ -311,6 +311,27 @@ describe("TerminalPanel", () => {
 });
 
 describe("createMockShellSocket", () => {
+  it("replays a history transcript when it opens", () => {
+    vi.useFakeTimers();
+    const socket = createMockShellSocket({
+      prompt: "$ ",
+      commands: { "kubectl label ns a x=y": "namespace/a labeled" },
+      history: [{ command: "kubectl label ns a x=y", display: "kubectl label ns a \\\n    x=y" }],
+      latency: 10,
+    });
+    const out: string[] = [];
+    socket.addEventListener("message", (e) => out.push(e.data));
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    const text = out.join("");
+    expect(text).toContain("kubectl label ns a \\\r\n    x=y\r\n");
+    expect(text).toContain("namespace/a labeled");
+    // One prompt before the replayed command and a fresh one after its output.
+    expect(text.split("$ ")).toHaveLength(3);
+    vi.useRealTimers();
+  });
+
   it("echoes input and answers known commands", () => {
     vi.useFakeTimers();
     const socket = createMockShellSocket({
