@@ -7,6 +7,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("tabs.login") };
 }
 
-export default function Page() {
-  return <AccountForm mode="login" />;
+type Search = { searchParams: Promise<{ callbackUrl?: string; error?: string }> };
+
+export default async function Page({ searchParams }: Search) {
+  const { callbackUrl, error } = await searchParams;
+  return <AccountForm mode="login" callbackUrl={callbackUrl} error={error} />;
 }

@@ -1,7 +1,10 @@
+import { allPages } from "@kubesec/api-client";
+import { formatDate } from "@kubesec/api-client/format";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ArticleBrowser } from "@/components/articles/article-browser";
 import { PageGlow } from "@/components/page-glow";
+import { load, loadOptional } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("articles");
@@ -11,11 +14,23 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Articles.dc.html */
 export default async function ArticlesPage() {
   const t = await getTranslations("articles");
+  const cards = await allPages((cursor) =>
+    load((api) => api.GET("/api/v1/articles", { params: { query: { cursor, limit: 100 } } })),
+  );
+  const [first, ...rest] = cards.map((card) => ({ ...card, date: formatDate(card.publishedAt) }));
+  // The newest article is the featured one; its reading time is only on the article itself.
+  const article = first
+    ? await loadOptional((api) =>
+        api.GET("/api/v1/articles/{slug}", { params: { path: { slug: first.slug } } }),
+      )
+    : null;
   return (
     <>
       <PageGlow />
       <main className="max-w-narrow mx-auto box-content flex flex-col gap-8 px-6 pt-14 pb-24">
         <ArticleBrowser
+          featured={first ? { ...first, readMinutes: article?.readMinutes } : undefined}
+          cards={rest}
           heading={
             <div className="flex flex-col gap-3">
               <span className="text-13 text-accent font-mono">{t("eyebrow")}</span>

@@ -1,3 +1,4 @@
+import { formatHours } from "@kubesec/api-client/format";
 import {
   BookIcon,
   Button,
@@ -18,52 +19,46 @@ import { LearnerHeader } from "@/components/app/learner-header";
 import { ActivityCard } from "@/components/learn/activity-card";
 import { DashboardCourses } from "@/components/learn/dashboard-courses";
 import { getLearner } from "@/lib/learner";
-import {
-  activityDefault,
-  activityYears,
-  dashboardCourses,
-  dashboardMonthActivity,
-  dashboardRecommendations,
-  dashboardStats,
-  getLearnCourse,
-  nextLesson,
-} from "@/lib/mock/learn";
-import { routes } from "@/lib/navigation";
+import { load } from "@/lib/api";
+import { courseLevel } from "@/lib/catalog";
+import { mocksEnabled } from "@/lib/mocks";
+import { monthActivity, parseMonth } from "@/lib/activity";
+import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("learner");
   return { title: t("metaTitle") };
 }
 
-const STAT_ICONS = {
-  video: VideoIcon,
-  terminal: TerminalIcon,
-  certificate: CertificateIcon,
-  book: BookIcon,
-};
+type Search = Promise<{ month?: string }>;
 
-const nextLessonHref = `${routes.learn}/${nextLesson.course}/${nextLesson.lesson}`;
-
-/**
- * Course cards open the lesson player for courses with lesson data, and the catalog page
- * otherwise (only Pod Security Standards is drawn in the player).
- */
-function courseHref(slug: string) {
-  return getLearnCourse(slug) ? nextLessonHref : `${routes.courses}/${slug}`;
-}
-
-/** Dashboard.dc.html — /learn */
-export default async function DashboardPage() {
-  const [learner, t, tc] = await Promise.all([
+/** Dashboard.dc.html — /learn (`?month=2026-12` picks the month of the activity grid). */
+export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
+  const month = parseMonth((await searchParams).month, new Date());
+  const [learner, learning, recommendations, levels, t, tc] = await Promise.all([
     getLearner(),
+    load((api) => api.GET("/api/v1/me/learning")),
+    load((api) => api.GET("/api/v1/me/recommendations")),
+    monthActivity(month),
     getTranslations("dashboard"),
     getTranslations("common"),
   ]);
-  const hrefs = Object.fromEntries(
-    Object.values(dashboardCourses)
-      .flat()
-      .map((course) => [course.slug, courseHref(course.slug)]),
-  );
+  const { next, stats } = learning;
+  const nextCourse = learning.active.find((course) => course.slug === next?.courseSlug);
+  const tiles = [
+    {
+      key: "video",
+      icon: <VideoIcon />,
+      value: tc("hours", { n: formatHours(stats.videoSeconds) }),
+    },
+    {
+      key: "lab",
+      icon: <TerminalIcon />,
+      value: tc("hours", { n: formatHours(stats.labSeconds) }),
+    },
+    { key: "certificates", icon: <CertificateIcon />, value: stats.certificates },
+    { key: "courses", icon: <BookIcon />, value: stats.courses },
+  ] as const;
 
   return (
     <>
@@ -87,38 +82,59 @@ export default async function DashboardPage() {
               className="box-content flex min-w-0 flex-[999_1_560px] flex-col overflow-hidden"
             >
               <section aria-labelledby="continue-title">
-                <div className="flex flex-col gap-3.5 p-6">
-                  <Tag variant="outline" size="md" className="self-start">
-                    {t("courseTag")}
-                  </Tag>
-                  <h2 id="continue-title" className="font-heading text-24 text-fg m-0 font-bold">
-                    {getLearnCourse(nextLesson.course)?.title}
-                  </h2>
-                  <span className="text-12 tracking-8 text-subtle font-semibold">{t("next")}</span>
-                  <div className="flex flex-wrap items-center gap-3.5">
-                    <div className="border-line-accent bg-accent-soft box-content flex min-w-0 flex-[1_1_360px] items-center justify-between gap-3 rounded-md border px-4 py-3.5">
-                      <span className="text-15 text-fg flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="bg-card text-12 text-accent flex size-7 shrink-0 items-center justify-center rounded-full"
-                        >
-                          ▶
-                        </span>
-                        {nextLesson.title}
+                {next ? (
+                  <>
+                    <div className="flex flex-col gap-3.5 p-6">
+                      <Tag variant="outline" size="md" className="self-start">
+                        {t("courseTag")}
+                      </Tag>
+                      <h2
+                        id="continue-title"
+                        className="font-heading text-24 text-fg m-0 font-bold"
+                      >
+                        {nextCourse?.title ?? next.title}
+                      </h2>
+                      <span className="text-12 tracking-8 text-subtle font-semibold">
+                        {t("next")}
                       </span>
-                      <span className="text-12 tracking-5 text-subtle">{nextLesson.module}</span>
+                      <div className="flex flex-wrap items-center gap-3.5">
+                        <div className="border-line-accent bg-accent-soft box-content flex min-w-0 flex-[1_1_360px] items-center justify-between gap-3 rounded-md border px-4 py-3.5">
+                          <span className="text-15 text-fg flex items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="bg-card text-12 text-accent flex size-7 shrink-0 items-center justify-center rounded-full"
+                            >
+                              ▶
+                            </span>
+                            {next.title}
+                          </span>
+                          <span className="text-12 tracking-5 text-subtle">{next.moduleTitle}</span>
+                        </div>
+                        <Button asChild variant="light" className="px-[25px] py-[13px]">
+                          <Link href={`${routes.learn}/${next.courseSlug}/${next.lessonSlug}`}>
+                            {t("continue")}
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
+                    <ProgressBar
+                      value={nextCourse?.progress ?? 0}
+                      fill="gradient"
+                      shape="flush"
+                      label={t("courseProgress")}
+                    />
+                  </>
+                ) : (
+                  <div className="flex flex-col items-start gap-3.5 p-6">
+                    <h2 id="continue-title" className="font-heading text-24 text-fg m-0 font-bold">
+                      {t("startTitle")}
+                    </h2>
+                    <p className="text-15 text-muted m-0 leading-[1.6]">{t("startText")}</p>
                     <Button asChild variant="light" className="px-[25px] py-[13px]">
-                      <Link href={nextLessonHref}>{t("continue")}</Link>
+                      <Link href={routes.courses}>{t("startCta")}</Link>
                     </Button>
                   </div>
-                </div>
-                <ProgressBar
-                  value={getLearnCourse(nextLesson.course)?.progress ?? 0}
-                  fill="gradient"
-                  shape="flush"
-                  label={t("courseProgress")}
-                />
+                )}
               </section>
             </Card>
             <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
@@ -133,44 +149,39 @@ export default async function DashboardPage() {
                     {t("statsTitle")}
                   </h2>
                   <div className="grid grid-cols-2 gap-4">
-                    {dashboardStats.map((stat) => {
-                      const Icon = STAT_ICONS[stat.icon];
-                      return (
-                        <IconStat
-                          key={stat.label}
-                          icon={<Icon />}
-                          value={stat.value}
-                          label={stat.label}
-                        />
-                      );
-                    })}
+                    {tiles.map(({ key, icon, value }) => (
+                      <IconStat key={key} icon={icon} value={value} label={t(`stats.${key}`)} />
+                    ))}
                   </div>
                 </section>
               </Card>
-              <Card tone="panel" radius="lg" asChild>
-                <Link
-                  href={nextLessonHref}
-                  className="text-fg hover:text-fg flex items-center justify-between px-[18px] py-3.5"
-                >
-                  <span className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="bg-accent-soft text-accent rounded-input flex size-[34px] shrink-0 items-center justify-center"
-                    >
-                      ✦
-                    </span>
-                    <span className="flex flex-col">
-                      <span className="text-15 font-semibold">
-                        {t("aiTitle")} <span className="text-accent">{t("aiAccent")}</span>
+              {/* The assistant has no API: a sample, like the screens in lib/mocks.ts. */}
+              {mocksEnabled ? (
+                <Card tone="panel" radius="lg" asChild>
+                  <Link
+                    href={routes.learn}
+                    className="text-fg hover:text-fg flex items-center justify-between px-[18px] py-3.5"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="bg-accent-soft text-accent rounded-input flex size-[34px] shrink-0 items-center justify-center"
+                      >
+                        ✦
                       </span>
-                      <span className="text-12 text-subtle">{t("aiText")}</span>
+                      <span className="flex flex-col">
+                        <span className="text-15 font-semibold">
+                          {t("aiTitle")} <span className="text-accent">{t("aiAccent")}</span>
+                        </span>
+                        <span className="text-12 text-subtle">{t("aiText")}</span>
+                      </span>
                     </span>
-                  </span>
-                  <span aria-hidden="true" className="text-subtle">
-                    ↗
-                  </span>
-                </Link>
-              </Card>
+                    <span aria-hidden="true" className="text-subtle">
+                      ↗
+                    </span>
+                  </Link>
+                </Card>
+              ) : null}
             </div>
           </div>
         </section>
@@ -198,34 +209,36 @@ export default async function DashboardPage() {
 
       <main className="max-w-page mx-auto box-content flex flex-col gap-8 px-6 pt-7 pb-16">
         <div className="flex flex-wrap items-start gap-6">
-          <DashboardCourses courses={dashboardCourses} hrefs={hrefs} />
-          <ActivityCard
-            levels={dashboardMonthActivity}
-            years={activityYears}
-            initial={activityDefault}
-          />
+          <DashboardCourses courses={learning} />
+          <ActivityCard levels={levels} month={month} />
         </div>
-        <Card radius="xl" asChild className="box-content flex flex-col gap-4 p-[22px]">
-          <section aria-labelledby="recs-title">
-            <h2 id="recs-title" className="font-heading text-20 text-fg m-0 font-bold">
-              {t("recsTitle")}
-            </h2>
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-3.5 p-0">
-              {dashboardRecommendations.map((rec) => (
-                <li key={rec.title} className="flex">
-                  <RecommendationCard
-                    className="flex-1"
-                    href={rec.slug ? `${routes.courses}/${rec.slug}` : routes.courses}
-                    kind={rec.kind}
-                    title={rec.title}
-                    level={rec.level}
-                    levelLabel={tc(`levels.${rec.level}`)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Card>
+        {recommendations.length > 0 ? (
+          <Card radius="xl" asChild className="box-content flex flex-col gap-4 p-[22px]">
+            <section aria-labelledby="recs-title">
+              <h2 id="recs-title" className="font-heading text-20 text-fg m-0 font-bold">
+                {t("recsTitle")}
+              </h2>
+              <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-3.5 p-0">
+                {recommendations.map((rec) => (
+                  <li key={`${rec.kind}:${rec.slug ?? rec.title}`} className="flex">
+                    <RecommendationCard
+                      className="flex-1"
+                      href={
+                        rec.kind === "course" && rec.slug
+                          ? `${routes.courses}/${rec.slug}`
+                          : routes.courses
+                      }
+                      kind={t(`recKinds.${rec.kind}`)}
+                      title={rec.title}
+                      level={courseLevel(rec.level)}
+                      levelLabel={tc(`levels.${courseLevel(rec.level)}`)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </Card>
+        ) : null}
       </main>
     </>
   );

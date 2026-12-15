@@ -1,0 +1,103 @@
+"use server";
+
+import type { Schemas } from "@kubesec/api-client";
+import type { ActionResult } from "@kubesec/api-client/result";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/auth";
+import { submit } from "@/lib/api";
+import { examResultHref, loginHref, routes } from "@/lib/routes";
+
+/** Enrols the learner (again is fine) and opens the lesson to continue with. */
+export async function enroll(courseSlug: string): Promise<ActionResult> {
+  if (!(await getSessionUser())) redirect(loginHref(`${routes.courses}/${courseSlug}`));
+  const result = await submit((api) => api.POST("/api/v1/enrollments", { body: { courseSlug } }));
+  if (result.ok) redirect(`${routes.learn}/${courseSlug}`);
+  if (result.error === "planRequired") redirect(routes.pricing);
+  return result;
+}
+
+/** Saves the player's position. The page stays as it is. */
+export async function saveVideoProgress(
+  lessonId: string,
+  progress: { positionSeconds: number; secondsWatched: number },
+): Promise<void> {
+  await submit((api) =>
+    api.PUT("/api/v1/lessons/{id}/progress", {
+      params: { path: { id: lessonId } },
+      body: { status: "started", ...progress },
+    }),
+  );
+}
+
+/**
+ * Reports a lesson as completed. Videos and texts count at once; a lab is only stored, and the
+ * answer says `verified: false`, until the server has checked it.
+ */
+export async function completeLesson(
+  courseSlug: string,
+  lessonId: string,
+): Promise<ActionResult<Schemas["LessonProgress"]>> {
+  const result = await submit((api) =>
+    api.PUT("/api/v1/lessons/{id}/progress", {
+      params: { path: { id: lessonId } },
+      body: { status: "completed" },
+    }),
+  );
+  if (result.ok) revalidatePath(`${routes.learn}/${courseSlug}`, "layout");
+  return result;
+}
+
+/** Sends the answers of a quiz; the server grades them. */
+export async function submitQuiz(
+  courseSlug: string,
+  lessonId: string,
+  answers: Schemas["QuizAnswer"][],
+): Promise<ActionResult<Schemas["QuizResult"]>> {
+  const result = await submit((api) =>
+    api.POST("/api/v1/lessons/{id}/quiz/attempts", {
+      params: { path: { id: lessonId } },
+      body: { answers },
+    }),
+  );
+  if (result.ok) revalidatePath(`${routes.learn}/${courseSlug}`, "layout");
+  return result;
+}
+
+export type OpenAttempt = {
+  attempt: Schemas["Attempt"];
+  /** Left when the server answered: the learner's clock may be wrong. */
+  secondsLeft: number;
+};
+
+/** Starts the exam, or returns the attempt that is running. */
+export async function openExam(examId: string): Promise<ActionResult<OpenAttempt>> {
+  const result = await submit((api) =>
+    api.POST("/api/v1/exams/{id}/attempts", { params: { path: { id: examId } } }),
+  );
+  if (!result.ok) return result;
+  const left = (Date.parse(result.data.deadlineAt) - Date.now()) / 1000;
+  return { ok: true, data: { attempt: result.data, secondsLeft: Math.max(0, Math.floor(left)) } };
+}
+
+export async function answerQuestion(
+  attemptId: string,
+  questionId: string,
+  optionId: string,
+): Promise<ActionResult> {
+  return submit((api) =>
+    api.PUT("/api/v1/attempts/{id}/answers/{question_id}", {
+      params: { path: { id: attemptId, question_id: questionId } },
+      body: { optionId },
+    }),
+  );
+}
+
+/** Ends the attempt and opens its result. */
+export async function finishExam(courseSlug: string, attemptId: string): Promise<ActionResult> {
+  const result = await submit((api) =>
+    api.POST("/api/v1/attempts/{id}/submit", { params: { path: { id: attemptId } } }),
+  );
+  if (!result.ok) return result;
+  redirect(examResultHref(courseSlug, attemptId));
+}

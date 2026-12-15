@@ -1,5 +1,7 @@
 "use client";
 
+import { formatClock } from "@kubesec/api-client/format";
+import type { ActionResult } from "@kubesec/api-client/result";
 import {
   Button,
   Card,
@@ -11,6 +13,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
+  EmptyState,
   FocusHeader,
   FocusTitle,
   QuizOption,
@@ -24,45 +27,108 @@ import {
 } from "@kubesec/ui";
 import { createMockShellSocket, XtermTerminal } from "@kubesec/ui/terminal";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRef, useState } from "react";
-import type { Exam } from "@/lib/mock/exam";
-import { routes } from "@/lib/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { FormError } from "@/components/form-error";
+import { answerQuestion, finishExam, type OpenAttempt } from "@/lib/actions/learning";
+import type { MockShell } from "@/lib/mock/shell";
+import { routes } from "@/lib/routes";
+
+/** Seconds until the end, counted from when the server answered. */
+function useCountdown(seconds: number) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    const start = performance.now();
+    const timer = setInterval(
+      () => setLeft(Math.max(0, seconds - Math.floor((performance.now() - start) / 1000))),
+      500,
+    );
+    return () => clearInterval(timer);
+  }, [seconds]);
+  return left;
+}
 
 /**
- * Exam.dc.html: the question on the left, terminals on the right (mock socket until the exam
- * backend exists). "Javobni tasdiqlash" records the choice and moves to the next unanswered
- * question; "Yakunlash" asks first, then opens the result page.
+ * Exam.dc.html: the question on the left, terminals on the right (only with the sample shell,
+ * lib/mocks.ts). "Javobni tasdiqlash" saves the choice on the server and moves to the next
+ * unanswered question; "Yakunlash" asks first, then submits. When the time is over the attempt is
+ * submitted by itself.
  */
-export function ExamScreen({ exam }: { exam: Exam }) {
+export function ExamScreen({
+  course,
+  title,
+  open: { attempt, secondsLeft },
+  shell,
+}: {
+  /** Course slug. */
+  course: string;
+  title: string;
+  open: OpenAttempt;
+  shell?: MockShell;
+}) {
   const t = useTranslations("exam");
   const tc = useTranslations("common");
-  const [current, setCurrent] = useState(exam.current);
-  const [answers, setAnswers] = useState<Record<number, number>>(exam.answers);
-  const [choice, setChoice] = useState<string>("");
+  const { questions } = attempt;
+  const total = questions.length;
+  // Question id → chosen option id, as saved on the server.
+  const [answers, setAnswers] = useState<Record<string, string>>(() =>
+    Object.fromEntries(attempt.answers.map((answer) => [answer.questionId, answer.optionId])),
+  );
+  const [current, setCurrent] = useState(() =>
+    Math.max(
+      0,
+      questions.findIndex((item) => !attempt.answers.some((a) => a.questionId === item.id)),
+    ),
+  );
+  const [choice, setChoice] = useState(answers[questions[current]?.id ?? ""] ?? "");
+  const [result, setResult] = useState<ActionResult | null>(null);
+  const [pending, startTransition] = useTransition();
   const [terminals, setTerminals] = useState([1]);
   const [terminal, setTerminal] = useState("1");
   const options = useRef<HTMLDivElement>(null);
-
-  const total = exam.questions.length;
-  const question = exam.questions[current]!;
+  const left = useCountdown(secondsLeft);
+  const question = questions[current];
 
   const go = (index: number) => {
     setCurrent(index);
-    setChoice(answers[index] === undefined ? "" : String(answers[index]));
+    setChoice(answers[questions[index]?.id ?? ""] ?? "");
+    setResult(null);
   };
 
   const confirm = () => {
+    if (!question) return;
     if (choice === "") {
       // Nothing picked yet: take the learner to the choices instead of doing nothing.
       options.current?.querySelector<HTMLElement>("[role=radio]")?.focus();
       return;
     }
-    const next = { ...answers, [current]: Number(choice) };
-    setAnswers(next);
-    const after = [...Array(total).keys()].find((i) => i > current && next[i] === undefined);
-    if (after !== undefined) go(after);
+    startTransition(async () => {
+      const saved = await answerQuestion(attempt.id, question.id, choice);
+      startTransition(() => {
+        setResult(saved);
+        if (!saved.ok) return;
+        const next = { ...answers, [question.id]: choice };
+        setAnswers(next);
+        const after = questions.findIndex((item, i) => i > current && !next[item.id]);
+        if (after < 0) return;
+        setCurrent(after);
+        setChoice("");
+      });
+    });
   };
+
+  const finish = () =>
+    startTransition(async () => {
+      const failed = await finishExam(course, attempt.id);
+      startTransition(() => setResult(failed));
+    });
+
+  const submitted = useRef(false);
+  const timeIsUp = left === 0;
+  useEffect(() => {
+    if (!timeIsUp || submitted.current) return;
+    submitted.current = true;
+    finish();
+  });
 
   const addTerminal = () => {
     const n = Math.max(...terminals) + 1;
@@ -73,7 +139,7 @@ export function ExamScreen({ exam }: { exam: Exam }) {
   return (
     <div className="flex min-h-screen flex-col">
       <FocusHeader
-        start={<FocusTitle href={routes.learn} linkLabel={tc("cabinet")} title={exam.title} />}
+        start={<FocusTitle href={routes.learn} linkLabel={tc("cabinet")} title={title} />}
         end={
           <>
             <span
@@ -82,7 +148,7 @@ export function ExamScreen({ exam }: { exam: Exam }) {
               className="rounded-pill border-line-warning bg-warning-soft text-14 text-warning border px-3.5 py-[9px] font-mono font-semibold"
             >
               <span aria-hidden="true">⏱ </span>
-              {exam.timeLeft}
+              {formatClock(left)}
             </span>
             <Dialog>
               <DialogTrigger asChild>
@@ -107,10 +173,15 @@ export function ExamScreen({ exam }: { exam: Exam }) {
                       {t("cancel")}
                     </Button>
                   </DialogClose>
-                  <Button asChild variant="danger-solid" size="md" shape="rounded">
-                    <Link href={`${routes.learn}/${exam.course}/exam/result`}>
-                      {t("confirmFinish")}
-                    </Link>
+                  <Button
+                    type="button"
+                    variant="danger-solid"
+                    size="md"
+                    shape="rounded"
+                    disabled={pending}
+                    onClick={finish}
+                  >
+                    {pending ? t("submitting") : t("confirmFinish")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -134,14 +205,14 @@ export function ExamScreen({ exam }: { exam: Exam }) {
             </TabsList>
             <TabsContent value="question" className="flex flex-col gap-[18px] px-[22px] py-6">
               <div aria-hidden="true" className="flex gap-[5px]">
-                {exam.questions.map((_, i) => (
+                {questions.map((item, i) => (
                   <span
-                    key={i}
+                    key={item.id}
                     className={cn(
                       "rounded-pill h-1 flex-1",
                       i === current
                         ? "bg-accent"
-                        : answers[i] !== undefined
+                        : answers[item.id]
                           ? "bg-green-light"
                           : "bg-line-strong",
                     )}
@@ -176,7 +247,7 @@ export function ExamScreen({ exam }: { exam: Exam }) {
                 id="exam-question"
                 className="font-body text-18 text-fg m-0 leading-[1.5] font-semibold"
               >
-                {question.text}
+                {question?.text}
               </h2>
               <QuizOptions
                 ref={options}
@@ -186,13 +257,14 @@ export function ExamScreen({ exam }: { exam: Exam }) {
                 onValueChange={setChoice}
                 className="gap-[18px]"
               >
-                {question.options.map((option, i) => (
-                  <QuizOption key={i} value={String(i)}>
-                    {option}
+                {question?.options.map((option) => (
+                  <QuizOption key={option.id} value={option.id}>
+                    {option.text}
                   </QuizOption>
                 ))}
               </QuizOptions>
-              <Button className="min-h-12" onClick={confirm}>
+              <FormError result={result} />
+              <Button className="min-h-12" onClick={confirm} disabled={pending || timeIsUp}>
                 {t("confirm")}
               </Button>
             </TabsContent>
@@ -202,7 +274,7 @@ export function ExamScreen({ exam }: { exam: Exam }) {
                 radius="md"
                 className="text-14 text-warning-light px-4 py-3.5 leading-[1.55]"
               >
-                {question.hint}
+                {question?.hint ?? t("noHint")}
               </Card>
             </TabsContent>
           </Tabs>
@@ -211,35 +283,35 @@ export function ExamScreen({ exam }: { exam: Exam }) {
           aria-label={t("workspace")}
           className="bg-code flex min-h-[480px] min-w-0 flex-[999_1_560px] flex-col"
         >
-          <TerminalPanel
-            className="flex-1"
-            label={t("terminals")}
-            tabs={terminals.map((n) => ({ id: String(n), label: t("terminalTab", { n }) }))}
-            activeTab={terminal}
-            onTabChange={setTerminal}
-            onAddTab={addTerminal}
-            addTabLabel={t("addTerminal")}
-            status={<TerminalStatus className="text-13">{t("ready")}</TerminalStatus>}
-            bodyClassName="relative min-h-0"
-          >
-            {/* xterm sizes itself to its box: keep the box out of the layout so it cannot grow it. */}
-            {terminals.map((n) => (
-              <div key={n} hidden={String(n) !== terminal} className="absolute inset-1">
-                <XtermTerminal
-                  label={t("terminalTab", { n })}
-                  lineHeight={1.4}
-                  connect={() =>
-                    createMockShellSocket({
-                      prompt: exam.shell.prompt,
-                      commands: exam.shell.commands,
+          {shell ? (
+            <TerminalPanel
+              className="flex-1"
+              label={t("terminals")}
+              tabs={terminals.map((n) => ({ id: String(n), label: t("terminalTab", { n }) }))}
+              activeTab={terminal}
+              onTabChange={setTerminal}
+              onAddTab={addTerminal}
+              addTabLabel={t("addTerminal")}
+              status={<TerminalStatus className="text-13">{t("ready")}</TerminalStatus>}
+              bodyClassName="relative min-h-0"
+            >
+              {/* xterm sizes itself to its box: keep the box out of the layout so it cannot grow it. */}
+              {terminals.map((n) => (
+                <div key={n} hidden={String(n) !== terminal} className="absolute inset-1">
+                  <XtermTerminal
+                    label={t("terminalTab", { n })}
+                    lineHeight={1.4}
+                    connect={() =>
                       // Only the first terminal opens on the design's transcript.
-                      history: n === 1 ? exam.shell.history : [],
-                    })
-                  }
-                />
-              </div>
-            ))}
-          </TerminalPanel>
+                      createMockShellSocket(n === 1 ? shell : { ...shell, history: [] })
+                    }
+                  />
+                </div>
+              ))}
+            </TerminalPanel>
+          ) : (
+            <EmptyState title={t("noTerminal")} description={t("noTerminalText")} className="m-6" />
+          )}
         </section>
       </div>
     </div>

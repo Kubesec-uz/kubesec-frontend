@@ -1,5 +1,7 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
+import { formatHours } from "@kubesec/api-client/format";
 import {
   CatalogCourseCard,
   CheckboxOption,
@@ -11,34 +13,36 @@ import {
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import { EmptyResults } from "@/components/empty-results";
-import { catalogCourses, catalogFilters, tagColor } from "@/lib/mock/courses";
-import { routes } from "@/lib/navigation";
+import { coverBackground, courseLevel, tagColor } from "@/lib/catalog";
+import { routes } from "@/lib/routes";
 
 const LEVELS: CourseLevel[] = [1, 2, 3];
-
-const CHECKBOX_GROUPS = (Object.keys(catalogFilters) as (keyof typeof catalogFilters)[]).filter(
-  (group) => group !== "plan",
-);
+const PLANS: Schemas["Plan"][] = ["free", "pro", "team"];
 
 /**
- * The /courses filter column and results grid (Courses.dc.html).
- * Level and search narrow the list. Plan, track and certificate have no per-course data in
- * the design, so those boxes toggle but do not filter until the API provides it. "Tarif" is
- * single-select (round boxes); the other groups are multi-select.
+ * The /courses filter column and results grid (Courses.dc.html). "Tarif" is single-select (round
+ * boxes), the level is multi-select. The design's career-track and certificate filters are left
+ * out: courses have no such data yet (docs/decisions.md).
  */
-export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) {
+export function CourseCatalog({
+  courses,
+  initialQuery = "",
+}: {
+  courses: Schemas["CourseCard"][];
+  initialQuery?: string;
+}) {
   const t = useTranslations("courses");
   const tc = useTranslations("common");
   const tEmpty = useTranslations("empty");
   const [query, setQuery] = useState(initialQuery);
   const [levels, setLevels] = useState<CourseLevel[]>([]);
   const [plan, setPlan] = useState("");
-  const [toggles, setToggles] = useState<Record<string, boolean>>({});
 
   const needle = query.trim().toLocaleLowerCase("uz");
-  const list = catalogCourses.filter(
+  const list = courses.filter(
     (course) =>
-      (levels.length === 0 || levels.includes(course.level)) &&
+      (!plan || course.plan === plan) &&
+      (levels.length === 0 || levels.includes(courseLevel(course.level))) &&
       (!needle ||
         `${course.title} ${course.code} ${course.description}`
           .toLocaleLowerCase("uz")
@@ -49,7 +53,6 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
     setQuery("");
     setLevels([]);
     setPlan("");
-    setToggles({});
   };
 
   return (
@@ -63,25 +66,10 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
           {t("clear")}
         </button>
         <FilterGroup title={t("groups.plan")} radio={{ value: plan, onValueChange: setPlan }}>
-          {catalogFilters.plan.map((label) => (
-            <RadioOption key={label} value={label} label={label} />
+          {PLANS.map((id) => (
+            <RadioOption key={id} value={id} label={tc(`plans.${id}`)} />
           ))}
         </FilterGroup>
-        {CHECKBOX_GROUPS.map((group) => (
-          <FilterGroup key={group} title={t(`groups.${group}`)}>
-            {catalogFilters[group].map((label) => {
-              const key = `${group}:${label}`;
-              return (
-                <CheckboxOption
-                  key={key}
-                  label={label}
-                  checked={Boolean(toggles[key])}
-                  onCheckedChange={(on) => setToggles((prev) => ({ ...prev, [key]: on === true }))}
-                />
-              );
-            })}
-          </FilterGroup>
-        ))}
         <FilterGroup title={t("groups.level")}>
           {LEVELS.map((level) => (
             <CheckboxOption
@@ -104,7 +92,7 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="catalog-count" className="text-16 text-fg m-0 font-normal">
-            {t("count")}
+            {t("count", { n: list.length })}
           </h2>
           <SearchInput
             label={t("search")}
@@ -124,14 +112,18 @@ export function CourseCatalog({ initialQuery = "" }: { initialQuery?: string }) 
                   href={`${routes.courses}/${course.slug}`}
                   title={course.title}
                   code={course.code}
-                  tag={course.tag}
+                  tag={tc(`tags.${course.tag}`)}
                   tagColor={tagColor[course.tag]}
-                  cover={course.cover}
-                  level={course.level}
-                  levelLabel={tc(`levels.${course.level}`)}
-                  hours={tc("hours")}
+                  cover={coverBackground(course.cover)}
+                  level={courseLevel(course.level)}
+                  levelLabel={tc(`levels.${courseLevel(course.level)}`)}
+                  hours={
+                    course.videoSeconds
+                      ? tc("hours", { n: formatHours(course.videoSeconds) })
+                      : null
+                  }
                   description={course.description}
-                  author={t("author")}
+                  author={course.author}
                   moreLabel={tc("more")}
                 />
               </li>

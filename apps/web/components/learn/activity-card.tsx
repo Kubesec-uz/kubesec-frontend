@@ -10,28 +10,29 @@ import {
   type ActivityLevel,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { formatMonth, type YearMonth } from "@/lib/month";
+import { routes } from "@/lib/routes";
 
-/**
- * Dashboard "OYLIK FAOLLIK". The selectors change the period shown in the label; the grid is the
- * design's mock month until activity data comes from the API.
- */
-export function ActivityCard({
-  levels,
-  years,
-  initial,
-}: {
-  levels: ActivityLevel[];
-  years: string[];
-  initial: { month: number; year: string };
-}) {
+/** Dashboard "OYLIK FAOLLIK": one cell per day; the selectors load another month. */
+export function ActivityCard({ levels, month }: { levels: ActivityLevel[]; month: YearMonth }) {
   const t = useTranslations("dashboard");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   // CLDR month names (messages): the trigger shows the short form ("DEK"), the menu the full one.
   const long = t.raw("months") as string[];
   const short = t.raw("monthsShort") as string[];
   const months = long.map((name, i) => ({ long: name, short: short[i] ?? name }));
-  const [month, setMonth] = useState(initial.month);
-  const [year, setYear] = useState(initial.year);
+  const { year } = month;
+  const current = months[month.month - 1]!;
+  const thisYear = new Date().getFullYear();
+  const years = [...new Set([thisYear - 1, thisYear, year])].sort();
+
+  const show = (next: YearMonth) =>
+    startTransition(() =>
+      router.replace(`${routes.learn}?month=${formatMonth(next)}`, { scroll: false }),
+    );
 
   return (
     <aside
@@ -45,17 +46,17 @@ export function ActivityCard({
         <DropdownMenu>
           <DropdownMenuTrigger
             look="chip"
-            aria-label={`${t("month")}: ${months[month]!.short} (${months[month]!.long})`}
+            aria-label={`${t("month")}: ${current.short} (${current.long})`}
           >
-            {months[month]!.short}
+            {current.short}
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuRadioGroup
-              value={String(month)}
-              onValueChange={(value) => setMonth(Number(value))}
+              value={String(month.month)}
+              onValueChange={(value) => show({ year, month: Number(value) })}
             >
               {months.map((name, i) => (
-                <DropdownMenuRadioItem key={name.long} value={String(i)}>
+                <DropdownMenuRadioItem key={name.long} value={String(i + 1)}>
                   {name.long}
                 </DropdownMenuRadioItem>
               ))}
@@ -67,9 +68,12 @@ export function ActivityCard({
             {year}
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuRadioGroup value={year} onValueChange={setYear}>
+            <DropdownMenuRadioGroup
+              value={String(year)}
+              onValueChange={(value) => show({ year: Number(value), month: month.month })}
+            >
               {years.map((y) => (
-                <DropdownMenuRadioItem key={y} value={y}>
+                <DropdownMenuRadioItem key={y} value={String(y)}>
                   {y}
                 </DropdownMenuRadioItem>
               ))}
@@ -79,7 +83,8 @@ export function ActivityCard({
       </div>
       <ActivityHeatmap
         levels={levels}
-        label={t("activityAlt", { month: months[month]!.long, year })}
+        label={t("activityAlt", { month: current.long, year: String(year) })}
+        className={pending ? "opacity-60" : undefined}
       />
       <p className="text-12 text-subtle m-0">{t("activityHint")}</p>
     </aside>

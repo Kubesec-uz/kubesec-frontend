@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { NotificationList } from "@/components/notifications/notification-list";
-import { notifications, unreadCount } from "@/lib/mock/notifications";
+import { EmptyResults } from "@/components/empty-results";
+import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("notifications");
@@ -12,6 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Notifications.dc.html — /notifications */
 export default async function NotificationsPage() {
   const t = await getTranslations("notifications");
+  // The latest hundred; older ones have no screen in the design.
+  const { items, unreadCount } = await load((api) =>
+    api.GET("/api/v1/me/notifications", { params: { query: { limit: 100 } } }),
+  );
 
   return (
     <>
@@ -24,11 +29,17 @@ export default async function NotificationsPage() {
           <h1 id="notifications-title" className="font-heading text-32 text-fg m-0 font-bold">
             {t("title")}
           </h1>
-          <p className="text-16 text-muted m-0">{t("unread", { n: unreadCount })}</p>
+          <p className="text-16 text-muted m-0">
+            {unreadCount > 0 ? t("unread", { n: unreadCount }) : t("allRead")}
+          </p>
         </section>
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-5 px-6 pt-2 pb-16">
-        <NotificationList items={notifications} />
+        {items.length > 0 ? (
+          <NotificationList items={items} unreadCount={unreadCount} />
+        ) : (
+          <EmptyResults title={t("empty")} />
+        )}
       </main>
     </>
   );

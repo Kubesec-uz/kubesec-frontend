@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
-import { ADMIN_URL, WEB_URL } from "./env";
-import { watchErrors } from "./helpers";
+import { ADMIN_URL, WEB_URL } from "./env.ts";
+import { signIn, watchErrors } from "./helpers.ts";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
@@ -13,17 +13,20 @@ const widths = [
   { name: "390", width: 390 },
 ];
 
+type Route = { path: string; status?: number; session?: boolean };
 const all = [
-  ...routes.web.map((r) => ({ ...r, app: "web", base: WEB_URL })),
-  ...routes.admin.map((r) => ({ ...r, app: "admin", base: ADMIN_URL })),
+  ...routes.web.map((r: Route) => ({ ...r, app: "web", base: WEB_URL })),
+  ...routes.admin.map((r: Route) => ({ ...r, app: "admin", base: ADMIN_URL })),
 ];
 
 for (const route of all) {
   for (const { name, width } of widths) {
-    test(`${route.app} ${route.path} @${name}`, async ({ page }) => {
+    test(`${route.app} ${route.path} @${name}`, async ({ browser }) => {
+      const page = await browser.newPage({ baseURL: route.base });
+      if (route.session) await signIn(page, { app: route.app });
       const watch = watchErrors(page);
       await page.setViewportSize({ width, height: 900 });
-      const response = await page.goto(route.base + route.path);
+      const response = await page.goto(route.path);
       expect(response?.status()).toBe(route.status ?? 200);
       await page.evaluate(() => document.fonts.ready);
 
@@ -45,6 +48,7 @@ for (const route of all) {
         ),
       ).toEqual([]);
       watch.expectNone();
+      await page.close();
     });
   }
 }

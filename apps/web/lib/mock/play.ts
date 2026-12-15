@@ -1,8 +1,5 @@
 /** Playgrounds.dc.html — /play. */
 
-/** The design links every "start" action to its one lab screen (Lab.dc.html). */
-export const playgroundLab = { course: "pod-security-standards", slug: "pod-security-03" };
-
 export const playCtf = {
   name: "Cluster Escape",
   timeLeft: "[KUN] [SOAT]",

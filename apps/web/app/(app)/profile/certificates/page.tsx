@@ -1,9 +1,11 @@
+import { formatDate } from "@kubesec/api-client/format";
 import { Button, CertificateCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { CopyLinkButton } from "@/components/profile/copy-link-button";
-import { certificateVerifyUrl, certificates } from "@/lib/mock/profile";
+import { EmptyResults } from "@/components/empty-results";
+import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("certificates");
@@ -13,6 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Certificates.dc.html — /profile/certificates */
 export default async function CertificatesPage() {
   const t = await getTranslations("certificates");
+  const certificates = await load((api) => api.GET("/api/v1/me/certificates"));
+  const verifyUrl = certificates[0]?.verifyUrl;
 
   return (
     <>
@@ -29,42 +33,54 @@ export default async function CertificatesPage() {
         </section>
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-5 px-6 pt-2 pb-16">
+        {certificates.length === 0 ? (
+          <EmptyResults title={t("empty")} description={t("emptyText")} />
+        ) : null}
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-[18px] p-0">
           {certificates.map((cert) => (
-            <li key={cert.title} className="flex">
+            <li key={cert.id} className="flex">
               <CertificateCard
                 className="flex-1"
                 headingLevel={2}
-                title={cert.title}
-                meta={t("meta", { id: cert.id, date: cert.date })}
+                title={cert.courseTitle}
+                meta={t("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
                 verifiedLabel={t("verified")}
                 actions={
                   <>
-                    <Button asChild>
-                      <a href={cert.pdfUrl} aria-label={`${t("pdfDownload")}: ${cert.title}`}>
-                        {t("pdfDownload")}
-                      </a>
-                    </Button>
-                    <Button asChild variant="outline" className="px-[22px] font-normal">
-                      <a href={cert.shareUrl} aria-label={`${t("share")}: ${cert.title}`}>
-                        {t("share")}
-                      </a>
-                    </Button>
+                    {cert.pdfUrl ? (
+                      <Button asChild>
+                        <a
+                          href={cert.pdfUrl}
+                          aria-label={`${t("pdfDownload")}: ${cert.courseTitle}`}
+                        >
+                          {t("pdfDownload")}
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button disabled>{t("pdfPending")}</Button>
+                    )}
+                    <CopyLinkButton
+                      text={cert.verifyUrl}
+                      label={t("share")}
+                      copiedLabel={t("copied")}
+                    />
                   </>
                 }
               />
             </li>
           ))}
         </ul>
-        <div className="border-line-strong bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border px-6 py-5">
-          <p className="text-15 text-body m-0">
-            {t("verifyText")}{" "}
-            <span className="text-accent-hover font-mono [overflow-wrap:anywhere]">
-              {certificateVerifyUrl}
-            </span>
-          </p>
-          <CopyLinkButton text={certificateVerifyUrl} label={t("copy")} copiedLabel={t("copied")} />
-        </div>
+        {verifyUrl ? (
+          <div className="border-line-strong bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border px-6 py-5">
+            <p className="text-15 text-body m-0">
+              {t("verifyText")}{" "}
+              <span className="text-accent-hover font-mono [overflow-wrap:anywhere]">
+                {verifyUrl}
+              </span>
+            </p>
+            <CopyLinkButton text={verifyUrl} label={t("copy")} copiedLabel={t("copied")} />
+          </div>
+        ) : null}
       </main>
     </>
   );

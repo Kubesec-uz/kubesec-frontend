@@ -8,6 +8,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Leaderboard.dc.html — /ctf */
-export default function CtfPage() {
-  return <CtfBoard tab="board" />;
+export default async function CtfPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
+  return <CtfBoard tab="board" period={(await searchParams).period} />;
 }

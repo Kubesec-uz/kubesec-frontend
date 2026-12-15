@@ -2,15 +2,16 @@ import { Button, Field, Input, Textarea } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageGlow } from "@/components/page-glow";
-import { aboutTeam } from "@/lib/mock/about";
-import { contact } from "@/lib/mock/contact";
+import { aboutTeam } from "@/lib/content/about";
+import { contact } from "@/lib/content/contact";
+import { mocksEnabled } from "@/lib/mocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
   return { title: t("title") };
 }
 
-/** The contact form has no API yet: it posts to a no-op action. */
+/** The contact form has no API: it is only shown with the sample screens (lib/mocks.ts). */
 async function sendMessage() {
   "use server";
 }
@@ -80,20 +81,22 @@ export default async function AboutPage() {
               ))}
             </ul>
           </div>
-          <form action={sendMessage} className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
-            <Field label={t("name")}>
-              <Input tone="card" name="name" type="text" autoComplete="name" />
-            </Field>
-            <Field label={t("email")}>
-              <Input tone="card" name="email" type="email" autoComplete="email" />
-            </Field>
-            <Field label={t("message")}>
-              <Textarea tone="card" name="message" rows={5} />
-            </Field>
-            <Button type="submit" size="lg" className="min-h-12 self-start px-[23px] py-0">
-              {t("send")}
-            </Button>
-          </form>
+          {mocksEnabled ? (
+            <form action={sendMessage} className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+              <Field label={t("name")}>
+                <Input tone="card" name="name" type="text" autoComplete="name" />
+              </Field>
+              <Field label={t("email")}>
+                <Input tone="card" name="email" type="email" autoComplete="email" />
+              </Field>
+              <Field label={t("message")}>
+                <Textarea tone="card" name="message" rows={5} />
+              </Field>
+              <Button type="submit" size="lg" className="min-h-12 self-start px-[23px] py-0">
+                {t("send")}
+              </Button>
+            </form>
+          ) : null}
         </section>
       </main>
     </>

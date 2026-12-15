@@ -4,13 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { getLearner } from "@/lib/learner";
-import { playCtf, playgroundLab } from "@/lib/mock/play";
-import { learnItemHref, routes } from "@/lib/navigation";
+import { playCtf } from "@/lib/mock/play";
+import { routes } from "@/lib/routes";
 
-export const playLabHref = learnItemHref(playgroundLab.course, {
-  slug: playgroundLab.slug,
-  kind: "lab",
-});
+/** Where the start buttons lead until environments can be started: the courses' labs. */
+export const playLabHref = routes.courses;
 
 /**
  * Playgrounds.dc.html above the tab strip: greeting, the three start cards and the

@@ -86,7 +86,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getAppHeaderProps, getFooterProps, getPublicHeaderProps, routes } from "@/lib/navigation";
+import { getAppHeaderProps, getFooterProps, getPublicHeaderProps } from "@/lib/navigation";
+import { routes } from "@/lib/routes";
 import * as m from "@/lib/mock/showcase";
 import { LiveTerminal, OtpDemo, QuizDemo } from "./interactive";
 
@@ -211,7 +212,7 @@ export default async function ShowcasePage() {
   const [publicHeader, footer, appHeader] = await Promise.all([
     getPublicHeaderProps(routes.courses),
     getFooterProps(),
-    getAppHeaderProps({ initials: m.userInitials }, "learn"),
+    getAppHeaderProps({ initials: m.userInitials, unread: true }, "learn"),
   ]);
 
   const userColumns: Column<UserRow>[] = [

@@ -1,0 +1,53 @@
+import { WEB_URL, ADMIN_URL, API_URL } from "./tests/env.ts";
+
+/**
+ * The servers the browser checks run against: the standalone output of both apps' last build and
+ * the fixture API (api/server.ts), which also plays Keycloak. The values here are test values.
+ */
+const port = (url: string) => new URL(url).port;
+
+/** Shells such as Fedora's export HOSTNAME, and Next.js would listen on that name only. */
+const LISTEN = { HOSTNAME: "127.0.0.1" };
+
+const env = (url: string, client: string) => ({
+  ...LISTEN,
+  AUTH_SECRET: "e2e-only-not-a-secret-e2e-only-not-a-secret",
+  AUTH_TRUST_HOST: "true",
+  AUTH_URL: url,
+  AUTH_KEYCLOAK_ID: client,
+  AUTH_KEYCLOAK_ISSUER: `${API_URL}/realms/kubesec`,
+  KUBESEC_API_URL: API_URL,
+});
+
+const serve = (app: string, url: string) =>
+  `node ../scripts/serve-standalone.mjs ${app} ${port(url)}`;
+
+export const servers = [
+  {
+    name: "api",
+    command: `node api/server.ts ${port(API_URL)}`,
+    url: `${API_URL}/healthz`,
+    env: {},
+  },
+  // A server whose address the caller gives is already running.
+  ...(process.env.WEB_URL
+    ? []
+    : [
+        {
+          name: "web",
+          command: serve("web", WEB_URL),
+          url: WEB_URL,
+          env: env(WEB_URL, "kubesec-web"),
+        },
+      ]),
+  ...(process.env.ADMIN_URL
+    ? []
+    : [
+        {
+          name: "admin",
+          command: serve("admin", ADMIN_URL),
+          url: ADMIN_URL,
+          env: LISTEN,
+        },
+      ]),
+];

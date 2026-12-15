@@ -1,8 +1,10 @@
 import { existsSync } from "node:fs";
 
-/** Servers under test. Default ports keep clear of `next dev` (3000/3001). */
-export const WEB_URL = process.env.WEB_URL ?? "http://127.0.0.1:3100";
-export const ADMIN_URL = process.env.ADMIN_URL ?? "http://127.0.0.1:3101";
+/** Servers under test (Next.js redirects from 127.0.0.1 to localhost). Default ports keep clear of `next dev` (3000/3001). */
+export const WEB_URL = process.env.WEB_URL ?? "http://localhost:3100";
+export const ADMIN_URL = process.env.ADMIN_URL ?? "http://localhost:3101";
+/** The fixture API. The fixtures link to this address, so it cannot be changed. */
+export const API_URL = "http://127.0.0.1:4010";
 
 /** The lesson HLS test only runs when the dev stream exists (`pnpm --filter @kubesec/web dev:hls`). */
 export const HAS_HLS = existsSync(

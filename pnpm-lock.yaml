@@ -346,6 +346,9 @@ importers:
 
   e2e:
     devDependencies:
+      '@kubesec/api-client':
+        specifier: workspace:*
+        version: link:../packages/api-client
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0

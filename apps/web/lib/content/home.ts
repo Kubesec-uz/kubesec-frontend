@@ -1,4 +1,4 @@
-/** Main.dc.html: the companies table preview and the CTF top-3 preview. */
+/** Main.dc.html: static marketing content (companies table, testimonials, sample question). */
 
 export type HomeTeam = { abbr: string; name: string; color: string; course: string };
 
@@ -18,9 +18,6 @@ export const homeTeams: HomeTeam[] = [
     course: "RBAC va tarmoq",
   },
 ];
-
-/** Top three of the CTF board; names and scores are placeholders in the design. */
-export const homeBoard = [1, 2, 3] as const;
 
 /** Testimonial slots; the design has three placeholders and no real reviews. */
 export const homeQuotes = [1, 2, 3] as const;

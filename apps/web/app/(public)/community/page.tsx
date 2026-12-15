@@ -1,11 +1,13 @@
+import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { Button, DataTable, Tabs, TabsContent, TabsList, TabsTrigger } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { EmptyResults } from "@/components/empty-results";
 import { PageGlow } from "@/components/page-glow";
-import { communityBoard, communityEvents, communityThreads } from "@/lib/mock/community";
-import { contact } from "@/lib/mock/contact";
-import { routes } from "@/lib/navigation";
+import { load } from "@/lib/api";
+import { contact } from "@/lib/content/contact";
+import { routes } from "@/lib/routes";
 
 const TABS = ["events", "forum", "ctf"] as const;
 
@@ -20,6 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Community.dc.html — events, forum and CTF table in tabs. */
 export default async function CommunityPage() {
   const t = await getTranslations("community");
+  const tc = await getTranslations("common");
+  const [events, threads, board] = await Promise.all([
+    load((api) => api.GET("/api/v1/events")),
+    load((api) => api.GET("/api/v1/threads", { params: { query: { limit: 50 } } })),
+    load((api) =>
+      api.GET("/api/v1/leaderboard", { params: { query: { period: "all", limit: 10 } } }),
+    ),
+  ]);
 
   return (
     <>
@@ -47,12 +57,12 @@ export default async function CommunityPage() {
 
           <TabsContent value="events">
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5 p-0">
-              {communityEvents.map((event) => (
-                <li key={event.title}>
+              {events.map((event) => (
+                <li key={event.id}>
                   <article className="rounded-card border-line bg-card flex h-full flex-col gap-3 border p-6">
                     <div className="text-13 flex justify-between gap-3 font-mono font-medium">
-                      <span className="text-accent">{event.type}</span>
-                      <span className="text-subtle">{event.date}</span>
+                      <span className="text-accent">{t(`eventKinds.${event.kind}`)}</span>
+                      <span className="text-subtle">{formatDate(event.startsAt)}</span>
                     </div>
                     <h2 className="font-heading text-21 text-fg m-0 font-semibold">
                       {event.title}
@@ -69,52 +79,63 @@ export default async function CommunityPage() {
                 </li>
               ))}
             </ul>
+            {events.length === 0 ? <EmptyResults title={t("noEvents")} /> : null}
           </TabsContent>
 
           <TabsContent value="forum">
+            {threads.items.length === 0 ? <EmptyResults title={t("noThreads")} /> : null}
             <ul className="rounded-card border-line m-0 flex list-none flex-col overflow-hidden border p-0">
-              {communityThreads.map((thread) => (
+              {threads.items.map((thread) => (
                 <li
-                  key={thread.title}
+                  key={thread.id}
                   className="border-line bg-card text-body-alt flex flex-wrap items-center justify-between gap-3 border-b px-[22px] py-[18px]"
                 >
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <span className="text-16 font-medium">{thread.title}</span>
-                    <span className="text-12 text-accent font-mono font-medium">{thread.tag}</span>
+                    <span className="text-12 text-accent font-mono font-medium">#{thread.tag}</span>
                   </div>
-                  <span className="text-13 text-subtle">{t("replies")}</span>
+                  <span className="text-13 text-subtle">{t("replies", { n: thread.replies })}</span>
                 </li>
               ))}
             </ul>
           </TabsContent>
 
           <TabsContent value="ctf">
-            <DataTable
-              variant="community"
-              caption={t("tabs.ctf")}
-              minWidth={560}
-              rows={communityBoard}
-              rowKey={(row) => String(row.rank)}
-              columns={[
-                {
-                  key: "rank",
-                  header: t("colRank"),
-                  cell: (row) => (
-                    <span className={`text-14 font-mono font-semibold ${rankColor(row.rank)}`}>
-                      #{row.rank}
-                    </span>
-                  ),
-                },
-                { key: "user", header: t("colUser"), className: "text-body-alt" },
-                { key: "solved", header: t("colSolved"), className: "text-subtle" },
-                {
-                  key: "score",
-                  header: t("colScore"),
-                  align: "right",
-                  className: "font-mono text-fg",
-                },
-              ]}
-            />
+            {board.items.length === 0 ? (
+              <EmptyResults title={t("noBoard")} />
+            ) : (
+              <DataTable
+                variant="community"
+                caption={t("tabs.ctf")}
+                minWidth={420}
+                rows={board.items}
+                rowKey={(row) => row.userId}
+                columns={[
+                  {
+                    key: "rank",
+                    header: t("colRank"),
+                    cell: (row) => (
+                      <span className={`text-14 font-mono font-semibold ${rankColor(row.rank)}`}>
+                        #{row.rank}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "displayName",
+                    header: t("colUser"),
+                    className: "text-body-alt",
+                    cell: (row) => row.displayName ?? tc("anonymous"),
+                  },
+                  {
+                    key: "kube",
+                    header: t("colScore"),
+                    align: "right",
+                    className: "font-mono text-fg",
+                    cell: (row) => formatNumber(row.kube),
+                  },
+                ]}
+              />
+            )}
           </TabsContent>
         </Tabs>
       </main>

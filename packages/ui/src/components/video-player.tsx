@@ -32,9 +32,17 @@ export function VideoPlayer({
   labels,
   placeholder,
   captions,
+  startAt = 0,
+  onTime,
+  onEnded,
   className,
 }: {
   src?: string | null;
+  /** Where playback starts, in seconds. */
+  startAt?: number;
+  /** Called about four times a second while playing. */
+  onTime?: (seconds: number) => void;
+  onEnded?: () => void;
   /** WebVTT captions for the CC button. */
   captions?: { src: string; lang: string; label: string };
   /** Shown on the poster until playback starts. */
@@ -125,9 +133,17 @@ export function VideoPlayer({
           setStarted(true);
         }}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) =>
-          setTime({ current: e.currentTarget.currentTime, duration: e.currentTarget.duration })
-        }
+        onEnded={onEnded}
+        onLoadedMetadata={(e) => {
+          const el = e.currentTarget;
+          // At the very end playback would stop at once: start over instead.
+          if (startAt > 0 && startAt < el.duration - 1) el.currentTime = startAt;
+        }}
+        onTimeUpdate={(e) => {
+          const { currentTime: current, duration } = e.currentTarget;
+          setTime({ current, duration });
+          if (!e.currentTarget.paused) onTime?.(current);
+        }}
         onDurationChange={(e) => {
           // Read now: React clears `currentTarget` before a queued updater runs.
           const duration = e.currentTarget.duration;

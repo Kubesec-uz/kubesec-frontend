@@ -1,31 +1,57 @@
+import type { Schemas } from "@kubesec/api-client";
+import { formatClock, formatHours } from "@kubesec/api-client/format";
 import { Breadcrumb, LessonListItem, ModuleAccordion, ModuleItem } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { courseDetails, getCourseDetail } from "@/lib/mock/course-detail";
-import { routes } from "@/lib/navigation";
+import { cache } from "react";
+import { EnrollButton } from "@/components/courses/enroll-button";
+import { load, loadOptional } from "@/lib/api";
+import { enroll } from "@/lib/actions/learning";
+import { routes } from "@/lib/routes";
 
 type Params = { params: Promise<{ slug: string }> };
 
-/** Lesson the design's "Kursga yozilish" opens (Lesson.dc.html, Phase 3 route). */
-const FIRST_LESSON = "privileged-baseline-restricted";
-
-export function generateStaticParams() {
-  return courseDetails.map(({ slug }) => ({ slug }));
-}
+const getCourse = cache((slug: string) =>
+  load((api) => api.GET("/api/v1/courses/{slug}", { params: { path: { slug } } })),
+);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const course = getCourseDetail((await params).slug);
-  return course ? { title: course.title } : {};
+  return { title: (await getCourse((await params).slug)).title };
 }
 
-/** CourseDetail.dc.html — only POD-210 is designed; other slugs are a 404 for now. */
+/** CourseDetail.dc.html. The design's star rating is left out: courses have no reviews. */
 export default async function CourseDetailPage({ params }: Params) {
-  const course = getCourseDetail((await params).slug);
-  if (!course) notFound();
+  const { slug } = await params;
+  const [course, exam] = await Promise.all([
+    getCourse(slug),
+    loadOptional((api) => api.GET("/api/v1/courses/{slug}/exam", { params: { path: { slug } } })),
+  ]);
   const t = await getTranslations("courseDetail");
   const tc = await getTranslations("common");
+  const { stats } = course;
+  const includes = [
+    { glyph: "▤", label: t("includes.modules", { n: stats.modules }), shown: true },
+    { glyph: "≡", label: t("includes.lessons", { n: stats.lessons }), shown: true },
+    { glyph: "✓", label: t("includes.certificate"), shown: course.hasCertificate },
+    {
+      glyph: "▶",
+      label: t("includes.video", { n: formatHours(stats.videoSeconds) }),
+      shown: stats.videoSeconds > 0,
+    },
+    { glyph: ">_", label: t("includes.labs"), shown: stats.labs > 0 },
+    { glyph: "?", label: t("includes.quizzes", { n: stats.quizzes }), shown: stats.quizzes > 0 },
+    { glyph: "☑", label: t("includes.exam"), shown: exam !== null },
+    { glyph: "◎", label: t("includes.community"), shown: true },
+  ].filter((item) => item.shown);
+  const duration = (lesson: Schemas["LessonOutline"]) =>
+    lesson.durationSeconds
+      ? formatClock(lesson.durationSeconds)
+      : lesson.kind === "quiz"
+        ? tc("questions", { n: lesson.questionCount ?? 0 })
+        : lesson.kind === "lab"
+          ? tc("lab")
+          : tc("text");
 
   return (
     <main className="bg-app-hero">
@@ -57,13 +83,6 @@ export default async function CourseDetailPage({ params }: Params) {
             </h1>
             <p className="text-16 text-accent-pale m-0 max-w-[560px] leading-[1.6]">
               {course.summary}
-            </p>
-            <p className="text-15 m-0 text-white">
-              <b>{t("ratingLabel")}</b>{" "}
-              <span aria-hidden="true" className="text-warning">
-                ★★★★★
-              </span>{" "}
-              {t("reviews")}
             </p>
             <ul className="m-0 flex list-none flex-wrap gap-6 p-0 pt-1.5">
               {course.authors.map((author, i) => (
@@ -103,17 +122,17 @@ export default async function CourseDetailPage({ params }: Params) {
             <ModuleAccordion defaultValue="0">
               {course.modules.map((module, i) => (
                 <ModuleItem
-                  key={module.title}
+                  key={module.id}
                   value={String(i)}
                   title={module.title}
                   meta={t("lessons", { count: module.lessons.length })}
                 >
                   {module.lessons.map((lesson) => (
                     <LessonListItem
-                      key={lesson.title}
+                      key={lesson.id}
                       kind={lesson.kind}
                       title={lesson.title}
-                      duration={lesson.duration}
+                      duration={duration(lesson)}
                     />
                   ))}
                 </ModuleItem>
@@ -136,15 +155,10 @@ export default async function CourseDetailPage({ params }: Params) {
               ▶
             </span>
           </div>
-          <Link
-            href={`${routes.learn}/${course.slug}/${FIRST_LESSON}`}
-            className="rounded-pill bg-gradient-cta text-16 p-[15px] text-center text-base font-semibold hover:text-base hover:brightness-110"
-          >
-            {t("enroll")}
-          </Link>
+          <EnrollButton action={enroll.bind(null, course.slug)} />
           <div aria-hidden="true" className="bg-line h-px" />
           <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0">
-            {course.includes.map((item) => (
+            {includes.map((item) => (
               <li
                 key={item.label}
                 className="rounded-input bg-card text-14 text-body-alt flex items-center gap-2.5 p-3.5"

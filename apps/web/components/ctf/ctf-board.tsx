@@ -1,10 +1,11 @@
+import { formatNumber } from "@kubesec/api-client/format";
 import {
   Button,
   Card,
   cn,
   DataTable,
-  SegmentedControl,
-  SegmentedControlItem,
+  SegmentedNav,
+  SegmentedNavLink,
   StatTile,
   Tabs,
   TabsContent,
@@ -15,8 +16,11 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
-import { playLabHref } from "@/components/play/play-hero";
-import { activeCompetition, boardRows, myCtfStats, podium } from "@/lib/mock/ctf";
+import { NotAvailable } from "@/components/not-available";
+import { load } from "@/lib/api";
+import { activeCompetition, myCtfStats } from "@/lib/mock/ctf";
+import { mocksEnabled } from "@/lib/mocks";
+import { routes } from "@/lib/routes";
 
 export const CTF_TABS = ["board", "competitions", "flags"] as const;
 export type CtfTab = (typeof CTF_TABS)[number];
@@ -43,19 +47,40 @@ const PLACE = {
   },
 } as const;
 
+const PERIODS = ["week", "month", "all"] as const;
+
 /**
- * Leaderboard.dc.html — /ctf, and /ctf/competitions opening on its tab. The period switch
- * changes nothing until rankings come from the API; "MUSOBAQALAR" and "MENING BAYROQLARIM"
- * have no content in the design and show the agreed empty state.
+ * Leaderboard.dc.html — /ctf (`?period=week|month|all`), and /ctf/competitions opening on its
+ * tab. Competitions and flags need the CTF service: the active competition and their counters are
+ * samples (lib/mocks.ts), their tabs say that they are not available. The design's flag and lab
+ * columns are left out, because the board does not count them (docs/decisions.md).
  */
-export async function CtfBoard({ tab }: { tab: CtfTab }) {
-  const t = await getTranslations("ctf");
-  const periods = t.raw("periods") as string[];
+export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: string }) {
+  const period = PERIODS.find((id) => id === wanted) ?? "all";
+  const [t, tc, board] = await Promise.all([
+    getTranslations("ctf"),
+    getTranslations("common"),
+    load((api) => api.GET("/api/v1/leaderboard", { params: { query: { period, limit: 50 } } })),
+  ]);
+  const { items, me } = board;
+  const podium = ([1, 2, 3] as const).flatMap((place) => {
+    const row = items[place - 1];
+    return row ? [{ ...row, place }] : [];
+  });
+  const rows = items.slice(3);
+  // The learner's own place is always shown, also when it is further down.
+  if (me?.rank && !items.some((row) => row.isMe)) {
+    rows.push({ rank: me.rank, kube: me.kube, userId: "me", displayName: null, isMe: true });
+  }
   const stats = [
-    { key: "rank", value: t("rankValue", { rank: myCtfStats.rank }), green: false },
-    { key: "kube", value: myCtfStats.kube, green: true },
-    { key: "flags", value: myCtfStats.flags, green: false },
-    { key: "competitions", value: myCtfStats.competitions, green: false },
+    { key: "rank", value: me?.rank ? `#${formatNumber(me.rank)}` : t("noRank"), green: false },
+    { key: "kube", value: formatNumber(me?.kube ?? 0), green: true },
+    ...(mocksEnabled
+      ? ([
+          { key: "flags", value: myCtfStats.flags, green: false },
+          { key: "competitions", value: myCtfStats.competitions, green: false },
+        ] as const)
+      : []),
   ] as const;
 
   return (
@@ -73,36 +98,42 @@ export async function CtfBoard({ tab }: { tab: CtfTab }) {
               </h1>
               <p className="text-16 text-muted m-0">{t("subtitle")}</p>
             </div>
-            <SegmentedControl aria-label={t("periodLabel")} defaultValue="0">
-              {periods.map((period, i) => (
-                <SegmentedControlItem key={period} value={String(i)}>
-                  {period}
-                </SegmentedControlItem>
+            <SegmentedNav variant="light" aria-label={t("periodLabel")}>
+              {PERIODS.map((id) => (
+                <SegmentedNavLink key={id} active={id === period}>
+                  <Link href={`${routes.ctf}?period=${id}`} scroll={false}>
+                    {t(`periods.${id}`)}
+                  </Link>
+                </SegmentedNavLink>
               ))}
-            </SegmentedControl>
+            </SegmentedNav>
           </div>
           <div className="flex flex-wrap gap-[18px]">
-            <Card
-              tone="panel"
-              radius="xl"
-              className="border-line-warning box-content flex min-w-0 flex-[999_1_560px] flex-wrap items-center justify-between gap-[18px] p-6"
-            >
-              <div className="flex flex-col gap-2">
-                <span className="text-12 tracking-8 text-warning font-semibold">{t("active")}</span>
-                <h2 className="font-heading text-26 text-fg m-0 font-bold">
-                  {activeCompetition.name}
-                </h2>
-                <p className="text-14 text-muted m-0">
-                  {t("activeText", {
-                    flags: activeCompetition.flags,
-                    time: activeCompetition.timeLeft,
-                  })}
-                </p>
-              </div>
-              <Button asChild variant="light" className="text-14 px-[25px] py-[13px]">
-                <Link href={playLabHref}>{t("enter")}</Link>
-              </Button>
-            </Card>
+            {mocksEnabled ? (
+              <Card
+                tone="panel"
+                radius="xl"
+                className="border-line-warning box-content flex min-w-0 flex-[999_1_560px] flex-wrap items-center justify-between gap-[18px] p-6"
+              >
+                <div className="flex flex-col gap-2">
+                  <span className="text-12 tracking-8 text-warning font-semibold">
+                    {t("active")}
+                  </span>
+                  <h2 className="font-heading text-26 text-fg m-0 font-bold">
+                    {activeCompetition.name}
+                  </h2>
+                  <p className="text-14 text-muted m-0">
+                    {t("activeText", {
+                      flags: activeCompetition.flags,
+                      time: activeCompetition.timeLeft,
+                    })}
+                  </p>
+                </div>
+                <Button asChild variant="light" className="text-14 px-[25px] py-[13px]">
+                  <Link href={routes.ctfCompetitions}>{t("enter")}</Link>
+                </Button>
+              </Card>
+            ) : null}
             <Card
               tone="panel"
               radius="xl"
@@ -140,15 +171,16 @@ export async function CtfBoard({ tab }: { tab: CtfTab }) {
             value="board"
             className="max-w-page mx-auto box-content flex flex-col gap-6 px-6 pt-7 pb-16"
           >
+            {items.length === 0 ? <EmptyResults title={t("empty")} /> : null}
             <ol
               aria-label={t("podiumLabel")}
               className="m-0 grid list-none grid-cols-3 items-end gap-4 p-0"
             >
-              {podium.map((place) => {
-                const style = PLACE[place.rank];
+              {podium.map((row) => {
+                const style = PLACE[row.place];
                 return (
                   <li
-                    key={place.rank}
+                    key={row.userId}
                     className={cn(
                       "box-content flex flex-col items-center justify-end gap-2.5 rounded-xl border p-[22px] text-center max-md:px-2",
                       style.order,
@@ -157,7 +189,7 @@ export async function CtfBoard({ tab }: { tab: CtfTab }) {
                     )}
                   >
                     <span className={cn("font-heading text-30 font-bold", style.tone)}>
-                      #{place.rank}
+                      #{row.rank}
                     </span>
                     <span
                       aria-hidden="true"
@@ -165,44 +197,46 @@ export async function CtfBoard({ tab }: { tab: CtfTab }) {
                     />
                     {/* Wraps on narrow screens (the design's names overflow at 390px). */}
                     <span className="text-16 text-fg font-semibold [overflow-wrap:anywhere]">
-                      {place.name}
+                      {row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))}
                     </span>
                     <span className="text-13 text-green-light font-mono font-medium">
-                      {t("kube", { n: place.kube })}
+                      {t("kube", { n: formatNumber(row.kube) })}
                     </span>
                   </li>
                 );
               })}
             </ol>
-            <DataTable
-              variant="leaderboard"
-              caption={t("tableCaption")}
-              rows={boardRows}
-              rowKey={(row) => row.rank}
-              rowClassName={(row) => (row.name === null ? "bg-accent-soft" : undefined)}
-              columns={[
-                {
-                  key: "rank",
-                  header: t("cols.rank"),
-                  cell: (row) => `#${row.rank}`,
-                  className: "text-14 text-subtle font-mono font-semibold",
-                },
-                {
-                  key: "user",
-                  header: t("cols.user"),
-                  cell: (row) => row.name ?? t("you"),
-                  className: "text-fg",
-                },
-                { key: "flags", header: t("cols.flags"), className: "text-muted" },
-                { key: "labs", header: t("cols.labs"), className: "text-muted" },
-                {
-                  key: "kube",
-                  header: t("cols.kube"),
-                  align: "right",
-                  className: "text-green-light font-mono",
-                },
-              ]}
-            />
+            {rows.length > 0 ? (
+              <DataTable
+                variant="leaderboard"
+                caption={t("tableCaption")}
+                minWidth={420}
+                rows={rows}
+                rowKey={(row) => row.userId}
+                rowClassName={(row) => (row.isMe ? "bg-accent-soft" : undefined)}
+                columns={[
+                  {
+                    key: "rank",
+                    header: t("cols.rank"),
+                    cell: (row) => `#${row.rank}`,
+                    className: "text-14 text-subtle font-mono font-semibold",
+                  },
+                  {
+                    key: "user",
+                    header: t("cols.user"),
+                    cell: (row) => (row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))),
+                    className: "text-fg",
+                  },
+                  {
+                    key: "kube",
+                    header: t("cols.kube"),
+                    cell: (row) => formatNumber(row.kube),
+                    align: "right",
+                    className: "text-green-light font-mono",
+                  },
+                ]}
+              />
+            ) : null}
           </TabsContent>
           {(["competitions", "flags"] as const).map((key) => (
             <TabsContent
@@ -210,7 +244,7 @@ export async function CtfBoard({ tab }: { tab: CtfTab }) {
               value={key}
               className="max-w-page mx-auto box-content px-6 pt-7 pb-16"
             >
-              <EmptyResults />
+              <NotAvailable />
             </TabsContent>
           ))}
         </main>

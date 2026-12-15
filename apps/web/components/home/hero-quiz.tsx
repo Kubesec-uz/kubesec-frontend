@@ -2,7 +2,7 @@
 
 import { QuizOption, QuizOptions, StepProgress, type StepState } from "@kubesec/ui";
 import { useState } from "react";
-import { heroQuiz } from "@/lib/mock/home";
+import { heroQuiz } from "@/lib/content/home";
 
 const STEPS: StepState[] = ["done", "done", "current", "todo", "todo", "todo", "todo", "todo"];
 

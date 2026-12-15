@@ -7,6 +7,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("tabs.register") };
 }
 
-export default function Page() {
-  return <AccountForm mode="register" />;
+type Search = { searchParams: Promise<{ callbackUrl?: string; error?: string }> };
+
+export default async function Page({ searchParams }: Search) {
+  const { callbackUrl, error } = await searchParams;
+  return <AccountForm mode="register" callbackUrl={callbackUrl} error={error} />;
 }

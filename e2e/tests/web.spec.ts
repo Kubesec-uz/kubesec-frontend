@@ -1,8 +1,35 @@
 import { expect, test } from "@playwright/test";
-import { HAS_HLS } from "./env";
-import { click, watchErrors } from "./helpers";
+import { HAS_HLS } from "./env.ts";
+import { click, signIn, watchErrors } from "./helpers.ts";
 
-/** Key learner flows, clicked with the real mouse. Mock data only: each test starts fresh. */
+/**
+ * Key learner flows, clicked with the real mouse, against the fixture API (api/). Every test that
+ * needs an account signs in as a new learner, so each starts fresh.
+ */
+
+const COURSE = "/learn/pod-security-standards";
+
+test("sign-in: the cabinet asks for it and leads back; signing out ends the session", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/settings?x=1");
+  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fsettings%3Fx%3D1$/);
+  await page.getByLabel("Email").fill("aziza.kirish@example.test");
+  await click(page, page.getByRole("button", { name: "Kirish", exact: true }));
+  await expect(page).toHaveURL(/\/settings\?x=1$/);
+
+  // Browser code must not be able to read the tokens.
+  const session = await (await page.request.get("/api/auth/session")).text();
+  expect(session).toContain("aziza.kirish@example.test");
+  expect(session).not.toContain("eyJ");
+
+  await click(page, page.getByRole("button", { name: "Hisobdan chiqish" }));
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/learn");
+  await expect(page).toHaveURL(/\/login\?/);
+  errors.expectNone();
+});
 
 test("home: header menu, catalogue tabs and the quiz", async ({ page }) => {
   const errors = watchErrors(page);
@@ -39,7 +66,8 @@ test("courses: level filter, search, empty state and reset", async ({ page }) =>
   const pro = page.getByRole("radio", { name: "Pro" });
   await click(page, pro);
   await expect(pro).toHaveAttribute("aria-checked", "true");
-  await click(page, page.getByRole("checkbox", { name: "Boshlangʻich" }));
+  await expect(cards).toHaveCount(5);
+  await click(page, page.getByRole("checkbox", { name: "Yuqori" }));
   await expect(cards).toHaveCount(1);
 
   await click(page, page.getByRole("button", { name: "Filtrlarni tozalash" }).first());
@@ -61,9 +89,9 @@ test("courses: level filter, search, empty state and reset", async ({ page }) =>
   errors.expectNone();
 });
 
-test("checkout: period and payment method radios", async ({ page }) => {
+test("checkout: period, payment method, a failed and a paid order", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/checkout");
+  await signIn(page, { to: "/checkout" });
   await expect(page.getByText("Pro · oylik")).toBeVisible();
 
   const yearly = page.getByRole("radio", { name: /Yillik/ });
@@ -75,12 +103,21 @@ test("checkout: period and payment method radios", async ({ page }) => {
   await click(page, clickPay);
   await expect(clickPay).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("radio", { name: /Payme/ })).toHaveAttribute("aria-checked", "false");
+
+  // The fixture's provider refuses yearly orders.
+  const pay = page.getByRole("button", { name: "Toʻlovga oʻtish" });
+  await click(page, pay);
+  await expect(page.locator("main [role=alert]")).not.toBeEmpty();
+  await click(page, page.getByRole("radio", { name: /Oylik/ }));
+  await click(page, pay);
+  await expect(page).toHaveURL(/\/checkout\/[0-9a-f-]{36}$/);
   errors.expectNone();
 });
 
 test("lesson: player controls", async ({ page }) => {
+  test.skip(!HAS_HLS, "no dev stream: pnpm --filter @kubesec/web dev:hls, then build");
   const errors = watchErrors(page);
-  await page.goto("/learn/pod-security-standards/privileged-baseline-restricted");
+  await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });
 
   const speed = page.getByRole("button", { name: /^Tezlik / });
   await click(page, speed);
@@ -91,21 +128,46 @@ test("lesson: player controls", async ({ page }) => {
   await click(page, captions);
   await expect(captions).not.toHaveAttribute("aria-pressed", pressed ?? "");
 
-  if (HAS_HLS && (await page.locator("video").count()) > 0) {
-    // The build points NEXT_PUBLIC_LESSON_HLS_URL at the local dev stream (README).
-    await click(page, page.getByRole("button", { name: "Ijro etish" }));
-    await expect
-      .poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), {
-        timeout: 10_000,
-      })
-      .toBeGreaterThan(0);
-  }
+  await click(page, page.getByRole("button", { name: "Ijro etish" }));
+  await expect
+    .poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), {
+      timeout: 10_000,
+    })
+    .toBeGreaterThan(0);
   errors.expectNone();
 });
 
-test("lab: terminal, check, hint and the stop dialog", async ({ page }) => {
+test("lesson: completing a video, a text and a quiz", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/learn/pod-security-standards/lab/pod-security-03");
+  await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });
+  await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
+  await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
+
+  await page.goto(`${COURSE}/capabilities`);
+  await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
+  await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
+
+  await page.goto(`${COURSE}/modul-testi`);
+  const send = page.getByRole("button", { name: "Javoblarni yuborish" });
+  await expect(send).toBeDisabled();
+  for (const name of ["Klaster", "privileged", "Ha"]) {
+    await click(page, page.getByRole("radio", { name, exact: true }));
+  }
+  await click(page, send);
+  const result = page.locator("main [role=status]");
+  await expect(result).toContainText("0%");
+  await click(page, result.getByRole("button"));
+  for (const name of ["Namespace", "baseline", "Yoʻq"]) {
+    await click(page, page.getByRole("radio", { name, exact: true }));
+  }
+  await click(page, send);
+  await expect(result).toContainText("100%");
+  errors.expectNone();
+});
+
+test("lab: terminal, hint, the stop dialog and reporting it as done", async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
 
   const terminal = page.getByRole("region", { name: "Lab terminali" });
   const rows = terminal.locator(".xterm-rows");
@@ -121,34 +183,35 @@ test("lab: terminal, check, hint and the stop dialog", async ({ page }) => {
   await expect(hint).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#lab-hint")).toBeVisible();
 
-  await click(page, page.getByRole("button", { name: "Tekshirish" }));
-  await expect(page.getByRole("status").filter({ hasText: "✓" })).toContainText(
-    "Barcha tekshiruvlar oʻtdi",
-  );
-
   await click(page, page.getByRole("button", { name: "Labni toʻxtatish" }));
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Labni toʻxtatasizmi?");
   await click(page, dialog.getByRole("button", { name: "Bekor qilish" }));
   await expect(dialog).toHaveCount(0);
+
+  // A reported lab waits for the server's check: it is not done.
+  await click(page, page.getByRole("button", { name: "Bajardim" }));
+  await expect(page.getByText(/Javobingiz qabul qilindi/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bajardim" })).toHaveCount(0);
   errors.expectNone();
 });
 
-test("exam: answer, go back, terminals, finish and the result page", async ({ page }) => {
+test("exam: start, answer, go back, terminals, finish and the result page", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/learn/pod-security-standards/exam");
+  await signIn(page, { to: `${COURSE}/exam` });
+  await click(page, page.locator("main form button"));
+
   const question = page.locator("h2#exam-question");
   const first = await question.innerText();
-
-  const baseline = page.getByRole("radio", { name: "baseline" });
-  await click(page, baseline);
-  await expect(baseline).toHaveAttribute("aria-checked", "true");
+  const namespace = page.getByRole("radio", { name: "Namespace" });
+  await click(page, namespace);
+  await expect(namespace).toHaveAttribute("aria-checked", "true");
   await click(page, page.getByRole("button", { name: "Javobni tasdiqlash" }));
   await expect(question).not.toHaveText(first);
 
   await click(page, page.getByRole("button", { name: "Oldingi" }));
   await expect(question).toHaveText(first);
-  await expect(baseline).toHaveAttribute("aria-checked", "true");
+  await expect(namespace).toHaveAttribute("aria-checked", "true");
 
   await click(page, page.getByRole("tab", { name: "Maslahat" }));
   await expect(page.getByRole("tab", { name: "Maslahat" })).toHaveAttribute(
@@ -168,14 +231,16 @@ test("exam: answer, go back, terminals, finish and the result page", async ({ pa
 
   await click(page, page.getByRole("button", { name: "Yakunlash" }));
   await expect(page.getByRole("dialog")).toBeVisible();
-  await click(page, page.getByRole("link", { name: "Ha, yakunlash" }));
-  await expect(page).toHaveURL(/\/exam\/result$/);
+  await click(page, page.getByRole("button", { name: "Ha, yakunlash" }));
+  await expect(page).toHaveURL(/\/exam\/result\?attempt=/);
+  // One of the three questions was answered, correctly.
+  await expect(page.locator("main")).toContainText("1/3");
   errors.expectNone();
 });
 
 test("playgrounds: category, search, sort, pages and cluster size", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/play");
+  await signIn(page, { to: "/play" });
   const names = page.locator("main ul li .font-bold");
   const all = await names.count();
   expect(all).toBeGreaterThan(0);
@@ -214,16 +279,15 @@ test("profile, CTF and community tabs", async ({ page }) => {
   const errors = watchErrors(page);
   const selected = page.locator("[role=tab][aria-selected=true]");
 
-  await page.goto("/profile");
+  await signIn(page, { to: "/profile" });
   await click(page, page.getByRole("tab", { name: "YUTUQLAR" }));
   await expect(selected).toHaveText("YUTUQLAR");
 
   await page.goto("/ctf/competitions");
   await click(page, page.getByRole("tab", { name: "REYTING" }));
   await expect(selected).toHaveText("REYTING");
-  const month = page.getByRole("radio", { name: "Oy" });
-  await click(page, month);
-  await expect(month).toHaveAttribute("aria-checked", "true");
+  await click(page, page.getByRole("link", { name: "Oy", exact: true }));
+  await expect(page).toHaveURL(/\?period=month$/);
 
   await page.goto("/community");
   await click(page, page.getByRole("tab", { name: "Forum" }));
@@ -237,32 +301,48 @@ test.describe("clipboard", () => {
 
   test("certificates: copy link", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/profile/certificates");
-    await click(page, page.getByRole("button", { name: "Havolani nusxalash" }));
-    await expect(page.locator("main [role=status]")).not.toBeEmpty();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/verify/");
+    await signIn(page, { to: "/profile/certificates" });
+    await click(page, page.getByRole("button", { name: "Havolani nusxalash" }).first());
+    await expect(page.getByRole("status").filter({ hasText: "Havola nusxalandi" })).toBeAttached();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toContain("/verify/");
+    await page.goto(new URL(link).pathname);
+    await expect(page.locator("main")).toContainText("RBAC va ServiceAccount");
     errors.expectNone();
   });
 });
 
 test("settings and notifications", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/settings");
+  await signIn(page, { to: "/settings" });
   const events = page.getByRole("switch", { name: "Hamjamiyat tadbirlari" });
-  const before = await events.getAttribute("aria-checked");
+  await expect(events).toHaveAttribute("aria-checked", "false");
   await click(page, events);
-  await expect(events).not.toHaveAttribute("aria-checked", before ?? "");
+  await expect(events).toHaveAttribute("aria-checked", "true");
 
-  await click(page, page.getByRole("button", { name: "Oʻchirish" }));
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByLabel("Shahar").fill("Samarqand");
+  await click(page, page.getByRole("button", { name: "Saqlash" }));
+  await expect(page.getByRole("status").filter({ hasText: /./ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Shahar")).toHaveValue("Samarqand");
+  await expect(events).toHaveAttribute("aria-checked", "true");
 
   await page.goto("/notifications");
+  const unread = page.locator("main li[class*=bg-accent-soft]");
+  await expect(unread).toHaveCount(2);
   const markAll = page.getByRole("button", { name: /Hammasini/ });
   await click(page, markAll);
   await expect(markAll).toBeDisabled();
-  await expect(page.locator("main li[class*=bg-accent-soft]")).toHaveCount(0);
+  await expect(unread).toHaveCount(0);
+  errors.expectNone();
+});
+
+test("articles: a comment from a signed-in reader", async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page, { to: "/articles/klasterdagi-5-ta-xato-sozlama" });
+  await page.getByRole("textbox").fill("Foydali maqola");
+  await click(page, page.locator("form").getByRole("button"));
+  await expect(page.locator("main li", { hasText: "Foydali maqola" })).toBeVisible();
   errors.expectNone();
 });
 
@@ -297,7 +377,7 @@ test.describe("390px", () => {
 
   test("dashboard tabs and the month chip", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/learn");
+    await signIn(page);
     const done = page.getByRole("tab", { name: /^TUGATILGAN/ });
     await click(page, done);
     await expect(done).toHaveAttribute("aria-selected", "true");

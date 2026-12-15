@@ -1,5 +1,6 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
 import {
   DashboardCourseCard,
   DropdownMenu,
@@ -13,8 +14,9 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type { DashboardCourse } from "@/lib/mock/learn";
-import { routes } from "@/lib/navigation";
+import { EmptyResults } from "@/components/empty-results";
+import { courseLevel } from "@/lib/catalog";
+import { routes } from "@/lib/routes";
 
 const SETS = ["active", "done", "saved"] as const;
 
@@ -24,11 +26,8 @@ const SETS = ["active", "done", "saved"] as const;
  */
 export function DashboardCourses({
   courses,
-  hrefs,
 }: {
-  courses: Record<(typeof SETS)[number], DashboardCourse[]>;
-  /** Card link per course slug (lesson player, or the catalog page). */
-  hrefs: Record<string, string>;
+  courses: Record<(typeof SETS)[number], Schemas["DashboardCourse"][]>;
 }) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
@@ -44,7 +43,7 @@ export function DashboardCourses({
         <TabsList>
           {SETS.map((set) => (
             <TabsTrigger key={set} value={set}>
-              {t(`subTabs.${set}`)}
+              {t(`subTabs.${set}`, { n: courses[set].length })}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -65,17 +64,21 @@ export function DashboardCourses({
       </div>
       {SETS.map((set) => (
         <TabsContent key={set} value={set}>
+          {courses[set].length === 0 ? <EmptyResults title={t(`emptyTabs.${set}`)} /> : null}
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-4 p-0">
             {courses[set].map((course) => (
               <li key={course.slug} className="flex">
                 <DashboardCourseCard
                   className="flex-1"
-                  href={hrefs[course.slug] ?? routes.courses}
+                  href={
+                    // Saved courses may not be started yet: their page has the enrol button.
+                    `${set === "saved" ? routes.courses : routes.learn}/${course.slug}`
+                  }
                   title={course.title}
-                  plan={course.plan}
-                  level={course.level}
-                  levelLabel={tc(`levels.${course.level}`)}
-                  author={t("author")}
+                  plan={tc(`plans.${course.plan}`).toLocaleUpperCase("uz")}
+                  level={courseLevel(course.level)}
+                  levelLabel={tc(`levels.${courseLevel(course.level)}`)}
+                  author={course.author}
                   progress={course.progress}
                   progressLabel={t("courseProgress")}
                 />

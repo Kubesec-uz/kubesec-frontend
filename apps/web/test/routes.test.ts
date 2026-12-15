@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { isProtected, learnItemHref, loginHref, routes } from "../lib/routes";
+
+describe("routes", () => {
+  it("asks for a sign-in on cabinet screens only", () => {
+    for (const path of ["/learn", "/learn/kurs/dars", "/settings/payments", "/checkout/1", "/ctf"])
+      expect(isProtected(path)).toBe(true);
+    for (const path of ["/", "/courses", "/learners", "/login", "/verify/KS-1", "/pricing"])
+      expect(isProtected(path)).toBe(false);
+  });
+
+  it("keeps the way back, query included", () => {
+    const href = loginHref("/courses/kurs?x=1&y=2");
+    expect(new URL(href, "http://localhost").searchParams.get("callbackUrl")).toBe(
+      "/courses/kurs?x=1&y=2",
+    );
+  });
+
+  it("opens labs on their own screen and everything else as a lesson", () => {
+    expect(learnItemHref("kurs", { slug: "lab-01", kind: "lab" })).toBe("/learn/kurs/lab/lab-01");
+    expect(learnItemHref("kurs", { slug: "test", kind: "quiz" })).toBe("/learn/kurs/test");
+    expect(routes.verifyCertificate("KS/1")).toBe("/verify/KS%2F1");
+  });
+});

@@ -23,7 +23,7 @@ import {
   type EnvTone,
   type EnvType,
 } from "@/lib/mock/play";
-import { routes } from "@/lib/navigation";
+import { routes } from "@/lib/routes";
 
 const TONES: Record<EnvTone, string> = {
   blue: "bg-accent-soft text-accent",

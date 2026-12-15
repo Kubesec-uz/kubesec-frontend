@@ -7,8 +7,8 @@
  *   pnpm visual --design ~/kubesec-ui-design-v2.1
  *   pnpm visual --only Dashboard,Profile --out visual-report/v1 --design <v1 package>
  *
- * Needs the built apps (`pnpm build`). It uses running servers at WEB_URL / ADMIN_URL
- * (default 127.0.0.1:3100 / :3101), or starts them with scripts/serve-standalone.mjs.
+ * Needs the built apps (`pnpm build`). It starts them with the fixture API (stack.ts), or uses
+ * running servers at WEB_URL / ADMIN_URL.
  *
  * Output in e2e/visual-report/ (git-ignored): per screen the app screenshot, a diff image (red =
  * pixels that differ, faded = equal) and a side-by-side composite (design | app | diff); plus
@@ -22,6 +22,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { servers as stack } from "../stack.ts";
+import { ADMIN_URL, WEB_URL } from "../tests/env.ts";
+import { signIn } from "../tests/helpers.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "..", "..");
@@ -45,29 +48,28 @@ const outDir = resolve(args.out);
 const only = args.only ? new Set(args.only.split(",").map((s) => s.trim())) : null;
 const threshold = Number(args.threshold);
 
-const WEB_URL = process.env.WEB_URL ?? "http://127.0.0.1:3100";
-const ADMIN_URL = process.env.ADMIN_URL ?? "http://127.0.0.1:3101";
 const routes = JSON.parse(readFileSync(join(here, "..", "routes.json"), "utf8"));
 const WIDTHS = [
   { name: "desktop", width: 1440, height: 900, scale: 0.5 },
   { name: "mobile", width: 390, height: 900, scale: 1 }, // the design renders are 390×900
 ];
 
-/** Starts a standalone server unless one already answers at `url`. */
-async function ensureServer(app, url) {
+/** Starts a server unless one already answers at its address. */
+async function ensureServer({ name, command, url, env }) {
   if (await reachable(url)) return null;
-  const child = spawn(
-    process.execPath,
-    [join(root, "scripts", "serve-standalone.mjs"), app, new URL(url).port],
-    { stdio: "inherit" },
-  );
+  const [program, ...rest] = command.split(" ");
+  const child = spawn(program, rest, {
+    cwd: join(here, ".."),
+    stdio: "inherit",
+    env: { ...process.env, ...env },
+  });
   for (let i = 0; i < 60; i++) {
-    if (child.exitCode !== null) throw new Error(`${app} server exited (build it first)`);
+    if (child.exitCode !== null) throw new Error(`${name} server exited (build it first)`);
     if (await reachable(url)) return child;
     await new Promise((r) => setTimeout(r, 500));
   }
   child.kill();
-  throw new Error(`${app} server did not start at ${url}`);
+  throw new Error(`${name} server did not start at ${url}`);
 }
 
 async function reachable(url) {
@@ -150,7 +152,8 @@ async function diffInPage({ design, app, threshold, scale }) {
   };
 }
 
-const servers = [await ensureServer("web", WEB_URL), await ensureServer("admin", ADMIN_URL)];
+const servers = [];
+for (const server of stack) servers.push(await ensureServer(server));
 const browser = await chromium.launch();
 const results = [];
 try {
@@ -170,9 +173,11 @@ try {
         const ctx = await browser.newContext({
           viewport: { width: size.width, height: size.height },
           reducedMotion: "reduce",
+          baseURL: base,
         });
         const page = await ctx.newPage();
         try {
+          if (route.session) await signIn(page, { app });
           await page.goto(base + route.path, { waitUntil: "load" });
         } catch (error) {
           results.push({ app, ...route, size: size.name, error: String(error).split("\n")[0] });

@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import type { NextRequest } from "next/server";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import { getToken } from "next-auth/jwt";
 import Keycloak from "next-auth/providers/keycloak";
@@ -7,6 +8,7 @@ import { cache } from "react";
 import {
   endSession,
   initialsOf,
+  isFresh,
   realmRoles,
   tokensOf,
   validTokens,
@@ -46,7 +48,7 @@ function keycloakFromEnv(): KeycloakClient | null {
  *
  * The tokens stay in the encrypted session cookie. They are not part of the Auth.js session,
  * because the browser can read that at `/api/auth/session`; `getAccessToken` decrypts the cookie
- * on the server instead. `auth` in `proxy.ts` stores refreshed tokens back into the cookie.
+ * on the server instead. `sessionProxy` stores refreshed tokens back into the cookie.
  */
 export function createAuth({ pages }: { pages: NextAuthConfig["pages"] }) {
   const keycloak = keycloakFromEnv();
@@ -80,14 +82,37 @@ export function createAuth({ pages }: { pages: NextAuthConfig["pages"] }) {
     },
   });
 
+  /** Decrypts the session cookie (its name depends on http or https). */
+  async function readCookie(from: Headers) {
+    const req = { headers: from };
+    const secret = process.env.AUTH_SECRET;
+    return (
+      (await getToken({ req, secret, secureCookie: true })) ??
+      (await getToken({ req, secret, secureCookie: false }))
+    );
+  }
+
+  /**
+   * For `proxy.ts`: calls `respond` with whether someone is signed in, and stores refreshed tokens
+   * in the cookie. Auth.js's own wrapper writes the cookie with every answer; a prefetch that ends
+   * just after signing out would then sign the user in again. So it only runs when the tokens have
+   * to be refreshed, and not for Server Actions, which can be the sign-out itself.
+   */
+  function sessionProxy(respond: (request: NextRequest, signedIn: boolean) => Response) {
+    const refreshing = auth((request) => respond(request, request.auth !== null));
+    return async (request: NextRequest, context: never) => {
+      const tokens = keycloak ? (await readCookie(request.headers))?.tokens : undefined;
+      if (tokens && !isFresh(tokens) && request.method === "GET") {
+        return refreshing(request, context);
+      }
+      return respond(request, tokens !== undefined);
+    };
+  }
+
   /** The session cookie's content, with tokens that are valid now. `null` when signed out. */
   const getSession = cache(async () => {
     if (!keycloak) return null;
-    const req = { headers: await headers() };
-    const secret = process.env.AUTH_SECRET;
-    const token =
-      (await getToken({ req, secret, secureCookie: true })) ??
-      (await getToken({ req, secret, secureCookie: false }));
+    const token = await readCookie(await headers());
     if (!token?.tokens) return null;
     const tokens = await validTokens(keycloak, token.tokens);
     return tokens ? { name: token.name, email: token.email, tokens } : null;
@@ -95,9 +120,9 @@ export function createAuth({ pages }: { pages: NextAuthConfig["pages"] }) {
 
   return {
     handlers,
-    auth,
     signIn,
     signOut,
+    sessionProxy,
     /** True when the environment provides what sign-in needs. */
     authConfigured: keycloak !== null,
     /** The access token for core-api, or `null` when signed out. */

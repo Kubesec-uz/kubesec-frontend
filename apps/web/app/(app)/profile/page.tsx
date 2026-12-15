@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import {
   ActivityHeatmap,
   Avatar,
@@ -16,26 +17,23 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LearnerHeader } from "@/components/app/learner-header";
+import { EmptyResults } from "@/components/empty-results";
 import { getLearner } from "@/lib/learner";
-import {
-  achievements,
-  certificates,
-  profile,
-  profileActivity,
-  profileStats,
-  type AchievementTone,
-} from "@/lib/mock/profile";
-import { routes } from "@/lib/navigation";
+import { halfYearActivity } from "@/lib/activity";
+import { load } from "@/lib/api";
+import { routes } from "@/lib/routes";
 
 const TABS = ["overview", "certificates", "badges"] as const;
 
-const TONES: Record<AchievementTone, string> = {
-  blue: "bg-accent-soft text-accent",
-  green: "bg-success-soft text-green-light",
-  warning: "bg-warning-soft text-warning",
-  sky: "bg-accent-soft text-accent-hover",
-  muted: "bg-card text-subtle",
+/** How each achievement looks (the API only knows its code); new ones get the neutral look. */
+const BADGES: Record<string, { glyph: string; tone: string }> = {
+  "first-lab": { glyph: "1", tone: "bg-accent-soft text-accent" },
+  "streak-7": { glyph: "7", tone: "bg-success-soft text-green-light" },
+  "first-flag": { glyph: "⚑", tone: "bg-warning-soft text-warning" },
+  "first-course": { glyph: "★", tone: "bg-accent-soft text-accent-hover" },
+  "first-exam": { glyph: "✓", tone: "bg-success-soft text-green-light" },
 };
+const LOCKED = { glyph: "?", tone: "bg-card text-subtle" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("profile");
@@ -44,11 +42,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Profile.dc.html — /profile. The three sections are tabs, as designed. */
 export default async function ProfilePage() {
-  const [learner, t, tc] = await Promise.all([
+  const [learner, me, stats, activity, certificates, achievements, t, tc] = await Promise.all([
     getLearner(),
+    load((api) => api.GET("/api/v1/me")),
+    load((api) => api.GET("/api/v1/me/stats")),
+    halfYearActivity(new Date()),
+    load((api) => api.GET("/api/v1/me/certificates")),
+    load((api) => api.GET("/api/v1/me/achievements")),
     getTranslations("profile"),
     getTranslations("certificates"),
   ]);
+  const about = [me.headline, me.city, t("joined", { date: formatDate(me.joinedAt) })];
+  const tiles = [
+    { key: "courses", value: formatNumber(stats.courses) },
+    { key: "labs", value: formatNumber(stats.labs) },
+    { key: "ctf", value: stats.ctfRank == null ? "—" : `#${formatNumber(stats.ctfRank)}` },
+    { key: "kube", value: formatNumber(stats.kube) },
+  ] as const;
 
   return (
     <>
@@ -65,16 +75,14 @@ export default async function ProfilePage() {
               <Avatar initials={learner.initials} size={96} />
               <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2">
                 <h1 id="profile-name" className="font-heading text-30 text-fg m-0 font-bold">
-                  {profile.name}
+                  {me.displayName}
                 </h1>
-                <p className="text-15 text-muted m-0">
-                  {profile.role} · {profile.city} · {t("joined", { date: profile.joined })}
-                </p>
+                <p className="text-15 text-muted m-0">{about.filter(Boolean).join(" · ")}</p>
                 <ul
                   aria-label={t("skillsLabel")}
                   className="m-0 flex list-none flex-wrap gap-2 p-0"
                 >
-                  {profile.skills.map((skill) => (
+                  {me.skills.map((skill) => (
                     <li key={skill}>
                       <Badge
                         variant="outline"
@@ -89,9 +97,17 @@ export default async function ProfilePage() {
                 </ul>
               </div>
               <div className="flex flex-wrap gap-2.5">
-                <Button asChild variant="outline" size="sm" className="px-5 py-3 font-normal">
-                  <a href={profile.githubUrl}>{t("github")}</a>
-                </Button>
+                {me.githubUsername ? (
+                  <Button asChild variant="outline" size="sm" className="px-5 py-3 font-normal">
+                    <a
+                      href={`https://github.com/${encodeURIComponent(me.githubUsername)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("github")}
+                    </a>
+                  </Button>
+                ) : null}
                 <Button asChild size="sm">
                   <Link href={routes.settings}>{t("edit")}</Link>
                 </Button>
@@ -114,7 +130,7 @@ export default async function ProfilePage() {
           <div className="max-w-page mx-auto box-content px-6 pt-7 pb-16">
             <TabsContent value="overview" className="flex flex-col gap-6">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-                {profileStats.map((stat) => (
+                {tiles.map((stat) => (
                   <StatTile
                     key={stat.key}
                     label={t(`stats.${stat.key}`)}
@@ -131,42 +147,43 @@ export default async function ProfilePage() {
                   >
                     {t("activityTitle")}
                   </h2>
-                  <ActivityHeatmap
-                    layout="half-year"
-                    levels={profileActivity}
-                    label={t("activityAlt")}
-                  />
+                  <ActivityHeatmap layout="half-year" levels={activity} label={t("activityAlt")} />
                   <p className="text-12 text-subtle m-0">{t("activityHint")}</p>
                 </section>
               </Card>
             </TabsContent>
             <TabsContent value="certificates">
+              {certificates.length === 0 ? <EmptyResults title={t("noCertificates")} /> : null}
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-4 p-0">
                 {certificates.map((cert) => (
-                  <li key={cert.title} className="flex">
+                  <li key={cert.id} className="flex">
                     <CertificateCard
                       compact
                       className="flex-1"
                       headingLevel={2}
-                      title={cert.title}
-                      meta={tc("meta", { id: cert.id, date: cert.date })}
+                      title={cert.courseTitle}
+                      meta={tc("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
                       verifiedLabel={tc("verified")}
                       actions={
                         <>
-                          <a
-                            href={cert.pdfUrl}
-                            aria-label={`${tc("pdf")}: ${cert.title}`}
-                            className="touch-target text-accent hover:text-accent-hover"
-                          >
-                            {tc("pdf")}
-                          </a>
-                          <a
-                            href={cert.shareUrl}
-                            aria-label={`${tc("share")}: ${cert.title}`}
+                          {cert.pdfUrl ? (
+                            <a
+                              href={cert.pdfUrl}
+                              aria-label={`${tc("pdf")}: ${cert.courseTitle}`}
+                              className="touch-target text-accent hover:text-accent-hover"
+                            >
+                              {tc("pdf")}
+                            </a>
+                          ) : (
+                            <span className="text-subtle">{tc("pdfPending")}</span>
+                          )}
+                          <Link
+                            href={routes.verifyCertificate(cert.code)}
+                            aria-label={`${tc("open")}: ${cert.courseTitle}`}
                             className="touch-target text-body hover:text-fg"
                           >
-                            {tc("share")}
-                          </a>
+                            {tc("open")}
+                          </Link>
                         </>
                       }
                     />
@@ -176,24 +193,30 @@ export default async function ProfilePage() {
             </TabsContent>
             <TabsContent value="badges">
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] gap-3.5 p-0">
-                {achievements.map((badge, i) => (
-                  <li
-                    key={i}
-                    className="rounded-card border-line-strong bg-surface flex flex-col items-center gap-2.5 border p-5 text-center"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "font-heading text-18 flex size-14 items-center justify-center rounded-full font-bold",
-                        TONES[badge.tone],
-                      )}
+                {achievements.map((badge) => {
+                  const look = (badge.earnedAt && BADGES[badge.code]) || LOCKED;
+                  return (
+                    <li
+                      key={badge.code}
+                      className="rounded-card border-line-strong bg-surface flex flex-col items-center gap-2.5 border p-5 text-center"
                     >
-                      {badge.glyph}
-                    </span>
-                    <span className="text-14 text-fg font-semibold">{badge.title}</span>
-                    <span className="text-12 text-subtle">{badge.description}</span>
-                  </li>
-                ))}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "font-heading text-18 flex size-14 items-center justify-center rounded-full font-bold",
+                          look.tone,
+                        )}
+                      >
+                        {look.glyph}
+                      </span>
+                      <span className="text-14 text-fg font-semibold">{badge.title}</span>
+                      <span className="text-12 text-subtle">{badge.description}</span>
+                      <span className="text-12 text-subtle font-mono">
+                        {badge.earnedAt ? formatDate(badge.earnedAt) : t("locked")}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </TabsContent>
           </div>

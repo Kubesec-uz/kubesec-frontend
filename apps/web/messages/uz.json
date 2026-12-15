@@ -20,7 +20,24 @@
       "2": "Oʻrta",
       "3": "Yuqori"
     },
-    "hours": "[N] soat"
+    "hours": "{n} soat",
+    "tags": {
+      "practical": "Amaliy kurs",
+      "new": "Yangi",
+      "cert-prep": "Sertifikatga tayyorgarlik",
+      "career-track": "Kasb treki",
+      "learning-path": "Oʻquv yoʻli"
+    },
+    "plans": {
+      "free": "Bepul",
+      "pro": "Pro",
+      "team": "Jamoa"
+    },
+    "questions": "{n} savol",
+    "lab": "lab",
+    "text": "matn",
+    "anonymous": "Foydalanuvchi",
+    "noValue": "—"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -91,7 +108,6 @@
     "plans": {
       "free": {
         "name": "Bepul",
-        "price": "0 soʻm",
         "cta": "Bepul boshlash",
         "features": [
           "Kirish kurslari",
@@ -102,7 +118,6 @@
       },
       "pro": {
         "name": "Pro",
-        "price": "[NARX] / oy",
         "cta": "Proʼga oʻtish",
         "features": [
           "Barcha kurslar",
@@ -114,7 +129,6 @@
       },
       "team": {
         "name": "Jamoa",
-        "price": "[NARX]",
         "cta": "Bogʻlanish",
         "features": [
           "Proʼdagi hamma narsa",
@@ -142,7 +156,9 @@
         "q": "Jamoa tarifi kimlar uchun?",
         "a": "Xodimlarini oʻqitmoqchi boʻlgan kompaniyalar va oʻquv markazlari uchun."
       }
-    ]
+    ],
+    "perMonth": "{price} / oy",
+    "onRequest": "Kelishuv asosida"
   },
   "home": {
     "pill": "Oʻzbek tilidagi birinchi Kubernetes xavfsizlik platformasi",
@@ -177,8 +193,8 @@
         "paths": "Oʻquv yoʻllari",
         "cert": "Sertifikatlar"
       },
-      "author": "[MUALLIF]",
-      "all": "Barcha kurslar"
+      "all": "Barcha kurslar",
+      "empty": "Hozircha roʻyxat boʻsh"
     },
     "labs": {
       "eyebrow": "KUBESEC LABS",
@@ -191,8 +207,7 @@
       "title": "Klasterdan qochish musobaqalari",
       "text": "Zaif klasterlardan bayroqlarni toping, KUBE ball yigʻing va reytingda yuqorilang.",
       "cta": "Reytingni koʻrish →",
-      "user": "[FOYDALANUVCHI]",
-      "score": "[N] KUBE"
+      "score": "{n} KUBE"
     },
     "business": {
       "eyebrow": "KOMPANIYALAR UCHUN",
@@ -222,38 +237,41 @@
   },
   "courses": {
     "title": "Oʻz oʻquv yoʻlingizni quring",
-    "leadCount": "[N]+ kurs",
+    "leadCount": "{n} ta kurs",
     "leadText": " — maqsadingizga mos oʻquv yoʻlini tuzing.",
     "clear": "Filtrlarni tozalash",
     "groups": {
       "plan": "Tarif",
-      "track": "Kasb treki",
-      "cert": "Sertifikat",
       "level": "Daraja"
     },
-    "count": "Kurslar ([N])",
-    "search": "Kurs qidirish",
-    "author": "[MUALLIF]"
+    "count": "Kurslar ({n})",
+    "search": "Kurs qidirish"
   },
   "courseDetail": {
     "crumb": "Kurslar",
-    "ratingLabel": "Aʼlo",
-    "reviews": "[N] ta sharh",
     "outcomesTitle": "Nimalarni oʻrganasiz",
     "syllabusTitle": "Kurs dasturi",
     "descriptionTitle": "Tavsif",
     "enroll": "Kursga yozilish",
-    "lessons": "{count} ta dars"
+    "lessons": "{count} ta dars",
+    "enrollPending": "Ochilmoqda…",
+    "includes": {
+      "modules": "{n} ta modul",
+      "lessons": "{n} ta dars",
+      "certificate": "Sertifikat",
+      "video": "{n} soat video",
+      "labs": "Amaliy lablar",
+      "quizzes": "{n} ta test",
+      "exam": "Yakuniy imtihon",
+      "community": "Telegram hamjamiyat"
+    }
   },
   "docs": {
     "root": "Darsliklar",
     "searchLabel": "Darsliklardan qidirish",
     "searchPlaceholder": "Qidirish…",
     "toc": "Ushbu sahifada",
-    "commentsTitle": "Izohlar",
-    "commentLabel": "Izohingiz",
-    "commentPlaceholder": "Savol yoki fikringizni yozing…",
-    "send": "Yuborish"
+    "commentPlaceholder": "Savol yoki fikringizni yozing…"
   },
   "articles": {
     "eyebrow": "// blog",
@@ -274,10 +292,7 @@
     "telegram": "Telegram",
     "linkedin": "LinkedIn",
     "copyLink": "Havolani nusxalash",
-    "commentsTitle": "Izohlar ([N])",
-    "commentLabel": "Izohingiz",
-    "commentPlaceholder": "Fikringizni yozing…",
-    "send": "Yuborish"
+    "commentPlaceholder": "Fikringizni yozing…"
   },
   "about": {
     "eyebrow": "// biz haqimizda",
@@ -324,11 +339,18 @@
       "ctf": "CTF reyting"
     },
     "register": "Roʻyxatdan oʻtish",
-    "replies": "[N] javob",
+    "replies": "{n} javob",
     "colRank": "Oʻrin",
     "colUser": "Ishtirokchi",
-    "colSolved": "Yechilgan",
-    "colScore": "Ball"
+    "colScore": "Ball",
+    "eventKinds": {
+      "meetup": "meetup",
+      "ctf": "ctf",
+      "workshop": "workshop"
+    },
+    "noEvents": "Yaqin kunlarda tadbir yoʻq",
+    "noThreads": "Hali savollar yoʻq",
+    "noBoard": "Reyting hali boʻsh"
   },
   "auth": {
     "panelTitle": "Klasteringiz xavfsizligi sizdan boshlanadi.",
@@ -351,7 +373,7 @@
     "telegram": "Telegram orqali",
     "backToLogin": "← Kirishga qaytish",
     "forgotTitle": "Parolni tiklash",
-    "forgotText": "Emailingizni kiriting, biz 6 xonali tasdiqlash kodini yuboramiz.",
+    "forgotText": "Parolni tiklash sahifasida emailingizni kiriting, biz tiklash havolasini yuboramiz.",
     "sendCode": "Kod yuborish",
     "back": "← Orqaga",
     "verifyTitle": "Kodni kiriting",
@@ -360,7 +382,13 @@
     "newPassword": "Yangi parol",
     "updatePassword": "Parolni yangilash",
     "noCode": "Kod kelmadimi?",
-    "resend": "Qayta yuborish"
+    "resend": "Qayta yuborish",
+    "openReset": "Parolni tiklash sahifasiga oʻtish",
+    "errors": {
+      "blocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
+      "config": "Kirish xizmati hozir ishlamayapti. Keyinroq urinib koʻring.",
+      "failed": "Kirib boʻlmadi. Qayta urinib koʻring."
+    }
   },
   "checkout": {
     "title": "Pro tarifiga oʻtish",
@@ -368,12 +396,12 @@
     "periods": {
       "monthly": {
         "title": "Oylik",
-        "price": "[NARX] / oy",
+        "price": "{price} / oy",
         "summary": "Pro · oylik"
       },
       "yearly": {
         "title": "Yillik",
-        "price": "[NARX] / yil · [N]% tejash",
+        "price": "{price} / yil",
         "summary": "Pro · yillik"
       }
     },
@@ -386,21 +414,39 @@
       "click": {
         "title": "Click",
         "text": "Ilova orqali"
-      },
-      "card": {
-        "title": "Uzcard / Humo",
-        "text": "Karta orqali"
       }
     },
     "secure": "Toʻlov xavfsiz toʻlov tizimi sahifasida amalga oshiriladi. Karta maʼlumotlari KubeSec serverlarida saqlanmaydi.",
     "orderTitle": "Buyurtma",
-    "price": "[NARX]",
-    "discount": "Chegirma",
-    "discountValue": "−[NARX]",
     "total": "Jami",
-    "promo": "Promokod",
-    "promoPlaceholder": "KUBESEC2026",
-    "pay": "Toʻlovga oʻtish"
+    "pay": "Toʻlovga oʻtish",
+    "unavailable": "Toʻlov hozir mavjud emas. Keyinroq urinib koʻring.",
+    "pending": "Yoʻnaltirilmoqda…",
+    "result": {
+      "title": "Toʻlov holati",
+      "order": "Buyurtma raqami",
+      "amount": "Summa",
+      "date": "Sana",
+      "pending": {
+        "title": "Toʻlov kutilmoqda",
+        "text": "Toʻlov tizimi tasdigʻi kelishi bilan Pro tarifi ochiladi. Sahifani yangilab koʻring."
+      },
+      "paid": {
+        "title": "Toʻlov qabul qilindi",
+        "text": "Pro tarifi faollashdi. Barcha kurslar siz uchun ochiq."
+      },
+      "cancelled": {
+        "title": "Toʻlov bekor qilindi",
+        "text": "Pul yechilmadi. Istasangiz, qayta urinib koʻring."
+      },
+      "refunded": {
+        "title": "Toʻlov qaytarildi",
+        "text": "Mablagʻ toʻlov tizimi orqali qaytarildi."
+      },
+      "refresh": "Yangilash",
+      "courses": "Kurslarga oʻtish",
+      "retry": "Qayta toʻlash"
+    }
   },
   "learner": {
     "metaTitle": "Kabinet"
@@ -423,9 +469,9 @@
       "paths": "OʻQUV YOʻLLARI"
     },
     "subTabs": {
-      "active": "JARAYONDA ([N])",
-      "done": "TUGATILGAN ([N])",
-      "saved": "SAQLANGAN ([N])"
+      "active": "JARAYONDA ({n})",
+      "done": "TUGATILGAN ({n})",
+      "saved": "SAQLANGAN ({n})"
     },
     "coursesMenu": {
       "courses": "Kurslarim",
@@ -433,7 +479,6 @@
       "labs": "Lablar"
     },
     "seeAll": "HAMMASINI KOʻRISH ›",
-    "author": "[MUALLIF]",
     "activityTitle": "OYLIK FAOLLIK",
     "activityHint": "Har bir katak — bir kun. Toʻqroq rang = koʻproq faollik.",
     "activityAlt": "{month} {year} faolligi",
@@ -467,14 +512,33 @@
       "OKT",
       "NOY",
       "DEK"
-    ]
+    ],
+    "stats": {
+      "video": "VIDEO",
+      "lab": "LAB",
+      "certificates": "SERTIFIKAT",
+      "courses": "KURSLAR"
+    },
+    "emptyTabs": {
+      "active": "Hozircha boshlangan kurs yoʻq",
+      "done": "Hali tugatilgan kurs yoʻq",
+      "saved": "Saqlangan kurs yoʻq"
+    },
+    "startTitle": "Birinchi kursingizni tanlang",
+    "startText": "Kursga yoziling — darslar, lablar va testlar shu yerda davom etadi.",
+    "startCta": "KURSLARNI KOʻRISH →",
+    "recKinds": {
+      "course": "KURS",
+      "lab": "LAB",
+      "path": "OʻQUV YOʻLI"
+    }
   },
   "lesson": {
     "contents": "Kurs mundarijasi",
     "backToCourse": "← Kurs sahifasiga qaytish",
     "courseProgress": "Kurs progressi",
     "progressDone": "{pct}% tugatildi",
-    "lessonsCount": "[N]/[N] dars",
+    "lessonsCount": "{done}/{total} dars",
     "modules": "{n} ta modul",
     "lessons": "{n} ta dars",
     "filterLabel": "Darslar filtri",
@@ -492,7 +556,12 @@
       "speed": "Tezlik",
       "captions": "Subtitrlar",
       "fullscreen": "Toʻliq ekran"
-    }
+    },
+    "pending": "tekshiruvda",
+    "exam": "Yakuniy imtihon",
+    "complete": "Darsni tugatdim",
+    "completed": "✓ Dars tugatildi",
+    "noVideo": "Bu darsning videosi hali joylanmagan."
   },
   "lab": {
     "ready": "klaster tayyor",
@@ -506,10 +575,17 @@
     "verify": "Tekshirish",
     "hint": "Maslahat",
     "passed": "✓ Barcha tekshiruvlar oʻtdi. Lab yakunlandi.",
-    "nextLab": "Keyingi lab →",
     "workspace": "Lab ish maydoni",
     "tabs": "Lab oynalari",
-    "terminal": "Lab terminali"
+    "terminal": "Lab terminali",
+    "noTerminal": "Lab muhiti hali ulanmagan",
+    "noTerminalText": "Brauzerdagi klaster ustida ishlayapmiz. Hozircha vazifani oʻz klasteringizda bajarishingiz mumkin.",
+    "report": "Bajardim",
+    "reported": "Javobingiz qabul qilindi. Avtomatik tekshiruv ishga tushgach, lab hisobga olinadi.",
+    "done": "✓ Lab tasdiqlangan.",
+    "backToCourse": "Kursga qaytish →",
+    "files": "Lab fayllari",
+    "exit": "Chiqish"
   },
   "exam": {
     "timeLeft": "Qolgan vaqt",
@@ -529,11 +605,31 @@
     "terminals": "Terminallar",
     "terminalTab": "Terminal {n}",
     "addTerminal": "Yangi terminal",
-    "ready": "klaster tayyor"
+    "ready": "klaster tayyor",
+    "intro": {
+      "title": "Imtihonga tayyormisiz?",
+      "text": "Vaqt boshlash tugmasini bosgan paytdan hisoblanadi va toʻxtamaydi. Javoblar har bir savoldan keyin saqlanadi.",
+      "questions": "SAVOLLAR",
+      "time": "VAQT",
+      "minutes": "{n} daqiqa",
+      "passMark": "OʻTISH BALI",
+      "attempts": "URINISHLAR",
+      "unlimited": "cheklanmagan",
+      "start": "Imtihonni boshlash",
+      "resume": "Davom ettirish",
+      "starting": "Ochilmoqda…",
+      "passed": "Siz bu imtihondan oʻtgansiz.",
+      "noAttempts": "Urinishlar tugagan."
+    },
+    "answered": "Tasdiqlangan javob",
+    "noHint": "Bu savol uchun maslahat yoʻq.",
+    "noTerminal": "Imtihon terminali hali ulanmagan",
+    "noTerminalText": "Savollarga terminalsiz javob berishingiz mumkin.",
+    "submitting": "Yuborilmoqda…"
   },
   "examResult": {
     "title": "Imtihon natijasi",
-    "passMark": "oʻtish bali: {value}",
+    "passMark": "oʻtish bali: {value}%",
     "passedTitle": "Tabriklaymiz, imtihondan oʻtdingiz!",
     "passedText": "Sertifikat profilingizga qoʻshildi. Xato javoblarni quyida koʻrib chiqing.",
     "certificate": "Sertifikatni koʻrish",
@@ -546,7 +642,11 @@
     },
     "reviewTitle": "Javoblar tahlili",
     "correct": "Toʻgʻri",
-    "wrong": "Xato"
+    "wrong": "Xato",
+    "failedTitle": "Bu safar oʻta olmadingiz",
+    "failedText": "Xato javoblarni quyida koʻrib chiqing va qayta urinib koʻring.",
+    "tryAgain": "Qayta urinish",
+    "kubePending": "hisoblanmoqda"
   },
   "play": {
     "welcome": "Salom {name}, amaliyot maydoniga xush kelibsiz",
@@ -598,7 +698,11 @@
     "title": "CTF va reyting",
     "subtitle": "Bayroqlarni toping, KUBE ball yigʻing va eng yaxshilar qatoriga kiring.",
     "periodLabel": "Davr",
-    "periods": ["Hafta", "Oy", "Barcha vaqt"],
+    "periods": {
+      "week": "Hafta",
+      "month": "Oy",
+      "all": "Barcha vaqt"
+    },
     "active": "FAOL MUSOBAQA",
     "activeText": "Zaif klasterdan {flags} ta bayroqni toping · {time} qoldi",
     "enter": "ARENAGA KIRISH →",
@@ -622,11 +726,11 @@
     "cols": {
       "rank": "OʻRIN",
       "user": "FOYDALANUVCHI",
-      "flags": "BAYROQLAR",
-      "labs": "LABLAR",
       "kube": "KUBE"
     },
-    "you": "Siz"
+    "you": "Siz",
+    "noRank": "—",
+    "empty": "Bu davrda hali ball yigʻilmagan"
   },
   "profile": {
     "metaTitle": "Profil",
@@ -647,8 +751,10 @@
       "kube": "KUBE BALL"
     },
     "activityTitle": "FAOLLIK — OXIRGI 6 OY",
-    "activityAlt": "Oxirgi 6 oydagi faollik (namuna)",
-    "activityHint": "Namuna koʻrinish — haqiqiy faollik maʼlumotlari bilan toʻldiriladi."
+    "activityAlt": "Oxirgi 6 oydagi faollik",
+    "activityHint": "Har bir katak — bir kun. Toʻqroq rang = koʻproq faollik.",
+    "noCertificates": "Hali sertifikat yoʻq",
+    "locked": "hali olinmagan"
   },
   "certificates": {
     "title": "Sertifikatlar",
@@ -660,7 +766,20 @@
     "share": "Ulashish",
     "verifyText": "Ish beruvchi sertifikatni ID orqali tekshirishi mumkin:",
     "copy": "Havolani nusxalash",
-    "copied": "Havola nusxalandi"
+    "copied": "Havola nusxalandi",
+    "pdfPending": "PDF tayyorlanmoqda",
+    "empty": "Hali sertifikat yoʻq",
+    "emptyText": "Kursni tugating yoki imtihondan oʻting — sertifikat shu yerda paydo boʻladi.",
+    "open": "Tekshirish sahifasi",
+    "check": {
+      "title": "Sertifikatni tekshirish",
+      "valid": "Sertifikat haqiqiy",
+      "revoked": "Sertifikat bekor qilingan",
+      "holder": "Egasi",
+      "course": "Kurs",
+      "issued": "Berilgan sana",
+      "code": "Sertifikat ID"
+    }
   },
   "settings": {
     "title": "Sozlamalar",
@@ -670,18 +789,19 @@
       "name": "Ism familiya",
       "email": "Email",
       "role": "Lavozim",
-      "github": "GitHub"
+      "github": "GitHub",
+      "city": "Shahar",
+      "skills": "Koʻnikmalar",
+      "skillsHint": "Vergul bilan ajrating: RBAC, Vault"
     },
     "save": "Saqlash",
     "security": "Xavfsizlik",
     "password": "Parol",
-    "passwordChanged": "Oxirgi oʻzgartirish: {date}",
     "change": "Oʻzgartirish",
     "twoFactor": "Ikki bosqichli autentifikatsiya (2FA)",
     "twoFactorText": "Hisobingizni qoʻshimcha himoyalang",
     "enable": "Yoqish",
     "sessions": "Faol sessiyalar",
-    "sessionsCount": "{n} ta qurilma",
     "manage": "Boshqarish",
     "notifications": "Bildirishnomalar",
     "toggles": {
@@ -691,7 +811,7 @@
       },
       "reminders": {
         "label": "Lab va imtihon eslatmalari",
-        "text": "Telegram va email orqali"
+        "text": "Email orqali"
       },
       "community": {
         "label": "Hamjamiyat tadbirlari",
@@ -699,21 +819,98 @@
       }
     },
     "subscription": "Obuna",
-    "planStatus": "{plan} · faol",
-    "nextPayment": "Keyingi toʻlov: {date} · {price}",
     "changePlan": "Tarifni oʻzgartirish",
     "payments": "Toʻlovlar tarixi",
     "deleteTitle": "Hisobni oʻchirish",
-    "deleteText": "Barcha maʼlumotlar butunlay oʻchiriladi va qaytarib boʻlmaydi.",
-    "delete": "Oʻchirish",
-    "deleteConfirmTitle": "Hisobni oʻchirasizmi?",
-    "cancel": "Bekor qilish",
-    "deleteConfirm": "Ha, oʻchirish"
+    "deleteText": "Hisobni oʻchirish uchun biz bilan bogʻlaning. Barcha maʼlumotlar butunlay oʻchiriladi.",
+    "emailHint": "Email hisob sahifasida oʻzgartiriladi.",
+    "saved": "Saqlandi",
+    "passwordText": "Parol hisob sahifasida oʻzgartiriladi",
+    "sessionsText": "Qaysi qurilmalardan kirilganini koʻring",
+    "public": "Reytingda ismim koʻrinsin",
+    "publicText": "Oʻchirilganda reytingda «Foydalanuvchi» deb koʻrinasiz",
+    "signOut": "Hisobdan chiqish",
+    "signOutText": "Shu qurilmadagi sessiya yopiladi",
+    "planStatuses": {
+      "none": "{plan}",
+      "active": "{plan} · faol",
+      "expired": "{plan} · muddati tugagan"
+    },
+    "noPayment": "Pullik obuna yoʻq",
+    "paidUntil": "{date} gacha · {price}",
+    "deleteContact": "Bogʻlanish"
   },
   "notifications": {
     "title": "Bildirishnomalar",
     "unread": "{n} ta oʻqilmagan",
     "markAll": "Hammasini oʻqilgan deb belgilash",
-    "listLabel": "Bildirishnomalar roʻyxati"
+    "listLabel": "Bildirishnomalar roʻyxati",
+    "allRead": "Hammasi oʻqilgan",
+    "empty": "Hali bildirishnoma yoʻq"
+  },
+  "errors": {
+    "validation": "Maʼlumotlarni tekshirib, qayta yuboring.",
+    "conflict": "Bu amalni hozir bajarib boʻlmaydi. Sahifani yangilab koʻring.",
+    "rateLimited": "Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.",
+    "planRequired": "Bu kontent uchun pullik tarif kerak.",
+    "forbidden": "Bu amal uchun ruxsatingiz yoʻq.",
+    "notFound": "Soʻralgan maʼlumot topilmadi.",
+    "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
+    "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
+  },
+  "errorPage": {
+    "title": "Sahifani ochib boʻlmadi",
+    "text": "Server bilan aloqa yoʻq yoki ichki xatolik yuz berdi.",
+    "retry": "Qayta urinish"
+  },
+  "unavailable": {
+    "title": "Bu boʻlim hali tayyor emas",
+    "text": "Boʻlim ustida ishlayapmiz. Tayyor boʻlganda shu yerda ochiladi."
+  },
+  "comments": {
+    "title": "Izohlar",
+    "titleCount": "Izohlar ({n})",
+    "label": "Izohingiz",
+    "send": "Yuborish",
+    "signIn": "Izoh yozish uchun kiring",
+    "empty": "Hali izoh yoʻq."
+  },
+  "quiz": {
+    "passMark": "Oʻtish bali: {value}%",
+    "attempts": "Urinishlar: {n}",
+    "best": "Eng yaxshi natija: {value}%",
+    "submit": "Javoblarni yuborish",
+    "checking": "Tekshirilmoqda…",
+    "answerAll": "Yuborish uchun barcha savollarga javob bering.",
+    "passed": "Test topshirildi: {score}%",
+    "failed": "Natija: {score}%. Oʻtish uchun {passMark}% kerak.",
+    "retry": "Qayta urinish",
+    "correct": "Toʻgʻri",
+    "wrong": "Xato",
+    "hint": "Maslahat: {text}",
+    "question": "{n}-savol"
+  },
+  "payments": {
+    "title": "Toʻlovlar tarixi",
+    "subtitle": "Pro tarifi uchun toʻlovlaringiz",
+    "empty": "Hali toʻlov yoʻq",
+    "cols": {
+      "date": "SANA",
+      "plan": "TARIF",
+      "method": "TOʻLOV USULI",
+      "amount": "SUMMA",
+      "status": "HOLAT"
+    },
+    "periods": {
+      "monthly": "oylik",
+      "yearly": "yillik"
+    },
+    "statuses": {
+      "pending": "Kutilmoqda",
+      "paid": "Toʻlangan",
+      "cancelled": "Bekor qilingan",
+      "refunded": "Qaytarilgan"
+    },
+    "table": "Toʻlovlar roʻyxati"
   }
 }

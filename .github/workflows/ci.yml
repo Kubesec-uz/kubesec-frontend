@@ -60,6 +60,8 @@ jobs:
       PLAYWRIGHT_CHANNEL: chrome
       # Built into the web bundle, so the lesson-player flow plays the local stream.
       NEXT_PUBLIC_LESSON_HLS_URL: /dev-hls/lesson.m3u8
+      # The suite also covers the screens that have no API yet (README).
+      NEXT_PUBLIC_USE_MOCKS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

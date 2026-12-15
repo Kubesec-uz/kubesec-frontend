@@ -1,45 +1,63 @@
-import { Avatar, Button, FocusHeader, FocusTitle, VideoPlayer } from "@kubesec/ui";
+import { Avatar, Button, FocusHeader, FocusTitle } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { DocBlocks } from "@/components/doc-blocks";
+import { CompleteLesson } from "@/components/learn/complete-lesson";
 import { LessonSidebar } from "@/components/learn/lesson-sidebar";
+import { LessonVideo } from "@/components/learn/lesson-video";
+import { QuizLesson } from "@/components/learn/quiz-lesson";
+import { completeLesson } from "@/lib/actions/learning";
 import { getLearner } from "@/lib/learner";
-import { getLearnCourse, getVideoLesson, lessonPlayer } from "@/lib/mock/learn";
-import { learnItemHref, routes } from "@/lib/navigation";
+import { load, loadOptional } from "@/lib/api";
+import { getLearnCourse } from "@/lib/course";
+import { learnItemHref, routes } from "@/lib/routes";
 
 type Params = Promise<{ course: string; lesson: string }>;
 
-async function load(params: Params) {
-  const { course: courseSlug, lesson: lessonSlug } = await params;
-  const course = getLearnCourse(courseSlug);
-  const lesson = course && getVideoLesson(course, lessonSlug);
-  if (!course || !lesson) notFound();
-  return { course, lesson };
-}
+const getLesson = cache(async (slug: string, lesson: string) => {
+  // First the course: a learner who is not enrolled is sent to its page.
+  const course = await getLearnCourse(slug);
+  const view = await load((api) =>
+    api.GET("/api/v1/me/learning/courses/{slug}/lessons/{lesson_slug}", {
+      params: { path: { slug, lesson_slug: lesson } },
+    }),
+  );
+  return { course, view };
+});
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { lesson } = await load(params);
-  return { title: lesson.item.title };
+  const { course, lesson } = await params;
+  return { title: (await getLesson(course, lesson)).view.lesson.title };
 }
 
 /**
- * Lesson.dc.html — /learn/[course]/[lesson]. Every video lesson of a course with lesson data
- * renders here; the poster shows the module title as designed.
+ * Lesson.dc.html — /learn/[course]/[lesson]: video lessons as designed (the poster shows the
+ * module title), text and quiz lessons in the same frame. Labs have their own screen.
  * Below 961px the sidebar wraps under the player, so the video comes first (agreed).
  */
 export default async function LessonPage({ params }: { params: Params }) {
-  const [{ course, lesson }, learner, t, tc] = await Promise.all([
-    load(params),
+  const { course: courseSlug, lesson: lessonSlug } = await params;
+  const { course, view } = await getLesson(courseSlug, lessonSlug);
+  const { lesson: item, module, previous, next } = view;
+  if (item.kind === "lab") redirect(learnItemHref(course.slug, item));
+  const [learner, exam, quiz, t, tc] = await Promise.all([
     getLearner(),
+    loadOptional((api) =>
+      api.GET("/api/v1/courses/{slug}/exam", { params: { path: { slug: course.slug } } }),
+    ),
+    item.kind === "quiz"
+      ? load((api) => api.GET("/api/v1/lessons/{id}/quiz", { params: { path: { id: item.id } } }))
+      : null,
     getTranslations("lesson"),
     getTranslations("common"),
   ]);
-  const { item, module, previous, next } = lesson;
 
   return (
     <div className="flex min-h-screen flex-wrap">
-      <LessonSidebar course={course} current={item.slug} />
+      <LessonSidebar course={course} current={item.slug} hasExam={exam !== null} />
       <main className="flex min-w-0 flex-[999_1_640px] flex-col max-[961px]:order-first">
         <FocusHeader
           start={<FocusTitle href={routes.learn} linkLabel={tc("cabinet")} title={item.title} />}
@@ -58,19 +76,34 @@ export default async function LessonPage({ params }: { params: Params }) {
           }
         />
         <div className="flex flex-col gap-[22px] p-6">
-          <VideoPlayer
-            src={lessonPlayer.src}
-            title={module.title}
-            placeholder={lessonPlayer}
-            labels={{
-              play: t("player.play"),
-              pause: t("player.pause"),
-              progress: t("player.progress"),
-              speed: t("player.speed"),
-              captions: t("player.captions"),
-              fullscreen: t("player.fullscreen"),
-            }}
-          />
+          {item.kind === "video" ? (
+            <LessonVideo
+              // The development stream stands in until the media service gives `playback`.
+              src={view.playback ?? process.env.NEXT_PUBLIC_LESSON_HLS_URL}
+              courseSlug={course.slug}
+              lessonId={item.id}
+              done={item.done}
+              title={module.title}
+              durationSeconds={item.durationSeconds ?? 0}
+              positionSeconds={view.positionSeconds}
+            />
+          ) : null}
+          {item.kind === "text" ? (
+            <article className="text-16 text-body mx-auto flex w-full max-w-[760px] flex-col gap-5 leading-[1.75]">
+              <h2 className="font-heading text-32 text-fg m-0 leading-[1.2] font-bold wrap-anywhere">
+                {item.title}
+              </h2>
+              <DocBlocks blocks={view.blocks} />
+            </article>
+          ) : null}
+          {quiz ? <QuizLesson key={item.id} courseSlug={course.slug} quiz={quiz} /> : null}
+          {item.kind === "quiz" ? null : (
+            <CompleteLesson
+              key={item.id}
+              action={completeLesson.bind(null, course.slug, item.id)}
+              done={item.done}
+            />
+          )}
           <div className="flex flex-wrap justify-between gap-3">
             {previous ? (
               <Button asChild variant="outline" size="sm" className="px-[19px]">
@@ -80,7 +113,7 @@ export default async function LessonPage({ params }: { params: Params }) {
               <span />
             )}
             {next ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="max-w-full whitespace-normal">
                 <Link href={learnItemHref(course.slug, next)}>
                   {t("next", { name: next.short ?? next.title })}
                 </Link>

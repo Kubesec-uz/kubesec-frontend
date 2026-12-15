@@ -1,5 +1,7 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
+import type { ActionResult } from "@kubesec/api-client/result";
 import {
   Breadcrumb,
   Button,
@@ -11,6 +13,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
+  EmptyState,
   FocusHeader,
   LogoMark,
   TerminalPanel,
@@ -19,27 +22,42 @@ import {
 import { createMockShellSocket, XtermTerminal } from "@kubesec/ui/terminal";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
-import type { Lab } from "@/lib/mock/lab";
-import { routes } from "@/lib/navigation";
+import { useActionState, useState } from "react";
+import { FormError } from "@/components/form-error";
+import { completeLesson } from "@/lib/actions/learning";
+import type { MockShell } from "@/lib/mock/shell";
+import { routes } from "@/lib/routes";
+
+const TERMINAL = "terminal";
 
 /**
- * Lab.dc.html: task on the left, terminal on the right (mock socket until the lab backend
- * exists). "Tekshirish" marks the lab passed (mock), "Qayta boshlash" resets the task and opens
- * a fresh shell, "Labni to'xtatish" asks first and returns to the dashboard.
+ * Lab.dc.html: task on the left, files and the terminal on the right. The terminal needs the lab
+ * orchestrator, so it only appears with the sample shell (lib/mocks.ts). "Bajardim" reports the lab
+ * as done; it counts after the lab checker has confirmed it.
  */
-export function LabScreen({ lab }: { lab: Lab }) {
+export function LabScreen({
+  lab,
+  state,
+  shell,
+}: {
+  lab: Schemas["LabContent"];
+  /** `pending`: reported, not checked yet. */
+  state: "open" | "pending" | "done";
+  shell?: MockShell;
+}) {
   const t = useTranslations("lab");
   const tc = useTranslations("common");
-  const [done, setDone] = useState(false);
   const [hint, setHint] = useState(false);
   const [session, setSession] = useState(0);
-  const [tab, setTab] = useState("terminal");
+  const [tab, setTab] = useState(shell ? TERMINAL : (lab.files[0]?.name ?? TERMINAL));
+  const [result, report, pending] = useActionState(
+    completeLesson.bind(null, lab.courseSlug, lab.lessonId),
+    null as ActionResult | null,
+  );
 
   const restart = () => {
-    setDone(false);
     setHint(false);
-    setTab("terminal");
+    setTab(TERMINAL);
     setSession((n) => n + 1);
   };
 
@@ -57,7 +75,7 @@ export function LabScreen({ lab }: { lab: Lab }) {
               label={tc("breadcrumb")}
               currentClassName="text-fg font-semibold"
               items={[
-                { label: lab.courseCode, href: `${routes.courses}/${lab.course}` },
+                { label: lab.courseCode, href: `${routes.learn}/${lab.courseSlug}` },
                 { label: lab.name },
               ]}
               className="[&_li[aria-hidden]]:text-faint [&_ol]:gap-x-4"
@@ -70,39 +88,45 @@ export function LabScreen({ lab }: { lab: Lab }) {
           </div>
         }
         end={
-          <>
-            <TerminalStatus dot="round" className="text-13 text-green gap-2 font-mono">
-              {t("ready")}
-            </TerminalStatus>
-            <Button variant="outline" size="compact" className="min-h-11" onClick={restart}>
-              {t("restart")}
-            </Button>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="danger-outline"
-                  size="compact"
-                  className="text-danger-light min-h-11"
-                >
-                  {t("stop")}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogTitle>{t("stopTitle")}</DialogTitle>
-                <DialogDescription>{t("stopText")}</DialogDescription>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button variant="outline" size="md">
-                      {t("cancel")}
-                    </Button>
-                  </DialogClose>
-                  <Button asChild variant="danger-solid" size="md" shape="rounded">
-                    <Link href={routes.learn}>{t("confirmStop")}</Link>
+          shell ? (
+            <>
+              <TerminalStatus dot="round" className="text-13 text-green gap-2 font-mono">
+                {t("ready")}
+              </TerminalStatus>
+              <Button variant="outline" size="compact" className="min-h-11" onClick={restart}>
+                {t("restart")}
+              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="danger-outline"
+                    size="compact"
+                    className="text-danger-light min-h-11"
+                  >
+                    {t("stop")}
                   </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogTitle>{t("stopTitle")}</DialogTitle>
+                  <DialogDescription>{t("stopText")}</DialogDescription>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button variant="outline" size="md">
+                        {t("cancel")}
+                      </Button>
+                    </DialogClose>
+                    <Button asChild variant="danger-solid" size="md" shape="rounded">
+                      <Link href={routes.learn}>{t("confirmStop")}</Link>
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </>
+          ) : (
+            <Button asChild variant="outline" size="compact" className="min-h-11">
+              <Link href={`${routes.learn}/${lab.courseSlug}`}>{t("exit")}</Link>
+            </Button>
+          )
         }
       />
       <div className="flex min-h-0 flex-1 flex-wrap">
@@ -138,9 +162,13 @@ export function LabScreen({ lab }: { lab: Lab }) {
             ))}
           </ol>
           <div className="mt-auto flex flex-wrap gap-2.5">
-            <Button className="min-h-12 flex-1" onClick={() => setDone(true)}>
-              {t("verify")}
-            </Button>
+            {state === "open" ? (
+              <form action={report} className="flex flex-1">
+                <Button type="submit" className="min-h-12 flex-1" disabled={pending}>
+                  {t("report")}
+                </Button>
+              </form>
+            ) : null}
             <Button
               variant="outline"
               className="min-h-12 px-[17px] font-medium"
@@ -151,6 +179,7 @@ export function LabScreen({ lab }: { lab: Lab }) {
               {t("hint")}
             </Button>
           </div>
+          <FormError result={result} />
           {hint ? (
             <Card
               tone="warning"
@@ -172,49 +201,56 @@ export function LabScreen({ lab }: { lab: Lab }) {
             tabStyle="mono"
             label={t("tabs")}
             tabs={[
-              { id: "terminal", label: "terminal" },
-              { id: "file", label: lab.file.name },
+              { id: TERMINAL, label: "terminal" },
+              ...lab.files.map((file) => ({ id: file.name, label: file.name })),
             ]}
             activeTab={tab}
             onTabChange={setTab}
             bodyClassName="min-h-0"
           >
             {/* xterm sizes itself to its box: keep the box out of the layout so it cannot grow it. */}
-            <div hidden={tab !== "terminal"} className="relative h-full">
-              <div className="absolute inset-2">
-                <XtermTerminal
-                  key={session}
-                  label={t("terminal")}
-                  lineHeight={1.4}
-                  connect={() =>
-                    createMockShellSocket({
-                      prompt: lab.shell.prompt,
-                      commands: lab.shell.commands,
-                      history: lab.shell.history,
-                    })
-                  }
+            <div hidden={tab !== TERMINAL} className="relative h-full">
+              {shell ? (
+                <div className="absolute inset-2">
+                  <XtermTerminal
+                    key={session}
+                    label={t("terminal")}
+                    lineHeight={1.4}
+                    connect={() => createMockShellSocket(shell)}
+                  />
+                </div>
+              ) : (
+                <EmptyState
+                  title={t("noTerminal")}
+                  description={t("noTerminalText")}
+                  className="m-6"
                 />
-              </div>
+              )}
             </div>
-            <pre
-              hidden={tab !== "file"}
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable code must be keyboard reachable
-              tabIndex={0}
-              className="text-14 text-body m-0 h-full overflow-auto p-6 font-mono leading-[1.75]"
-            >
-              {lab.file.content}
-            </pre>
+            {lab.files.map((file) => (
+              <pre
+                key={file.name}
+                hidden={tab !== file.name}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable code must be keyboard reachable
+                tabIndex={0}
+                className="text-14 text-body m-0 h-full overflow-auto p-6 font-mono leading-[1.75]"
+              >
+                {file.content}
+              </pre>
+            ))}
           </TerminalPanel>
           <div role="status" className="empty:hidden">
-            {done ? (
+            {state !== "open" ? (
               <Card
                 tone="success"
                 radius="md"
                 className="mx-6 mb-6 flex flex-wrap items-center justify-between gap-3 px-5 py-[18px]"
               >
-                <span className="text-15 text-green-pale font-medium">{t("passed")}</span>
+                <span className="text-15 text-green-pale font-medium">
+                  {t(state === "done" ? "done" : "reported")}
+                </span>
                 <Button asChild variant="success" size="sm" shape="rounded" className="px-[17px]">
-                  <Link href={routes.courses}>{t("nextLab")}</Link>
+                  <Link href={`${routes.learn}/${lab.courseSlug}`}>{t("backToCourse")}</Link>
                 </Button>
               </Card>
             ) : null}

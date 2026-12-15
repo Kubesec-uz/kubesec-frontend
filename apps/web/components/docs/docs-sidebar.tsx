@@ -1,18 +1,28 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
 import { cn, SearchInput } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { EmptyResults } from "@/components/empty-results";
-import { docGroups, docHref } from "@/lib/mock/docs";
+import { docHref } from "@/lib/routes";
 
 /** Docs.dc.html left column: search, then the tutorial groups. Search filters the list. */
-export function DocsSidebar({ group, slug }: { group: string; slug: string }) {
+export function DocsSidebar({
+  groups: all,
+  group,
+  slug,
+}: {
+  groups: Schemas["DocGroup"][];
+  /** The open page. */
+  group: string;
+  slug: string;
+}) {
   const t = useTranslations("docs");
   const [query, setQuery] = useState("");
   const needle = query.trim().toLocaleLowerCase("uz");
-  const groups = docGroups
+  const groups = all
     .map((g) => ({
       ...g,
       items: g.items.filter(

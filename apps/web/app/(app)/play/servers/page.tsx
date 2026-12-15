@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { EmptyResults } from "@/components/empty-results";
 import { PlayHero } from "@/components/play/play-hero";
+import { PlayNotAvailable } from "@/components/play/play-not-available";
+import { mocksEnabled } from "@/lib/mocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("play");
@@ -13,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the agreed empty state until servers come from the API.
  */
 export default async function PlayServersPage() {
+  if (!mocksEnabled) return <PlayNotAvailable />;
   const t = await getTranslations("play");
   return (
     <>

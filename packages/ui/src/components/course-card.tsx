@@ -99,12 +99,12 @@ export function CatalogCourseCard({
             <span aria-hidden="true">{levelGlyphs(level)} </span>
             {levelLabel}
           </span>
-          <span>⏱ {hours}</span>
+          {hours ? <span>⏱ {hours}</span> : null}
         </div>
         <p className="text-13 text-muted m-0 leading-[1.55]">{description}</p>
         <div className="text-13 mt-auto flex items-center justify-between pt-2">
           <span className="text-body-alt flex items-center gap-2">
-            <Avatar size={24} />
+            {author ? <Avatar size={24} /> : null}
             {author}
           </span>
           <span className="text-accent">{moreLabel}</span>
@@ -159,7 +159,7 @@ export function HomeCourseCard({
             <LevelMeter level={level} />
             {levelLabel}
           </span>
-          <span>⏱ {hours}</span>
+          {hours ? <span>⏱ {hours}</span> : null}
         </div>
         <p className="text-14 text-muted m-0 leading-[1.6]">{description}</p>
         <div className="text-14 mt-auto flex items-center justify-between pt-2.5">
@@ -219,10 +219,12 @@ export function DashboardCourseCard({
           {title}
         </h3>
         <div className="text-13 text-muted flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5">
-            <UserIcon className="text-subtle" />
-            {author}
-          </span>
+          {author ? (
+            <span className="flex items-center gap-1.5">
+              <UserIcon className="text-subtle" />
+              {author}
+            </span>
+          ) : null}
           <span>
             <span aria-hidden="true">{levelGlyphs(level)} </span>
             {levelLabel}

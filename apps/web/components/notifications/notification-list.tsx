@@ -1,28 +1,54 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
+import { formatDate } from "@kubesec/api-client/format";
+import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, NotificationItem } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import type { LearnerNotification } from "@/lib/mock/notifications";
+import { useActionState, type ComponentProps } from "react";
+import { FormError } from "@/components/form-error";
+import { markNotificationsRead } from "@/lib/actions/account";
 
-/** The list and "Hammasini o'qilgan deb belgilash" (marks every row read on the page). */
-export function NotificationList({ items }: { items: LearnerNotification[] }) {
+const TONE: Record<
+  Schemas["NotificationKind"],
+  ComponentProps<typeof NotificationItem>["dateTone"]
+> = {
+  welcome: "blue",
+  certificate_issued: "green",
+  exam_passed: "green",
+  payment_succeeded: "green",
+  payment_refunded: "warning",
+  forum_reply: "muted",
+};
+
+/** The list and "Hammasini o'qilgan deb belgilash". */
+export function NotificationList({
+  items,
+  unreadCount,
+}: {
+  items: Schemas["NotificationItem"][];
+  unreadCount: number;
+}) {
   const t = useTranslations("notifications");
   const tc = useTranslations("common");
-  const [read, setRead] = useState(false);
+  const [result, markAll, pending] = useActionState(
+    markNotificationsRead,
+    null as ActionResult | null,
+  );
 
   return (
     <>
-      <div className="flex justify-end">
+      <form action={markAll} className="flex flex-wrap items-center justify-end gap-3">
+        <FormError result={result} />
         <Button
+          type="submit"
           variant="outline"
           className="px-[22px] font-normal"
-          disabled={read || items.every((item) => !item.unread)}
-          onClick={() => setRead(true)}
+          disabled={pending || unreadCount === 0}
         >
           {t("markAll")}
         </Button>
-      </div>
+      </form>
       <section
         aria-label={t("listLabel")}
         className="border-line-strong bg-surface overflow-hidden rounded-xl border"
@@ -32,10 +58,10 @@ export function NotificationList({ items }: { items: LearnerNotification[] }) {
             <NotificationItem
               key={item.id}
               title={item.title}
-              description={item.description}
-              date={item.date}
-              dateTone={item.tone}
-              unread={item.unread && !read}
+              description={item.body}
+              date={formatDate(item.createdAt)}
+              dateTone={TONE[item.kind]}
+              unread={!item.read}
               unreadLabel={tc("unread")}
             />
           ))}

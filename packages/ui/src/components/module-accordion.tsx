@@ -99,11 +99,12 @@ export function ModuleItem({
   );
 }
 
-export type LessonKind = "video" | "lab" | "quiz";
+export type LessonKind = "video" | "text" | "lab" | "quiz";
 
-const KIND_GLYPH: Record<LessonKind, string> = { video: "▶", lab: ">_", quiz: "?" };
+const KIND_GLYPH: Record<LessonKind, string> = { video: "▶", text: "≡", lab: ">_", quiz: "?" };
 const KIND_COLOR: Record<LessonKind, string> = {
   video: "text-accent",
+  text: "text-accent-hover",
   lab: "text-warning",
   quiz: "text-green-light",
 };

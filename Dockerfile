@@ -31,6 +31,13 @@ ARG APP=web
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --offline
+# NEXT_PUBLIC_* values are built into the bundle; everything else is read at run time.
+ARG NEXT_PUBLIC_USE_MOCKS=
+ARG NEXT_PUBLIC_WEB_URL=
+ARG NEXT_PUBLIC_LESSON_HLS_URL=
+ENV NEXT_PUBLIC_USE_MOCKS=$NEXT_PUBLIC_USE_MOCKS \
+    NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
+    NEXT_PUBLIC_LESSON_HLS_URL=$NEXT_PUBLIC_LESSON_HLS_URL
 RUN pnpm --filter "@kubesec/${APP}" build
 
 # ── runtime: only the standalone server, its traced node_modules and static assets ──

@@ -1,33 +1,29 @@
-import { Avatar, Breadcrumb, Button, Field, Textarea } from "@kubesec/ui";
+import { formatDate } from "@kubesec/api-client/format";
+import { Avatar, Breadcrumb } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ShareLinks } from "@/components/articles/share-links";
+import { Comments } from "@/components/comments";
 import { PageGlow } from "@/components/page-glow";
-import { articles, getArticle } from "@/lib/mock/articles";
-import { routes } from "@/lib/navigation";
+import { load } from "@/lib/api";
+import { routes } from "@/lib/routes";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }));
-}
+const getArticle = cache((slug: string) =>
+  load((api) => api.GET("/api/v1/articles/{slug}", { params: { path: { slug } } })),
+);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const article = getArticle((await params).slug);
-  return article ? { title: article.title } : {};
+  const article = await getArticle((await params).slug);
+  return { title: article.title, description: article.excerpt };
 }
 
-/** Comments have no API yet: the form posts to a no-op action. */
-async function submitComment() {
-  "use server";
-}
-
-/** ArticleDetail.dc.html — only the featured article is designed. */
+/** ArticleDetail.dc.html */
 export default async function ArticlePage({ params }: Params) {
-  const article = getArticle((await params).slug);
-  if (!article) notFound();
+  const article = await getArticle((await params).slug);
   const t = await getTranslations("articleDetail");
   const tc = await getTranslations("common");
 
@@ -39,7 +35,7 @@ export default async function ArticlePage({ params }: Params) {
           <Breadcrumb
             label={tc("breadcrumb")}
             className="text-14"
-            items={[{ label: t("crumb"), href: routes.articles }, { label: article.tag }]}
+            items={[{ label: t("crumb"), href: routes.articles }, { label: `#${article.tag}` }]}
             renderLink={(href, children) => (
               <Link href={href} className="text-muted hover:text-body">
                 {children}
@@ -53,9 +49,12 @@ export default async function ArticlePage({ params }: Params) {
           <div className="flex items-center gap-3">
             <Avatar size={44} />
             <span className="flex flex-col">
-              <span className="text-15 text-fg font-semibold">{article.author}</span>
+              <span className="text-15 text-fg font-semibold">{article.authorName}</span>
               <span className="text-13 text-subtle">
-                {t("readTime", { date: article.date, minutes: article.readMinutes })}
+                {t("readTime", {
+                  date: formatDate(article.publishedAt),
+                  minutes: article.readMinutes,
+                })}
               </span>
             </span>
           </div>
@@ -91,39 +90,12 @@ export default async function ArticlePage({ params }: Params) {
             aria-labelledby="comments"
             className="border-line-strong bg-surface flex flex-col gap-3.5 rounded-xl border px-6 py-[22px]"
           >
-            <h2 id="comments" className="font-heading text-20 text-fg m-0 font-bold">
-              {t("commentsTitle")}
-            </h2>
-            <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
-              {article.comments.map((comment, i) => (
-                <li key={i} className="flex gap-3">
-                  <span aria-hidden="true" className="bg-line size-9 flex-none rounded-full" />
-                  <div className="flex flex-col gap-1">
-                    <span className="text-14 text-fg font-semibold">
-                      {comment.user}{" "}
-                      <span className="text-subtle font-normal">· {comment.date}</span>
-                    </span>
-                    <span className="text-15 text-body">{comment.text}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <form action={submitComment} className="flex flex-col gap-3.5">
-              <Field label={t("commentLabel")}>
-                <Textarea
-                  name="comment"
-                  placeholder={t("commentPlaceholder")}
-                  className="bg-base"
-                />
-              </Field>
-              <Button
-                type="submit"
-                size="md"
-                className="text-14 min-h-11 self-start px-[21px] py-0"
-              >
-                {t("send")}
-              </Button>
-            </form>
+            <Comments
+              target={`article:${article.slug}`}
+              path={`${routes.articles}/${article.slug}`}
+              placeholder={t("commentPlaceholder")}
+              tone="base"
+            />
           </section>
         </article>
       </main>

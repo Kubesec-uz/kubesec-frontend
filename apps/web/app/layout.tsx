@@ -11,6 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { default: t("siteName"), template: `%s — ${t("siteName")}` } };
 }
 
+/** Every page depends on the visitor's session and on run-time settings (KUBESEC_API_URL). */
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#07090F",
   colorScheme: "dark",

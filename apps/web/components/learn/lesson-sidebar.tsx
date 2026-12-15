@@ -1,5 +1,7 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
+import { formatClock } from "@kubesec/api-client/format";
 import {
   LessonListItem,
   ModuleAccordion,
@@ -11,17 +13,32 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import type { LearnCourse } from "@/lib/mock/learn";
-import { learnItemHref, routes } from "@/lib/navigation";
+import { examHref, learnItemHref, routes } from "@/lib/routes";
 
 /**
  * Lesson.dc.html sidebar: course progress, the HAMMASI / FAQAT LABLAR filter and the modules
  * (the module of the open lesson starts expanded).
  */
-export function LessonSidebar({ course, current }: { course: LearnCourse; current: string }) {
+export function LessonSidebar({
+  course,
+  current,
+  hasExam,
+}: {
+  course: Schemas["LearnCourse"];
+  /** Slug of the open lesson. */
+  current: string;
+  hasExam: boolean;
+}) {
   const t = useTranslations("lesson");
   const tc = useTranslations("common");
   const [filter, setFilter] = useState("all");
+  const items = course.modules.flatMap((module) => module.items);
+  const detail = (item: Schemas["LearnItem"]) => {
+    if (item.pending) return t("pending");
+    if (item.durationSeconds) return formatClock(item.durationSeconds);
+    if (item.kind === "quiz") return tc("questions", { n: item.questionCount ?? 0 });
+    return item.kind === "lab" ? tc("lab") : tc("text");
+  };
   const openModule = course.modules.findIndex((m) => m.items.some((i) => i.slug === current));
 
   return (
@@ -37,7 +54,12 @@ export function LessonSidebar({ course, current }: { course: LearnCourse; curren
         <ProgressBar value={course.progress} label={t("courseProgress")} />
         <div className="text-13 text-muted flex justify-between">
           <span>{t("progressDone", { pct: course.progress })}</span>
-          <span>{t("lessonsCount")}</span>
+          <span>
+            {t("lessonsCount", {
+              done: items.filter((item) => item.done).length,
+              total: items.length,
+            })}
+          </span>
         </div>
       </div>
       <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
@@ -59,11 +81,11 @@ export function LessonSidebar({ course, current }: { course: LearnCourse; curren
       >
         {course.modules.map((module, i) => (
           <ModuleItem
-            key={module.title}
+            key={module.id}
             value={String(i)}
             title={module.title}
             meta={t("lessons", { n: module.items.length })}
-            progress={{ value: module.progress, highlighted: module.highlighted }}
+            progress={{ value: module.progress, highlighted: module.started }}
           >
             {module.items
               .filter((item) => filter === "all" || item.kind === "lab")
@@ -74,7 +96,7 @@ export function LessonSidebar({ course, current }: { course: LearnCourse; curren
                   asChild
                   kind={item.kind}
                   title={item.title}
-                  duration={item.duration}
+                  duration={detail(item)}
                   done={item.done}
                   current={item.slug === current}
                   doneLabel={tc("done")}
@@ -85,6 +107,14 @@ export function LessonSidebar({ course, current }: { course: LearnCourse; curren
           </ModuleItem>
         ))}
       </ModuleAccordion>
+      {hasExam ? (
+        <Link
+          href={examHref(course.slug)}
+          className="rounded-input border-line-strong text-15 text-body-alt hover:border-line-stronger hover:text-fg mx-4 mb-6 border p-3 text-center font-semibold"
+        >
+          {t("exam")}
+        </Link>
+      ) : null}
     </aside>
   );
 }

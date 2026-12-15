@@ -17,20 +17,71 @@ import {
   TerminalStatus,
   Warn,
 } from "@kubesec/ui";
+import type { Schemas } from "@kubesec/api-client";
+import { formatHours, formatNumber } from "@kubesec/api-client/format";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HeroQuiz } from "@/components/home/hero-quiz";
-import { homeCards, tagColor, type HomeTab } from "@/lib/mock/courses";
-import { homeBoard, homeQuotes, homeTeams, proofAvatars, proofTopics } from "@/lib/mock/home";
-import { routes } from "@/lib/navigation";
+import { loadOptional } from "@/lib/api";
+import { courseLevel, pathTag, tagColor } from "@/lib/catalog";
+import { homeQuotes, homeTeams, proofAvatars, proofTopics } from "@/lib/content/home";
+import { routes } from "@/lib/routes";
 
-const TABS: HomeTab[] = ["top", "career", "paths", "cert"];
+const TABS = ["top", "career", "paths", "cert"] as const;
+type HomeTab = (typeof TABS)[number];
+
+type HomeCard = {
+  key: string;
+  href: string;
+  title: string;
+  tag: Schemas["CourseTag"];
+  level: number;
+  description: string;
+  author?: string | null;
+  videoSeconds?: number;
+};
+
+/** The course tabs and the top of the board. The page also works while the API is down. */
+async function loadHome() {
+  const [courses, paths, board] = await Promise.all([
+    loadOptional((api) =>
+      api.GET("/api/v1/courses", { params: { query: { featured: true, limit: 5 } } }),
+    ),
+    loadOptional((api) => api.GET("/api/v1/paths")),
+    loadOptional((api) =>
+      api.GET("/api/v1/leaderboard", { params: { query: { period: "all", limit: 3 } } }),
+    ),
+  ]);
+  const pathCards = (kind: Schemas["PathKind"]): HomeCard[] =>
+    (paths ?? [])
+      .filter((path) => path.kind === kind)
+      .map((path) => ({
+        key: path.id,
+        href: path.courseSlug ? `${routes.courses}/${path.courseSlug}` : routes.courses,
+        title: path.title,
+        tag: pathTag[kind],
+        level: path.level,
+        description: path.description,
+      }));
+  const cards: Record<HomeTab, HomeCard[]> = {
+    top: (courses?.items ?? []).map((course) => ({
+      key: course.id,
+      href: `${routes.courses}/${course.slug}`,
+      ...course,
+    })),
+    career: pathCards("career"),
+    paths: pathCards("path"),
+    cert: pathCards("cert"),
+  };
+  return { cards, board: board?.items ?? [] };
+}
 
 /** Main.dc.html */
 export default async function HomePage() {
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
   const checks = t.raw("checks") as string[];
+  const { cards, board } = await loadHome();
 
   return (
     <main>
@@ -165,18 +216,20 @@ export default async function HomePage() {
                 value={tab}
                 className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-6"
               >
-                {homeCards[tab].map((card) => (
+                {cards[tab].map((card) => (
                   <HomeCourseCard
-                    key={card.title}
-                    href={card.slug ? `${routes.courses}/${card.slug}` : routes.courses}
+                    key={card.key}
+                    href={card.href}
                     title={card.title}
-                    tag={card.tag}
+                    tag={tc(`tags.${card.tag}`)}
                     tagColor={tagColor[card.tag]}
-                    level={card.level}
-                    levelLabel={tc(`levels.${card.level}`)}
-                    hours={tc("hours")}
+                    level={courseLevel(card.level)}
+                    levelLabel={tc(`levels.${courseLevel(card.level)}`)}
+                    hours={
+                      card.videoSeconds ? tc("hours", { n: formatHours(card.videoSeconds) }) : null
+                    }
                     description={card.description}
-                    author={t("courses.author")}
+                    author={card.author}
                     moreLabel={tc("more")}
                   />
                 ))}
@@ -205,9 +258,7 @@ export default async function HomePage() {
             </h3>
             <p className="text-16 text-muted m-0 leading-[1.6]">{t("labs.text")}</p>
             <Button asChild size="md" className="self-start">
-              <Link href={`${routes.learn}/pod-security-standards/lab/pod-security-03`}>
-                {t("labs.cta")}
-              </Link>
+              <Link href={routes.play}>{t("labs.cta")}</Link>
             </Button>
             <TerminalOutput boxed size="sm" className="mt-2">
               <Prompt>$</Prompt> kubesec lab start pod-security-03{"\n"}
@@ -230,26 +281,28 @@ export default async function HomePage() {
             >
               <Link href={routes.ctf}>{t("ctf.cta")}</Link>
             </Button>
-            <ol className="border-line bg-code m-0 mt-2 list-none rounded-lg border p-1.5">
-              {homeBoard.map((rank) => (
-                <li
-                  key={rank}
-                  className={`rounded-input text-14 flex items-center justify-between px-3 py-2.5 ${rank === 1 ? "bg-warning-soft" : ""}`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span
-                      className={`text-13 font-mono font-semibold ${rank === 1 ? "text-warning" : "text-subtle"}`}
-                    >
-                      #{rank}
+            {board.length > 0 ? (
+              <ol className="border-line bg-code m-0 mt-2 list-none rounded-lg border p-1.5">
+                {board.map(({ rank, userId, displayName, kube }) => (
+                  <li
+                    key={userId}
+                    className={`rounded-input text-14 flex items-center justify-between px-3 py-2.5 ${rank === 1 ? "bg-warning-soft" : ""}`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={`text-13 font-mono font-semibold ${rank === 1 ? "text-warning" : "text-subtle"}`}
+                      >
+                        #{rank}
+                      </span>
+                      <span className="text-body-alt">{displayName ?? tc("anonymous")}</span>
                     </span>
-                    <span className="text-body-alt">{t("ctf.user")}</span>
-                  </span>
-                  <span className="text-13 text-green-light font-mono font-medium">
-                    {t("ctf.score")}
-                  </span>
-                </li>
-              ))}
-            </ol>
+                    <span className="text-13 text-green-light font-mono font-medium">
+                      {t("ctf.score", { n: formatNumber(kube) })}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
           </article>
         </div>
       </section>

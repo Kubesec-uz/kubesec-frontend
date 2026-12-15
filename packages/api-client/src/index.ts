@@ -3,6 +3,8 @@ import type { components, paths } from "./generated/schema";
 
 /** Request and response bodies of the API by name, e.g. `Schemas["CourseDetail"]`. */
 export type Schemas = components["schemas"];
+/** Every endpoint with its parameters, bodies and answers. */
+export type Paths = paths;
 export type Problem = Schemas["Problem"];
 export type ApiClient = Client<paths>;
 

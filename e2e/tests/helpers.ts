@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
@@ -29,4 +30,18 @@ export function watchErrors(page: Page) {
     errors,
     expectNone: () => expect(errors, "page errors").toEqual([]),
   };
+}
+
+/**
+ * Signs a new learner (or admin) in through the sign-in form and the fixture's Keycloak. The
+ * fixture API keeps its state per user, so every test has its own.
+ */
+export async function signIn(page: Page, { app = "web", to = "/learn" } = {}) {
+  const user = `${app === "admin" ? "admin" : "aziza"}.${randomUUID().slice(0, 8)}@example.test`;
+  const sign = app === "admin" ? "/signin" : "/login";
+  await page.goto(`${sign}?callbackUrl=${encodeURIComponent(to)}`);
+  if (app === "web") await page.getByLabel("Email").fill(user);
+  await page.getByRole("button", { name: "Kirish", exact: true }).click();
+  await page.waitForURL((url) => url.pathname + url.search === to);
+  return user;
 }

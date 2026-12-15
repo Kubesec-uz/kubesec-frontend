@@ -1,50 +1,214 @@
 {
-  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). Routes without a design are checked for accessibility and overflow only. Phase 6 screens (Classrooms, Classroom, TeacherClassroom, LiveSchedule, LiveLesson, LiveStudio, AdminLive) are not built yet.",
+  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. Phase 6 screens (Classrooms, Classroom, TeacherClassroom, LiveSchedule, LiveLesson, LiveStudio, AdminLive) are not built yet.",
   "web": [
-    { "path": "/", "design": "Main" },
-    { "path": "/courses", "design": "Courses" },
-    { "path": "/courses/pod-security-standards", "design": "CourseDetail" },
-    { "path": "/docs/kubernetes-asoslari/pod-nima", "design": "Docs" },
-    { "path": "/articles", "design": "Articles" },
-    { "path": "/articles/klasterdagi-5-ta-xato-sozlama", "design": "ArticleDetail" },
-    { "path": "/pricing", "design": "Pricing" },
-    { "path": "/about", "design": "About" },
-    { "path": "/community", "design": "Community" },
-    { "path": "/login", "design": "Auth" },
-    { "path": "/checkout", "design": "Checkout" },
-    { "path": "/sahifa-topilmadi", "design": "NotFound", "status": 404 },
-    { "path": "/learn", "design": "Dashboard" },
-    { "path": "/learn/pod-security-standards/privileged-baseline-restricted", "design": "Lesson" },
-    { "path": "/learn/pod-security-standards/lab/pod-security-03", "design": "Lab" },
-    { "path": "/play", "design": "Playgrounds" },
-    { "path": "/learn/pod-security-standards/exam", "design": "Exam" },
-    { "path": "/learn/pod-security-standards/exam/result", "design": "ExamResult" },
-    { "path": "/ctf", "design": "Leaderboard" },
-    { "path": "/profile", "design": "Profile" },
-    { "path": "/profile/certificates", "design": "Certificates" },
-    { "path": "/settings", "design": "Settings" },
-    { "path": "/notifications", "design": "Notifications" },
-    { "path": "/register" },
-    { "path": "/forgot-password" },
-    { "path": "/verify" },
-    { "path": "/docs" },
-    { "path": "/play/servers" },
-    { "path": "/ctf/competitions" },
-    { "path": "/classes", "status": 404 },
-    { "path": "/live", "status": 404 }
+    {
+      "path": "/",
+      "design": "Main"
+    },
+    {
+      "path": "/courses",
+      "design": "Courses"
+    },
+    {
+      "path": "/courses/pod-security-standards",
+      "design": "CourseDetail"
+    },
+    {
+      "path": "/docs/kubernetes-asoslari/pod-nima",
+      "design": "Docs"
+    },
+    {
+      "path": "/articles",
+      "design": "Articles"
+    },
+    {
+      "path": "/articles/klasterdagi-5-ta-xato-sozlama",
+      "design": "ArticleDetail"
+    },
+    {
+      "path": "/pricing",
+      "design": "Pricing"
+    },
+    {
+      "path": "/about",
+      "design": "About"
+    },
+    {
+      "path": "/community",
+      "design": "Community"
+    },
+    {
+      "path": "/login",
+      "design": "Auth"
+    },
+    {
+      "path": "/checkout",
+      "design": "Checkout",
+      "session": true
+    },
+    {
+      "path": "/sahifa-topilmadi",
+      "design": "NotFound",
+      "status": 404
+    },
+    {
+      "path": "/learn",
+      "design": "Dashboard",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/privileged-baseline-restricted",
+      "design": "Lesson",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/lab/pod-security-03",
+      "design": "Lab",
+      "session": true
+    },
+    {
+      "path": "/play",
+      "design": "Playgrounds",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/exam",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/exam/result?attempt=00000000-0000-7000-8000-000000005001",
+      "design": "ExamResult",
+      "session": true
+    },
+    {
+      "path": "/ctf",
+      "design": "Leaderboard",
+      "session": true
+    },
+    {
+      "path": "/profile",
+      "design": "Profile",
+      "session": true
+    },
+    {
+      "path": "/profile/certificates",
+      "design": "Certificates",
+      "session": true
+    },
+    {
+      "path": "/settings",
+      "design": "Settings",
+      "session": true
+    },
+    {
+      "path": "/notifications",
+      "design": "Notifications",
+      "session": true
+    },
+    {
+      "path": "/register"
+    },
+    {
+      "path": "/forgot-password"
+    },
+    {
+      "path": "/verify"
+    },
+    {
+      "path": "/docs"
+    },
+    {
+      "path": "/play/servers",
+      "session": true
+    },
+    {
+      "path": "/ctf/competitions",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/capabilities",
+      "session": true
+    },
+    {
+      "path": "/learn/pod-security-standards/modul-testi",
+      "session": true
+    },
+    {
+      "path": "/settings/payments",
+      "session": true
+    },
+    {
+      "path": "/checkout/00000000-0000-7000-8000-000000000801",
+      "session": true
+    },
+    {
+      "path": "/verify/KS-E2E1-TEST"
+    },
+    {
+      "path": "/verify/yoq",
+      "status": 404
+    },
+    {
+      "path": "/learn/pod-security-standards/yoq",
+      "session": true,
+      "status": 404
+    },
+    {
+      "path": "/classes",
+      "status": 404
+    },
+    {
+      "path": "/live",
+      "status": 404
+    }
   ],
   "admin": [
-    { "path": "/", "design": "AdminOverview" },
-    { "path": "/users", "design": "AdminUsers" },
-    { "path": "/courses", "design": "AdminCourses" },
-    { "path": "/courses/pod-210", "design": "AdminCourseEditor" },
-    { "path": "/labs", "design": "AdminLabs" },
-    { "path": "/exams/pod-210-final", "design": "AdminExams" },
-    { "path": "/content", "design": "AdminContent" },
-    { "path": "/payments", "design": "AdminPayments" },
-    { "path": "/settings", "design": "AdminSettings" },
-    { "path": "/exams" },
-    { "path": "/courses/k8s-101", "status": 404 },
-    { "path": "/live", "status": 404 }
+    {
+      "path": "/",
+      "design": "AdminOverview"
+    },
+    {
+      "path": "/users",
+      "design": "AdminUsers"
+    },
+    {
+      "path": "/courses",
+      "design": "AdminCourses"
+    },
+    {
+      "path": "/courses/pod-210",
+      "design": "AdminCourseEditor"
+    },
+    {
+      "path": "/labs",
+      "design": "AdminLabs"
+    },
+    {
+      "path": "/exams/pod-210-final",
+      "design": "AdminExams"
+    },
+    {
+      "path": "/content",
+      "design": "AdminContent"
+    },
+    {
+      "path": "/payments",
+      "design": "AdminPayments"
+    },
+    {
+      "path": "/settings",
+      "design": "AdminSettings"
+    },
+    {
+      "path": "/exams"
+    },
+    {
+      "path": "/courses/k8s-101",
+      "status": 404
+    },
+    {
+      "path": "/live",
+      "status": 404
+    }
   ]
 }

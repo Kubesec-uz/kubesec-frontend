@@ -1,0 +1,50 @@
+/**
+ * Stands in for core-api and Keycloak in the browser suite:
+ *   node api/server.ts [port]
+ * The answers are fixtures typed with the API's OpenAPI types; what a test changes is kept per
+ * signed-in user, in memory.
+ */
+import { createServer } from "node:http";
+import { catalog } from "./catalog.ts";
+import { Fail, readBody, router } from "./http.ts";
+import { learner } from "./learner.ts";
+import { oidc, subjectOf } from "./oidc.ts";
+
+const port = Number(process.argv[2] ?? 4010);
+const origin = `http://127.0.0.1:${port}`;
+const issuer = `${origin}/realms/kubesec`;
+
+const routes = router();
+catalog(routes);
+learner(routes);
+
+createServer(async (request, response) => {
+  const url = new URL(request.url ?? "/", origin);
+  if (url.href.startsWith(issuer)) return oidc(request, response, url, issuer);
+
+  const send = (status: number, value?: unknown) => {
+    const type = status >= 400 ? "application/problem+json" : "application/json";
+    response.writeHead(status, { "content-type": type });
+    response.end(value === undefined ? undefined : JSON.stringify(value));
+  };
+  if (url.pathname === "/healthz") return send(200, { status: "ok" });
+
+  try {
+    const route = routes.find(request.method ?? "GET", url.pathname);
+    if (!route) throw new Fail(404, "no-fixture", `${request.method} ${url.pathname}`);
+    const token = request.headers.authorization?.replace(/^Bearer /, "");
+    const text = await readBody(request);
+    const answer = route.run({
+      user: token ? subjectOf(token) : null,
+      params: route.params,
+      query: url.searchParams,
+      body: text ? JSON.parse(text) : undefined,
+    });
+    send(answer === undefined ? 204 : 200, answer);
+  } catch (error) {
+    if (!(error instanceof Fail)) console.error(error);
+    const { problem } = error instanceof Fail ? error : new Fail(500, "internal");
+    if (problem.code === "no-fixture") console.error("no fixture:", problem.detail);
+    send(problem.status, problem);
+  }
+}).listen(port, "127.0.0.1", () => console.log(`fixture API on ${origin}`));

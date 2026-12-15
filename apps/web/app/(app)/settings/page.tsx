@@ -1,33 +1,17 @@
-import {
-  Button,
-  Card,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-  Field,
-  Input,
-  Switch,
-} from "@kubesec/ui";
+import { formatDate, formatSum } from "@kubesec/api-client/format";
+import { Button, Card } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { accountConsoleUrl } from "@/lib/account";
-import { accountSettings, notificationPrefs } from "@/lib/mock/settings";
-import { routes } from "@/lib/navigation";
-
-/** The forms have no API yet: they post to no-op actions (agreed). */
-async function saveProfile() {
-  "use server";
-}
-async function deleteAccount() {
-  "use server";
-}
+import { ProfileForm } from "@/components/settings/profile-form";
+import { SettingSwitch } from "@/components/settings/setting-switch";
+import { savePreference, setProfilePublic } from "@/lib/actions/account";
+import { load } from "@/lib/api";
+import { signOutAction } from "@/lib/auth-actions";
+import { routes } from "@/lib/routes";
 
 const control = "touch-target min-h-10 px-[15px] py-0 text-14 font-medium";
 
@@ -38,12 +22,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Settings.dc.html — /settings. Password, 2FA and sessions open Keycloak's account console;
- * "Tarifni o'zgartirish" opens /pricing. The switches keep their state on the page only.
+ * "Tarifni o'zgartirish" opens /pricing. The API cannot delete accounts, so that card leads to
+ * the contact section (docs/decisions.md).
  */
 export default async function SettingsPage() {
-  const t = await getTranslations("settings");
-  const account = accountConsoleUrl();
-  const s = accountSettings;
+  const [me, settings, preferences, subscription, t, tc] = await Promise.all([
+    load((api) => api.GET("/api/v1/me")),
+    load((api) => api.GET("/api/v1/me/settings")),
+    load((api) => api.GET("/api/v1/me/notification-preferences")),
+    load((api) => api.GET("/api/v1/me/subscription")),
+    getTranslations("settings"),
+    getTranslations("common"),
+  ]);
+  const signingIn = accountConsoleUrl("/account-security/signing-in") ?? undefined;
+  const devices = accountConsoleUrl("/account-security/device-activity") ?? undefined;
+  const { status, currentPeriodEnd, priceTiyin } = subscription;
+  // An expired subscription still says which plan it was.
+  const plan =
+    status === "expired" ? (subscription.paidPlan ?? subscription.plan) : subscription.plan;
 
   return (
     <>
@@ -61,36 +57,16 @@ export default async function SettingsPage() {
       </div>
       <main className="mx-auto box-content flex max-w-[900px] flex-col gap-[18px] px-6 pt-2 pb-16">
         <SettingsCard id="settings-personal" title={t("personal")}>
-          <form action={saveProfile} className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap gap-4">
-              <Field label={t("fields.name")} className="flex-[1_1_260px]">
-                <Input name="name" autoComplete="name" defaultValue={s.name} />
-              </Field>
-              <Field label={t("fields.email")} className="flex-[1_1_260px]">
-                <Input name="email" type="email" autoComplete="email" defaultValue={s.email} />
-              </Field>
-            </div>
-            <div className="flex flex-wrap gap-4 pt-2.5">
-              <Field label={t("fields.role")} className="flex-[1_1_260px]">
-                <Input name="role" autoComplete="organization-title" defaultValue={s.role} />
-              </Field>
-              <Field label={t("fields.github")} className="flex-[1_1_260px]">
-                <Input name="github" autoComplete="url" defaultValue={s.github} />
-              </Field>
-            </div>
-            <Button type="submit" className="text-14 mt-3.5 min-h-11 self-start px-[21px] py-0">
-              {t("save")}
-            </Button>
-          </form>
+          <ProfileForm me={me} />
         </SettingsCard>
 
         <SettingsCard id="settings-security" title={t("security")}>
           <Row
             title={t("password")}
-            text={t("passwordChanged", { date: s.passwordChanged })}
+            text={t("passwordText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={account}>{t("change")}</a>
+                <a href={signingIn}>{t("change")}</a>
               </Button>
             }
           />
@@ -99,33 +75,59 @@ export default async function SettingsPage() {
             text={t("twoFactorText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={account}>{t("enable")}</a>
+                <a href={signingIn}>{t("enable")}</a>
               </Button>
             }
           />
           <Row
             title={t("sessions")}
-            text={t("sessionsCount", { n: s.sessions })}
+            text={t("sessionsText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={account}>{t("manage")}</a>
+                <a href={devices}>{t("manage")}</a>
               </Button>
+            }
+          />
+          <Row
+            id="setting-public"
+            title={t("public")}
+            text={t("publicText")}
+            action={
+              <SettingSwitch
+                on={settings.profilePublic}
+                save={setProfilePublic}
+                labelId="setting-public"
+              />
+            }
+          />
+          <Row
+            title={t("signOut")}
+            text={t("signOutText")}
+            action={
+              <form action={signOutAction}>
+                <Button type="submit" variant="outline" className={control}>
+                  {t("signOut")}
+                </Button>
+              </form>
             }
           />
         </SettingsCard>
 
         <SettingsCard id="settings-notifications" title={t("notifications")}>
-          {notificationPrefs.map((pref) => (
+          {preferences.map((pref) => (
             <Row
               key={pref.key}
               id={`pref-${pref.key}`}
               title={t(`toggles.${pref.key}.label`)}
               text={t(`toggles.${pref.key}.text`)}
               action={
-                <Switch
-                  defaultChecked={pref.on}
-                  aria-labelledby={`pref-${pref.key}`}
-                  aria-describedby={`pref-${pref.key}-text`}
+                <SettingSwitch
+                  on={pref.email}
+                  save={async (email) => {
+                    "use server";
+                    return savePreference({ ...pref, email });
+                  }}
+                  labelId={`pref-${pref.key}`}
                 />
               }
             />
@@ -134,15 +136,22 @@ export default async function SettingsPage() {
 
         <SettingsCard id="settings-subscription" title={t("subscription")}>
           <Row
-            title={t("planStatus", { plan: s.plan })}
-            text={t("nextPayment", { date: s.nextPayment, price: s.price })}
+            title={t(`planStatuses.${status}`, { plan: tc(`plans.${plan}`) })}
+            text={
+              currentPeriodEnd && priceTiyin != null
+                ? t("paidUntil", {
+                    date: formatDate(currentPeriodEnd),
+                    price: formatSum(priceTiyin),
+                  })
+                : t("noPayment")
+            }
             action={
               <div className="flex flex-wrap gap-2.5">
                 <Button asChild variant="outline" className={control}>
                   <Link href={routes.pricing}>{t("changePlan")}</Link>
                 </Button>
                 <Button asChild variant="outline" className={control}>
-                  <a href={s.paymentsUrl}>{t("payments")}</a>
+                  <Link href={routes.payments}>{t("payments")}</Link>
                 </Button>
               </div>
             }
@@ -162,32 +171,13 @@ export default async function SettingsPage() {
               </h2>
               <span className="text-13 text-body">{t("deleteText")}</span>
             </span>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="danger-outline"
-                  className={`${control} border-danger font-semibold`}
-                >
-                  {t("delete")}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogTitle>{t("deleteConfirmTitle")}</DialogTitle>
-                <DialogDescription>{t("deleteText")}</DialogDescription>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button variant="outline" size="md">
-                      {t("cancel")}
-                    </Button>
-                  </DialogClose>
-                  <form action={deleteAccount}>
-                    <Button type="submit" variant="danger-solid" size="md" shape="rounded">
-                      {t("deleteConfirm")}
-                    </Button>
-                  </form>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <Button
+              asChild
+              variant="danger-outline"
+              className={`${control} border-danger font-semibold`}
+            >
+              <Link href={`${routes.about}#contact`}>{t("deleteContact")}</Link>
+            </Button>
           </section>
         </Card>
       </main>

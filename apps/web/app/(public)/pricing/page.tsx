@@ -1,9 +1,11 @@
+import { formatSum } from "@kubesec/api-client/format";
 import { Button, Eyebrow, FaqItem, PricingCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { PageGlow } from "@/components/page-glow";
-import { routes } from "@/lib/navigation";
+import { loadOptional } from "@/lib/api";
+import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pricing");
@@ -20,7 +22,18 @@ const PLANS = [
 /** Pricing.dc.html */
 export default async function PricingPage() {
   const t = await getTranslations("pricing");
+  const tc = await getTranslations("common");
   const faq = t.raw("faq") as { q: string; a: string }[];
+  const plans = await loadOptional((api) => api.GET("/api/v1/plans"));
+  /** The monthly price; a plan without one is sold by agreement. */
+  const price = (code: (typeof PLANS)[number]["key"]) => {
+    if (code === "free") return formatSum(0);
+    if (!plans) return tc("noValue");
+    const monthly = plans
+      .find((plan) => plan.code === code)
+      ?.prices.find(({ period }) => period === "monthly");
+    return monthly ? t("perMonth", { price: formatSum(monthly.amountTiyin) }) : t("onRequest");
+  };
   return (
     <>
       <PageGlow />
@@ -35,7 +48,7 @@ export default async function PricingPage() {
             <PricingCard
               key={key}
               name={t(`plans.${key}.name`)}
-              price={t(`plans.${key}.price`)}
+              price={price(key)}
               features={t.raw(`plans.${key}.features`) as string[]}
               featured={featured}
               featuredLabel={t("featured")}

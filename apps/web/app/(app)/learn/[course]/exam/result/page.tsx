@@ -1,33 +1,40 @@
-import { Badge, Button, Card, StatTile } from "@kubesec/ui";
+import { formatClock, formatNumber } from "@kubesec/api-client/format";
+import { Badge, Button, Card, cn, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { getExamResult } from "@/lib/mock/exam";
-import { routes } from "@/lib/navigation";
+import { load } from "@/lib/api";
+import { examHref, routes } from "@/lib/routes";
 
-type Params = Promise<{ course: string }>;
-
-async function load(params: Params) {
-  const result = getExamResult((await params).course);
-  if (!result) notFound();
-  return result;
-}
+type Props = {
+  params: Promise<{ course: string }>;
+  searchParams: Promise<{ attempt?: string }>;
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("examResult");
   return { title: t("title") };
 }
 
-/** ExamResult.dc.html — /learn/[course]/exam/result */
-export default async function ExamResultPage({ params }: { params: Params }) {
-  const [result, t] = await Promise.all([load(params), getTranslations("examResult")]);
+/** ExamResult.dc.html — /learn/[course]/exam/result?attempt=… */
+export default async function ExamResultPage({ params, searchParams }: Props) {
+  const [{ course }, { attempt }] = await Promise.all([params, searchParams]);
+  if (!attempt) redirect(examHref(course));
+  const [result, t] = await Promise.all([
+    load((api) => api.GET("/api/v1/attempts/{id}/result", { params: { path: { id: attempt } } })),
+    getTranslations("examResult"),
+  ]);
+  const { passed } = result;
   const stats = [
-    { key: "correct", value: result.stats.correct },
-    { key: "wrong", value: result.stats.wrong },
-    { key: "time", value: result.stats.time },
-    { key: "kube", value: result.stats.kube },
+    { key: "correct", value: result.correct },
+    { key: "wrong", value: result.wrong },
+    { key: "time", value: formatClock(result.durationSeconds) },
+    {
+      key: "kube",
+      value: result.kubeAwarded == null ? t("kubePending") : `+${formatNumber(result.kubeAwarded)}`,
+    },
   ] as const;
 
   return (
@@ -41,19 +48,29 @@ export default async function ExamResultPage({ params }: { params: Params }) {
           <h1 id="result-page-title" className="font-heading text-32 text-fg m-0 font-bold">
             {t("title")}
           </h1>
-          <p className="text-16 text-muted m-0">{result.title}</p>
+          <p className="text-16 text-muted m-0">{result.examTitle}</p>
         </section>
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-5 px-6 pt-2 pb-16">
         <Card
           asChild
           radius="large"
-          className="border-line-success bg-gradient-exam-passed flex flex-wrap items-center gap-8 p-8"
+          className={cn(
+            "flex flex-wrap items-center gap-8 p-8",
+            passed
+              ? "border-line-success bg-gradient-exam-passed"
+              : "border-line-warning bg-surface",
+          )}
         >
           <section aria-labelledby="result-title">
             <div className="flex flex-col items-center gap-1">
-              <span className="font-heading text-green-light text-60 leading-[normal] font-bold">
-                {result.score}
+              <span
+                className={cn(
+                  "font-heading text-60 leading-[normal] font-bold",
+                  passed ? "text-green-light" : "text-warning",
+                )}
+              >
+                {result.correct}/{result.total}
               </span>
               <span className="text-13 text-muted">
                 {t("passMark", { value: result.passMark })}
@@ -61,15 +78,19 @@ export default async function ExamResultPage({ params }: { params: Params }) {
             </div>
             <div className="flex flex-[1_1_360px] flex-col gap-3">
               <h2 id="result-title" className="font-heading text-28 text-fg m-0 font-bold">
-                {t("passedTitle")}
+                {t(passed ? "passedTitle" : "failedTitle")}
               </h2>
-              <p className="text-16 text-muted m-0">{t("passedText")}</p>
+              <p className="text-16 text-muted m-0">{t(passed ? "passedText" : "failedText")}</p>
               <div className="flex flex-wrap gap-2.5">
                 <Button asChild>
-                  <Link href={routes.certificates}>{t("certificate")}</Link>
+                  {passed ? (
+                    <Link href={routes.certificates}>{t("certificate")}</Link>
+                  ) : (
+                    <Link href={examHref(course)}>{t("tryAgain")}</Link>
+                  )}
                 </Button>
                 <Button asChild variant="outline" className="px-[22px] font-normal">
-                  <Link href={`${routes.courses}/${result.course}`}>{t("backToCourse")}</Link>
+                  <Link href={`${routes.learn}/${course}`}>{t("backToCourse")}</Link>
                 </Button>
               </div>
             </div>
@@ -96,14 +117,14 @@ export default async function ExamResultPage({ params }: { params: Params }) {
             <ol className="m-0 list-none p-0">
               {result.review.map((row, i) => (
                 <li
-                  key={row.question}
+                  key={row.questionId}
                   className="border-line flex items-center justify-between gap-3 border-t px-5 py-3.5"
                 >
                   <span className="text-15 text-fg flex gap-3.5">
                     <span aria-hidden="true" className="text-13 text-subtle font-mono">
                       {i + 1}
                     </span>
-                    {row.question}
+                    {row.text}
                   </span>
                   <Badge tone={row.correct ? "green" : "danger"} variant="soft" size="md">
                     {t(row.correct ? "correct" : "wrong")}
