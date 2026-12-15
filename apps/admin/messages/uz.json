@@ -6,8 +6,8 @@
     "badge": "Admin",
     "menuOpen": "Menyuni ochish",
     "menuClose": "Menyuni yopish",
-    "forbiddenTitle": "Bu boʻlimga kirish huquqingiz yoʻq",
-    "forbiddenText": "Admin paneli faqat administrator roli bor foydalanuvchilar uchun."
+    "role": "Administrator",
+    "signOut": "Chiqish"
   },
   "nav": {
     "label": "Admin menyusi",
@@ -30,16 +30,13 @@
   "overview": {
     "title": "Umumiy koʻrinish",
     "subtitle": "Platforma holati va asosiy koʻrsatkichlar",
-    "report": "Hisobot yuklab olish",
     "stats": {
       "users": "JAMI FOYDALANUVCHILAR",
       "subscriptions": "FAOL OBUNALAR",
       "revenue": "OYLIK DAROMAD",
       "labSessions": "FAOL LAB SESSIYALARI"
     },
-    "delta": "+[N]% bu oy",
     "signups": "Yangi roʻyxatdan oʻtishlar (12 oy)",
-    "chartNote": "Namuna grafik — haqiqiy analitika bilan toʻldiriladi",
     "clusters": "Lab klasterlari",
     "events": "Oxirgi hodisalar",
     "columns": {
@@ -51,7 +48,8 @@
       "payment": "Toʻlov",
       "lab": "Lab",
       "content": "Kontent"
-    }
+    },
+    "noEvents": "Hali hodisa yoʻq"
   },
   "pools": {
     "healthy": "Sogʻlom",
@@ -59,7 +57,7 @@
   },
   "users": {
     "title": "Foydalanuvchilar",
-    "count": "[N] ta foydalanuvchi",
+    "count": "{n} ta foydalanuvchi",
     "export": "Eksport (CSV)",
     "add": "+ Foydalanuvchi qoʻshish",
     "search": "Ism yoki email boʻyicha qidirish…",
@@ -68,7 +66,9 @@
       "all": "Barchasi",
       "pro": "Pro",
       "free": "Bepul",
-      "blocked": "Bloklangan"
+      "blocked": "Bloklangan",
+      "team": "Jamoa",
+      "invited": "Taklif yuborilgan"
     },
     "table": "Foydalanuvchilar",
     "columns": {
@@ -94,13 +94,13 @@
     "unblock": "Blokdan chiqarish",
     "empty": "Hech narsa topilmadi",
     "reset": "Filtrlarni tozalash",
-    "range": "1–20 / [N]",
-    "previous": "Oldingi",
-    "next": "Keyingi"
+    "open": "Ochish",
+    "blockTitle": "{name} bloklansinmi?",
+    "blockText": "Foydalanuvchi tizimdan chiqariladi va blok olinmaguncha kira olmaydi."
   },
   "courses": {
     "title": "Kurslar",
-    "count": "[N] ta kurs",
+    "count": "{n} ta kurs",
     "add": "+ Yangi kurs",
     "columns": {
       "course": "KURS",
@@ -111,14 +111,29 @@
       "updated": "YANGILANGAN"
     },
     "level": {
-      "beginner": "Boshlangʻich",
-      "intermediate": "Oʻrta",
-      "advanced": "Yuqori"
+      "1": "Boshlangʻich",
+      "2": "Oʻrta",
+      "3": "Yuqori"
     },
     "status": {
       "published": "Nashr qilingan",
       "draft": "Qoralama",
       "review": "Koʻrib chiqilmoqda"
+    },
+    "filters": "Holat boʻyicha filtr",
+    "all": "Barchasi",
+    "empty": "Kurs topilmadi",
+    "plan": {
+      "free": "Bepul",
+      "pro": "Pro",
+      "team": "Jamoa"
+    },
+    "tag": {
+      "practical": "Amaliy kurs",
+      "new": "Yangi",
+      "cert-prep": "Sertifikatga tayyorgarlik",
+      "career-track": "Kasb treki",
+      "learning-path": "Oʻquv yoʻli"
     }
   },
   "courseEditor": {
@@ -133,17 +148,69 @@
       "video": "video",
       "text": "matn",
       "lab": "lab",
-      "test": "test"
+      "quiz": "test"
     },
     "details": "Kurs maʼlumotlari",
     "fields": {
       "name": "Nomi",
       "code": "Kod",
       "level": "Daraja",
-      "price": "Narx",
-      "description": "Tavsif"
+      "description": "Tavsif",
+      "plan": "Tarif",
+      "tag": "Belgi",
+      "cover": "Muqova rangi",
+      "blurb": "Qisqa matn",
+      "summary": "Kirish matni",
+      "topics": "Mavzular",
+      "outcomes": "Nimalarni oʻrganadi",
+      "authors": "Mualliflar",
+      "featuredRank": "Bosh sahifadagi oʻrni",
+      "hasCertificate": "Kursni tugatganlarga sertifikat beriladi"
     },
-    "cover": "Muqova rasmi"
+    "newTitle": "Yangi kurs",
+    "newText": "Avval qoralama yaratiladi, modul va darslar keyin qoʻshiladi",
+    "create": "Qoralama yaratish",
+    "noModules": "Kursda hali modul yoʻq.",
+    "newModule": "Yangi modul",
+    "newModuleText": "Modul kurs oxiriga qoʻshiladi, oʻrnini keyin oʻzgartirish mumkin.",
+    "moduleTitle": "Modul nomi",
+    "renameModule": "Modul nomini oʻzgartirish",
+    "deleteModule": {
+      "title": "“{title}” oʻchirilsinmi?",
+      "text": "Modul barcha darslari bilan birga oʻchiriladi."
+    },
+    "deleteLesson": {
+      "title": "“{title}” oʻchirilsinmi?",
+      "text": "Dars mazmuni bilan birga oʻchiriladi."
+    },
+    "publication": "Nashr holati",
+    "statusText": {
+      "draft": "Kurs faqat shu panelda koʻrinadi. Nashr qilish uchun har bir darsning mazmuni toʻldirilgan boʻlishi kerak.",
+      "review": "Kurs koʻrib chiqilmoqda va talabalarga koʻrinmaydi.",
+      "published": "Kurs talabalarga ochiq. Modul yoki darsni oʻchirish uchun avval uni qoralamaga qaytaring."
+    },
+    "setStatus": {
+      "draft": "Qoralamaga qaytarish",
+      "review": "Koʻrib chiqishga yuborish",
+      "published": "Nashr qilish"
+    },
+    "hints": {
+      "code": "Lotin harflari, raqamlar va chiziqcha, masalan POD-210",
+      "blurb": "Katalogdagi kartada koʻrinadi, 300 belgigacha.",
+      "summary": "Kurs sahifasining boshida koʻrinadi.",
+      "topics": "Vergul bilan ajrating.",
+      "outcomes": "Har qatorda bitta.",
+      "authors": "Har qatorda bitta: Ism Familiya — lavozim",
+      "featuredRank": "Boʻsh qoldirilsa, bosh sahifada koʻrinmaydi."
+    },
+    "covers": {
+      "navy": "Toʻq koʻk",
+      "blue": "Koʻk",
+      "cyan": "Havorang",
+      "green": "Yashil",
+      "amber": "Sargʻish",
+      "rust": "Qizgʻish"
+    }
   },
   "labs": {
     "title": "Lablar va klasterlar",
@@ -174,7 +241,7 @@
   },
   "exams": {
     "title": "Imtihonlar",
-    "count": "[N] ta imtihon",
+    "count": "{n} ta imtihon",
     "add": "+ Yangi imtihon",
     "filters": "Holat boʻyicha filtr",
     "all": "Barchasi",
@@ -184,7 +251,8 @@
       "questions": "SAVOLLAR",
       "passMark": "OʻTISH BALI",
       "status": "HOLAT"
-    }
+    },
+    "empty": "Imtihon topilmadi"
   },
   "examBuilder": {
     "title": "Imtihon tuzuvchi",
@@ -193,16 +261,34 @@
     "save": "Saqlash",
     "settings": "Sozlamalar",
     "fields": {
-      "timeLimit": "Vaqt chegarasi",
-      "passMark": "Oʻtish bali",
+      "timeLimit": "Vaqt chegarasi (daqiqa)",
+      "passMark": "Oʻtish bali (%)",
       "attempts": "Urinishlar soni",
-      "text": "Savol matni"
+      "title": "Imtihon nomi",
+      "course": "Kurs"
     },
+    "addQuestion": "+ Yangi savol",
+    "newTitle": "Yangi imtihon",
+    "newText": "Avval qoralama yaratiladi, savollar keyin qoʻshiladi",
+    "create": "Qoralama yaratish",
+    "chooseCourse": "Kursni tanlang",
+    "hints": {
+      "attempts": "Boʻsh qoldirilsa, cheklanmagan.",
+      "course": "Har bir kursda bitta imtihon boʻladi."
+    },
+    "publication": "Nashr holati",
+    "statusText": {
+      "draft": "Imtihon talabalarga koʻrinmaydi. Nashr qilish uchun kamida bitta savol kerak.",
+      "published": "Imtihon talabalarga ochiq. Savol qoʻshish yoki oʻchirish uchun avval uni qoralamaga qaytaring."
+    },
+    "publish": "Nashr qilish",
+    "unpublish": "Qoralamaga qaytarish",
     "question": "{n}-savol · bitta javobli",
-    "correctLegend": "Toʻgʻri javobni tanlang",
-    "correct": "Toʻgʻri javob",
-    "addOption": "+ Variant",
-    "addQuestion": "+ Yangi savol"
+    "newQuestion": "{n}-savol (yangi)",
+    "saveQuestion": "Savolni saqlash",
+    "publishedNote": "Nashr qilingan imtihonga savol qoʻshib boʻlmaydi.",
+    "deleteTitle": "{n}-savol oʻchirilsinmi?",
+    "deleteText": "Savol va uning variantlari oʻchiriladi."
   },
   "content": {
     "title": "Maqolalar",
@@ -222,33 +308,32 @@
       "draft": "Qoralama"
     },
     "editor": {
-      "heading": "Muharrir",
       "title": "Sarlavha",
       "titlePlaceholder": "Maqola sarlavhasi",
-      "toolbar": "Formatlash",
-      "tools": {
-        "bold": "B",
-        "italic": "I",
-        "h2": "H2",
-        "h3": "H3",
-        "code": "Kod",
-        "link": "Havola",
-        "image": "Rasm",
-        "list": "Roʻyxat"
-      },
-      "toolLabels": {
-        "bold": "Qalin",
-        "italic": "Kursiv"
-      },
-      "text": "Matn",
-      "textPlaceholder": "Maqola matnini shu yerga yozing… (Markdown qoʻllab-quvvatlanadi)",
       "saveDraft": "Qoralama sifatida saqlash",
-      "publish": "Nashr qilish"
+      "publish": "Nashr qilish",
+      "new": "Yangi maqola",
+      "editing": "Tahrirlash: {title}",
+      "tag": "Teg",
+      "author": "Muallif",
+      "excerpt": "Qisqa mazmun",
+      "excerptHint": "Maqolalar roʻyxatida koʻrinadi, 500 belgigacha.",
+      "save": "Saqlash",
+      "toDraft": "Qoralamaga qaytarish",
+      "publishAt": "Nashr vaqti (Toshkent)",
+      "schedule": "Rejalashtirish",
+      "noTime": "Nashr vaqtini tanlang"
+    },
+    "empty": "Hali maqola yoʻq",
+    "tag": {
+      "kubernetes": "Kubernetes",
+      "security": "Xavfsizlik",
+      "devops": "DevOps"
     }
   },
   "payments": {
     "title": "Toʻlovlar va obunalar",
-    "subtitle": "Payme, Click va Uzcard/Humo orqali tushumlar",
+    "subtitle": "Payme va Click orqali tushumlar",
     "export": "Eksport (CSV)",
     "stats": {
       "revenue": "BU OY TUSHUM",
@@ -263,33 +348,301 @@
       "plan": "TARIF",
       "method": "USUL",
       "amount": "SUMMA",
-      "status": "HOLAT"
+      "status": "HOLAT",
+      "created": "YARATILGAN"
     },
     "status": {
       "paid": "Toʻlangan",
       "pending": "Kutilmoqda",
-      "failed": "Xato",
-      "refunded": "Qaytarilgan"
+      "refunded": "Qaytarilgan",
+      "cancelled": "Bekor qilingan"
+    },
+    "filters": "Holat boʻyicha filtr",
+    "all": "Barchasi",
+    "empty": "Toʻlov topilmadi",
+    "plan": {
+      "free": "Bepul",
+      "pro": "Pro",
+      "team": "Jamoa"
+    },
+    "period": {
+      "monthly": "oylik",
+      "yearly": "yillik"
+    },
+    "provider": {
+      "payme": "Payme",
+      "click": "Click"
     }
   },
   "settings": {
     "title": "Sozlamalar",
-    "subtitle": "Platforma, rollar va integratsiyalar",
-    "save": "Saqlash",
+    "subtitle": "Server sozlamalari (faqat koʻrish uchun) va audit jurnali",
     "general": "Umumiy",
     "fields": {
       "name": "Platforma nomi",
       "supportEmail": "Qoʻllab-quvvatlash emaili"
     },
-    "roles": "Rollar",
     "columns": {
-      "role": "ROL",
-      "permissions": "HUQUQLAR",
-      "members": "AʼZOLAR",
-      "actions": "Amallar"
+      "action": "AMAL",
+      "target": "OBYEKT",
+      "outcome": "NATIJA",
+      "at": "VAQT"
     },
-    "actionsFor": "Amallar: {role}",
     "integrations": "Integratsiyalar",
-    "security": "Xavfsizlik"
+    "security": "Xavfsizlik",
+    "toggles": {
+      "payme": "Payme",
+      "click": "Click",
+      "smtp": "Email (SMTP)",
+      "objectStorage": "Fayl ombori (S3)",
+      "telegram": "Telegram",
+      "auditLog": "Audit jurnali",
+      "ipAllowlist": "IP manzillar roʻyxati"
+    },
+    "on": "Yoqilgan",
+    "off": "Oʻchirilgan",
+    "audit": "Audit jurnali",
+    "outcome": {
+      "done": "Bajarilgan",
+      "pending": "Kutilmoqda",
+      "failed": "Xato"
+    }
+  },
+  "signIn": {
+    "title": "Admin paneliga kirish",
+    "text": "Panel faqat KubeSec.uz xodimlari uchun. Hisobingizga alohida sahifada kirasiz.",
+    "submit": "Kirish",
+    "signedInAs": "Siz {name} hisobi bilan kirgansiz.",
+    "otherAccount": "Chiqish va boshqa hisob bilan kirish",
+    "errors": {
+      "blocked": "Hisobingiz bloklangan. Administratorga murojaat qiling.",
+      "forbidden": "Bu hisobda admin paneliga kirish huquqi yoʻq.",
+      "config": "Kirish xizmati sozlanmagan. Administratorga murojaat qiling.",
+      "failed": "Kirib boʻlmadi. Qayta urinib koʻring."
+    }
+  },
+  "errorPage": {
+    "title": "Sahifani ochib boʻlmadi",
+    "text": "Server bilan aloqa yoʻq yoki ichki xatolik yuz berdi.",
+    "retry": "Qayta urinish"
+  },
+  "errors": {
+    "validation": "Maʼlumotlarni tekshirib, qayta yuboring.",
+    "conflict": "Bu amalni hozir bajarib boʻlmaydi.",
+    "rateLimited": "Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.",
+    "planRequired": "Bu kontent uchun pullik tarif kerak.",
+    "forbidden": "Bu amal uchun ruxsatingiz yoʻq.",
+    "notFound": "Soʻralgan maʼlumot topilmadi.",
+    "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
+    "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
+  },
+  "unavailable": {
+    "title": "Bu boʻlim hali tayyor emas",
+    "text": "Boʻlim server qismi tayyor boʻlgach ochiladi."
+  },
+  "form": {
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "add": "Qoʻshish",
+    "delete": "Oʻchirish",
+    "rename": "Nomini oʻzgartirish",
+    "moveUp": "Yuqoriga surish",
+    "moveDown": "Pastga surish",
+    "actionsFor": "Amallar: {name}",
+    "none": "Hali qoʻshilmagan",
+    "reason": "Sabab (audit jurnalida saqlanadi)",
+    "slug": "Havola nomi (slug)",
+    "slugHint": "Kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, sarlavhadan olinadi.",
+    "slugFixed": "Nashr qilingandan keyin havola oʻzgarmaydi."
+  },
+  "pager": {
+    "first": "Boshiga",
+    "next": "Keyingi"
+  },
+  "markdown": {
+    "toolbar": "Formatlash",
+    "tools": {
+      "h2": "H2",
+      "code": "Kod bloki",
+      "inlineCode": "Kod",
+      "link": "Havola",
+      "callout": "Eslatma"
+    },
+    "text": "Matn",
+    "hint": "Abzaslar orasida boʻsh qator qoldiring. Sarlavha: ## bilan boshlanadi.",
+    "placeholder": "Matnni shu yerga yozing…"
+  },
+  "question": {
+    "text": "Savol matni",
+    "correctLegend": "Toʻgʻri javobni tanlang",
+    "markCorrect": "{n}-variant toʻgʻri",
+    "option": "{n}-variant",
+    "removeOption": "{n}-variantni olib tashlash",
+    "correct": "Toʻgʻri javob",
+    "hint": "Maslahat (ixtiyoriy)",
+    "hintHint": "Talaba savolga javob berayotganda koʻrinadi.",
+    "addOption": "+ Variant"
+  },
+  "exports": {
+    "title": "CSV eksportlar",
+    "subtitle": "Tayyor fayllar 24 soat saqlanadi va faqat soʻragan administratorga koʻrinadi",
+    "empty": "Hali eksport yoʻq",
+    "table": "CSV eksportlar",
+    "download": "Yuklab olish",
+    "columns": {
+      "kind": "ROʻYXAT",
+      "status": "HOLAT",
+      "rows": "QATORLAR",
+      "created": "SOʻRALGAN",
+      "expires": "SAQLANADI",
+      "file": "FAYL"
+    },
+    "kind": {
+      "users": "Foydalanuvchilar",
+      "payments": "Toʻlovlar"
+    },
+    "status": {
+      "queued": "Navbatda",
+      "running": "Tayyorlanmoqda",
+      "done": "Tayyor",
+      "failed": "Xato"
+    }
+  },
+  "userForm": {
+    "newTitle": "Yangi foydalanuvchi",
+    "newText": "Emailga parol oʻrnatish havolasi yuboriladi",
+    "account": "Hisob",
+    "email": "Email",
+    "emailHint": "Taklif havolasi shu manzilga boradi va 3 kun amal qiladi.",
+    "firstName": "Ism",
+    "lastName": "Familiya",
+    "roles": "Xodim rollari (talaba uchun kerak emas)",
+    "role": {
+      "kubesec-admin": "Administrator",
+      "teacher": "Oʻqituvchi",
+      "content-editor": "Kontent muharriri",
+      "lab-operator": "Lab operatori",
+      "support": "Qoʻllab-quvvatlash"
+    },
+    "create": "Yaratish va taklif yuborish"
+  },
+  "user": {
+    "inviteSent": "Taklif yuborildi",
+    "invite": "Taklifni qayta yuborish",
+    "resetSent": "Havola yuborildi",
+    "reset": "Parolni tiklash havolasi",
+    "endTitle": "Barcha sessiyalar tugatilsinmi?",
+    "endText": "Foydalanuvchi barcha qurilmalarda tizimdan chiqariladi va qaytadan kirishi kerak boʻladi.",
+    "end": "Sessiyalarni tugatish",
+    "ended": "Sessiyalar tugatildi",
+    "unblocked": "Blok olindi",
+    "saveRoles": "Rollarni saqlash",
+    "yes": "Ha",
+    "no": "Yoʻq",
+    "created": "Hisob yaratildi va taklif yuborildi.",
+    "createdNoMail": "Hisob yaratildi, lekin taklif yuborilmadi. Uni qayta yuboring.",
+    "stats": {
+      "courses": "KURSLAR",
+      "completed": "TUGATILGAN KURSLAR",
+      "labs": "BAJARILGAN LABLAR"
+    },
+    "profile": "Profil",
+    "headline": "Mutaxassislik",
+    "city": "Shahar",
+    "registered": "Roʻyxatdan oʻtgan",
+    "invitedAt": "Taklif yuborilgan",
+    "blockedAt": "Bloklangan vaqti",
+    "blockedReason": "Bloklash sababi",
+    "identity": "Kirish va xavfsizlik",
+    "emailVerified": "Email tasdiqlangan",
+    "twoFactor": "Ikki bosqichli tasdiqlash",
+    "sessions": "Faol sessiyalar",
+    "noSessions": "Faol sessiya yoʻq",
+    "noIdentity": "Kirish xizmatida bu hisob topilmadi yoki xizmat javob bermadi.",
+    "override": {
+      "heading": "Darsni bajarilgan deb belgilash",
+      "hint": "Dars tasdiqlangan deb hisoblanadi, ball beriladi va sabab audit jurnaliga yoziladi. Foydalanuvchi kursga yozilgan boʻlishi kerak.",
+      "course": "Kurs",
+      "show": "Darslarni koʻrsatish",
+      "lesson": "Dars",
+      "action": "Bajarilgan deb belgilash",
+      "title": "Dars bajarilgan deb belgilansinmi?",
+      "text": "Bu amalni panel orqali qaytarib boʻlmaydi.",
+      "done": "Dars bajarilgan deb belgilandi"
+    }
+  },
+  "lessonEditor": {
+    "newTitle": "Yangi dars",
+    "lesson": "Dars",
+    "create": "Yaratish",
+    "fields": {
+      "title": "Dars nomi",
+      "kind": "Turi",
+      "shortTitle": "Qisqa nomi",
+      "minutes": "Daqiqa",
+      "seconds": "Soniya",
+      "labName": "Lab nomi",
+      "labDescription": "Vazifa tavsifi",
+      "stepText": "Nima qilish kerak",
+      "command": "Buyruq",
+      "fileName": "Fayl nomi",
+      "fileContent": "Fayl mazmuni",
+      "hint": "Maslahat",
+      "template": "Klaster shabloni",
+      "passMark": "Oʻtish bali (%)"
+    },
+    "hints": {
+      "kind": "Keyin oʻzgartirib boʻlmaydi.",
+      "shortTitle": "Oldingi va keyingi dars havolalarida koʻrinadi.",
+      "labName": "Lab sahifasining tepasida koʻrinadi, masalan “Lab 03 · Pod xavfsizligi”.",
+      "template": "Lablar ishga tushganda kerak boʻladi; hozir boʻsh qoldiring."
+    },
+    "noUpload": "Video yuklash hali yoʻq: hozircha faqat davomiyligi saqlanadi.",
+    "steps": "Qadamlar",
+    "step": "{n}-qadam",
+    "addStep": "+ Qadam",
+    "files": "Muharrirdagi fayllar",
+    "file": "{n}-fayl",
+    "addFile": "+ Fayl",
+    "questions": "Savollar",
+    "question": "{n}-savol",
+    "addQuestion": "+ Yangi savol"
+  },
+  "payment": {
+    "title": "Toʻlov",
+    "breadcrumb": "Toʻlovlar / Tafsilotlar",
+    "refund": "Pulni qaytarish",
+    "refundTitle": "{amount} qaytarilsinmi?",
+    "refundText": "Pul toʻlov tizimi orqali qaytariladi va foydalanuvchining obunasi tugaydi.",
+    "refundConfirm": "Ha, qaytarish",
+    "order": "Buyurtma",
+    "paidAt": "Toʻlangan",
+    "cancelledAt": "Bekor qilingan",
+    "refundedAt": "Qaytarilgan",
+    "id": "Raqami",
+    "transactions": "Toʻlov tizimi tranzaksiyalari",
+    "refunds": "Qaytarishlar",
+    "columns": {
+      "transaction": "TRANZAKSIYA",
+      "state": "HOLAT",
+      "created": "YARATILGAN",
+      "performed": "BAJARILGAN",
+      "cancelled": "BEKOR QILINGAN",
+      "refund": "SABAB",
+      "failure": "XATO"
+    },
+    "state": {
+      "created": "Yaratilgan",
+      "performed": "Bajarilgan",
+      "cancelled": "Bekor qilingan",
+      "refunded": "Qaytarilgan"
+    },
+    "refundStatus": {
+      "requested": "Soʻralgan",
+      "done": "Bajarilgan",
+      "failed": "Xato"
+    }
   }
 }

@@ -47,7 +47,7 @@ export const servers = [
           name: "admin",
           command: serve("admin", ADMIN_URL),
           url: ADMIN_URL,
-          env: LISTEN,
+          env: { ...env(ADMIN_URL, "kubesec-admin"), AUTH_ADMIN_ROLE: "kubesec-admin" },
         },
       ]),
 ];

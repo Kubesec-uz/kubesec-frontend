@@ -8,20 +8,33 @@ import type { ReactNode } from "react";
 export function Panel({
   id,
   title,
+  action,
   className,
   children,
 }: {
   id: string;
   title: ReactNode;
+  /** A control for the whole section, in front of its heading. */
+  action?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
+  const heading = (
+    <h2 id={id} className="font-heading text-18 text-fg m-0 font-bold">
+      {title}
+    </h2>
+  );
   return (
     <Card radius="xl" asChild className={cn("flex flex-col gap-3.5 px-[22px] py-5", className)}>
       <section aria-labelledby={id}>
-        <h2 id={id} className="font-heading text-18 text-fg m-0 font-bold">
-          {title}
-        </h2>
+        {action ? (
+          <div className="flex items-center gap-2">
+            {action}
+            {heading}
+          </div>
+        ) : (
+          heading
+        )}
         {children}
       </section>
     </Card>

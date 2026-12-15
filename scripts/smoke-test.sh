@@ -3,7 +3,7 @@
 #   scripts/smoke-test.sh <web|admin> <base-url> [timeout-seconds]
 # Waits until the server answers, then checks GET /:
 #   web:   200
-#   admin: 200 (the placeholder admin, without Keycloak) or a redirect to /signin (with Keycloak)
+#   admin: a redirect to /signin
 set -eu
 
 app="${1:?usage: smoke-test.sh <web|admin> <base-url> [timeout-seconds]}"

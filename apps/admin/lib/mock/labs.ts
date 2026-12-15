@@ -63,3 +63,6 @@ export const labSessions: { id: string; label: string }[] = [
   { id: "s2", label: "[FOYDALANUVCHI] · Lab 03 · [MM:SS]" },
   { id: "s3", label: "[FOYDALANUVCHI] · Lab 03 · [MM:SS]" },
 ];
+
+/** "+ Yangi lab shabloni" leads nowhere until lab templates have an API. */
+export const missingTarget = "#";

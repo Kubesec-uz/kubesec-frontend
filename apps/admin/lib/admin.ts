@@ -1,34 +1,22 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { auth, authConfigured } from "@/auth";
-import { mockAdmin } from "@/lib/mock/admin";
+import { getSessionUser } from "@/auth";
+import { routes } from "@/lib/navigation";
 
-export type Admin = { name: string; initials: string; role: string };
+export type Admin = { name: string; initials: string };
 
-function initialsOf(name?: string | null, email?: string | null) {
-  const source = name?.trim() || email?.split("@")[0] || "";
-  const parts = source.split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? parts[0]![0]! + parts[1]![0]! : source.slice(0, 2);
-  return letters.toUpperCase();
-}
+/** Where signed-in users without the admin role end up. */
+export const FORBIDDEN = `${routes.signIn}?error=forbidden`;
 
 /**
- * The admin for every page. Without Keycloak (local stub) the design's placeholder admin is shown.
- * With Keycloak a session is required (signed-out visitors go to /signin), and when
- * AUTH_ADMIN_ROLE is set the user must have that realm role; otherwise `null` (no access).
+ * The admin for every page. A session is required, and when AUTH_ADMIN_ROLE is set the user must
+ * have that realm role. This only decides what is shown: core-api checks the rights on every call.
  */
-export const getAdmin = cache(async (): Promise<Admin | null> => {
-  if (!authConfigured) return mockAdmin;
-  const session = await auth();
-  if (!session?.user) redirect("/signin");
+export const getAdmin = cache(async (): Promise<Admin> => {
+  const user = await getSessionUser();
+  if (!user) redirect(routes.signIn);
   const role = process.env.AUTH_ADMIN_ROLE;
-  if (role && !session.roles.includes(role)) return null;
-  const { name, email } = session.user;
-  return {
-    name: name?.trim() || email || mockAdmin.name,
-    initials: initialsOf(name, email),
-    // The design's role label until admin roles come from the API.
-    role: mockAdmin.role,
-  };
+  if (role && !user.roles.includes(role)) redirect(FORBIDDEN);
+  return { name: user.name?.trim() || user.email || "", initials: user.initials };
 });

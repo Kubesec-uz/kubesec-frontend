@@ -43,7 +43,7 @@ export {
 export { EmptyState } from "./components/empty-state";
 export { FaqItem } from "./components/faq";
 export { IconButton, IndicatorDot } from "./components/icon-button";
-export { Field, Input, inputVariants, SearchInput, Textarea } from "./components/input";
+export { Field, Input, inputVariants, SearchInput, Select, Textarea } from "./components/input";
 export { Logo, LogoMark, Wordmark, type LogoSize } from "./components/logo";
 export {
   LessonListItem,

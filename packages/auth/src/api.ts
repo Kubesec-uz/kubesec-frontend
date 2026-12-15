@@ -18,6 +18,8 @@ export type ApiOptions = {
   /** Where signed-out and blocked users go. */
   signInHref: string;
   blockedHref: string;
+  /** Where users without the rights for a page go; without it they get the error page. */
+  forbiddenHref?: string;
   /** Where a learner goes when the content needs a paid plan. */
   plansHref?: string;
 };
@@ -26,7 +28,13 @@ export type ApiOptions = {
  * Access to core-api for Server Components and Server Actions. The access token stays on the
  * server; the address comes from KUBESEC_API_URL at run time.
  */
-export function createApi({ getAccessToken, signInHref, blockedHref, plansHref }: ApiOptions) {
+export function createApi({
+  getAccessToken,
+  signInHref,
+  blockedHref,
+  forbiddenHref,
+  plansHref,
+}: ApiOptions) {
   const api = cache(async () =>
     createApiClient({
       baseUrl: process.env.KUBESEC_API_URL || "http://127.0.0.1:8080",
@@ -40,6 +48,7 @@ export function createApi({ getAccessToken, signInHref, blockedHref, plansHref }
     if (error.status === 401) redirect(signInHref);
     if (error.code === "account-blocked") redirect(blockedHref);
     if (error.code === "plan-required" && plansHref) redirect(plansHref);
+    if (error.status === 403 && forbiddenHref) redirect(forbiddenHref);
   }
 
   return {

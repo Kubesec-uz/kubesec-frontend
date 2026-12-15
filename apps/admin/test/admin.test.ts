@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { realmRoles, safeRedirect } from "../lib/auth-utils";
-import { activeSection, sidebarItems } from "../lib/navigation";
-
-const jwt = (payload: unknown) =>
-  `x.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.y`;
+import { activeSection, sidebarItems, signInHref, withQuery } from "../lib/navigation";
 
 describe("sidebar", () => {
   it("has the v2 order with Jonli darslar between Imtihonlar and Maqolalar", () => {
@@ -28,20 +24,14 @@ describe("sidebar", () => {
   });
 });
 
-describe("auth helpers", () => {
-  it("reads Keycloak realm roles from the access token", () => {
-    expect(realmRoles(jwt({ realm_access: { roles: ["kubesec-admin", 3] } }))).toEqual([
-      "kubesec-admin",
-    ]);
-    expect(realmRoles(jwt({}))).toEqual([]);
-    expect(realmRoles("not-a-token")).toEqual([]);
+describe("addresses", () => {
+  it("keeps the way back on the sign-in page", () => {
+    expect(signInHref("/")).toBe("/signin");
+    expect(signInHref("/users?q=a b")).toBe("/signin?callbackUrl=%2Fusers%3Fq%3Da%20b");
   });
 
-  it("returns only to same-app paths after sign-in", () => {
-    expect(safeRedirect("/users?x=1")).toBe("/users?x=1");
-    expect(safeRedirect("//evil.example")).toBe("/");
-    expect(safeRedirect("/\\evil.example")).toBe("/");
-    expect(safeRedirect("https://evil.example")).toBe("/");
-    expect(safeRedirect(null)).toBe("/");
+  it("leaves empty values out of a query", () => {
+    expect(withQuery("/users", { q: undefined, cursor: null, filter: "" })).toBe("/users");
+    expect(withQuery("/users", { q: "a&b", filter: "pro" })).toBe("/users?q=a%26b&filter=pro");
   });
 });

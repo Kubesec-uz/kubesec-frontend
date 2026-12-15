@@ -1,95 +1,158 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
 import { Button, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { ActionForm } from "@/components/forms/action-form";
+import { MarkdownField } from "@/components/forms/markdown-field";
+import { SelectField } from "@/components/forms/select-field";
+import { SlugField, slugOf } from "@/components/forms/slug-field";
+import { saveArticle } from "@/lib/actions/articles";
+import { articleToText, textToArticle } from "@/lib/blocks";
 import { outlineButton } from "@/lib/buttons";
+import { text } from "@/lib/form";
+import { ARTICLE_TAGS, pick } from "@/lib/options";
+import { fromTashkent, toTashkent } from "@/lib/time";
 
-/** Each toolbar button wraps the selection or prefixes the line with Markdown. */
-const tools = [
-  { key: "bold", before: "**", after: "**" },
-  { key: "italic", before: "_", after: "_" },
-  { key: "h2", before: "## ", after: "", line: true },
-  { key: "h3", before: "### ", after: "", line: true },
-  { key: "code", before: "`", after: "`" },
-  { key: "link", before: "[", after: "](https://)" },
-  { key: "image", before: "![", after: "](https://)" },
-  { key: "list", before: "- ", after: "", line: true },
-] as const;
+/** What the pressed button does with the article's status. */
+type Intent = "keep" | "draft" | "publish" | "schedule";
+
+const publication = (form: FormData): Pick<Schemas["ArticlePatch"], "status" | "publishedAt"> => {
+  const intent = text(form, "intent") as Intent;
+  switch (intent) {
+    case "draft":
+      return { status: "draft" };
+    case "publish":
+      return { status: "published" };
+    case "schedule":
+      return { status: "scheduled", publishedAt: fromTashkent(text(form, "publishAt")) };
+    case "keep":
+      return {};
+  }
+};
 
 /**
- * "Muharrir" (AdminContent.dc.html): title, Markdown toolbar, text, and the two submit
- * buttons. The forms post to no-op actions until articles have an API.
+ * "Muharrir" of AdminContent.dc.html. Besides the design's title and text it has the other
+ * fields an article needs (tag, author, excerpt) and the time of a scheduled publication.
  */
 export function ArticleEditor({
-  saveDraft,
-  publish,
+  article: existing,
+  slugFixed,
+  author,
 }: {
-  saveDraft: () => Promise<void>;
-  publish: () => Promise<void>;
+  article: Schemas["AdminArticleDetail"] | null;
+  /** Readers may have the link to an article that was once public. */
+  slugFixed: boolean;
+  author: string;
 }) {
   const t = useTranslations("content.editor");
-  const text = useRef<HTMLTextAreaElement>(null);
-
-  const apply = (tool: (typeof tools)[number]) => {
-    const el = text.current;
-    if (!el) return;
-    const { selectionStart: start, selectionEnd: end, value } = el;
-    if ("line" in tool) {
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      el.setRangeText(tool.before, lineStart, lineStart, "end");
-    } else {
-      el.setRangeText(`${tool.before}${value.slice(start, end)}${tool.after}`, start, end, "end");
-    }
-    el.focus();
-  };
-
+  const tc = useTranslations("content");
+  const article = existing?.article;
+  const status = article?.status ?? "draft";
   return (
-    <form action={saveDraft} className="flex flex-col gap-3.5">
-      <Field label={t("title")}>
-        <Input
-          size="md"
-          name="title"
-          placeholder={t("titlePlaceholder")}
-          className="placeholder:text-body-alt"
-        />
-      </Field>
-      <div
-        role="toolbar"
-        aria-label={t("toolbar")}
-        aria-controls="article-text"
-        className="rounded-input border-line-strong bg-base flex flex-wrap gap-1.5 border p-2"
-      >
-        {tools.map((tool) => (
-          <button
-            key={tool.key}
-            type="button"
-            onClick={() => apply(tool)}
-            aria-label={t.has(`toolLabels.${tool.key}`) ? t(`toolLabels.${tool.key}`) : undefined}
-            className="touch-target border-line-strong text-13 text-body hover:border-line-stronger hover:text-fg rounded-xs border px-[9px] py-[5px]"
-          >
-            {t(`tools.${tool.key}`)}
-          </button>
-        ))}
-      </div>
-      <Field label={t("text")}>
-        <Textarea
-          ref={text}
-          id="article-text"
-          name="text"
-          rows={4}
-          placeholder={t("textPlaceholder")}
-          className="placeholder:text-body-alt"
-        />
-      </Field>
-      <div className="flex flex-wrap gap-2.5">
-        <Button type="submit" {...outlineButton}>
-          {t("saveDraft")}
-        </Button>
-        <Button type="submit" formAction={publish}>
-          {t("publish")}
-        </Button>
-      </div>
-    </form>
+    <ActionForm
+      save={async (form) => {
+        if (text(form, "intent") === "schedule" && !text(form, "publishAt")) {
+          return { ok: false, error: "validation", detail: t("noTime") };
+        }
+        return saveArticle(
+          article?.id ?? null,
+          {
+            title: text(form, "title"),
+            tag: pick(ARTICLE_TAGS, text(form, "tag")),
+            authorName: text(form, "authorName"),
+            excerpt: text(form, "excerpt"),
+            blocks: textToArticle(text(form, "text")),
+            ...slugOf(form),
+          },
+          publication(form),
+        );
+      }}
+    >
+      {(pending) => (
+        <>
+          <Field label={t("title")}>
+            <Input
+              size="md"
+              name="title"
+              required
+              maxLength={200}
+              defaultValue={article?.title}
+              placeholder={t("titlePlaceholder")}
+              className="placeholder:text-body-alt"
+            />
+          </Field>
+          <div className="flex flex-wrap gap-3.5">
+            <SelectField
+              name="tag"
+              label={t("tag")}
+              options={ARTICLE_TAGS}
+              optionLabel={(tag) => tc(`tag.${tag}`)}
+              defaultValue={article?.tag}
+              className="flex-[1_1_220px]"
+            />
+            <Field label={t("author")} className="flex-[1_1_220px]">
+              <Input
+                size="md"
+                name="authorName"
+                required
+                maxLength={100}
+                defaultValue={article?.authorName ?? author}
+              />
+            </Field>
+          </div>
+          <Field label={t("excerpt")} hint={t("excerptHint")}>
+            <Textarea name="excerpt" rows={2} maxLength={500} defaultValue={existing?.excerpt} />
+          </Field>
+          <MarkdownField
+            name="text"
+            tools={["h2", "code"]}
+            rows={12}
+            defaultValue={existing ? articleToText(existing.blocks) : undefined}
+          />
+          <SlugField defaultValue={article?.slug} fixed={slugFixed} />
+          <div className="flex flex-wrap gap-2.5">
+            {status === "draft" ? null : (
+              <Button type="submit" name="intent" value="keep" disabled={pending}>
+                {t("save")}
+              </Button>
+            )}
+            <Button type="submit" name="intent" value="draft" disabled={pending} {...outlineButton}>
+              {status === "draft" ? t("saveDraft") : t("toDraft")}
+            </Button>
+            {status === "published" ? null : (
+              <Button type="submit" name="intent" value="publish" disabled={pending}>
+                {t("publish")}
+              </Button>
+            )}
+          </div>
+          {status === "published" ? null : (
+            <div className="flex flex-wrap items-end gap-2.5">
+              <Field label={t("publishAt")}>
+                <Input
+                  size="md"
+                  type="datetime-local"
+                  name="publishAt"
+                  defaultValue={
+                    status === "scheduled" && article?.publishedAt
+                      ? toTashkent(article.publishedAt)
+                      : undefined
+                  }
+                />
+              </Field>
+              <Button
+                type="submit"
+                name="intent"
+                value="schedule"
+                disabled={pending}
+                {...outlineButton}
+              >
+                {t("schedule")}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </ActionForm>
   );
 }

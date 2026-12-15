@@ -165,49 +165,116 @@
   "admin": [
     {
       "path": "/",
-      "design": "AdminOverview"
+      "design": "AdminOverview",
+      "session": true
     },
     {
       "path": "/users",
-      "design": "AdminUsers"
+      "design": "AdminUsers",
+      "session": true
     },
     {
       "path": "/courses",
-      "design": "AdminCourses"
+      "design": "AdminCourses",
+      "session": true
     },
     {
-      "path": "/courses/pod-210",
-      "design": "AdminCourseEditor"
+      "path": "/courses/00000000-0000-7000-8000-000000007102",
+      "design": "AdminCourseEditor",
+      "session": true
     },
     {
       "path": "/labs",
-      "design": "AdminLabs"
+      "design": "AdminLabs",
+      "session": true
     },
     {
-      "path": "/exams/pod-210-final",
-      "design": "AdminExams"
+      "path": "/exams/00000000-0000-7000-8000-000000007701",
+      "design": "AdminExams",
+      "session": true
     },
     {
       "path": "/content",
-      "design": "AdminContent"
+      "design": "AdminContent",
+      "session": true
     },
     {
       "path": "/payments",
-      "design": "AdminPayments"
+      "design": "AdminPayments",
+      "session": true
     },
     {
       "path": "/settings",
-      "design": "AdminSettings"
+      "design": "AdminSettings",
+      "session": true
     },
     {
-      "path": "/exams"
+      "path": "/exams",
+      "session": true
     },
     {
-      "path": "/courses/k8s-101",
+      "path": "/users/new",
+      "session": true
+    },
+    {
+      "path": "/users/00000000-0000-7000-8000-000000007001?course=00000000-0000-7000-8000-000000007102",
+      "session": true
+    },
+    {
+      "path": "/courses/new",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/new?module=00000000-0000-7000-8000-000000007301",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007201",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007202",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007204",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007205",
+      "session": true
+    },
+    {
+      "path": "/exams/new",
+      "session": true
+    },
+    {
+      "path": "/exams/00000000-0000-7000-8000-000000007702",
+      "session": true
+    },
+    {
+      "path": "/content?edit=00000000-0000-7000-8000-000000007602",
+      "session": true
+    },
+    {
+      "path": "/payments/00000000-0000-7000-8000-000000007501",
+      "session": true
+    },
+    {
+      "path": "/exports",
+      "session": true
+    },
+    {
+      "path": "/signin"
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000000001",
+      "session": true,
       "status": 404
     },
     {
       "path": "/live",
+      "session": true,
       "status": 404
     }
   ]

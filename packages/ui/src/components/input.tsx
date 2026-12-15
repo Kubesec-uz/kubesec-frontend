@@ -47,6 +47,21 @@ export function Textarea({ className, tone, rows = 3, ...props }: TextareaProps)
   );
 }
 
+/** A native select in the look of the inputs (not in the design; the admin forms need it). */
+export function Select({
+  className,
+  size,
+  tone,
+  ...props
+}: Omit<ComponentProps<"select">, "size"> & VariantProps<typeof inputVariants>) {
+  return (
+    <select
+      className={cn(inputVariants({ size, tone }), "cursor-pointer appearance-auto", className)}
+      {...props}
+    />
+  );
+}
+
 /**
  * Label + control, stacked (14px label, 8px gap) — the design wraps every input in its
  * <label>. Pass `hint` / `error` for text under the control.

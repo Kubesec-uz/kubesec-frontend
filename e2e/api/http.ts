@@ -26,7 +26,11 @@ export function signedIn({ user }: Call): string {
   return user;
 }
 
-type Json<R> = R extends { content: { "application/json": infer B } } ? B : undefined;
+type Json<R> = R extends { content: { "application/json": infer B } }
+  ? B
+  : R extends { content: { "text/csv": infer B } }
+    ? B
+    : void;
 type Answer<O> = O extends { responses: infer R }
   ? { [S in keyof R]: S extends 200 | 201 | 202 | 204 ? Json<R[S]> : never }[keyof R]
   : never;

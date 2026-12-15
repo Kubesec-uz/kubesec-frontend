@@ -1,18 +1,42 @@
 /** Admin route map (PROMPT.md "Screens → routes", admin app). */
 export const routes = {
+  signIn: "/signin",
   overview: "/",
   users: "/users",
+  newUser: "/users/new",
+  user: (id: string) => `/users/${id}`,
   courses: "/courses",
+  newCourse: "/courses/new",
   course: (id: string) => `/courses/${id}`,
+  newLesson: (course: string, module: string) => `/courses/${course}/lessons/new?module=${module}`,
+  lesson: (course: string, lesson: string) => `/courses/${course}/lessons/${lesson}`,
   labs: "/labs",
   exams: "/exams",
+  newExam: "/exams/new",
   exam: (id: string) => `/exams/${id}`,
   /** AdminLive is a Phase 6 screen (design v2): the not-found page until then. */
   live: "/live",
   content: "/content",
+  article: (id: string) => `/content?edit=${id}#editor`,
   payments: "/payments",
+  payment: (id: string) => `/payments/${id}`,
+  /** The CSV files asked for on /users and /payments. */
+  exports: "/exports",
+  exportFile: (id: string) => `/exports/${id}/file`,
   settings: "/settings",
 } as const;
+
+/** The sign-in page with the way back. */
+export const signInHref = (callbackUrl: string) =>
+  callbackUrl === "/"
+    ? routes.signIn
+    : `${routes.signIn}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+
+/** `path?a=1&b=2`, without the empty values. */
+export function withQuery(path: string, query: Record<string, string | null | undefined>) {
+  const entries = Object.entries(query).filter((entry): entry is [string, string] => !!entry[1]);
+  return entries.length ? `${path}?${new URLSearchParams(entries)}` : path;
+}
 
 /** Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). */
 export const sidebarItems = [

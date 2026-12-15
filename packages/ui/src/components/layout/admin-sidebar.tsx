@@ -21,6 +21,8 @@ export type AdminSidebarProps = {
   /** "Admin" pill next to the logo. */
   badgeLabel: string;
   user: { initials: string; name: ReactNode; role: ReactNode };
+  /** Next to the user, e.g. the sign-out button (not in the design). */
+  userAction?: ReactNode;
   menu: { open: string; close: string };
 };
 
@@ -32,6 +34,7 @@ function SidebarBody({
   navLabel,
   badgeLabel,
   user,
+  userAction,
   onNavigate,
 }: Omit<AdminSidebarProps, "menu"> & { onNavigate?: () => void }) {
   return (
@@ -66,10 +69,11 @@ function SidebarBody({
       </nav>
       <div className="border-line mt-auto flex items-center gap-2.5 rounded-md border p-3">
         <Avatar initials={user.initials} size={34} />
-        <span className="flex flex-col">
-          <span className="text-14 text-fg font-semibold">{user.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-14 text-fg truncate font-semibold">{user.name}</span>
           <span className="text-12 text-subtle">{user.role}</span>
         </span>
+        {userAction}
       </div>
     </div>
   );

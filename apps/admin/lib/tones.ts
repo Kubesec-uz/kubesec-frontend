@@ -1,0 +1,57 @@
+import type { Schemas } from "@kubesec/api-client";
+
+/** Badge colours per API value (Admin*.dc.html). */
+export const planTone = { pro: "blue", free: "muted", team: "blue" } as const satisfies Record<
+  Schemas["Plan"],
+  string
+>;
+export const userStatusTone = {
+  active: "green",
+  blocked: "danger",
+  invited: "warning",
+} as const satisfies Record<Schemas["AccountStatus"], string>;
+export const contentStatusTone = {
+  published: "green",
+  draft: "muted",
+  review: "blue",
+} as const satisfies Record<Schemas["ContentStatus"], string>;
+export const articleStatusTone = {
+  published: "green",
+  scheduled: "blue",
+  draft: "muted",
+} as const satisfies Record<Schemas["ArticleStatus"], string>;
+export const lessonKindTone = {
+  video: "muted",
+  text: "muted",
+  lab: "green",
+  quiz: "warning",
+} as const satisfies Record<Schemas["LessonKind"], string>;
+export const orderTone = {
+  paid: "green",
+  pending: "warning",
+  cancelled: "danger",
+  refunded: "muted",
+} as const satisfies Record<Schemas["OrderStatus"], string>;
+export const refundTone = {
+  requested: "warning",
+  done: "green",
+  failed: "danger",
+} as const satisfies Record<Schemas["RefundStatus"], string>;
+export const exportTone = {
+  queued: "muted",
+  running: "blue",
+  done: "green",
+  failed: "danger",
+} as const satisfies Record<Schemas["ExportStatus"], string>;
+export const eventTone = {
+  payment: "green",
+  lab: "warning",
+  content: "blue",
+} as const satisfies Record<Schemas["RecentKind"], string>;
+
+/** Levels 1–3; the API never sends others. */
+export const levelTone = (level: number) =>
+  level <= 1 ? "green" : level === 2 ? "warning" : "danger";
+
+export const LEVELS = ["1", "2", "3"] as const;
+export const levelKey = (level: number) => LEVELS[Math.min(3, Math.max(1, level)) - 1] ?? "1";

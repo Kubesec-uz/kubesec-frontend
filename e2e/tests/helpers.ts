@@ -32,16 +32,30 @@ export function watchErrors(page: Page) {
   };
 }
 
+type SignIn = { app?: string; to?: string; role?: string; lands?: string };
+
 /**
  * Signs a new learner (or admin) in through the sign-in form and the fixture's Keycloak. The
- * fixture API keeps its state per user, so every test has its own.
+ * fixture API keeps its state per user, so every test has its own. `role` is the name before the
+ * dot: the fixture gives the admin role to names that start with "admin". `lands`: the address
+ * that opens afterwards, when it is not `to`.
  */
-export async function signIn(page: Page, { app = "web", to = "/learn" } = {}) {
-  const user = `${app === "admin" ? "admin" : "aziza"}.${randomUUID().slice(0, 8)}@example.test`;
+export async function signIn(page: Page, { app = "web", to = "/learn", ...more }: SignIn = {}) {
+  const { role = app === "admin" ? "admin" : "aziza", lands = to } = more;
+  const user = `${role}.${randomUUID().slice(0, 8)}@example.test`;
   const sign = app === "admin" ? "/signin" : "/login";
   await page.goto(`${sign}?callbackUrl=${encodeURIComponent(to)}`);
-  if (app === "web") await page.getByLabel("Email").fill(user);
+  if (app === "web") {
+    await page.getByLabel("Email").fill(user);
+  } else {
+    // The admin form has no e-mail field: people type it on Keycloak's page. Name them here.
+    await page.route("**/openid-connect/auth?*", (route) => {
+      const url = new URL(route.request().url());
+      url.searchParams.set("login_hint", user);
+      return route.continue({ url: url.href });
+    });
+  }
   await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await page.waitForURL((url) => url.pathname + url.search === to);
+  await page.waitForURL((url) => url.pathname + url.search === lands);
   return user;
 }

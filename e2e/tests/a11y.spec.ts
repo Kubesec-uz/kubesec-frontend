@@ -23,7 +23,8 @@ for (const route of all) {
   for (const { name, width } of widths) {
     test(`${route.app} ${route.path} @${name}`, async ({ browser }) => {
       const page = await browser.newPage({ baseURL: route.base });
-      if (route.session) await signIn(page, { app: route.app });
+      if (route.session)
+        await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
       const watch = watchErrors(page);
       await page.setViewportSize({ width, height: 900 });
       const response = await page.goto(route.path);

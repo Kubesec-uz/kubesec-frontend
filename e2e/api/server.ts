@@ -5,6 +5,7 @@
  * signed-in user, in memory.
  */
 import { createServer } from "node:http";
+import { admin } from "./admin.ts";
 import { catalog } from "./catalog.ts";
 import { Fail, readBody, router } from "./http.ts";
 import { learner } from "./learner.ts";
@@ -17,12 +18,17 @@ const issuer = `${origin}/realms/kubesec`;
 const routes = router();
 catalog(routes);
 learner(routes);
+admin(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
   if (url.href.startsWith(issuer)) return oidc(request, response, url, issuer);
 
   const send = (status: number, value?: unknown) => {
+    if (typeof value === "string") {
+      response.writeHead(status, { "content-type": "text/csv; charset=utf-8" });
+      return response.end(value);
+    }
     const type = status >= 400 ? "application/problem+json" : "application/json";
     response.writeHead(status, { "content-type": type });
     response.end(value === undefined ? undefined : JSON.stringify(value));
