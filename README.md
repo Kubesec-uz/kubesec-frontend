@@ -80,7 +80,8 @@ without it they say that they are not available. The value is built into the bun
 Keycloak sends links and not codes, so `/verify` may not be needed at all.
 
 Not built at all, with and without sample data: `/classes` and `/live` in web and `/live` in admin
-(not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM".
+(not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM". The API
+for live lessons exists, but without a video provider yet.
 
 ## Lesson video: the local HLS test stream (dev only)
 
