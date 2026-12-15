@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kubesec/api-client": "workspace:*",
+    "@kubesec/auth": "workspace:*",
     "@kubesec/tokens": "workspace:*",
     "@kubesec/ui": "workspace:*",
     "next": "16.5.1",

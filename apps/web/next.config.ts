@@ -9,7 +9,7 @@ const config: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: monorepoRoot,
   turbopack: { root: monorepoRoot },
-  transpilePackages: ["@kubesec/ui", "@kubesec/tokens"],
+  transpilePackages: ["@kubesec/api-client", "@kubesec/auth", "@kubesec/ui", "@kubesec/tokens"],
   poweredByHeader: false,
 };
 
