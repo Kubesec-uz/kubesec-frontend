@@ -3,16 +3,19 @@
 [![CI](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml)
 
 The KubeSec.uz learning site (`apps/web`) and its admin (`apps/admin`), built 1:1 from the design
-package `kubesec-ui-design`. The UI is in Uzbek (Latin). All data is mock data from `lib/mock/`.
+package `kubesec-ui-design`. The UI is in Uzbek (Latin). Data and sign-in come from the backend
+(`kubesec-backend`: core-api and Keycloak).
 
-| Folder            | Package           | What it is                                     |
-| ----------------- | ----------------- | ---------------------------------------------- |
-| `apps/web`        | `@kubesec/web`    | Public site and learner cabinet (Next.js)      |
-| `apps/admin`      | `@kubesec/admin`  | Admin panel (Next.js)                          |
-| `packages/ui`     | `@kubesec/ui`     | Shared components; showcase at `/ui` in web    |
-| `packages/tokens` | `@kubesec/tokens` | Design tokens and self-hosted fonts            |
-| `e2e`             | `@kubesec/e2e`    | Playwright suite and the visual comparison     |
-| `docs`            | —                 | Design decisions and the remaining differences |
+| Folder                | Package               | What it is                                            |
+| --------------------- | --------------------- | ----------------------------------------------------- |
+| `apps/web`            | `@kubesec/web`        | Public site and learner cabinet (Next.js)             |
+| `apps/admin`          | `@kubesec/admin`      | Admin panel (Next.js)                                 |
+| `packages/ui`         | `@kubesec/ui`         | Shared components; showcase at `/ui` in web           |
+| `packages/tokens`     | `@kubesec/tokens`     | Design tokens and self-hosted fonts                   |
+| `packages/api-client` | `@kubesec/api-client` | Typed client for core-api (from its OpenAPI document) |
+| `packages/auth`       | `@kubesec/auth`       | Keycloak sign-in and API access for both apps         |
+| `e2e`                 | `@kubesec/e2e`        | Playwright suite and the visual comparison            |
+| `docs`                | —                     | Design decisions and the remaining differences        |
 
 ## Requirements
 
@@ -24,29 +27,60 @@ package `kubesec-ui-design`. The UI is in Uzbek (Latin). All data is mock data f
 pnpm install
 ```
 
-## Run the web app
+## Run the apps
+
+Both apps need core-api and Keycloak. There are two ways to start them:
+
+- The whole stack in containers: `make up` in `../kubesec-deploy`. It also builds and runs these
+  two apps, so use it to try the product.
+- Only the backend, from `../kubesec-backend` (see its README). Use this while you work on the UI.
+
+Then, for the UI:
 
 ```sh
-cp apps/web/.env.example apps/web/.env.local   # optional, see below
-pnpm --filter @kubesec/web dev                 # http://localhost:3000
+cp apps/web/.env.example apps/web/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
+pnpm dev          # web: http://localhost:3000, admin: http://localhost:3001
 ```
 
-Without Keycloak settings, sign-in is a local stub: the forms go straight to the cabinet, and the
-design's placeholder learner is shown. The `AUTH_*` variables in `.env.example` connect a real
-Keycloak realm. They contain no secrets; fill them in `.env.local`, which git ignores.
+Fill in these values in the two `.env.local` files, which git ignores:
 
-## Run the admin app
+- `AUTH_SECRET`: any random string (`npx auth secret` makes one).
+- `AUTH_KEYCLOAK_SECRET` (admin only): the backend's `KUBESEC_KC_ADMIN_CLIENT_SECRET`.
 
-```sh
-cp apps/admin/.env.example apps/admin/.env.local   # optional
-pnpm --filter @kubesec/admin dev                   # http://localhost:3001
-```
+Use `localhost`, not `127.0.0.1`: Keycloak accepts only the addresses in the realm. The admin opens
+only for users with the realm role `kubesec-admin`.
 
-Without Keycloak the design's placeholder admin is shown. With Keycloak, users need the realm role
-in `AUTH_ADMIN_ROLE` (`kubesec-admin`). Set `NEXT_PUBLIC_WEB_URL=http://localhost:3000` to make the
-"Oldindan ko'rish" links open the web app.
+To run one app, use `pnpm --filter @kubesec/web dev` or `pnpm --filter @kubesec/admin dev`.
 
-Run both apps together with `pnpm dev`.
+### The API client
+
+The types in `packages/api-client/src/generated/` come from a copy of the backend's OpenAPI
+document. After an API change, copy `../kubesec-backend/api/openapi.json` to
+`packages/api-client/openapi.json`, run `pnpm --filter @kubesec/api-client generate`, and then
+`pnpm typecheck`, which shows every screen that the change affects.
+
+### Sample data
+
+Some screens have no API yet. With `NEXT_PUBLIC_USE_MOCKS=true` they show the design's sample data;
+without it they say that they are not available. The value is built into the bundle, so restart
+`dev` or build again after a change.
+
+| App   | What                                                                | Waits for               |
+| ----- | ------------------------------------------------------------------- | ----------------------- |
+| web   | The terminal of a lab, with "Qayta boshlash" and "Labni to'xtatish" | Lab orchestrator        |
+| web   | The exam's terminal                                                 | Lab orchestrator        |
+| web   | `/play` and `/play/servers`                                         | Lab orchestrator        |
+| web   | CTF: the active competition and the flag and competition counters   | CTF API                 |
+| web   | The AI assistant card on the dashboard                              | AI assistant            |
+| web   | `/verify` (the code after registration; Keycloak verifies by link)  | A decision, see below   |
+| web   | The contact form on `/about`                                        | Contact API             |
+| admin | `/labs`, and the lab pools on the overview                          | `GET /admin/labs` (501) |
+
+Keycloak sends links and not codes, so `/verify` may not be needed at all.
+
+Not built at all, with and without sample data: `/classes` and `/live` in web and `/live` in admin
+(not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM".
 
 ## Lesson video: the local HLS test stream (dev only)
 
@@ -73,18 +107,20 @@ image.
 ```sh
 pnpm lint
 pnpm typecheck
-pnpm test           # Vitest: ui, tokens, web, admin
+pnpm test           # Vitest: all packages and both apps
 pnpm format:check
 ```
 
 ## Browser tests (Playwright)
 
 The suite runs against production builds, which it serves on ports 3100 (web) and 3101 (admin),
-so it does not clash with `dev`.
+so it does not clash with `dev`. It needs no backend: `e2e/api/` stands in for core-api and
+Keycloak, with fixtures that are checked against the API's types.
 
 ```sh
 pnpm --filter @kubesec/e2e exec playwright install chromium   # once
-NEXT_PUBLIC_LESSON_HLS_URL=/dev-hls/lesson.m3u8 pnpm build    # after code changes
+export NEXT_PUBLIC_USE_MOCKS=true NEXT_PUBLIC_LESSON_HLS_URL=/dev-hls/lesson.m3u8
+pnpm build                                                    # after code changes
 pnpm e2e
 ```
 
@@ -99,7 +135,8 @@ Run one project with `pnpm e2e --project=web`. The lesson's playback check runs 
 test stream exists and the web build has `NEXT_PUBLIC_LESSON_HLS_URL`.
 
 To use servers that are already running, set their addresses:
-`WEB_URL=http://127.0.0.1:3100 ADMIN_URL=http://127.0.0.1:3101 pnpm e2e`. To serve a build
+`WEB_URL=http://localhost:3100 ADMIN_URL=http://localhost:3101 pnpm e2e`. They must use the fixture
+API (`e2e/stack.ts` has the environment). To serve a build
 yourself, run `node scripts/serve-standalone.mjs <web|admin> [port]`.
 
 The HTML report is in `e2e/playwright-report/`.

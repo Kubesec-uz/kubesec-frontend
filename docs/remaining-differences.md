@@ -14,6 +14,11 @@ rendered again. Rerun with `pnpm visual --design <design package folder>`.
 
 "Δh" is the app's page height minus the design's.
 
+This check was done on the mock version. The screens now show data from the API, and the admin
+forms have more fields (see decisions.md § The real API), so the page heights below are out of date
+for those screens. The comparison has not been repeated since, because the design package was not
+at hand.
+
 ## Differences
 
 | #   | Screens (width)                                        | Difference                                                                                                                                                                     | Status                                                               |

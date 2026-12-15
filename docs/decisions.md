@@ -118,11 +118,8 @@ Details:
   is single-select (radio), matching its round boxes; the other groups are multi-select.
 - **Checkout summary** follows the selected period: "Pro · oylik" (designed) or "Pro · yillik"
   (derived from "Yillik").
-- **Forms without an API** post to no-op server actions: comments (Docs, ArticleDetail), contact
-  (About), payment (Checkout), resend code (Verify). The reset flow goes forgot-password → verify
-  → login.
 - **Real contact values pending:** the community Telegram URL (the design's `#`) and the About
-  contact email and Telegram (`[EMAIL]`, `[TELEGRAM]`) are one constant, `lib/mock/contact.ts`.
+  contact email and Telegram (`[EMAIL]`, `[TELEGRAM]`).
 - **Community:** forum threads are not links (no forum screen).
 - **Auth:** login, register, forgot-password and verify are separate routes with one layout. Login
   and register go through Keycloak; without it configured (local stub) they continue to `/learn`.
@@ -132,6 +129,9 @@ Details:
   GitHub and Telegram buttons.
 
 ## Learner app (Phase 3)
+
+> Layout and copy below still hold. What it says about data, forms, `#` links and sign-in is the
+> mock version: [The real API](#the-real-api) replaces it.
 
 - **Design v2:** the 17 changed sources differ only in the header nav or the admin sidebar. The v2
   `site/` export and screenshots drew some lists empty (for example the Dashboard tabs, cards and
@@ -188,6 +188,9 @@ Details:
   account), "Havola nusxalandi", and screen-reader names (tab lists, terminals, podium, timer).
 
 ## Admin app (Phase 4)
+
+> Layout and copy below still hold. What it says about data, forms, `#` links and sign-in is the
+> mock version: [The real API](#the-real-api) replaces it.
 
 - **Shell:** the sidebar is 269px wide (240px content-box + 14px padding + 1px border), as drawn;
   Phase 1 had 240px. "Jonli darslar" (`/live`, design v2) shows the not-found page inside the
@@ -262,6 +265,58 @@ The full list of differences is in [remaining-differences.md](remaining-differen
   Playgrounds, Profile and Settings screenshots were rendered again from `design/site`, full page,
   at 1440×900 and 390×900. Their lists, tabs and heatmaps are now drawn, so the v1 renders are no
   longer needed. This is the single design copy.
+
+## The real API
+
+Both apps read and change data through `packages/api-client`, whose types are generated from the
+backend's OpenAPI document. The screens below differ from the design because the API has no data
+for a part of them, or has data that the design does not draw.
+
+### Both apps
+
+- **Data:** Server Components load it and Server Actions change it. The browser never calls
+  core-api and never gets an access token.
+- **Sign-in:** Auth.js with Keycloak, authorization code with PKCE. `kubesec-web` is a public
+  client, `kubesec-admin` a confidential one. The tokens are in an encrypted, http-only session
+  cookie. `proxy.ts` refreshes them and writes the cookie only then: otherwise a prefetch that
+  ends after a sign-out would bring the session back.
+- **No local stub any more:** without Keycloak the public pages work, and the sign-in page says
+  that sign-in is not set up.
+- **`NEXT_PUBLIC_USE_MOCKS=true`** shows sample data on screens whose API does not exist. Without
+  it those screens say that they are not available. The list is in the [README](../README.md).
+- **Errors:** each app has one set of messages for the API's error codes. The admin also shows the
+  API's own explanation (English), because staff can act on it.
+
+### Web
+
+- **Forms that the API does not have** are not shown: contact (About), promo code and card payment
+  (Checkout). "Hisobni o'chirish" (Settings) asks to contact us, because there is no endpoint.
+- **Quiz lessons, the exam's start screen, `/checkout/[order]`, `/settings/payments` and
+  `/verify/[code]`** are not in the design. They are built from its cards, tables and buttons.
+- **Exam:** only a confirmed answer counts. The finish dialog says how many questions have none.
+- **Labs** are reported by the learner and stay unverified until the server can check them. They
+  give no points yet, and the page says so.
+
+### Admin
+
+- **Not in the design, built from its panels and tables:** sign-in, new user, user detail, new
+  course, new lesson, the lesson editors, new exam, payment detail, exports.
+- **Overview:** no report download and no growth percentages. The labs' tile shows "—".
+- **Users:** the filters are links and the search is a form, so a filtered list has an address.
+  "Jamoa" and "Taklif yuborilgan" are added. Lists page forwards only, because the API has cursors.
+- **Course editor:** the structure is saved at once, the details with "Saqlash". The design's price
+  field is the plan: courses have no price of their own. "⋮⋮" opens a menu (move, rename, delete);
+  it is not a drag handle, so it also works with the keyboard and on a phone. Nothing can be
+  deleted from a published course.
+- **Exam builder:** every question has its own panel and its own save button. Questions cannot be
+  added to or deleted from a published exam.
+- **Article and lesson texts** are a small Markdown dialect that matches the API's blocks one to
+  one (`apps/admin/lib/blocks.ts`). The toolbar has only what can be saved: no bold, italic,
+  images or lists. Scheduled times are Tashkent time.
+- **Payments:** Payme and Click only; the design also names Uzcard and Humo.
+- **Settings** are read-only, because they come from the server's environment. The audit log takes
+  the place of the design's table of roles. Roles are given on a user's page.
+- **No screens yet** for two endpoints: revoking a certificate, and hiding a comment or thread.
 
 ## Infrastructure
 
