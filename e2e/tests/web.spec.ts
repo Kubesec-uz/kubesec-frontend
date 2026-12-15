@@ -230,7 +230,7 @@ test("exam: start, answer, go back, terminals, finish and the result page", asyn
   await expect(page.getByRole("region", { name: "Terminal 2" })).toBeHidden();
 
   await click(page, page.getByRole("button", { name: "Yakunlash" }));
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("2 ta savolning javobi tasdiqlanmagan");
   await click(page, page.getByRole("button", { name: "Ha, yakunlash" }));
   await expect(page).toHaveURL(/\/exam\/result\?attempt=/);
   // One of the three questions was answered, correctly.

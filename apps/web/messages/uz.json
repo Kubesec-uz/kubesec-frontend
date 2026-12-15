@@ -625,7 +625,8 @@
     "noHint": "Bu savol uchun maslahat yoʻq.",
     "noTerminal": "Imtihon terminali hali ulanmagan",
     "noTerminalText": "Savollarga terminalsiz javob berishingiz mumkin.",
-    "submitting": "Yuborilmoqda…"
+    "submitting": "Yuborilmoqda…",
+    "unconfirmed": "{n} ta savolning javobi tasdiqlanmagan. Ular javobsiz hisoblanadi."
   },
   "examResult": {
     "title": "Imtihon natijasi",

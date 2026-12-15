@@ -87,6 +87,7 @@ export function ExamScreen({
   const options = useRef<HTMLDivElement>(null);
   const left = useCountdown(secondsLeft);
   const question = questions[current];
+  const unconfirmed = questions.filter((item) => !answers[item.id]).length;
 
   const go = (index: number) => {
     setCurrent(index);
@@ -167,6 +168,9 @@ export function ExamScreen({
               <DialogContent>
                 <DialogTitle>{t("finishTitle")}</DialogTitle>
                 <DialogDescription>{t("finishText")}</DialogDescription>
+                {unconfirmed > 0 ? (
+                  <p className="text-14 text-warning m-0">{t("unconfirmed", { n: unconfirmed })}</p>
+                ) : null}
                 <DialogFooter>
                   <DialogClose asChild>
                     <Button variant="outline" size="md">
