@@ -633,6 +633,19 @@ insides for a library does not touch the pages.
 - **Reading progress on articles and docs**: a 2px bar in the CTA gradient across the top of the
   window (under the route bar), filled as far as the reader has got through the article or the
   docs page. It follows the scroll, so it never moves by itself; it is decorative.
+- **Sign-in pages (the identity server's theme).** Each page is a new document, so:
+  - the form column rises when a page opens (also on the web app's own sign-in problem pages);
+  - after a switch between "Kirish" and "Roʻyxatdan oʻtish" the tabs stay and the form slides in
+    from the side of the chosen tab (the tab leaves a note in `sessionStorage` for the next
+    page); reduced motion: a short fade;
+  - a page the server shows again with its error does not move: the field shakes and its error
+    fades in (part 11.2);
+  - every form sends once: the pressed button spins (the two-button forms spin the one that was
+    pressed), a second Enter or click does nothing, and Back to a page kept by the browser makes
+    the form usable again (`useSending`);
+  - no white flash: the pages are drawn by script, so `index.html` makes the document dark from
+    the first byte (`color-scheme: dark` and the base colour inline, before the stylesheet). The
+    app pages after a sign-in already declare `color-scheme: dark` in their first bytes.
 
 ## Later tasks
 

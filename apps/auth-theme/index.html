@@ -6,6 +6,14 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>KubeSec</title>
+    <!-- Dark from the first byte: the page is drawn by script, and the browser's default canvas
+         (white) would show until the stylesheet arrives. #07090F is --color-base. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background-color: #07090f;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

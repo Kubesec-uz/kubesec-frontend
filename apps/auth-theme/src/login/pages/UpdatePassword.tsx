@@ -1,6 +1,6 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
 import { Layout } from "../components/Layout";
-import { Heading, Notice, ServerText, SUBMIT } from "../components/parts";
+import { Heading, Notice, ServerText, SUBMIT, useSending } from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -13,6 +13,7 @@ export function UpdatePassword({
   i18n: I18n;
 }) {
   const { msg, msgStr } = i18n;
+  const sending = useSending();
   const { url, message, messagesPerField, isAppInitiatedAction } = kcContext;
   const invalid = messagesPerField.existsError("password", "password-confirm");
   const error = (field: string) =>
@@ -24,7 +25,12 @@ export function UpdatePassword({
     <Layout kcContext={kcContext} i18n={i18n} title={msgStr("updatePasswordTitle")}>
       <Heading>{msg("updatePasswordTitle")}</Heading>
       {invalid ? null : <Notice message={message} />}
-      <form action={url.loginAction} method="post" className="flex flex-col gap-5">
+      <form
+        action={url.loginAction}
+        method="post"
+        className="flex flex-col gap-5"
+        onSubmit={sending.onSubmit}
+      >
         <Field label={msg("passwordNew")} error={error("password")}>
           <Input
             tone="card"
@@ -50,7 +56,7 @@ export function UpdatePassword({
         </Field>
         {/* A new password ends the sessions on other devices. */}
         <input type="hidden" name="logout-sessions" value="on" />
-        <Button type="submit" size="xl" className={SUBMIT}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
           {msg("ksNewPasswordCta")}
         </Button>
         {isAppInitiatedAction ? (
@@ -62,6 +68,7 @@ export function UpdatePassword({
             name="cancel-aia"
             value="true"
             formNoValidate
+            loading={sending.loading("cancel-aia")}
           >
             {msg("doCancel")}
           </Button>

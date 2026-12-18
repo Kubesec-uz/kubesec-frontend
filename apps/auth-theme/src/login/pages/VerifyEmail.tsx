@@ -1,6 +1,6 @@
 import { Button } from "@kubesec/ui/core";
 import { Layout } from "../components/Layout";
-import { Notice, SUBMIT } from "../components/parts";
+import { Notice, SUBMIT, useSending } from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 import { CheckEmail } from "./CheckEmail";
@@ -15,6 +15,7 @@ export function VerifyEmail({
 }) {
   const { msg, msgStr } = i18n;
   const { url, user, message, isAppInitiatedAction } = kcContext;
+  const sending = useSending();
   return (
     <Layout kcContext={kcContext} i18n={i18n} title={msgStr("ksCheckEmailTitle")}>
       <CheckEmail
@@ -24,7 +25,7 @@ export function VerifyEmail({
       >
         <Notice message={message} />
         {isAppInitiatedAction ? (
-          <form action={url.loginAction} method="post">
+          <form action={url.loginAction} method="post" onSubmit={sending.onSubmit}>
             <Button
               type="submit"
               variant="outline"
@@ -32,6 +33,7 @@ export function VerifyEmail({
               className={SUBMIT}
               name="cancel-aia"
               value="true"
+              loading={sending.loading("cancel-aia")}
             >
               {msg("doCancel")}
             </Button>

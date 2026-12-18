@@ -1,6 +1,6 @@
 import { cn, SegmentedNav, SegmentedNavLink } from "@kubesec/ui/core";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import type { I18n } from "../i18n";
 
 /** Text the server sends may carry simple markup (<b>, <br>): show it sanitized. */
@@ -38,6 +38,9 @@ export function Notice({ message }: { message?: { type: MessageType; summary: st
   );
 }
 
+/** Where a tab of AuthTabs leaves a note for the page it opens (see Layout's entrance). */
+export const TAB_SWITCH_KEY = "ks-auth-tab";
+
 /** Kirish / Roʻyxatdan oʻtish. */
 export function AuthTabs({
   i18n,
@@ -51,13 +54,26 @@ export function AuthTabs({
   registerUrl: string;
 }) {
   const { msg, msgStr } = i18n;
+  // The other tab is a new page: tell it that it was reached by switching tabs, so its form
+  // slides in from that tab's side instead of rising like a fresh page.
+  const leave = (to: "login" | "register") => () => {
+    try {
+      sessionStorage.setItem(TAB_SWITCH_KEY, to);
+    } catch {
+      // Storage blocked: the next page simply rises.
+    }
+  };
   return (
     <SegmentedNav aria-label={msgStr("ksTabs")}>
       <SegmentedNavLink active={active === "login"}>
-        <a href={loginUrl}>{msg("doLogIn")}</a>
+        <a href={loginUrl} onClick={active === "login" ? undefined : leave("login")}>
+          {msg("doLogIn")}
+        </a>
       </SegmentedNavLink>
       <SegmentedNavLink active={active === "register"}>
-        <a href={registerUrl}>{msg("doRegister")}</a>
+        <a href={registerUrl} onClick={active === "register" ? undefined : leave("register")}>
+          {msg("doRegister")}
+        </a>
       </SegmentedNavLink>
     </SegmentedNav>
   );
@@ -85,3 +101,32 @@ export const SUBMIT = "w-full py-[14px]";
 
 export const IDP_BUTTON =
   "min-w-[188px] flex-1 rounded-md border border-line-strong p-[13px] text-center text-15 text-body-alt transition-colors hover:border-line-stronger hover:text-fg";
+
+/**
+ * A form posts once: the button that sent it (by its `name`, "" for the unnamed submit) shows
+ * its spinner, and a second submit (Enter, the other button) does nothing. Coming back to the
+ * page with the browser's Back button (a page restored from the back/forward cache) makes the
+ * form usable again.
+ */
+export function useSending() {
+  const [sent, setSent] = useState<string | null>(null);
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) setSent(null);
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
+  return {
+    onSubmit(event: FormEvent<HTMLFormElement>) {
+      if (sent !== null) {
+        event.preventDefault();
+        return;
+      }
+      const submitter = (event.nativeEvent as SubmitEvent).submitter;
+      setSent(submitter?.getAttribute("name") ?? "");
+    },
+    /** Pass to the `loading` of the button with this `name`. */
+    loading: (name = "") => sent === name,
+  };
+}

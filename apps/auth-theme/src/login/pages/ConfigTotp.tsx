@@ -1,6 +1,14 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
 import { Layout } from "../components/Layout";
-import { Heading, Lead, Notice, ServerText, SUBMIT, TextLink } from "../components/parts";
+import {
+  Heading,
+  Lead,
+  Notice,
+  ServerText,
+  SUBMIT,
+  TextLink,
+  useSending,
+} from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -13,6 +21,7 @@ export function ConfigTotp({
   i18n: I18n;
 }) {
   const { msg, msgStr, advancedMsg } = i18n;
+  const sending = useSending();
   const { url, totp, mode, message, messagesPerField, isAppInitiatedAction } = kcContext;
   const invalid = messagesPerField.existsError("totp", "userLabel");
   const error = (field: string) =>
@@ -58,7 +67,12 @@ export function ConfigTotp({
         )}
         <li className={step}>{msg("loginTotpStep3")}</li>
       </ol>
-      <form action={url.loginAction} method="post" className="flex flex-col gap-5">
+      <form
+        action={url.loginAction}
+        method="post"
+        className="flex flex-col gap-5"
+        onSubmit={sending.onSubmit}
+      >
         <Field label={msg("authenticatorCode")} error={error("totp")}>
           <Input
             tone="card"
@@ -80,7 +94,7 @@ export function ConfigTotp({
         </Field>
         <input type="hidden" name="totpSecret" value={totp.totpSecret} />
         <input type="hidden" name="logout-sessions" value="on" />
-        <Button type="submit" size="xl" className={SUBMIT}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
           {msg("ksTotpCta")}
         </Button>
         {isAppInitiatedAction ? (
@@ -92,6 +106,7 @@ export function ConfigTotp({
             name="cancel-aia"
             value="true"
             formNoValidate
+            loading={sending.loading("cancel-aia")}
           >
             {msg("doCancel")}
           </Button>

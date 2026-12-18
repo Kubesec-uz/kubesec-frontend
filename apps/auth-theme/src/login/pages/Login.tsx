@@ -1,5 +1,4 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
-import { useState } from "react";
 import { Layout } from "../components/Layout";
 import {
   AuthTabs,
@@ -10,6 +9,7 @@ import {
   ServerText,
   SUBMIT,
   TextLink,
+  useSending,
 } from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
@@ -28,7 +28,7 @@ export function Login({
 }) {
   const { msg, msgStr } = i18n;
   const { url, realm, login, auth, social, message, messagesPerField, usernameHidden } = kcContext;
-  const [busy, setBusy] = useState(false);
+  const sending = useSending();
 
   // After "forgot password" the server comes back here with this one message: show the
   // "check your email" state instead of the form.
@@ -46,15 +46,21 @@ export function Login({
     realm.password && realm.registrationAllowed && !kcContext.registrationDisabled;
 
   return (
-    <Layout kcContext={kcContext} i18n={i18n} title={msgStr("doLogIn")}>
-      {canRegister ? (
-        <AuthTabs
-          i18n={i18n}
-          active="login"
-          loginUrl={url.loginUrl}
-          registerUrl={url.registrationUrl}
-        />
-      ) : null}
+    <Layout
+      kcContext={kcContext}
+      i18n={i18n}
+      title={msgStr("doLogIn")}
+      tabs={
+        canRegister ? (
+          <AuthTabs
+            i18n={i18n}
+            active="login"
+            loginUrl={url.loginUrl}
+            registerUrl={url.registrationUrl}
+          />
+        ) : undefined
+      }
+    >
       <Heading>{msg("ksLoginTitle")}</Heading>
       {fieldError ? null : <Notice message={message} />}
       {realm.password ? (
@@ -62,7 +68,7 @@ export function Login({
           action={url.loginAction}
           method="post"
           className="flex flex-col gap-5"
-          onSubmit={() => setBusy(true)}
+          onSubmit={sending.onSubmit}
         >
           {usernameHidden ? null : (
             <Field label={msg("email")}>
@@ -105,7 +111,7 @@ export function Login({
             </TextLink>
           ) : null}
           <input type="hidden" name="credentialId" value={auth.selectedCredential ?? ""} />
-          <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
+          <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
             {msg("doLogIn")}
           </Button>
         </form>

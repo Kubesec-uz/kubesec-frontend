@@ -1,7 +1,14 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
-import { useState } from "react";
 import { Layout } from "../components/Layout";
-import { Heading, Lead, Notice, ServerText, SUBMIT, TextLink } from "../components/parts";
+import {
+  Heading,
+  Lead,
+  Notice,
+  ServerText,
+  SUBMIT,
+  TextLink,
+  useSending,
+} from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -15,7 +22,7 @@ export function ResetPassword({
 }) {
   const { msg, msgStr } = i18n;
   const { url, auth, message, messagesPerField } = kcContext;
-  const [busy, setBusy] = useState(false);
+  const sending = useSending();
   const invalid = messagesPerField.existsError("username");
 
   return (
@@ -27,7 +34,7 @@ export function ResetPassword({
         action={url.loginAction}
         method="post"
         className="flex flex-col gap-5"
-        onSubmit={() => setBusy(true)}
+        onSubmit={sending.onSubmit}
       >
         <Field
           label={msg("email")}
@@ -46,7 +53,7 @@ export function ResetPassword({
             required
           />
         </Field>
-        <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
           {msg("ksForgotCta")}
         </Button>
       </form>

@@ -27,7 +27,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         <span className="text-13 text-subtle">{t("copyright")}</span>
       </aside>
       <main className="box-content flex min-w-0 flex-[1_1_480px] items-center justify-center px-6 py-12">
-        <div className="flex w-full max-w-[420px] flex-col gap-5">{children}</div>
+        <div className="motion-up flex w-full max-w-[420px] flex-col gap-5">{children}</div>
       </main>
     </div>
   );

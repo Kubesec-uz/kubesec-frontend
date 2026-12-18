@@ -1,7 +1,7 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
 import { useState } from "react";
 import { Layout } from "../components/Layout";
-import { AuthTabs, Heading, Notice, ServerText, SUBMIT } from "../components/parts";
+import { AuthTabs, Heading, Notice, ServerText, SUBMIT, useSending } from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -24,7 +24,7 @@ export function Register({
   const value = (name: string) => profile.attributesByName[name]?.value ?? "";
   const [name, setName] = useState(() => [value("firstName"), value("lastName")].join(" ").trim());
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
+  const sending = useSending();
   const { firstName, lastName } = splitName(name);
 
   const error = (a: string, b: string) =>
@@ -33,21 +33,27 @@ export function Register({
     ) : undefined;
 
   return (
-    <Layout kcContext={kcContext} i18n={i18n} title={msgStr("doRegister")}>
-      <AuthTabs
-        i18n={i18n}
-        active="register"
-        loginUrl={url.loginUrl}
-        // This page; the server gives no address for it here.
-        registerUrl="#"
-      />
+    <Layout
+      kcContext={kcContext}
+      i18n={i18n}
+      title={msgStr("doRegister")}
+      tabs={
+        <AuthTabs
+          i18n={i18n}
+          active="register"
+          loginUrl={url.loginUrl}
+          // This page; the server gives no address for it here.
+          registerUrl="#"
+        />
+      }
+    >
       <Heading>{msg("ksRegisterTitle")}</Heading>
       {messagesPerField.exists("global") ? <Notice message={message} /> : null}
       <form
         action={url.registrationAction}
         method="post"
         className="flex flex-col gap-5"
-        onSubmit={() => setBusy(true)}
+        onSubmit={sending.onSubmit}
       >
         <Field label={msg("ksName")} error={error("firstName", "lastName")}>
           <Input
@@ -95,7 +101,7 @@ export function Register({
             <input type="hidden" name="password-confirm" value={password} />
           </>
         ) : null}
-        <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
           {msg("doRegister")}
         </Button>
       </form>

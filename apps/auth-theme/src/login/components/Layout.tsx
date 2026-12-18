@@ -1,7 +1,35 @@
-import { Logo, Prompt, TerminalOutput } from "@kubesec/ui/core";
-import { useEffect, type ReactNode } from "react";
+import { cn, Logo, Prompt, TerminalOutput } from "@kubesec/ui/core";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import type { KcContext } from "../KcContext";
 import type { I18n } from "../i18n";
+import { TAB_SWITCH_KEY } from "./parts";
+
+/** The tab a tab switch on the previous page opened (AuthTabs leaves it); read once per page. */
+const switchedTo = (() => {
+  try {
+    const to = sessionStorage.getItem(TAB_SWITCH_KEY);
+    sessionStorage.removeItem(TAB_SWITCH_KEY);
+    return to;
+  } catch {
+    return null;
+  }
+})();
+
+/** How the form column comes in: see Layout. */
+export type Entrance = "rise" | "from-left" | "from-right" | "still";
+
+export function entrance(
+  pageId: string,
+  messageType: string | undefined,
+  switchedTo: string | null,
+): Entrance {
+  // The same page again with the server's error: its field shakes, the page stays.
+  if (messageType === "error") return "still";
+  const tab = pageId === "login.ftl" ? "login" : pageId === "register.ftl" ? "register" : null;
+  // The register tab is on the right: its form comes from the right, the login's from the left.
+  if (tab !== null && switchedTo === tab) return tab === "register" ? "from-right" : "from-left";
+  return "rise";
+}
 
 /** Where "back to the site" and the logo lead: the app that asked for the sign-in, else the site. */
 export function siteUrl(kcContext: KcContext): string | undefined {
@@ -12,17 +40,25 @@ export function siteUrl(kcContext: KcContext): string | undefined {
 /**
  * Auth.dc.html: brand panel on the left, the current form state on the right. The same markup
  * as apps/web/app/(auth)/layout.tsx, so the two cannot be told apart.
+ *
+ * Every page is a new document. The form column rises when a page opens; after a switch between
+ * the "Kirish" and "Roʻyxatdan oʻtish" tabs the tabs stay and the form slides in from the side of
+ * the tab that was chosen; a page shown again with the server's error does not move (its field
+ * shakes instead). Reduced motion: no rise, a short fade for the switch.
  */
 export function Layout({
   kcContext,
   i18n,
   title,
+  tabs,
   children,
 }: {
   kcContext: KcContext;
   i18n: I18n;
   /** Browser tab title of the page (the site name is appended). */
   title?: string;
+  /** The Kirish / Roʻyxatdan oʻtish tabs, above the form (they stay still on a switch). */
+  tabs?: ReactNode;
   children: ReactNode;
 }) {
   const { msg, msgStr } = i18n;
@@ -32,6 +68,9 @@ export function Layout({
     document.title = title ? `${title} — ${msgStr("ksSite")}` : msgStr("ksSite");
     document.documentElement.lang = i18n.currentLanguage.languageTag;
   }, [title, msgStr, i18n.currentLanguage.languageTag]);
+
+  const comeIn = entrance(kcContext.pageId, kcContext.message?.type, switchedTo);
+  const slide = comeIn === "from-left" || comeIn === "from-right";
 
   const logo = <Logo size="2xl" />;
   return (
@@ -58,7 +97,25 @@ export function Layout({
         <span className="text-13 text-subtle">{msg("ksCopyright")}</span>
       </aside>
       <main className="box-content flex min-w-0 flex-[1_1_480px] items-center justify-center px-6 py-12">
-        <div className="flex w-full max-w-[420px] flex-col gap-5">{children}</div>
+        <div
+          className={cn(
+            "flex w-full max-w-[420px] flex-col gap-5",
+            comeIn === "rise" && "motion-up",
+          )}
+        >
+          {tabs}
+          <div
+            data-state={slide ? "active" : undefined}
+            style={
+              slide
+                ? ({ "--ks-shift": comeIn === "from-right" ? "16px" : "-16px" } as CSSProperties)
+                : undefined
+            }
+            className={cn("flex flex-col gap-5", slide && "motion-swap")}
+          >
+            {children}
+          </div>
+        </div>
       </main>
     </div>
   );

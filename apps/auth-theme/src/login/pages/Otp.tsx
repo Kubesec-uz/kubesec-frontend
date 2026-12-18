@@ -1,7 +1,15 @@
 import { Button, OtpInput } from "@kubesec/ui/core";
 import { useState } from "react";
 import { Layout } from "../components/Layout";
-import { Heading, Lead, Notice, ServerText, SUBMIT, TextLink } from "../components/parts";
+import {
+  Heading,
+  Lead,
+  Notice,
+  ServerText,
+  SUBMIT,
+  TextLink,
+  useSending,
+} from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -18,7 +26,7 @@ export function Otp({
   const { msg, msgStr } = i18n;
   const { url, otpLogin, message, messagesPerField } = kcContext;
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const sending = useSending();
   const invalid = messagesPerField.existsError("totp");
   const credentials = otpLogin.userOtpCredentials;
 
@@ -31,7 +39,7 @@ export function Otp({
         action={url.loginAction}
         method="post"
         className="flex flex-col gap-5"
-        onSubmit={() => setBusy(true)}
+        onSubmit={sending.onSubmit}
       >
         {credentials.length > 1 ? (
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
@@ -67,7 +75,7 @@ export function Otp({
           size="xl"
           className={SUBMIT}
           disabled={code.length < DIGITS}
-          loading={busy}
+          loading={sending.loading()}
         >
           {msg("ksOtpCta")}
         </Button>
