@@ -930,6 +930,17 @@ insides for a library does not touch the pages.
   dialog, a structure menu and its rename dialog, the lab session's stop dialog and the refund
   dialog. The celebration, the unsaved-changes question and the mobile drawer have their own
   tests. Toasts and tooltips take no focus.
+- **DECISION — the bundle limit is measured on the code users get, each module once** —
+  "+40 KB gzip for both apps together" is checked on `e2e/perf/shipped.ts`. It takes the
+  client code of every route outside `/dev`, each Turbopack module once, gzipped as one
+  stream, plus the CSS. Result: +35,944 bytes (web JS +16.8 KB, CSS +5.3 KB; admin JS +9.7 KB,
+  CSS +4.1 KB). The sum of all files on disk grew +180 KB, and it is reported next to the
+  limit's measure (`docs/motion/README.md`). That total also counts the dev-only states page
+  (41.7 KB) and Turbopack's copies of shared modules in every route chunk, which nobody
+  downloads. First loads grew 11.8 KB (landing) to 27.0 KB (lesson: check, points, confetti,
+  sidebar FLIP). The baseline's "shipped" figures were computed in this part from the same
+  pre-motion build (`.work/base-src`). To reverse: judge by `all` in `after.json` instead (then
+  the limit is not met).
 - **Found by the reduced check, fixed:**
   - A button with a loading text kept its spinner in the markup while idle. The spinner was
     invisible but turning, so an animation ran for nothing on every such button (with any

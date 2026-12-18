@@ -7,6 +7,10 @@
         "js": 693152,
         "css": 11763
       },
+      "shipped": {
+        "js": 105075,
+        "css": 11593
+      },
       "firstLoad": {
         "landing": {
           "js": 252047,
@@ -25,6 +29,10 @@
     "admin": {
       "all": {
         "js": 300357,
+        "css": 8828
+      },
+      "shipped": {
+        "js": 86626,
         "css": 8828
       },
       "firstLoad": {

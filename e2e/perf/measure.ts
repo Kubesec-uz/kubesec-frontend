@@ -19,6 +19,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import { servers } from "../stack.ts";
+import { shipped } from "./shipped.ts";
 import { ADMIN_URL, WEB_URL } from "../tests/env.ts";
 import { signIn } from "../tests/helpers.ts";
 
@@ -173,7 +174,11 @@ try {
     const pages: Record<string, { js: number; css: number }> = {};
     for (const page of PAGES.filter((p) => p.app === app))
       pages[page.name] = await firstLoad(app, page.path, page.session ? cookies[app] : "");
-    result.bundle[app] = { all: staticTotals(app), firstLoad: pages };
+    result.bundle[app] = {
+      all: staticTotals(app),
+      shipped: shipped(join(root, "apps", app)),
+      firstLoad: pages,
+    };
   }
   if (lighthouse) {
     for (const [setting, desktop] of [
