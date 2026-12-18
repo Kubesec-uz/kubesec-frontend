@@ -50,7 +50,17 @@ function keycloakFromEnv(): KeycloakClient | null {
  * because the browser can read that at `/api/auth/session`; `getAccessToken` decrypts the cookie
  * on the server instead. `sessionProxy` stores refreshed tokens back into the cookie.
  */
-export function createAuth({ pages }: { pages: NextAuthConfig["pages"] }) {
+export function createAuth({
+  pages,
+  onSignIn,
+}: {
+  pages: NextAuthConfig["pages"];
+  /**
+   * Runs once after every sign-in, with the new access token, before the user is sent on. Its
+   * errors are logged and do not stop the sign-in.
+   */
+  onSignIn?: (accessToken: string) => Promise<void>;
+}) {
   const keycloak = keycloakFromEnv();
 
   const { handlers, auth, signIn, signOut } = NextAuth({
@@ -63,7 +73,15 @@ export function createAuth({ pages }: { pages: NextAuthConfig["pages"] }) {
     pages,
     callbacks: {
       async jwt({ token, account }) {
-        if (account) return { ...token, tokens: tokensOf(account) };
+        if (account) {
+          const tokens = tokensOf(account);
+          if (tokens && onSignIn) {
+            await onSignIn(tokens.accessToken).catch((error: unknown) => {
+              console.error("after sign-in:", error instanceof Error ? error.message : error);
+            });
+          }
+          return { ...token, tokens };
+        }
         if (!token.tokens || !keycloak) return null;
         try {
           const tokens = await validTokens(keycloak, token.tokens);

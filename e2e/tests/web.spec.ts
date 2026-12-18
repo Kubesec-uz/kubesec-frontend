@@ -37,7 +37,10 @@ test("sign-in: the header links lead back to the page the visitor was on", async
   const errors = watchErrors(page);
   await signInAs(page, "aziza.qaytish@example.test");
   await page.goto("/courses");
+  // The address is /courses before the click too: wait for the way back from the sign-in.
+  const back = page.waitForResponse("**/api/auth/callback/keycloak?*");
   await click(page, page.getByRole("banner").getByRole("link", { name: "Kirish", exact: true }));
+  await back;
   await expect(page).toHaveURL(/\/courses$/);
   await expect(page.getByRole("banner").getByRole("link", { name: "Kirish" })).toHaveCount(0);
   errors.expectNone();
