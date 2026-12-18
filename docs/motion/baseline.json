@@ -1,0 +1,284 @@
+{
+  "date": "2026-12-18T03:40:25.557Z",
+  "commit": "2495255",
+  "bundle": {
+    "web": {
+      "all": {
+        "js": 693152,
+        "css": 11763
+      },
+      "firstLoad": {
+        "landing": {
+          "js": 252047,
+          "css": 10746
+        },
+        "dashboard": {
+          "js": 251184,
+          "css": 10746
+        },
+        "lesson": {
+          "js": 244902,
+          "css": 10746
+        }
+      }
+    },
+    "admin": {
+      "all": {
+        "js": 300357,
+        "css": 8828
+      },
+      "firstLoad": {
+        "admin overview": {
+          "js": 237264,
+          "css": 8828
+        }
+      }
+    }
+  },
+  "lighthouse": {
+    "mobile": {
+      "landing": {
+        "performance": 99,
+        "accessibility": 100,
+        "lcp": 923,
+        "cls": 0,
+        "tbt": 133,
+        "runs": [
+          {
+            "performance": 99,
+            "accessibility": 100,
+            "lcp": 923,
+            "cls": 0,
+            "tbt": 97
+          },
+          {
+            "performance": 99,
+            "accessibility": 100,
+            "lcp": 930,
+            "cls": 0,
+            "tbt": 133
+          },
+          {
+            "performance": 98,
+            "accessibility": 100,
+            "lcp": 766,
+            "cls": 0,
+            "tbt": 155
+          }
+        ]
+      },
+      "dashboard": {
+        "performance": 100,
+        "accessibility": 100,
+        "lcp": 863,
+        "cls": 0,
+        "tbt": 75,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 880,
+            "cls": 0,
+            "tbt": 77
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 761,
+            "cls": 0,
+            "tbt": 75
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 863,
+            "cls": 0,
+            "tbt": 44
+          }
+        ]
+      },
+      "lesson": {
+        "performance": 75,
+        "accessibility": 100,
+        "lcp": 7371,
+        "cls": 0,
+        "tbt": 105,
+        "runs": [
+          {
+            "performance": 75,
+            "accessibility": 100,
+            "lcp": 7367,
+            "cls": 0,
+            "tbt": 112
+          },
+          {
+            "performance": 75,
+            "accessibility": 100,
+            "lcp": 7374,
+            "cls": 0,
+            "tbt": 105
+          },
+          {
+            "performance": 76,
+            "accessibility": 100,
+            "lcp": 7371,
+            "cls": 0,
+            "tbt": 61
+          }
+        ]
+      },
+      "admin overview": {
+        "performance": 100,
+        "accessibility": 100,
+        "lcp": 761,
+        "cls": 0,
+        "tbt": 45,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 758,
+            "cls": 0,
+            "tbt": 42
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 761,
+            "cls": 0,
+            "tbt": 45
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 761,
+            "cls": 0,
+            "tbt": 54
+          }
+        ]
+      }
+    },
+    "desktop": {
+      "landing": {
+        "performance": 100,
+        "accessibility": 100,
+        "lcp": 237,
+        "cls": 0,
+        "tbt": 0,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 246,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 237,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 236,
+            "cls": 0,
+            "tbt": 0
+          }
+        ]
+      },
+      "dashboard": {
+        "performance": 100,
+        "accessibility": 100,
+        "lcp": 231,
+        "cls": 0,
+        "tbt": 0,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 231,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 233,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 231,
+            "cls": 0,
+            "tbt": 0
+          }
+        ]
+      },
+      "lesson": {
+        "performance": 96,
+        "accessibility": 100,
+        "lcp": 1344,
+        "cls": 0,
+        "tbt": 0,
+        "runs": [
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "lcp": 1340,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "lcp": 1344,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "lcp": 1350,
+            "cls": 0,
+            "tbt": 0
+          }
+        ]
+      },
+      "admin overview": {
+        "performance": 100,
+        "accessibility": 100,
+        "lcp": 211,
+        "cls": 0,
+        "tbt": 0,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 209,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 211,
+            "cls": 0,
+            "tbt": 0
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "lcp": 214,
+            "cls": 0,
+            "tbt": 0
+          }
+        ]
+      }
+    }
+  }
+}

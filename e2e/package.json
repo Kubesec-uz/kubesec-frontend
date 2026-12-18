@@ -9,7 +9,8 @@
     "stack": "playwright test -c playwright.stack.config.ts",
     "visual": "node visual/compare.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "perf": "node perf/measure.ts"
   },
   "devDependencies": {
     "@kubesec/api-client": "workspace:*",
