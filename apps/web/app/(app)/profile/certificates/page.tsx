@@ -1,5 +1,5 @@
 import { formatDate } from "@kubesec/api-client/format";
-import { Button, CertificateCard } from "@kubesec/ui";
+import { Button, CertificateCard, Stagger } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
@@ -41,36 +41,38 @@ export default async function CertificatesPage() {
             action={<EmptyLink href={routes.courses}>{te("browseCatalog")}</EmptyLink>}
           />
         ) : null}
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-[18px] p-0">
-          {certificates.map((cert) => (
-            <li key={cert.id} className="flex">
-              <CertificateCard
-                className="flex-1"
-                headingLevel={2}
-                title={cert.courseTitle}
-                meta={t("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
-                verifiedLabel={t("verified")}
-                actions={
-                  <>
-                    {cert.pdfUrl ? (
-                      <Button asChild>
-                        <a
-                          href={cert.pdfUrl}
-                          aria-label={`${t("pdfDownload")}: ${cert.courseTitle}`}
-                        >
-                          {t("pdfDownload")}
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button disabled>{t("pdfPending")}</Button>
-                    )}
-                    <CopyVerifyLink text={cert.verifyUrl} label={t("share")} />
-                  </>
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <Stagger asChild>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-[18px] p-0">
+            {certificates.map((cert) => (
+              <li key={cert.id} className="flex">
+                <CertificateCard
+                  className="flex-1"
+                  headingLevel={2}
+                  title={cert.courseTitle}
+                  meta={t("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
+                  verifiedLabel={t("verified")}
+                  actions={
+                    <>
+                      {cert.pdfUrl ? (
+                        <Button asChild>
+                          <a
+                            href={cert.pdfUrl}
+                            aria-label={`${t("pdfDownload")}: ${cert.courseTitle}`}
+                          >
+                            {t("pdfDownload")}
+                          </a>
+                        </Button>
+                      ) : (
+                        <Button disabled>{t("pdfPending")}</Button>
+                      )}
+                      <CopyVerifyLink text={cert.verifyUrl} label={t("share")} />
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </Stagger>
         {verifyUrl ? (
           <div className="border-line-strong bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border px-6 py-5">
             <p className="text-15 text-body m-0">

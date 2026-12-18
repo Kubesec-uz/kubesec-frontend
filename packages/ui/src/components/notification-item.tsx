@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Badge } from "./badge";
 
@@ -14,6 +14,7 @@ export function NotificationItem({
   unread,
   unreadLabel,
   className,
+  style,
 }: {
   title: ReactNode;
   description: ReactNode;
@@ -23,9 +24,11 @@ export function NotificationItem({
   /** Screen-reader text for the unread dot, e.g. "O'qilmagan". */
   unreadLabel?: string;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
     <li
+      style={style}
       className={cn(
         "border-line duration-slow ease-standard flex items-center gap-3.5 border-t px-5 py-4 transition-colors",
         unread ? "bg-accent-soft" : "bg-transparent",

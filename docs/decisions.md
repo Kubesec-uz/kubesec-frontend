@@ -780,6 +780,25 @@ insides for a library does not touch the pages.
 - **The fixture leaderboard ranks per period** (`e2e/api/learner.ts`): all time as before (the
   learner third), the month fourth (in the table) and the week first, so the tests and the
   videos show places changing.
+- **Profile, certificates, notifications, settings.**
+  - Tabs: the new panel fades in after a switch (part 11.2). Radix removes the old panel at once.
+    A true cross-fade would hold both panels over each other, and that needs absolute
+    positioning, which would change the layout.
+  - Certificates rise one after another, as the other card grids do.
+  - The unread dots and rows fade to their read colours when marked (part 11.4). The bell's dot
+    in the header now fades out too, once everything is read (`<Presence>`, `motion-leave`). It
+    was cut off at once when the header was drawn again.
+- **DECISION — "new notifications slide in": the unread ones, when the page opens** — The API
+  has no push (no stream or socket for notifications), so nothing new can arrive while the
+  page is open. "New" means not read yet. Those rows slide in 16 px from the right, one
+  stagger step apart, with the page. The read ones are simply there. Reduced motion: a short
+  fade. When the API gets a stream, the same `motion-shift` can bring each arrival in at the
+  top. To reverse: drop the `className` and `style` that `notification-list.tsx` passes.
+- **DECISION — "settings save shows inline success": the FormStates success** — After a save
+  the note under the form ("Saqlandi", in the live region that was already there) fades in
+  with a ✓ that pops: the success line of the FormStates board, as `Field` shows it. The ✓ is
+  added; the design draws no saved state. The note is a shared `SaveStatus` in `@kubesec/ui`,
+  which admin forms use as well (part 11.5, admin).
 
 ## Later tasks
 

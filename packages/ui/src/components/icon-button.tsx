@@ -23,12 +23,19 @@ export function IconButton({
   );
 }
 
-/** The 8px unread dot on the bell (top 9px, right 10px). */
-export function IndicatorDot({ className }: { className?: string }) {
+/**
+ * The 8px unread dot on the bell (top 9px, right 10px). Inside <Presence> it fades out when
+ * everything has been read (`motion-leave`).
+ */
+export function IndicatorDot({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       aria-hidden="true"
-      className={cn("bg-accent absolute top-[9px] right-2.5 size-2 rounded-full", className)}
+      className={cn(
+        "bg-accent motion-leave absolute top-[9px] right-2.5 size-2 rounded-full",
+        className,
+      )}
+      {...props}
     />
   );
 }

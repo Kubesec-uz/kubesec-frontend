@@ -570,7 +570,8 @@ test("settings and notifications", async ({ page }) => {
 
   await page.getByLabel("Shahar").fill("Samarqand");
   await click(page, page.getByRole("button", { name: "Saqlash" }));
-  await expect(page.getByRole("status").filter({ hasText: /./ })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Saqlandi" })).toHaveText("✓Saqlandi");
+  await expect.poll(() => moving(page)).toEqual([]);
   await page.reload();
   await expect(page.getByLabel("Shahar")).toHaveValue("Samarqand");
   await expect(events).toHaveAttribute("aria-checked", "true");
@@ -578,10 +579,19 @@ test("settings and notifications", async ({ page }) => {
   await page.goto("/notifications");
   const unread = page.locator("main li[class*=bg-accent-soft]");
   await expect(unread).toHaveCount(2);
+  // Reduced motion: the new ones are simply there.
+  await expect.poll(() => moving(page)).toEqual([]);
+  const dot = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Bildirishnomalar" })
+    .locator("span");
+  await expect(dot).toHaveCount(1);
   const markAll = page.getByRole("button", { name: /Hammasini/ });
   await click(page, markAll);
   await expect(markAll).toBeDisabled();
   await expect(unread).toHaveCount(0);
+  // All read: the bell's dot goes.
+  await expect(dot).toHaveCount(0);
   errors.expectNone();
 });
 
@@ -958,6 +968,55 @@ test.describe("with motion", () => {
     expect(await css("table tbody > tr > td")).toContain("ks-highlight::after 0");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await expect.poll(() => moving(page)).toEqual([]);
+    errors.expectNone();
+  });
+
+  test("notifications and settings: new ones slide in, the bell's dot fades, a save says so", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/settings" });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await click(page, page.getByRole("button", { name: "Saqlash" }));
+    await expect(page.getByRole("status").filter({ hasText: "Saqlandi" })).toBeVisible();
+    // The note fades in and its ✓ pops.
+    expect(await runningAnimations(page)).toEqual(expect.arrayContaining(["ks-fade-in", "ks-pop"]));
+
+    await page.goto("/notifications");
+    const list = page.getByRole("region", { name: "Bildirishnomalar roʻyxati" });
+    await expect(list).toBeVisible();
+    // The two unread ones, one stagger step apart; the read ones do not move.
+    const slides = () =>
+      list.evaluate((section) =>
+        [...section.querySelectorAll("li")].map((li) =>
+          li
+            .getAnimations()
+            .filter((animation) => animation instanceof CSSAnimation)
+            .map(
+              (animation) =>
+                `${(animation as CSSAnimation).animationName} ${Number(animation.effect!.getTiming().delay)}`,
+            )
+            .join(),
+        ),
+      );
+    expect(await slides()).toEqual(["ks-shift-in 0", "ks-shift-in 60", "", ""]);
+    const dot = page
+      .getByRole("banner")
+      .getByRole("link", { name: "Bildirishnomalar" })
+      .locator("span");
+    await click(page, page.getByRole("button", { name: /Hammasini/ }));
+    // All read: the bell's dot fades out, then it is gone.
+    await expect
+      .poll(() =>
+        dot.evaluate((element) =>
+          element.getAnimations().map((a) => (a as CSSAnimation).animationName),
+        ),
+      )
+      .toEqual(["ks-fade-out"]);
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await expect(dot).toHaveCount(0);
     errors.expectNone();
   });
 

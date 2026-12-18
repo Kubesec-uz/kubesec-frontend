@@ -16,6 +16,7 @@ import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
 import { IconButton, IndicatorDot } from "../icon-button";
 import { Logo } from "../logo";
+import { Presence } from "../../motion/presence";
 
 export type AppSection = "learn" | "classes" | "live" | "practice" | "ctf" | "community";
 
@@ -102,7 +103,9 @@ export function AppHeader({
           <IconButton asChild aria-label={notifications.label}>
             <Link href={notifications.href}>
               <BellIcon />
-              {notifications.unread ? <IndicatorDot /> : null}
+              <Presence present={Boolean(notifications.unread)}>
+                <IndicatorDot />
+              </Presence>
             </Link>
           </IconButton>
           <Link

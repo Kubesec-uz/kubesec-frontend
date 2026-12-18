@@ -2,7 +2,7 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { Button, Field, Input } from "@kubesec/ui";
+import { Button, Field, Input, SaveStatus } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { FormError } from "@/components/form-error";
@@ -52,9 +52,7 @@ export function ProfileForm({ me }: { me: Schemas["Me"] }) {
         >
           {t("save")}
         </Button>
-        <span role="status" className="text-14 text-green-light">
-          {result?.ok && !pending ? t("saved") : null}
-        </span>
+        <SaveStatus saved={Boolean(result?.ok)} saving={pending} savedLabel={t("saved")} />
         <FormError result={result} />
       </div>
     </form>

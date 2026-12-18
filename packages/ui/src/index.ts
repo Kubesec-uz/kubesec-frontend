@@ -72,6 +72,7 @@ export {
   SegmentedNav,
   SegmentedNavLink,
 } from "./components/segmented-control";
+export { SaveStatus } from "./components/save-status";
 export { IconStat, StatTile } from "./components/stat-tile";
 export { Switch } from "./components/switch";
 export { TabLink, Tabs, TabsContent, TabsList, TabsTrigger } from "./components/tabs";

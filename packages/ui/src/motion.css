@@ -317,13 +317,28 @@
   }
 }
 
-/* A new item in the same place (the next exam question): it slides in from the side it came
-   from (--ks-shift: 16px from the right, -16px from the left). Reduced motion: a short fade. */
+/* A new item in the same place (the next exam question), or a new one in a list (unread
+   notifications): it slides in from the side it came from (--ks-shift: 16px from the right,
+   -16px from the left), after --ks-delay. Reduced motion: a short fade. */
 @utility motion-shift {
-  animation: ks-shift-in var(--duration-base) var(--ease-enter);
+  animation: ks-shift-in var(--duration-base) var(--ease-enter) var(--ks-delay, 0ms) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: ks-fade-in var(--duration-fast) linear;
+  }
+}
+
+/* Something that goes away on its own (the bell's unread dot once all is read), inside
+   <Presence>: it fades out; it comes without animation. Reduced motion: it simply goes. */
+@utility motion-leave {
+  &[data-state="closed"] {
+    animation: ks-fade-out var(--duration-base) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="closed"] {
+      animation: none;
+    }
   }
 }
 

@@ -5,7 +5,13 @@ import { formatDate } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, NotificationItem, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useActionState, useOptimistic, useRef, type ComponentProps } from "react";
+import {
+  useActionState,
+  useOptimistic,
+  useRef,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import { markNotificationsRead } from "@/lib/actions/account";
 
 const TONE: Record<
@@ -21,8 +27,9 @@ const TONE: Record<
 };
 
 /**
- * The list and "Hammasini o'qilgan deb belgilash". Marking is optimistic: the rows turn read at
- * once (the dots fade); if the API says no, they turn back and an error toast offers a retry.
+ * The list and "Hammasini o'qilgan deb belgilash". The unread ones (new since the last visit)
+ * slide in one after another with the page. Marking is optimistic: the rows turn read at once
+ * (the dots fade); if the API says no, they turn back and an error toast offers a retry.
  */
 export function NotificationList({
   items,
@@ -35,6 +42,8 @@ export function NotificationList({
   const tc = useTranslations("common");
   const te = useTranslations("errors");
   const form = useRef<HTMLFormElement>(null);
+  // Each unread one's place among the unread, for its turn to slide in.
+  const order = new Map(items.filter((item) => !item.read).map((item, i) => [item.id, i]));
   const [allRead, setAllRead] = useOptimistic(false);
   const [, markAll, pending] = useActionState(async (): Promise<ActionResult> => {
     setAllRead(true);
@@ -77,6 +86,14 @@ export function NotificationList({
               dateTone={TONE[item.kind]}
               unread={!item.read && !allRead}
               unreadLabel={tc("unread")}
+              className={order.has(item.id) ? "motion-shift" : undefined}
+              style={
+                order.has(item.id)
+                  ? ({
+                      "--ks-delay": `calc(${Math.min(order.get(item.id)!, 11)} * var(--stagger))`,
+                    } as CSSProperties)
+                  : undefined
+              }
             />
           ))}
         </ul>
