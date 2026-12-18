@@ -1,22 +1,81 @@
 "use client";
 
 import type { ActionResult } from "@kubesec/api-client/result";
-import { Button } from "@kubesec/ui";
+import { Button, dismissToast, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useOptimistic, useRef } from "react";
 import { FormError } from "@/components/form-error";
+import { routes } from "@/lib/routes";
 
-/** "Kursga yozilish": enrols the learner and opens the first lesson that is not done. */
-export function EnrollButton({ action }: { action: () => Promise<ActionResult> }) {
+/**
+ * "Kursga yozilish": enrols the learner and opens the first lesson that is not done.
+ *
+ * `optimistic` (a signed-in learner whose plan includes the course, so the answer is almost
+ * always yes): the button and a toast say "Kursga yozildingiz" at once, while the lesson loads.
+ * If the API says no, both are taken back and an error toast offers "Qayta urinish".
+ */
+export function EnrollButton({
+  action,
+  course,
+  optimistic = false,
+}: {
+  action: () => Promise<ActionResult>;
+  course: { slug: string; title: string };
+  optimistic?: boolean;
+}) {
   const t = useTranslations("courseDetail");
-  const [result, submit, pending] = useActionState(action, null as ActionResult | null);
+  const te = useTranslations("errors");
+  const form = useRef<HTMLFormElement>(null);
+  const [enrolled, setEnrolled] = useOptimistic(false);
+  const [result, submit, pending] = useActionState(async () => {
+    if (!optimistic) return action();
+    setEnrolled(true);
+    const shown = toast({
+      tone: "success",
+      title: t("enrolled"),
+      description: t("enrolledText", { course: course.title }),
+      action: { label: t("toLesson"), href: `${routes.learn}/${course.slug}` },
+    });
+    // On success the action redirects to the lesson (Next settles that by itself) and the toast
+    // stays. Only an answer that says no comes back here.
+    const next = await action();
+    if (next.ok) return next;
+    dismissToast(shown);
+    toast({
+      tone: "error",
+      title: t("enrollFailed"),
+      description: te(next.error),
+      action: { label: t("retry"), onClick: () => form.current?.requestSubmit() },
+    });
+    return next;
+  }, null);
+
   return (
-    <form action={submit} className="flex flex-col gap-2.5">
+    <form ref={form} action={submit} className="flex flex-col gap-2.5">
       {/* size="block": 14px padding + the 1px transparent border = the design's 15px. */}
-      <Button type="submit" size="block" loading={pending} loadingText={t("enrollPending")}>
-        {t("enroll")}
+      <Button
+        type="submit"
+        size="block"
+        loading={pending && !enrolled}
+        loadingText={t("enrollPending")}
+        // Already sent: a second press does nothing.
+        onClick={(event) => {
+          if (enrolled) event.preventDefault();
+        }}
+        aria-disabled={enrolled || undefined}
+      >
+        {enrolled ? (
+          <span className="motion-fade inline-flex items-center gap-2">
+            <span aria-hidden="true" className="motion-pop">
+              ✓
+            </span>
+            {t("enrolled")}
+          </span>
+        ) : (
+          t("enroll")
+        )}
       </Button>
-      <FormError result={result} />
+      {optimistic ? null : <FormError result={result} />}
     </form>
   );
 }

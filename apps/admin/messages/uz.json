@@ -9,7 +9,9 @@
     "toasts": "Bildirishnomalar",
     "close": "Yopish",
     "role": "Administrator",
-    "signOut": "Chiqish"
+    "signOut": "Chiqish",
+    "resetFilters": "Filtrlarni tozalash",
+    "loading": "Yuklanmoqda…"
   },
   "nav": {
     "label": "Admin menyusi",

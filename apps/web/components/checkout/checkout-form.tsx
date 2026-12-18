@@ -6,8 +6,10 @@ import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, EmptyState, RadioCard, RadioCardGroup } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { EmptyLink } from "@/components/empty-results";
 import { FormError } from "@/components/form-error";
 import { startCheckout } from "@/lib/actions/billing";
+import { routes } from "@/lib/routes";
 
 const PERIODS: Schemas["Period"][] = ["monthly", "yearly"];
 const METHODS: Schemas["Provider"][] = ["payme", "click"];
@@ -30,7 +32,13 @@ export function CheckoutForm({
   const [period, setPeriod] = useState(onSale[0]);
   const [result, action, pending] = useActionState(startCheckout, null as ActionResult | null);
 
-  if (!period) return <EmptyState title={t("unavailable")} />;
+  if (!period)
+    return (
+      <EmptyState
+        title={t("unavailable")}
+        action={<EmptyLink href={routes.pricing}>{t("backToPricing")}</EmptyLink>}
+      />
+    );
   const amount = (id: Schemas["Period"]) =>
     formatSum(prices.find((price) => price.period === id)?.amountTiyin ?? 0);
 

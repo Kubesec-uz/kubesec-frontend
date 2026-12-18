@@ -12,7 +12,7 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { coverBackground, courseLevel, tagColor } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 
@@ -33,7 +33,6 @@ export function CourseCatalog({
 }) {
   const t = useTranslations("courses");
   const tc = useTranslations("common");
-  const tEmpty = useTranslations("empty");
   const [query, setQuery] = useState(initialQuery);
   const [levels, setLevels] = useState<CourseLevel[]>([]);
   const [plan, setPlan] = useState("");
@@ -130,17 +129,7 @@ export function CourseCatalog({
             ))}
           </ul>
         ) : (
-          <EmptyResults
-            action={
-              <button
-                type="button"
-                onClick={clear}
-                className="touch-target text-14 text-accent hover:text-accent-hover underline"
-              >
-                {tEmpty("reset")}
-              </button>
-            }
-          />
+          <EmptyResults action={<EmptyResetButton onClick={clear} />} />
         )}
       </section>
     </div>

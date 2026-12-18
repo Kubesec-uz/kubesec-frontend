@@ -423,6 +423,74 @@ test("settings and notifications", async ({ page }) => {
   errors.expectNone();
 });
 
+test("enrolling says so at once, keeps the toast and opens the course", async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page, { to: "/courses/pod-security-standards" });
+  await click(page, page.getByRole("button", { name: "Kursga yozilish" }));
+  const toasts = page.getByRole("region", { name: /Bildirishnomalar/ });
+  await expect(toasts.getByText("Kursga yozildingiz")).toBeVisible();
+  await page.waitForURL(/\/learn\/pod-security-standards/);
+  // The Toaster sits in the root layout: the toast is still there on the new page.
+  await expect(toasts.getByText("Pod Security Standards — birinchi dars ochildi.")).toBeVisible();
+  errors.expectNone();
+});
+
+test("enrolling that fails is taken back, with a toast to try again", async ({ page }) => {
+  const errors = watchErrors(page);
+  // The fixture answers 503 to enrolments of accounts whose name starts with "band".
+  await signIn(page, { role: "band", to: "/courses/pod-security-standards" });
+  await click(page, page.getByRole("button", { name: "Kursga yozilish" }));
+  const toasts = page.getByRole("region", { name: /Bildirishnomalar/ });
+  const failed = toasts.locator("li", { hasText: "Kursga yozilib boʻlmadi" });
+  await expect(failed).toBeVisible();
+  await expect(failed).toContainText("Xizmat hozir ishlamayapti");
+  await expect(toasts.getByText("Kursga yozildingiz")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kursga yozilish" })).toBeVisible();
+  await expect(page).toHaveURL(/\/courses\/pod-security-standards$/);
+  // "Qayta urinish" closes that toast and sends again; it fails again, one error toast stays.
+  await click(page, failed.getByRole("button", { name: "Qayta urinish" }));
+  await expect(failed).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Kursga yozilish" })).toBeVisible();
+  errors.expectNone();
+});
+
+test("route change: a thin bar runs at the top while the next page loads", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/courses");
+  const bar = page.locator(".route-progress");
+  await expect(bar).toHaveAttribute("aria-hidden", "true");
+  await expect(bar).toHaveAttribute("data-state", "idle");
+  await page.evaluate(() => {
+    const element = document.querySelector(".route-progress")!;
+    const seen: string[] = [];
+    Object.assign(window, { routeStates: seen });
+    new MutationObserver(() => seen.push(element.getAttribute("data-state") ?? "")).observe(
+      element,
+      { attributeFilter: ["data-state"] },
+    );
+  });
+  await click(page, page.locator('main a[href^="/courses/"]').first());
+  await page.waitForURL(/\/courses\/.+/);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { routeStates: string[] }).routeStates))
+    .toEqual(expect.arrayContaining(["loading", "done"]));
+  errors.expectNone();
+});
+
+test("empty results offer a way back: clearing the article search", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/articles");
+  const cards = page.locator('main ul a[href^="/articles/"]');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  await page.getByRole("searchbox", { name: "Maqola qidirish" }).fill("hech-qanday-maqola");
+  await expect(page.getByText("Hech narsa topilmadi")).toBeVisible();
+  await click(page, page.getByRole("button", { name: "Filtrlarni tozalash" }));
+  await expect(cards).toHaveCount(count);
+  await expect(page.getByRole("searchbox", { name: "Maqola qidirish" })).toHaveValue("");
+  errors.expectNone();
+});
+
 test("articles: a comment from a signed-in reader", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: "/articles/klasterdagi-5-ta-xato-sozlama" });

@@ -501,6 +501,40 @@
   }
 }
 
+/*
+ * <RouteProgress>: the thin bar at the top while a page loads. It appears only when loading takes
+ * longer than --duration-fast, creeps towards 85 %, then fills and fades when the page is there.
+ * Reduced motion: the full bar fades in and out, nothing moves.
+ */
+@utility route-progress {
+  transform-origin: left center;
+  scale: 0 1;
+  opacity: 0;
+
+  &[data-state="loading"] {
+    scale: 0.85 1;
+    opacity: 1;
+    transition:
+      scale 8s cubic-bezier(0.1, 0.6, 0.2, 1),
+      opacity var(--duration-fast) linear var(--duration-fast);
+  }
+
+  &[data-state="done"] {
+    scale: 1 1;
+    opacity: 0;
+    transition:
+      scale var(--duration-base) var(--ease-standard),
+      opacity var(--duration-base) linear var(--duration-base);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-state] {
+      scale: 1 1;
+    }
+  }
+}
+
 /* Panels that replace each other (tabs, wizard steps, exam questions): a short cross-fade with a
    small sideways move; --ks-shift sets the direction. */
 @utility motion-swap {

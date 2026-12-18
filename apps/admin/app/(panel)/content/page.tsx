@@ -3,6 +3,7 @@ import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { EmptyAction } from "@/components/empty-action";
 import { ArticleEditor } from "@/components/content/article-editor";
 import { Panel } from "@/components/panel";
 import { getAdmin } from "@/lib/admin";
@@ -103,7 +104,16 @@ export default async function ContentPage({
           ]}
         />
       ) : (
-        <EmptyState title={t("empty")} />
+        <EmptyState
+          title={t("empty")}
+          action={
+            <EmptyAction
+              filtered={false}
+              listHref={routes.content}
+              add={{ href: `${routes.content}#editor`, label: t("add") }}
+            />
+          }
+        />
       )}
       <Panel
         id="editor"

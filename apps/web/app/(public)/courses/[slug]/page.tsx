@@ -5,12 +5,27 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cache } from "react";
+import { getSessionUser } from "@/auth";
 import { EnrollButton } from "@/components/courses/enroll-button";
 import { load, loadOptional } from "@/lib/api";
 import { enroll } from "@/lib/actions/learning";
 import { routes } from "@/lib/routes";
 
 type Params = { params: Promise<{ slug: string }> };
+
+/** Which plans include which: a higher plan includes everything below it. */
+const PLAN_RANK: Record<Schemas["Plan"], number> = { free: 0, pro: 1, team: 2 };
+
+/**
+ * Whether enrolling will almost surely work, so the page may say so before the API answers:
+ * the visitor is signed in and their plan includes the course.
+ */
+async function canEnrol(course: Schemas["CourseDetail"]) {
+  if (!(await getSessionUser())) return false;
+  if (course.plan === "free") return true;
+  const subscription = await loadOptional((api) => api.GET("/api/v1/me/subscription"));
+  return PLAN_RANK[subscription?.plan ?? "free"] >= PLAN_RANK[course.plan];
+}
 
 const getCourse = cache((slug: string) =>
   load((api) => api.GET("/api/v1/courses/{slug}", { params: { path: { slug } } })),
@@ -29,6 +44,7 @@ export default async function CourseDetailPage({ params }: Params) {
   ]);
   const t = await getTranslations("courseDetail");
   const tc = await getTranslations("common");
+  const optimistic = await canEnrol(course);
   const { stats } = course;
   const includes = [
     { glyph: "▤", label: t("includes.modules", { n: stats.modules }), shown: true },
@@ -155,7 +171,11 @@ export default async function CourseDetailPage({ params }: Params) {
               ▶
             </span>
           </div>
-          <EnrollButton action={enroll.bind(null, course.slug)} />
+          <EnrollButton
+            action={enroll.bind(null, course.slug)}
+            course={{ slug: course.slug, title: course.title }}
+            optimistic={optimistic}
+          />
           <div aria-hidden="true" className="bg-line h-px" />
           <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0">
             {includes.map((item) => (

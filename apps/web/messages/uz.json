@@ -39,7 +39,8 @@
     "lab": "lab",
     "text": "matn",
     "anonymous": "Foydalanuvchi",
-    "noValue": "—"
+    "noValue": "—",
+    "loading": "Yuklanmoqda…"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -93,7 +94,9 @@
   },
   "empty": {
     "title": "Hech narsa topilmadi",
-    "reset": "Filtrlarni tozalash"
+    "reset": "Filtrlarni tozalash",
+    "browseCatalog": "Katalogni koʻrish",
+    "pricing": "Tariflarni koʻrish"
   },
   "notFound": {
     "code": "404",
@@ -266,7 +269,12 @@
       "quizzes": "{n} ta test",
       "exam": "Yakuniy imtihon",
       "community": "Telegram hamjamiyat"
-    }
+    },
+    "enrolled": "Kursga yozildingiz",
+    "enrolledText": "{course} — birinchi dars ochildi.",
+    "toLesson": "Darsga oʻtish →",
+    "enrollFailed": "Kursga yozilib boʻlmadi",
+    "retry": "Qayta urinish"
   },
   "docs": {
     "root": "Darsliklar",
@@ -444,7 +452,8 @@
       "refresh": "Yangilash",
       "courses": "Kurslarga oʻtish",
       "retry": "Qayta toʻlash"
-    }
+    },
+    "backToPricing": "Tariflarga qaytish"
   },
   "learner": {
     "metaTitle": "Kabinet"
@@ -842,7 +851,9 @@
     "markAll": "Hammasini oʻqilgan deb belgilash",
     "listLabel": "Bildirishnomalar roʻyxati",
     "allRead": "Hammasi oʻqilgan",
-    "empty": "Hali bildirishnoma yoʻq"
+    "empty": "Hali bildirishnoma yoʻq",
+    "markFailed": "Belgilab boʻlmadi",
+    "retry": "Qayta urinish"
   },
   "errors": {
     "validation": "Maʼlumotlarni tekshirib, qayta yuboring.",

@@ -1,8 +1,10 @@
 import { formatDateTime, formatNumber, formatSum } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, DataTable, EmptyState, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Panel, PanelRow } from "@/components/panel";
+import { Loading, OverviewSkeleton } from "@/components/skeletons";
 import { load } from "@/lib/api";
 import { labPools, poolTone } from "@/lib/mock/labs";
 import { mocksEnabled } from "@/lib/mocks";
@@ -21,7 +23,19 @@ const CHART = 180;
  * AdminOverview.dc.html — /. Not shown, because the API has no such data: the month-on-month
  * change under the numbers and the report download. The lab clusters are sample data.
  */
-export default async function OverviewPage() {
+export default function OverviewPage() {
+  const t = useTranslations("overview");
+  return (
+    <>
+      <AdminPageHeader title={t("title")} subtitle={t("subtitle")} />
+      <Loading fallback={<OverviewSkeleton />}>
+        <Overview />
+      </Loading>
+    </>
+  );
+}
+
+async function Overview() {
   const [overview, t, tp] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/overview")),
     getTranslations("overview"),
@@ -41,7 +55,6 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <AdminPageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
         {tiles.map(({ key, value }) => (
           <StatTile key={key} label={t(`stats.${key}`)} value={value} />

@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./core": "./src/core.ts",
     "./terminal": "./src/components/terminal/index.ts",
+    "./route-progress": "./src/components/route-progress.tsx",
     "./fonts": "./src/fonts.ts",
     "./base.css": "./src/base.css"
   },

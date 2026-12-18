@@ -1,8 +1,11 @@
 import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { ListSkeleton, Loading } from "@/components/skeletons";
+import { EmptyAction } from "@/components/empty-action";
 import { FilterLinks } from "@/components/filter-links";
 import { Pager } from "@/components/pager";
 import { load } from "@/lib/api";
@@ -17,7 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** AdminCourses.dc.html — /courses. The status filter is not in the design (as on /exams). */
-export default async function CoursesPage({
+export default function CoursesPage(props: Parameters<typeof Courses>[0]) {
+  const t = useTranslations("courses");
+  return (
+    <Loading fallback={<ListSkeleton title={t("title")} filters={CONTENT_STATUSES.length + 1} />}>
+      <Courses {...props} />
+    </Loading>
+  );
+}
+
+async function Courses({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; cursor?: string }>;
@@ -104,7 +116,16 @@ export default async function CoursesPage({
           ]}
         />
       ) : (
-        <EmptyState title={t("empty")} />
+        <EmptyState
+          title={t("empty")}
+          action={
+            <EmptyAction
+              filtered={!!status}
+              listHref={routes.courses}
+              add={{ href: routes.newCourse, label: t("add") }}
+            />
+          }
+        />
       )}
       <Pager path={routes.courses} query={{ status }} cursor={cursor} next={courses.nextCursor} />
     </>

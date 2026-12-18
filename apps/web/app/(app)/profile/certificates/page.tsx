@@ -3,9 +3,10 @@ import { Button, CertificateCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { CopyVerifyLink } from "@/components/profile/copy-verify-link";
 import { load } from "@/lib/api";
+import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("certificates");
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Certificates.dc.html — /profile/certificates */
 export default async function CertificatesPage() {
-  const t = await getTranslations("certificates");
+  const [t, te] = await Promise.all([getTranslations("certificates"), getTranslations("empty")]);
   const certificates = await load((api) => api.GET("/api/v1/me/certificates"));
   const verifyUrl = certificates[0]?.verifyUrl;
 
@@ -34,7 +35,11 @@ export default async function CertificatesPage() {
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-5 px-6 pt-2 pb-16">
         {certificates.length === 0 ? (
-          <EmptyResults title={t("empty")} description={t("emptyText")} />
+          <EmptyResults
+            title={t("empty")}
+            description={t("emptyText")}
+            action={<EmptyLink href={routes.courses}>{te("browseCatalog")}</EmptyLink>}
+          />
         ) : null}
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-[18px] p-0">
           {certificates.map((cert) => (

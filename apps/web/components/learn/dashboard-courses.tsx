@@ -14,7 +14,7 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { courseLevel } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 
@@ -31,6 +31,7 @@ export function DashboardCourses({
 }) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
+  const tEmpty = useTranslations("empty");
 
   return (
     <Tabs
@@ -64,7 +65,12 @@ export function DashboardCourses({
       </div>
       {SETS.map((set) => (
         <TabsContent key={set} value={set}>
-          {courses[set].length === 0 ? <EmptyResults title={t(`emptyTabs.${set}`)} /> : null}
+          {courses[set].length === 0 ? (
+            <EmptyResults
+              title={t(`emptyTabs.${set}`)}
+              action={<EmptyLink href={routes.courses}>{tEmpty("browseCatalog")}</EmptyLink>}
+            />
+          ) : null}
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-4 p-0">
             {courses[set].map((course) => (
               <li key={course.slug} className="flex">

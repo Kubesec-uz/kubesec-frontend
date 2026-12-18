@@ -5,7 +5,7 @@ import { cn, SearchInput } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { docHref } from "@/lib/routes";
 
 /** Docs.dc.html left column: search, then the tutorial groups. Search filters the list. */
@@ -79,7 +79,12 @@ export function DocsSidebar({
             </ul>
           </div>
         ))}
-        {groups.length === 0 ? <EmptyResults className="px-3 py-6" /> : null}
+        {groups.length === 0 ? (
+          <EmptyResults
+            className="px-3 py-6"
+            action={<EmptyResetButton onClick={() => setQuery("")} />}
+          />
+        ) : null}
       </div>
     </nav>
   );

@@ -1,8 +1,11 @@
 import { formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { ListSkeleton, Loading } from "@/components/skeletons";
+import { EmptyAction } from "@/components/empty-action";
 import { FilterLinks } from "@/components/filter-links";
 import { load } from "@/lib/api";
 import { routes, withQuery } from "@/lib/navigation";
@@ -21,11 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
  * /exams — design gap (agreed): composed from AdminCourses (header, table) and AdminUsers (filter
  * pills). The API sends all exams at once, so the filter is applied here.
  */
-export default async function ExamsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default function ExamsPage(props: Parameters<typeof Exams>[0]) {
+  const t = useTranslations("exams");
+  return (
+    <Loading fallback={<ListSkeleton title={t("title")} filters={STATUSES.length + 1} />}>
+      <Exams {...props} />
+    </Loading>
+  );
+}
+
+async function Exams({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status: rawStatus } = await searchParams;
   const status = STATUSES.find((value) => value === rawStatus);
   const [exams, t, tc] = await Promise.all([
@@ -102,7 +110,16 @@ export default async function ExamsPage({
           ]}
         />
       ) : (
-        <EmptyState title={t("empty")} />
+        <EmptyState
+          title={t("empty")}
+          action={
+            <EmptyAction
+              filtered={!!status}
+              listHref={routes.exams}
+              add={{ href: routes.newExam, label: t("add") }}
+            />
+          }
+        />
       )}
     </>
   );

@@ -514,6 +514,61 @@ insides for a library does not touch the pages.
   and no drain line. The certificate "Havolani nusxalash" shows the board's blue "Havola nusxalandi"
   toast.
 
+### Navigation and data (part 11.4)
+
+- **Route progress.** `<RouteProgress>` (one per app, in the root layout) is a 2px gradient bar at
+  the top. It is started by Next's `onRouterTransitionStart` hook in `instrumentation-client.ts`
+  (Next 15.3+), not by listening to clicks: the hook covers links, `router.push()` and
+  Back/Forward. If a click handler stops the navigation (a future unsaved-changes guard), the
+  hook never fires and no bar is left hanging. The bar shows only after 120 ms, creeps to 85 %,
+  and fills and fades when the rendered path or query changes (15 s safety stop). A new path also
+  fades the new `<main>` in (200 ms, opacity only); a query change (filters, tabs, the month chip)
+  does not. Reduced motion: the bar fades in and out at full width, and the page does not fade.
+  How to reverse: delete `instrumentation-client.ts` in each app and the component in the
+  layouts.
+- **Skeletons, not loading.tsx.** A `loading.tsx` also wraps every child route. Once a page
+  streams, its status is already 200, so the real 404s of `/learn/<course>/<unknown lesson>`,
+  `/courses/<unknown>` and the admin detail pages would turn into 200 (the a11y route test checks
+  them). Instead, pages that never answer 404 wrap their data-bound part in a page-level
+  `<Suspense>`, with a skeleton in the shape of the page (`components/skeletons.tsx`, SystemStates
+  board: nothing before 300 ms):
+  - web: the dashboard, the catalog and the article list;
+  - admin: the overview and the users, courses, exams and payments lists.
+
+  Headings that need no data stay real; the header of the cabinet pages is rendered in the
+  fallback too. Detail pages (course, lesson, lab, exam, admin editors) keep waiting for their
+  data: the route bar covers that wait. How to reverse: drop the `<Loading>` wrapper of a page.
+
+- **Optimistic updates** where the answer is almost always yes:
+  - **Enrol**: only for a signed-in learner whose plan includes the course (`free` courses, or
+    `/me/subscription`'s plan ranked free < pro < team). Otherwise the action would redirect to
+    sign-in or pricing, and the button must not say "yozildingiz" first. The button turns into
+    "✓ Kursga yozildingiz", and the Toasts board's success toast ("Kursga yozildingiz / … —
+    birinchi dars ochildi. / Darsga oʻtish →") shows at once. It stays across the redirect, since
+    the Toaster is in the root layout. If the API says no, the button and toast are taken back
+    and an error toast with the API's reason and "Qayta urinish" appears.
+  - **Mark all read**: the rows turn read at once; the dot and the row background fade to their
+    read colours (`duration-slow`). On failure they turn back, with the same kind of error toast.
+  - **"Like" does not exist** in the API or the design, so there is nothing to make optimistic.
+
+  For tests, the fixture API answers enrolments, and gives 503 to accounts whose name starts
+  with "band" (busy).
+
+- **Empty states with a way on** (the SystemStates board pattern):
+  - "Katalogni koʻrish" (gradient pill, 44px) under "my courses", certificates and the profile's
+    certificates;
+  - "Tariflarni koʻrish" under the payment history and "Tariflarga qaytish" under an unavailable
+    checkout; "Barcha lab muhitlari" under the empty "Serverlarim";
+  - "Filtrlarni tozalash" (the agreed text link) wherever a search or filter matched nothing:
+    catalog, playgrounds, articles, docs search;
+  - admin: "Filtrlarni tozalash" (outline) when a status filter is set, else the page's own add
+    link (courses, exams, articles); payments only clear the filter.
+
+  No action was invented where the list fills by itself or the board shows none: notifications
+  (board: "Bo'sh holat" without a button), the admin event log, CSV exports, community events,
+  forum and board, the CTF period board (the arena link is already on that page), and the
+  lab/exam "no terminal" notice. Error pages already offer "Qayta yuklash" and "Bosh sahifa".
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

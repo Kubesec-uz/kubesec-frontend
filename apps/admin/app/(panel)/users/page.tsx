@@ -2,8 +2,10 @@ import type { Schemas } from "@kubesec/api-client";
 import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState, SearchInput } from "@kubesec/ui";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { ListSkeleton, Loading } from "@/components/skeletons";
 import { ExportButton } from "@/components/exports/export-button";
 import { FilterLinks } from "@/components/filter-links";
 import { Pager } from "@/components/pager";
@@ -34,7 +36,16 @@ const filters = Object.keys(FILTERS) as Filter[];
 type Search = Promise<{ q?: string; filter?: string; cursor?: string }>;
 
 /** AdminUsers.dc.html — /users. The search and the filters are part of the address. */
-export default async function UsersPage({ searchParams }: { searchParams: Search }) {
+export default function UsersPage(props: Parameters<typeof Users>[0]) {
+  const t = useTranslations("users");
+  return (
+    <Loading fallback={<ListSkeleton title={t("title")} filters={filters.length + 1} />}>
+      <Users {...props} />
+    </Loading>
+  );
+}
+
+async function Users({ searchParams }: { searchParams: Search }) {
   const { q: rawQuery, filter: rawFilter, cursor } = await searchParams;
   const q = rawQuery?.trim() || undefined;
   const filter = filters.find((key) => key === rawFilter) ?? "all";

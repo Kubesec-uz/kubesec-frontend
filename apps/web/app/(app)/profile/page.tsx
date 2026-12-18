@@ -17,7 +17,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { getLearner } from "@/lib/learner";
 import { halfYearActivity } from "@/lib/activity";
 import { load } from "@/lib/api";
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Profile.dc.html — /profile. The three sections are tabs, as designed. */
 export default async function ProfilePage() {
-  const [learner, me, stats, activity, certificates, achievements, t, tc] = await Promise.all([
+  const [learner, me, stats, activity, certificates, achievements, t, tc, te] = await Promise.all([
     getLearner(),
     load((api) => api.GET("/api/v1/me")),
     load((api) => api.GET("/api/v1/me/stats")),
@@ -51,6 +51,7 @@ export default async function ProfilePage() {
     load((api) => api.GET("/api/v1/me/achievements")),
     getTranslations("profile"),
     getTranslations("certificates"),
+    getTranslations("empty"),
   ]);
   const about = [me.headline, me.city, t("joined", { date: formatDate(me.joinedAt) })];
   const tiles = [
@@ -153,7 +154,12 @@ export default async function ProfilePage() {
               </Card>
             </TabsContent>
             <TabsContent value="certificates">
-              {certificates.length === 0 ? <EmptyResults title={t("noCertificates")} /> : null}
+              {certificates.length === 0 ? (
+                <EmptyResults
+                  title={t("noCertificates")}
+                  action={<EmptyLink href={routes.courses}>{te("browseCatalog")}</EmptyLink>}
+                />
+              ) : null}
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-4 p-0">
                 {certificates.map((cert) => (
                   <li key={cert.id} className="flex">

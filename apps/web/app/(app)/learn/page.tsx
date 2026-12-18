@@ -18,6 +18,7 @@ import Link from "next/link";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { ActivityCard } from "@/components/learn/activity-card";
 import { DashboardCourses } from "@/components/learn/dashboard-courses";
+import { DashboardSkeleton, Loading } from "@/components/skeletons";
 import { getLearner } from "@/lib/learner";
 import { load } from "@/lib/api";
 import { courseLevel } from "@/lib/catalog";
@@ -33,7 +34,15 @@ export async function generateMetadata(): Promise<Metadata> {
 type Search = Promise<{ month?: string }>;
 
 /** Dashboard.dc.html — /learn (`?month=2026-12` picks the month of the activity grid). */
-export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
+export default function DashboardPage({ searchParams }: { searchParams: Search }) {
+  return (
+    <Loading fallback={<DashboardSkeleton />}>
+      <Dashboard searchParams={searchParams} />
+    </Loading>
+  );
+}
+
+async function Dashboard({ searchParams }: { searchParams: Search }) {
   const month = parseMonth((await searchParams).month, new Date());
   const [learner, learning, recommendations, levels, t, tc] = await Promise.all([
     getLearner(),

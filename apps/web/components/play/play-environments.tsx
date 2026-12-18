@@ -14,7 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import {
   envTypes,
   playEnvPageCount,
@@ -45,7 +45,6 @@ type Sort = (typeof SORTS)[number];
 export function PlayEnvironments({ labHref }: { labHref: string }) {
   const t = useTranslations("play");
   const tc = useTranslations("common");
-  const tEmpty = useTranslations("empty");
   const [types, setTypes] = useState<EnvType[]>([]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("popular");
@@ -168,19 +167,7 @@ export function PlayEnvironments({ labHref }: { labHref: string }) {
               ))}
             </ul>
           ) : (
-            <EmptyResults
-              action={
-                narrowed ? (
-                  <button
-                    type="button"
-                    onClick={clear}
-                    className="touch-target text-14 text-accent hover:text-accent-hover underline"
-                  >
-                    {tEmpty("reset")}
-                  </button>
-                ) : undefined
-              }
-            />
+            <EmptyResults action={narrowed ? <EmptyResetButton onClick={clear} /> : undefined} />
           )}
           <Pagination
             page={page}

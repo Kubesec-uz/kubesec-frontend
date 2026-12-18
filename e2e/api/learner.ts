@@ -142,6 +142,8 @@ function examResult(state: State): Schemas["AttemptResult"] {
 
 /** Accounts whose name starts with "yangi" (new) have not confirmed their e-mail. */
 const confirmed = (email: string) => !email.startsWith("yangi");
+/** Accounts whose name starts with "band" (busy) cannot enrol: the API answers 503 (rollback test). */
+const busy = (email: string) => email.startsWith("band");
 /** Who got the "confirm your e-mail" message again; a second request is too soon. */
 const mailed = new Set<string>();
 
@@ -473,6 +475,12 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       paidAt: "2026-12-15T09:01:00Z",
     },
   ]);
+  post("/api/v1/enrollments", (call) => {
+    if (busy(signedIn(call))) throw new Fail(503, "unavailable");
+    const { courseSlug } = call.body as Schemas["EnrollRequest"];
+    if (courseSlug !== COURSE) throw notFound();
+    return { courseSlug, startedAt: new Date().toISOString() };
+  });
   post("/api/v1/checkout", (call) => {
     signedIn(call);
     const { provider, period } = call.body as Schemas["CheckoutRequest"];

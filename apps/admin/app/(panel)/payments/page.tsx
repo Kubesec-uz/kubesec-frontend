@@ -2,7 +2,10 @@ import type { Schemas } from "@kubesec/api-client";
 import { formatNumber, formatSum } from "@kubesec/api-client/format";
 import { AdminPageHeader, EmptyState, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { ListSkeleton, Loading } from "@/components/skeletons";
+import { EmptyAction } from "@/components/empty-action";
 import { ExportButton } from "@/components/exports/export-button";
 import { FilterLinks } from "@/components/filter-links";
 import { Pager } from "@/components/pager";
@@ -20,7 +23,16 @@ const STATUSES: Schemas["OrderStatus"][] = ["paid", "pending", "cancelled", "ref
 type Search = Promise<{ status?: string; cursor?: string }>;
 
 /** AdminPayments.dc.html — /payments, with the filter pills of AdminUsers. */
-export default async function PaymentsPage({ searchParams }: { searchParams: Search }) {
+export default function PaymentsPage(props: Parameters<typeof Payments>[0]) {
+  const t = useTranslations("payments");
+  return (
+    <Loading fallback={<ListSkeleton title={t("title")} filters={STATUSES.length + 1} />}>
+      <Payments {...props} />
+    </Loading>
+  );
+}
+
+async function Payments({ searchParams }: { searchParams: Search }) {
   const { status: wanted, cursor } = await searchParams;
   const status = STATUSES.find((key) => key === wanted);
   const [payments, stats, t] = await Promise.all([
@@ -61,7 +73,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
       {payments.items.length ? (
         <PaymentsTable payments={payments.items} />
       ) : (
-        <EmptyState title={t("empty")} />
+        <EmptyState
+          title={t("empty")}
+          action={<EmptyAction filtered={!!status} listHref={routes.payments} />}
+        />
       )}
       <Pager path={routes.payments} query={{ status }} cursor={cursor} next={payments.nextCursor} />
     </>

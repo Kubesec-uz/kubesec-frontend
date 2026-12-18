@@ -1,9 +1,9 @@
-import { Toaster, TooltipProvider } from "@kubesec/ui";
+import { RouteProgress, Toaster, TooltipProvider } from "@kubesec/ui";
 import { fontVariables } from "@kubesec/ui/fonts";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "./globals.css";
 
 /** Every page depends on the session, and the API's address is only known at run time. */
@@ -31,6 +31,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster label={t("toasts")} closeLabel={t("close")} />
+          <Suspense fallback={null}>
+            <RouteProgress />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -5,7 +5,7 @@ import { SearchInput, SegmentedControl, SegmentedControlItem } from "@kubesec/ui
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { EmptyResults } from "@/components/empty-results";
+import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { routes } from "@/lib/routes";
 
 const ALL = "all";
@@ -89,7 +89,16 @@ export function ArticleBrowser({
           ))}
         </ul>
       ) : (
-        <EmptyResults />
+        <EmptyResults
+          action={
+            <EmptyResetButton
+              onClick={() => {
+                setTag(ALL);
+                setQuery("");
+              }}
+            />
+          }
+        />
       )}
     </>
   );

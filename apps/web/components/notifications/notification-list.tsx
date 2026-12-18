@@ -3,10 +3,9 @@
 import type { Schemas } from "@kubesec/api-client";
 import { formatDate } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { Button, NotificationItem } from "@kubesec/ui";
+import { Button, NotificationItem, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useActionState, type ComponentProps } from "react";
-import { FormError } from "@/components/form-error";
+import { useActionState, useOptimistic, useRef, type ComponentProps } from "react";
 import { markNotificationsRead } from "@/lib/actions/account";
 
 const TONE: Record<
@@ -21,7 +20,10 @@ const TONE: Record<
   forum_reply: "muted",
 };
 
-/** The list and "Hammasini o'qilgan deb belgilash". */
+/**
+ * The list and "Hammasini o'qilgan deb belgilash". Marking is optimistic: the rows turn read at
+ * once (the dots fade); if the API says no, they turn back and an error toast offers a retry.
+ */
 export function NotificationList({
   items,
   unreadCount,
@@ -31,15 +33,26 @@ export function NotificationList({
 }) {
   const t = useTranslations("notifications");
   const tc = useTranslations("common");
-  const [result, markAll, pending] = useActionState(
-    markNotificationsRead,
-    null as ActionResult | null,
-  );
+  const te = useTranslations("errors");
+  const form = useRef<HTMLFormElement>(null);
+  const [allRead, setAllRead] = useOptimistic(false);
+  const [, markAll, pending] = useActionState(async (): Promise<ActionResult> => {
+    setAllRead(true);
+    const result = await markNotificationsRead();
+    if (!result.ok) {
+      toast({
+        tone: "error",
+        title: t("markFailed"),
+        description: te(result.error),
+        action: { label: t("retry"), onClick: () => form.current?.requestSubmit() },
+      });
+    }
+    return result;
+  }, null);
 
   return (
     <>
-      <form action={markAll} className="flex flex-wrap items-center justify-end gap-3">
-        <FormError result={result} />
+      <form ref={form} action={markAll} className="flex flex-wrap items-center justify-end gap-3">
         <Button
           type="submit"
           variant="outline"
@@ -62,7 +75,7 @@ export function NotificationList({
               description={item.body}
               date={formatDate(item.createdAt)}
               dateTone={TONE[item.kind]}
-              unread={!item.read}
+              unread={!item.read && !allRead}
               unreadLabel={tc("unread")}
             />
           ))}

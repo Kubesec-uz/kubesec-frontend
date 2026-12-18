@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ArticleBrowser } from "@/components/articles/article-browser";
 import { PageGlow } from "@/components/page-glow";
+import { ArticlesSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +13,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Articles.dc.html */
-export default async function ArticlesPage() {
+export default function ArticlesPage() {
+  return (
+    <Loading fallback={<ArticlesSkeleton />}>
+      <Articles />
+    </Loading>
+  );
+}
+
+async function Articles() {
   const t = await getTranslations("articles");
   const cards = await allPages((cursor) =>
     load((api) => api.GET("/api/v1/articles", { params: { query: { cursor, limit: 100 } } })),

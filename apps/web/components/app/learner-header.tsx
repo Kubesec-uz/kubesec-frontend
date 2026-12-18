@@ -11,8 +11,11 @@ const getUnreadCount = cache(async () => {
   return page?.unreadCount ?? 0;
 });
 
-/** The learner AppHeader; the highlighted item follows the path. */
-export async function LearnerHeader() {
-  const [{ initials }, unread] = await Promise.all([getLearner(), getUnreadCount()]);
+/**
+ * The learner AppHeader; the highlighted item follows the path. `quick`: without asking the API
+ * for unread notifications (no dot), for loading layouts that must not wait for data.
+ */
+export async function LearnerHeader({ quick = false }: { quick?: boolean }) {
+  const [{ initials }, unread] = await Promise.all([getLearner(), quick ? 0 : getUnreadCount()]);
   return <AppHeader {...await getAppHeaderProps({ initials, unread: unread > 0 })} />;
 }

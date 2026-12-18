@@ -111,3 +111,4 @@ export {
   type ToastOptions,
   type ToastTone,
 } from "./components/toast";
+export { RouteProgress, startRouteProgress } from "./components/route-progress";
