@@ -5,13 +5,13 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { accountConsoleUrl } from "@/lib/account";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingSwitch } from "@/components/settings/setting-switch";
 import { savePreference, setProfilePublic } from "@/lib/actions/account";
 import { load } from "@/lib/api";
 import { signOutAction } from "@/lib/auth-actions";
 import { routes } from "@/lib/routes";
+import { startHref } from "@/lib/sign-in";
 
 const control = "touch-target min-h-10 px-[15px] py-0 text-14 font-medium";
 
@@ -21,8 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Settings.dc.html — /settings. Password, 2FA and sessions open Keycloak's account console;
- * "Tarifni o'zgartirish" opens /pricing. The API cannot delete accounts, so that card leads to
+ * Settings.dc.html — /settings. Password and 2FA open the themed pages of the identity server
+ * and come back here; "Faol sessiyalar" has no API yet and is left out. "Tarifni o'zgartirish"
+ * opens /pricing. The API cannot delete accounts, so that card leads to
  * the contact section (docs/decisions.md).
  */
 export default async function SettingsPage() {
@@ -34,8 +35,6 @@ export default async function SettingsPage() {
     getTranslations("settings"),
     getTranslations("common"),
   ]);
-  const signingIn = accountConsoleUrl("/account-security/signing-in") ?? undefined;
-  const devices = accountConsoleUrl("/account-security/device-activity") ?? undefined;
   const { status, currentPeriodEnd, priceTiyin } = subscription;
   // An expired subscription still says which plan it was.
   const plan =
@@ -66,7 +65,7 @@ export default async function SettingsPage() {
             text={t("passwordText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={signingIn}>{t("change")}</a>
+                <a href={startHref("password", routes.settings)}>{t("change")}</a>
               </Button>
             }
           />
@@ -75,16 +74,7 @@ export default async function SettingsPage() {
             text={t("twoFactorText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={signingIn}>{t("enable")}</a>
-              </Button>
-            }
-          />
-          <Row
-            title={t("sessions")}
-            text={t("sessionsText")}
-            action={
-              <Button asChild variant="outline" className={control}>
-                <a href={devices}>{t("manage")}</a>
+                <a href={startHref("two-factor", routes.settings)}>{t("enable")}</a>
               </Button>
             }
           />

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { HAS_HLS } from "./env.ts";
-import { click, signIn, watchErrors } from "./helpers.ts";
+import { click, signIn, signInAs, watchErrors } from "./helpers.ts";
 
 /**
  * Key learner flows, clicked with the real mouse, against the fixture API (api/). Every test that
@@ -13,11 +13,15 @@ test("sign-in: the cabinet asks for it and leads back; signing out ends the sess
   page,
 }) => {
   const errors = watchErrors(page);
+  await signInAs(page, "aziza.kirish@example.test");
+  // No form of this app in between: the protected page leads to the identity server and back.
+  const seen: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) seen.push(new URL(frame.url()).pathname);
+  });
   await page.goto("/settings?x=1");
-  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fsettings%3Fx%3D1$/);
-  await page.getByLabel("Email").fill("aziza.kirish@example.test");
-  await click(page, page.getByRole("button", { name: "Kirish", exact: true }));
   await expect(page).toHaveURL(/\/settings\?x=1$/);
+  expect(seen).not.toContain("/login");
 
   // Browser code must not be able to read the tokens.
   const session = await (await page.request.get("/api/auth/session")).text();
@@ -26,8 +30,56 @@ test("sign-in: the cabinet asks for it and leads back; signing out ends the sess
 
   await click(page, page.getByRole("button", { name: "Hisobdan chiqish" }));
   await expect(page).toHaveURL(/\/$/);
-  await page.goto("/learn");
-  await expect(page).toHaveURL(/\/login\?/);
+  errors.expectNone();
+});
+
+test("sign-in: the header links lead back to the page the visitor was on", async ({ page }) => {
+  const errors = watchErrors(page);
+  await signInAs(page, "aziza.qaytish@example.test");
+  await page.goto("/courses");
+  await click(page, page.getByRole("banner").getByRole("link", { name: "Kirish", exact: true }));
+  await expect(page).toHaveURL(/\/courses$/);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Kirish" })).toHaveCount(0);
+  errors.expectNone();
+});
+
+test("sign-in: registering from the landing page opens the dashboard", async ({ page }) => {
+  await signInAs(page, "aziza.yangi@example.test");
+  const asked = page.waitForRequest("**/openid-connect/auth?*");
+  await page.goto("/");
+  await click(page, page.getByRole("banner").getByRole("link", { name: "Roʻyxatdan oʻtish" }));
+  // The identity server is asked for its registration page, with PKCE.
+  const query = new URL((await asked).url()).searchParams;
+  expect(query.get("prompt")).toBe("create");
+  expect(query.get("code_challenge_method")).toBe("S256");
+  expect(query.get("response_type")).toBe("code");
+  await expect(page).toHaveURL(/\/learn$/);
+});
+
+test("sign-in: an error that comes back is shown, with a way to try again", async ({ page }) => {
+  await page.goto("/login?error=OAuthCallbackError");
+  await expect(page.locator("p[role=alert]")).toContainText("Kirib boʻlmadi");
+  await expect(page.getByRole("link", { name: "Qayta urinish" })).toHaveAttribute(
+    "href",
+    "/auth/start?mode=login",
+  );
+});
+
+test("lab: an unconfirmed e-mail shows the notice, and the message can be sent again", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const user = await signIn(page, { role: "yangi", to: `${COURSE}/lab/pod-security-03` });
+  await expect(
+    page.getByRole("heading", { name: "Laboratoriyani boshlash uchun emailingizni tasdiqlang" }),
+  ).toBeVisible();
+  await expect(page.getByText(user)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lab terminali" })).toHaveCount(0);
+  const resend = page.getByRole("button", { name: "Xatni qayta yuborish" });
+  await click(page, resend);
+  await expect(page.getByRole("status")).toContainText("Xat yuborildi");
+  await click(page, resend);
+  await expect(page.locator("p[role=alert]")).toContainText("Bir daqiqadan soʻng");
   errors.expectNone();
 });
 

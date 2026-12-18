@@ -140,6 +140,11 @@ function examResult(state: State): Schemas["AttemptResult"] {
   };
 }
 
+/** Accounts whose name starts with "yangi" (new) have not confirmed their e-mail. */
+const confirmed = (email: string) => !email.startsWith("yangi");
+/** Who got the "confirm your e-mail" message again; a second request is too soon. */
+const mailed = new Set<string>();
+
 export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   const mine = (call: Parameters<typeof signedIn>[0]) => stateOf(signedIn(call));
 
@@ -154,6 +159,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       city: me.city,
       githubUsername: me.githubUsername,
       skills: me.skills ?? [],
+      emailVerified: confirmed(email),
       roles: ["student"],
       joinedAt: "2026-01-15T09:00:00Z",
     };
@@ -309,8 +315,15 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       review: review.map(({ questionId, correct: right }) => ({ questionId, correct: right })),
     };
   });
+  post("/api/v1/me/email-verification", (call) => {
+    const email = signedIn(call);
+    if (confirmed(email)) throw new Fail(409, "conflict");
+    if (mailed.has(email)) throw new Fail(429, "rate-limited");
+    mailed.add(email);
+  });
   get("/api/v1/courses/{slug}/labs/{lab_slug}", (call) => {
     inCourse(call.params.slug);
+    if (!confirmed(signedIn(call))) throw new Fail(403, "email-unverified");
     const lab = lessons.find(({ slug, kind }) => kind === "lab" && slug === call.params.lab_slug);
     if (!lab) throw notFound();
     return {

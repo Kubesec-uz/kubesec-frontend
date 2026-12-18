@@ -46,3 +46,11 @@ export async function savePreference(preference: Schemas["Preference"]): Promise
 export async function setProfilePublic(profilePublic: boolean): Promise<ActionResult> {
   return submit((api) => api.PATCH("/api/v1/me/settings", { body: { profilePublic } }));
 }
+
+/**
+ * Sends the "confirm your e-mail" message again. `conflict` means the address is confirmed
+ * already, `rateLimited` that the last message is less than a minute old.
+ */
+export async function resendVerification(): Promise<ActionResult> {
+  return submit((api) => api.POST("/api/v1/me/email-verification"));
+}

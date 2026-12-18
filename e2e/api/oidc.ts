@@ -4,9 +4,19 @@ import { readBody } from "./http.ts";
 
 /**
  * The part of Keycloak the apps use: authorization code with PKCE, refresh and logout. There is
- * no password page: whoever is named in `login_hint` is signed in at once. Names that start with
- * "admin" have the kubesec-admin role.
+ * no password page: whoever is named in `login_hint`, or else in the cookie `e2e_user` of this
+ * server, is signed in at once. Names that start with "admin" have the kubesec-admin role.
  */
+export const USER_COOKIE = "e2e_user";
+
+function cookie(request: IncomingMessage, name: string) {
+  for (const part of (request.headers.cookie ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(value.join("="));
+  }
+  return null;
+}
+
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const base64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
@@ -31,6 +41,7 @@ function tokens(issuer: string, { user, client, nonce }: Grant) {
     access_token: sign({
       ...common,
       aud: "kubesec-api",
+      email_verified: !user.startsWith("yangi"),
       realm_access: { roles: user.startsWith("admin") ? ["kubesec-admin"] : ["student"] },
     }),
     refresh_token: `${client} ${user}`,
@@ -89,7 +100,8 @@ export async function oidc(
       }
       const code = randomUUID();
       codes.set(code, {
-        user: query.get("login_hint") || "aziza.namuna@example.test",
+        user:
+          query.get("login_hint") || cookie(request, USER_COOKIE) || "aziza.namuna@example.test",
         client: query.get("client_id") ?? "",
         challenge,
         nonce: query.get("nonce") ?? undefined,

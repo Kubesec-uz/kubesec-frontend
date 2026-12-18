@@ -6,16 +6,32 @@ The KubeSec.uz learning site (`apps/web`) and its admin (`apps/admin`), built 1:
 package `kubesec-ui-design`. The UI is in Uzbek (Latin). Data and sign-in come from the backend
 (`kubesec-backend`: core-api and Keycloak).
 
-| Folder                | Package               | What it is                                            |
-| --------------------- | --------------------- | ----------------------------------------------------- |
-| `apps/web`            | `@kubesec/web`        | Public site and learner cabinet (Next.js)             |
-| `apps/admin`          | `@kubesec/admin`      | Admin panel (Next.js)                                 |
-| `packages/ui`         | `@kubesec/ui`         | Shared components; showcase at `/ui` in web           |
-| `packages/tokens`     | `@kubesec/tokens`     | Design tokens and self-hosted fonts                   |
-| `packages/api-client` | `@kubesec/api-client` | Typed client for core-api (from its OpenAPI document) |
-| `packages/auth`       | `@kubesec/auth`       | Keycloak sign-in and API access for both apps         |
-| `e2e`                 | `@kubesec/e2e`        | Playwright suite and the visual comparison            |
-| `docs`                | —                     | Design decisions and the remaining differences        |
+| Folder                | Package               | What it is                                               |
+| --------------------- | --------------------- | -------------------------------------------------------- |
+| `apps/web`            | `@kubesec/web`        | Public site and learner cabinet (Next.js)                |
+| `apps/admin`          | `@kubesec/admin`      | Admin panel (Next.js)                                    |
+| `apps/auth-theme`     | `@kubesec/auth-theme` | Sign-in pages and e-mails (theme of the identity server) |
+| `packages/ui`         | `@kubesec/ui`         | Shared components; showcase at `/ui` in web              |
+| `packages/tokens`     | `@kubesec/tokens`     | Design tokens and self-hosted fonts                      |
+| `packages/api-client` | `@kubesec/api-client` | Typed client for core-api (from its OpenAPI document)    |
+| `packages/auth`       | `@kubesec/auth`       | Keycloak sign-in and API access for both apps            |
+| `e2e`                 | `@kubesec/e2e`        | Playwright suite and the visual comparison               |
+| `docs`                | —                     | Design decisions and the remaining differences           |
+
+## Sign-in pages
+
+Visitors never see a page of the identity server as such: `apps/auth-theme` gives its pages and
+e-mails the product's look and Uzbek texts. `/login` and `/register` of the web app lead straight
+there.
+
+```sh
+pnpm --filter @kubesec/auth-theme dev         # the pages with sample data, http://localhost:3002
+pnpm --filter @kubesec/auth-theme build:jar   # dist_keycloak/kubesec-auth-theme.jar (Java 17+ and Maven)
+```
+
+The stack of `kubesec-deploy` builds the JAR in a container and mounts it into the server, so
+Java and Maven are needed on the machine only for `build:jar`. The backend's own compose file
+runs the server without the theme (stock pages, in English).
 
 ## Requirements
 
@@ -73,11 +89,8 @@ without it they say that they are not available. The value is built into the bun
 | web   | `/play` and `/play/servers`                                         | Lab orchestrator        |
 | web   | CTF: the active competition and the flag and competition counters   | CTF API                 |
 | web   | The AI assistant card on the dashboard                              | AI assistant            |
-| web   | `/verify` (the code after registration; Keycloak verifies by link)  | A decision, see below   |
 | web   | The contact form on `/about`                                        | Contact API             |
 | admin | `/labs`, and the lab pools on the overview                          | `GET /admin/labs` (501) |
-
-Keycloak sends links and not codes, so `/verify` may not be needed at all.
 
 Not built at all, with and without sample data: `/classes` and `/live` in web and `/live` in admin
 (not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM". The API

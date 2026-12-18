@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { API_URL } from "./env.ts";
 
 /**
  * Clicks the middle of the element with the real mouse (not `locator.click()`), so an overlay
@@ -35,27 +36,29 @@ export function watchErrors(page: Page) {
 type SignIn = { app?: string; to?: string; role?: string; lands?: string };
 
 /**
- * Signs a new learner (or admin) in through the sign-in form and the fixture's Keycloak. The
- * fixture API keeps its state per user, so every test has its own. `role` is the name before the
- * dot: the fixture gives the admin role to names that start with "admin". `lands`: the address
- * that opens afterwards, when it is not `to`.
+ * Names the person the fixture's identity server signs in (it has no login page). A cookie of that
+ * server, because the browser reaches it through redirects, which `page.route` does not see.
+ */
+export async function signInAs(page: Page, user: string) {
+  await page
+    .context()
+    .addCookies([{ name: "e2e_user", value: encodeURIComponent(user), url: API_URL }]);
+}
+
+/**
+ * Signs a new learner (or admin) in through the fixture's identity server. The fixture API keeps
+ * its state per user, so every test has its own. `role` is the name before the dot: the fixture
+ * gives the admin role to names that start with "admin", and an unconfirmed e-mail to names that
+ * start with "yangi". `lands`: the address that opens afterwards, when it is not `to`.
  */
 export async function signIn(page: Page, { app = "web", to = "/learn", ...more }: SignIn = {}) {
   const { role = app === "admin" ? "admin" : "aziza", lands = to } = more;
   const user = `${role}.${randomUUID().slice(0, 8)}@example.test`;
+  await signInAs(page, user);
   const sign = app === "admin" ? "/signin" : "/login";
   await page.goto(`${sign}?callbackUrl=${encodeURIComponent(to)}`);
-  if (app === "web") {
-    await page.getByLabel("Email").fill(user);
-  } else {
-    // The admin form has no e-mail field: people type it on Keycloak's page. Name them here.
-    await page.route("**/openid-connect/auth?*", (route) => {
-      const url = new URL(route.request().url());
-      url.searchParams.set("login_hint", user);
-      return route.continue({ url: url.href });
-    });
-  }
-  await page.getByRole("button", { name: "Kirish", exact: true }).click();
+  // The web app goes to the identity server at once; the admin app shows its own button first.
+  if (app === "admin") await page.getByRole("button", { name: "Kirish", exact: true }).click();
   await page.waitForURL((url) => url.pathname + url.search === lands);
   return user;
 }

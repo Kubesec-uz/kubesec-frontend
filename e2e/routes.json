@@ -1,5 +1,5 @@
 {
-  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. Phase 6 screens (Classrooms, Classroom, TeacherClassroom, LiveSchedule, LiveLesson, LiveStudio, AdminLive) are not built yet.",
+  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. The Auth design (login, register, forgot password) is the theme of the identity server (apps/auth-theme); /login here is only its error state, and /register and /forgot-password redirect. Phase 6 screens (Classrooms, Classroom, TeacherClassroom, LiveSchedule, LiveLesson, LiveStudio, AdminLive) are not built yet.",
   "web": [
     {
       "path": "/",
@@ -38,8 +38,7 @@
       "design": "Community"
     },
     {
-      "path": "/login",
-      "design": "Auth"
+      "path": "/login?error=OAuthCallbackError"
     },
     {
       "path": "/checkout",
@@ -106,13 +105,8 @@
       "session": true
     },
     {
-      "path": "/register"
-    },
-    {
-      "path": "/forgot-password"
-    },
-    {
-      "path": "/verify"
+      "path": "/verify",
+      "session": true
     },
     {
       "path": "/docs"

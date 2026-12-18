@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { VerifyForm } from "@/components/auth/verify-form";
-import { mocksEnabled } from "@/lib/mocks";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/auth";
+import { ConfirmEmail } from "@/components/auth/confirm-email";
+import { loginHref, routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("auth");
-  return { title: t("verifyTitle") };
+  const t = await getTranslations("confirmEmail");
+  return { title: t("title.page") };
 }
 
 /**
- * Auth.dc.html "verify" state. A sample screen: Keycloak mails a reset link, not a code, so
- * nothing leads here.
+ * Auth.dc.html "verify" state as "check your e-mail": the address is confirmed by a link, not by
+ * a 6-digit code (docs/decisions.md).
  */
-export default function VerifyPage() {
-  if (!mocksEnabled) notFound();
-  return <VerifyForm />;
+export default async function VerifyPage() {
+  const user = await getSessionUser();
+  if (!user) redirect(loginHref(routes.verify));
+  return <ConfirmEmail email={user.email} reason="page" />;
 }

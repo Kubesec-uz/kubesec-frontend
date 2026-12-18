@@ -359,35 +359,30 @@
       "login": "Kirish",
       "register": "Roʻyxatdan oʻtish"
     },
-    "loginTitle": "Qaytganingizdan xursandmiz",
-    "registerTitle": "Hisob yarating",
-    "name": "Ism familiya",
-    "namePlaceholder": "Ismingiz",
-    "email": "Email",
-    "emailPlaceholder": "siz@misol.uz",
-    "forgot": "Parolni unutdingizmi?",
-    "loginCta": "Kirish",
-    "registerCta": "Roʻyxatdan oʻtish",
-    "or": "yoki",
-    "github": "GitHub orqali",
-    "telegram": "Telegram orqali",
-    "backToLogin": "← Kirishga qaytish",
-    "forgotTitle": "Parolni tiklash",
-    "forgotText": "Parolni tiklash sahifasida emailingizni kiriting, biz tiklash havolasini yuboramiz.",
-    "sendCode": "Kod yuborish",
-    "back": "← Orqaga",
-    "verifyTitle": "Kodni kiriting",
-    "verifyText": "Emailingizga yuborilgan 6 xonali kodni kiriting.",
-    "codeDigit": "Kod raqami",
-    "newPassword": "Yangi parol",
-    "updatePassword": "Parolni yangilash",
-    "noCode": "Kod kelmadimi?",
-    "resend": "Qayta yuborish",
-    "openReset": "Parolni tiklash sahifasiga oʻtish",
+    "problemTitle": "Kirib boʻlmadi",
+    "retry": "Qayta urinish",
+    "backHome": "← Bosh sahifaga",
     "errors": {
       "blocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
       "config": "Kirish xizmati hozir ishlamayapti. Keyinroq urinib koʻring.",
       "failed": "Kirib boʻlmadi. Qayta urinib koʻring."
+    }
+  },
+  "confirmEmail": {
+    "title": {
+      "lab": "Laboratoriyani boshlash uchun emailingizni tasdiqlang",
+      "page": "Emailingizni tekshiring"
+    },
+    "text": "Roʻyxatdan oʻtganingizda emailingizga tasdiqlash havolasini yuborganmiz. Xatdagi havolani oching.",
+    "textWithEmail": "{email} manziliga tasdiqlash havolasini yuborganmiz. Xatdagi havolani oching.",
+    "resend": "Xatni qayta yuborish",
+    "afterwards": "Tasdiqlaganingizdan soʻng shu sahifani yangilang.",
+    "backToCourse": "← Kursga qaytish",
+    "status": {
+      "sent": "Xat yuborildi. Pochtangizni tekshiring.",
+      "confirmed": "Emailingiz allaqachon tasdiqlangan. Sahifani yangilang.",
+      "wait": "Xat hozirgina yuborildi. Bir daqiqadan soʻng qayta urinib koʻring.",
+      "failed": "Xatni yuborib boʻlmadi. Keyinroq urinib koʻring."
     }
   },
   "checkout": {
@@ -802,8 +797,6 @@
     "twoFactor": "Ikki bosqichli autentifikatsiya (2FA)",
     "twoFactorText": "Hisobingizni qoʻshimcha himoyalang",
     "enable": "Yoqish",
-    "sessions": "Faol sessiyalar",
-    "manage": "Boshqarish",
     "notifications": "Bildirishnomalar",
     "toggles": {
       "courses": {
@@ -824,10 +817,9 @@
     "payments": "Toʻlovlar tarixi",
     "deleteTitle": "Hisobni oʻchirish",
     "deleteText": "Hisobni oʻchirish uchun biz bilan bogʻlaning. Barcha maʼlumotlar butunlay oʻchiriladi.",
-    "emailHint": "Email hisob sahifasida oʻzgartiriladi.",
+    "emailHint": "Emailni oʻzgartirish uchun biz bilan bogʻlaning.",
     "saved": "Saqlandi",
-    "passwordText": "Parol hisob sahifasida oʻzgartiriladi",
-    "sessionsText": "Qaysi qurilmalardan kirilganini koʻring",
+    "passwordText": "Parolni yangisiga almashtiring",
     "public": "Reytingda ismim koʻrinsin",
     "publicText": "Oʻchirilganda reytingda «Foydalanuvchi» deb koʻrinasiz",
     "signOut": "Hisobdan chiqish",

@@ -1,0 +1,52 @@
+import { Button } from "@kubesec/ui";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { authConfigured } from "@/auth";
+import { routes } from "@/lib/routes";
+import { startHref, type SignInMode } from "@/lib/sign-in";
+
+/** The `?error=` of the sign-in page: Auth.js codes, and `blocked` from lib/api.ts. */
+function errorKey(error: string) {
+  return error === "blocked" ? "blocked" : error === "Configuration" ? "config" : "failed";
+}
+
+/**
+ * What `/login` and `/register` show when the sign-in did not work. The forms themselves are the
+ * themed pages of the identity server (apps/auth-theme).
+ */
+export async function SignInProblem({
+  mode,
+  callbackUrl,
+  error,
+}: {
+  mode: SignInMode;
+  /** The page to return to after signing in. */
+  callbackUrl?: string;
+  error?: string;
+}) {
+  const t = await getTranslations("auth");
+  const problem = errorKey(error ?? "Configuration");
+  return (
+    <div className="flex flex-col gap-5">
+      <h1 className="font-heading text-30 text-fg m-0 font-bold">{t("problemTitle")}</h1>
+      <p
+        role="alert"
+        className="border-line-warning text-15 text-warning m-0 rounded-md border p-4"
+      >
+        {t(`errors.${problem}`)}
+      </p>
+      {authConfigured && problem === "failed" ? (
+        <Button asChild size="xl" className="w-full py-[14px]">
+          {/* A page load, not a client-side navigation: it starts the sign-in. */}
+          <a href={startHref(mode, callbackUrl)}>{t("retry")}</a>
+        </Button>
+      ) : null}
+      <Link
+        href={routes.home}
+        className="text-14 text-subtle hover:text-body flex min-h-11 items-center self-start"
+      >
+        {t("backHome")}
+      </Link>
+    </div>
+  );
+}

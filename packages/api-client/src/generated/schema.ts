@@ -981,7 +981,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lab content of an enrolled course (the terminal comes from the lab orchestrator). */
+        /**
+         * Lab content of an enrolled course (the terminal comes from the lab orchestrator).
+         * @description Starting a lab needs a confirmed e-mail address: until then the answer is 403 with the code
+         *     `email-unverified`, and `POST /api/v1/me/email-verification` sends the message again.
+         */
         get: operations["lab"];
         put?: never;
         post?: never;
@@ -1379,6 +1383,27 @@ export interface paths {
         get: operations["my_certificates"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/email-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends the "confirm your e-mail" message again.
+         * @description Registration signs a person in at once; labs need a confirmed address. The message carries a
+         *     link; opening it confirms the address. At most one message per minute.
+         */
+        post: operations["send_email_verification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3370,6 +3395,11 @@ export interface components {
             displayName: string;
             /** @description E-mail (from Keycloak). */
             email?: string | null;
+            /**
+             * @description Whether the e-mail was confirmed when the access token was issued. After a confirmation it
+             *     turns `true` with the next token (at most a few minutes); labs check the current state.
+             */
+            emailVerified: boolean;
             /** @description GitHub username. */
             githubUsername?: string | null;
             /** @description One-line headline. */
@@ -8261,6 +8291,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The caller's e-mail is not confirmed (`email-unverified`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description No such course or lab, or not enrolled */
             404: {
                 headers: {
@@ -9554,6 +9593,60 @@ export interface operations {
             };
             /** @description No or invalid token */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    send_email_verification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message was sent */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The e-mail is confirmed already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The last message is less than a minute old */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The identity provider is unavailable or not configured */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

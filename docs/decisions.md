@@ -121,12 +121,10 @@ Details:
 - **Real contact values pending:** the community Telegram URL (the design's `#`) and the About
   contact email and Telegram (`[EMAIL]`, `[TELEGRAM]`).
 - **Community:** forum threads are not links (no forum screen).
-- **Auth:** login, register, forgot-password and verify are separate routes with one layout. Login
-  and register go through Keycloak; without it configured (local stub) they continue to `/learn`.
-- **Login and Register have no password field** (decided): the password is entered on Keycloak's
-  page, so a field here would never be sent. Login is email (sent as `login_hint`) → "Kirish";
-  Register is name and email (`login_hint`, `prompt=create`) → "Roʻyxatdan oʻtish". Both keep the
-  GitHub and Telegram buttons.
+- **Auth** (replaces the earlier forms): the Auth design is the theme of the identity server,
+  `apps/auth-theme` (see "Sign-in pages" below). `/login` and `/register` open it at once through
+  `/auth/start`; they render only an error that came back. `/forgot-password` redirects to the
+  themed reset page. `/verify` is "check your e-mail" with a resend button.
 
 ## Learner app (Phase 3)
 
@@ -173,8 +171,9 @@ Details:
 - **Profile:** the tabs work in the page. GitHub, PDF and Ulashish links are `#` until accounts and
   certificates come from the API.
 - **Certificates:** "Havolani nusxalash" copies `kubesec.uz/verify/[SERT-ID]`.
-- **Settings:** Parol, 2FA and Faol sessiyalar open Keycloak's account console (`<issuer>/account`;
-  `#` without Keycloak). "Tarifni o'zgartirish" → `/pricing`; "To'lovlar tarixi" is `#` (no screen).
+- **Settings:** Parol and 2FA open the themed pages of the identity server (`kc_action`) and come
+  back to `/settings`. "Faol sessiyalar" is left out: it needs the account console, which is not
+  offered, and the API has no session list for learners. "Tarifni o'zgartirish" → `/pricing`.
   "Saqlash" and the delete confirmation post to no-op actions. The switches keep their state on
   the page only.
 - **Notifications:** "Hammasini o'qilgan deb belgilash" marks the rows read on the page and is then
@@ -352,6 +351,33 @@ for a part of them, or has data that the design does not draw.
   type-checks `.ts` files, and `public/` is excluded from `tsconfig.json`. Plays in Chrome, and
   in Chromium on macOS.
 
+## Sign-in pages: the identity server is not shown (step 10)
+
+- **One form, in the product's look.** `apps/auth-theme` is a Keycloakify theme (login, register,
+  forgot password, "check your e-mail", new password, one-time code, errors, sign-out) and a plain
+  FreeMarker e-mail theme (confirm e-mail, reset password, invitation), all in Uzbek, without the
+  server's name or logo. `pnpm --filter @kubesec/auth-theme build:jar` writes
+  `apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar` (needs Java and Maven); the Dockerfile
+  target `auth-theme` and the CI job `auth-theme` build the same file. A unit test checks that
+  every message has an Uzbek text and that none names the server.
+- **What still shows it:** the address bar (`auth.<domain>/realms/kubesec/…`) and the page source
+  (the library's own script and class names). No visible text, title or e-mail does.
+- **The design's 6-digit code screen** is "check your e-mail": the server confirms by link.
+- **Telegram** is hidden; the GitHub button appears when the realm has a provider `github`.
+- **`/auth/start`** (a route handler) starts Authorization Code with PKCE; the password grant is
+  not used anywhere. It answers the router's own requests (prefetch, client-side navigation)
+  with 204, so only a real page load starts a sign-in. Modes: `login`, `register`
+  (`prompt=create`), `github` (`kc_idp_hint`), `password` and `two-factor` (`kc_action`).
+- **Where the user lands:** the page that asked for the sign-in (`callbackUrl`), else the page of
+  this site they came from (`Referer`, same host only), else `/learn`. The landing page and the
+  auth screens do not count as "came from": a new learner who registers from `/` opens the
+  dashboard. To change: `returnPath` in `apps/web/lib/sign-in.ts`.
+- **Labs need a confirmed e-mail.** The lab page shows "Laboratoriyani boshlash uchun emailingizni
+  tasdiqlang" with "Xatni qayta yuborish" (`POST /api/v1/me/email-verification`) when the API
+  answers `email-unverified`. Everything else works unconfirmed.
+- **Browser tests** name their user to the fixture identity server with a cookie (`e2e_user`):
+  the browser reaches that server through redirects, which Playwright's `page.route` does not see.
+
 ## Later tasks
 
-- **Keycloak login theme matching the Auth design.**
+- **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

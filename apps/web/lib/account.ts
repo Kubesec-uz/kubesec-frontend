@@ -1,18 +1,9 @@
 import "server-only";
 
-function realmUrl(path: string) {
-  const issuer = process.env.AUTH_KEYCLOAK_ISSUER;
-  return issuer ? `${issuer.replace(/\/$/, "")}${path}` : null;
+/** The themed "forgot password" page, which mails a reset link; `null` when sign-in is not set up. */
+export function passwordResetUrl() {
+  const { AUTH_KEYCLOAK_ISSUER: issuer, AUTH_KEYCLOAK_ID: client } = process.env;
+  if (!issuer || !client) return null;
+  const query = new URLSearchParams({ client_id: client });
+  return `${issuer.replace(/\/$/, "")}/login-actions/reset-credentials?${query}`;
 }
-
-/**
- * Password, two-factor and sessions are managed in Keycloak's account console; `null` when
- * Keycloak is not configured.
- */
-export const accountConsoleUrl = (page = "") => realmUrl(`/account${page}`);
-
-/** Keycloak's "forgot password" page, which mails a reset link. */
-export const passwordResetUrl = () =>
-  realmUrl(
-    `/login-actions/reset-credentials?client_id=${encodeURIComponent(process.env.AUTH_KEYCLOAK_ID ?? "")}`,
-  );
