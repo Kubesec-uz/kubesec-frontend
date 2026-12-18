@@ -535,6 +535,36 @@
   }
 }
 
+/*
+ * A bar fixed to the bottom edge (the course page's start bar): it slides up when
+ * data-state="open" and back down when "closed", where it is also hidden from everyone
+ * (visibility, after the slide). A transition, so a quick scroll back and forth turns it round
+ * mid-way. Reduced motion: it appears and goes at once.
+ */
+@utility slide-bar {
+  translate: 0 100%;
+  visibility: hidden;
+  transition:
+    translate var(--duration-base) var(--ease-exit),
+    visibility 0s linear var(--duration-base);
+
+  &[data-state="open"] {
+    translate: 0 0;
+    visibility: visible;
+    transition:
+      translate var(--duration-slow) var(--ease-enter),
+      visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &[data-state="open"] {
+      transition: none;
+    }
+  }
+}
+
 /* Panels that replace each other (tabs, wizard steps, exam questions): a short cross-fade with a
    small sideways move; --ks-shift sets the direction. */
 @utility motion-swap {

@@ -2,7 +2,16 @@ import { act, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CountUp, formatCount, Presence, Reveal, SkeletonGroup, Stagger, TypeLines } from "../src";
+import {
+  CountUp,
+  createFlip,
+  formatCount,
+  Presence,
+  Reveal,
+  SkeletonGroup,
+  Stagger,
+  TypeLines,
+} from "../src";
 
 /** Puts every element's top edge `top` px from the top of an 800px window. */
 function placeAt(top: number) {
@@ -171,6 +180,78 @@ describe("TypeLines", () => {
       "100ms",
     ]);
     expect(later[2]!.style.getPropertyValue("--ks-at")).toBe("5000ms");
+  });
+});
+
+describe("createFlip", () => {
+  const animate = Element.prototype.animate;
+  afterEach(() => {
+    Element.prototype.animate = animate;
+  });
+
+  /** Items at the given tops (px), each keyed by its name. */
+  function list(root: HTMLElement, items: [string, number][]) {
+    root.replaceChildren();
+    for (const [key, top] of items) {
+      const item = document.createElement("div");
+      item.dataset.flip = key;
+      item.getBoundingClientRect = () => ({ top, left: 0 }) as DOMRect;
+      root.append(item);
+    }
+    return Object.fromEntries(
+      [...root.children].map((el) => [(el as HTMLElement).dataset.flip!, el]),
+    );
+  }
+
+  it("slides what moved, fades in what is new one after another, and leaves the rest", () => {
+    reducedMotion(false);
+    const calls: { key: string; keyframes: Keyframe[]; options: KeyframeAnimationOptions }[] = [];
+    Element.prototype.animate = function (this: HTMLElement, keyframes, options) {
+      calls.push({ key: this.dataset.flip!, keyframes, options } as never);
+      return {} as Animation;
+    } as typeof Element.prototype.animate;
+    const root = document.createElement("div");
+    root.getBoundingClientRect = () => ({ top: 0, left: 0 }) as DOMRect;
+    const flip = createFlip();
+
+    list(root, [
+      ["a", 0],
+      ["b", 100],
+      ["c", 200],
+    ]);
+    flip(root);
+    expect(calls).toEqual([]);
+
+    // A filter keeps "c" (now first), drops "a" and "b", and brings in "d" and "e".
+    list(root, [
+      ["c", 0],
+      ["d", 100],
+      ["e", 200],
+      ["b", 300],
+    ]);
+    flip(root);
+    expect(calls.map((call) => call.key)).toEqual(["c", "d", "e", "b"]);
+    expect(calls[0]!.keyframes[0]).toEqual({ transform: "translate(0px, 200px)" });
+    expect(calls[1]!.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    expect([calls[1]!.options.delay, calls[2]!.options.delay]).toEqual([120, 180]);
+    expect(calls[3]!.keyframes[0]).toEqual({ transform: "translate(0px, -200px)" });
+  });
+
+  it("moves nothing with reduced motion", () => {
+    reducedMotion(true);
+    const spy = vi.fn();
+    Element.prototype.animate = spy;
+    const root = document.createElement("div");
+    root.getBoundingClientRect = () => ({ top: 0, left: 0 }) as DOMRect;
+    const flip = createFlip();
+    list(root, [["a", 0]]);
+    flip(root);
+    list(root, [
+      ["b", 0],
+      ["a", 100],
+    ]);
+    flip(root);
+    expect(spy).not.toHaveBeenCalled();
   });
 });
 

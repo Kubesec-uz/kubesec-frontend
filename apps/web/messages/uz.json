@@ -275,6 +275,7 @@
     "syllabusTitle": "Kurs dasturi",
     "descriptionTitle": "Tavsif",
     "enroll": "Kursga yozilish",
+    "startBar": "Kursni boshlash",
     "lessons": "{count} ta dars",
     "enrollPending": "Ochilmoqda…",
     "includes": {

@@ -18,10 +18,15 @@ export function EnrollButton({
   action,
   course,
   optimistic = false,
+  size = "block",
+  id,
 }: {
   action: () => Promise<ActionResult>;
   course: { slug: string; title: string };
   optimistic?: boolean;
+  /** `block`: the course card's full-width button; `lg`: the start bar's. */
+  size?: "block" | "lg";
+  id?: string;
 }) {
   const t = useTranslations("courseDetail");
   const te = useTranslations("errors");
@@ -51,11 +56,11 @@ export function EnrollButton({
   }, null);
 
   return (
-    <form ref={form} action={submit} className="flex flex-col gap-2.5">
+    <form ref={form} id={id} action={submit} className="flex flex-col gap-2.5">
       {/* size="block": 14px padding + the 1px transparent border = the design's 15px. */}
       <Button
         type="submit"
-        size="block"
+        size={size}
         loading={pending && !enrolled}
         loadingText={t("enrollPending")}
         // Already sent: a second press does nothing.

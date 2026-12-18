@@ -8,10 +8,11 @@ import {
   RadioOption,
   RadioOptionGroup,
   SearchInput,
+  useFlip,
   type CourseLevel,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { coverBackground, courseLevel, tagColor } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
@@ -53,6 +54,9 @@ export function CourseCatalog({
     setLevels([]);
     setPlan("");
   };
+  // A filter change: the cards that stay slide to their new places, new ones fade in.
+  const results = useRef<HTMLElement>(null);
+  useFlip(results, [list.map((course) => course.slug).join(" ")]);
 
   return (
     <div className="max-w-page mx-auto box-content flex flex-wrap items-start gap-7 px-6 pt-2 pb-20">
@@ -86,6 +90,7 @@ export function CourseCatalog({
       </aside>
 
       <section
+        ref={results}
         aria-labelledby="catalog-count"
         className="flex min-w-0 flex-[999_1_620px] flex-col gap-5"
       >
@@ -105,7 +110,7 @@ export function CourseCatalog({
         {list.length > 0 ? (
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-[18px] p-0">
             {list.map((course) => (
-              <li key={course.slug} className="flex">
+              <li key={course.slug} data-flip={course.slug} className="flex">
                 <CatalogCourseCard
                   className="flex-1"
                   href={`${routes.courses}/${course.slug}`}

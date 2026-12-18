@@ -1,10 +1,10 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { SearchInput, SegmentedControl, SegmentedControlItem } from "@kubesec/ui";
+import { SearchInput, SegmentedControl, SegmentedControlItem, useFlip } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { routes } from "@/lib/routes";
 
@@ -35,6 +35,9 @@ export function ArticleBrowser({
       (tag === ALL || card.tag === tag) &&
       (!needle || `${card.title} ${card.excerpt}`.toLocaleLowerCase("uz").includes(needle)),
   );
+  // A filter change: the cards that stay slide to their new places, new ones fade in.
+  const list = useRef<HTMLUListElement>(null);
+  useFlip(list, [cards.map((card) => card.slug).join(" ")]);
 
   return (
     <>
@@ -69,9 +72,12 @@ export function ArticleBrowser({
       {featured ? <FeaturedArticle article={featured} /> : null}
 
       {cards.length > 0 ? (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-5 p-0">
+        <ul
+          ref={list}
+          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-5 p-0"
+        >
           {cards.map((card) => (
-            <li key={card.slug} className="flex">
+            <li key={card.slug} data-flip={card.slug} className="flex">
               <Link
                 href={`${routes.articles}/${card.slug}`}
                 className="rounded-card border-line bg-card text-body-alt hover:border-line-strong hover:text-body-alt flex flex-1 flex-col gap-3 border p-6"

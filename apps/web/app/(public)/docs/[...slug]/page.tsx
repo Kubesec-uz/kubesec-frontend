@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@kubesec/ui";
+import { Breadcrumb, ReadingProgress } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -47,6 +47,7 @@ export default async function DocPage({ params }: Params) {
         <DocsSidebar groups={groups} group={page.group} slug={page.slug} />
 
         <main className="text-16 text-body box-content flex max-w-[760px] min-w-0 flex-[999_1_560px] flex-col gap-5 px-12 pt-9 pb-20 leading-[1.75]">
+          <ReadingProgress />
           <Breadcrumb
             separator="slash"
             label={tc("breadcrumb")}

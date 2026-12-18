@@ -10,10 +10,11 @@ import {
   DropdownMenuTrigger,
   Pagination,
   SearchInput,
+  useFlip,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import {
   envTypes,
@@ -69,6 +70,9 @@ export function PlayEnvironments({ labHref }: { labHref: string }) {
     setQuery("");
     setPage(1);
   };
+  // A filter, sort or page change: cards that stay slide to their new places, new ones fade in.
+  const results = useRef<HTMLDivElement>(null);
+  useFlip(results, [list.map((env) => env.abbr).join(" ")]);
 
   return (
     <section
@@ -137,11 +141,11 @@ export function PlayEnvironments({ labHref }: { labHref: string }) {
             {t("requestEnv")}
           </Link>
         </aside>
-        <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
+        <div ref={results} className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
           {list.length > 0 ? (
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-3.5 p-0">
               {list.map((env) => (
-                <li key={env.abbr} className="flex">
+                <li key={env.abbr} data-flip={env.abbr} className="flex">
                   <Link
                     href={labHref}
                     className="border-line-strong bg-surface text-body-alt hover:border-line-stronger flex flex-1 items-center gap-3.5 rounded-lg border p-[18px]"

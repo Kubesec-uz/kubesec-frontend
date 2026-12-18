@@ -1,5 +1,5 @@
 import { formatDate } from "@kubesec/api-client/format";
-import { Avatar, Breadcrumb } from "@kubesec/ui";
+import { Avatar, Breadcrumb, ReadingProgress } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -32,6 +32,7 @@ export default async function ArticlePage({ params }: Params) {
       <PageGlow />
       <main>
         <article className="mx-auto box-content flex max-w-[760px] flex-col gap-[22px] px-6 pt-14 pb-20">
+          <ReadingProgress />
           <Breadcrumb
             label={tc("breadcrumb")}
             className="text-14"

@@ -8,7 +8,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(url.search),
 }));
 
-const { NotificationItem, RouteProgress, startRouteProgress } = await import("../src");
+const { NotificationItem, ReadingProgress, RouteProgress, startRouteProgress } =
+  await import("../src");
 
 function setReducedMotion(reduce: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -138,5 +139,51 @@ describe("NotificationItem", () => {
     );
     expect(row).toHaveClass("bg-transparent");
     expect(dot).toHaveClass("bg-line-stronger");
+  });
+});
+
+describe("ReadingProgress", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("fills with the reader's way through the element it sits in, and is decorative", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => frames.push(run));
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+    // An article 2800px tall: 2000px to scroll before its end is in view.
+    let top = 100;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      () => ({ top, height: 2800 }) as DOMRect,
+    );
+    const { container } = render(
+      <article>
+        <ReadingProgress />
+        <p>Matn</p>
+      </article>,
+    );
+    const bar = container.querySelector<HTMLElement>("[aria-hidden]")!;
+    expect(bar.style.transform).toBe("scaleX(0)");
+    for (const [at, expected] of [
+      [-500, "scaleX(0.25)"],
+      [-2000, "scaleX(1)"],
+      [-2600, "scaleX(1)"],
+    ] as const) {
+      top = at;
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+        window.dispatchEvent(new Event("scroll"));
+        for (const run of frames.splice(0)) run(0);
+      });
+      expect(bar.style.transform).toBe(expected);
+    }
   });
 });

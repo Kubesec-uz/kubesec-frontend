@@ -613,6 +613,26 @@ insides for a library does not touch the pages.
   CTF board's scores, so those count (`<CountUp>`, the server's HTML has the value); the "[N]"
   placeholders (students, rating) have no number to count. The course tabs' sliding underline and
   the cards' lift are the shared components' (part 11.2).
+- **Filters animate their results** (catalog, articles, docs search, playgrounds): the cards
+  that stay slide to their new places and new ones fade in one after another (`useFlip`, now
+  with the `<Stagger>` step for entering items); cards that drop out go at once, so the result is
+  never late. In the docs sidebar the group headings and the pages are moved one by one, never a
+  group as a whole, so nothing moves twice.
+- **The syllabus accordion** already opens smoothly (part 11.2: the lessons fade in and the
+  modules below slide, transforms only); nothing was added.
+- **DECISION — a start bar on the course page, built from the page's own parts** — The brief
+  asks for a sticky "Boshlash" bar that slides in on scroll; no board draws one. It is the course
+  card's own button ("Kursga yozilish", the same action, optimistic in the same cases) next to the
+  course title, on the surface colour with the strong border and the floating shadow, fixed to
+  the bottom of the window. Its button keeps the card's text: the design has no "Boshlash" on this
+  page, and motion must not change text. It slides up once the course header has scrolled away
+  and goes while the card's button or the footer is in view, so two buttons are never on screen
+  together and the footer is never covered. On a short course page at 1440×900 that leaves no
+  room, so it does not appear there; on phones (card at the end of the page) it does. Closed, it
+  is `inert` and hidden. To reverse: remove `<StartBar>` from `courses/[slug]/page.tsx`.
+- **Reading progress on articles and docs**: a 2px bar in the CTA gradient across the top of the
+  window (under the route bar), filled as far as the reader has got through the article or the
+  docs page. It follows the scroll, so it never moves by itself; it is decorative.
 
 ## Later tasks
 

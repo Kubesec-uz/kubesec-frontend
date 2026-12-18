@@ -1,10 +1,10 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { cn, SearchInput } from "@kubesec/ui";
+import { cn, SearchInput, useFlip } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { docHref } from "@/lib/routes";
 
@@ -30,6 +30,10 @@ export function DocsSidebar({
       ),
     }))
     .filter((g) => g.items.length > 0);
+  // A search: headings and pages that stay slide up, the others go at once. Headings and pages
+  // are flipped one by one (never a group as a whole), so nothing moves twice.
+  const results = useRef<HTMLDivElement>(null);
+  useFlip(results, [groups.map((g) => g.items.map((item) => item.slug).join()).join(" ")]);
 
   return (
     <nav
@@ -44,11 +48,12 @@ export function DocsSidebar({
         onChange={(event) => setQuery(event.target.value)}
         wrapperClassName="px-3"
       />
-      <div className="flex flex-col gap-5">
+      <div ref={results} className="flex flex-col gap-5">
         {groups.map((g) => (
           <div key={g.slug} className="flex flex-col gap-0.5">
             <span
               id={`docs-group-${g.slug}`}
+              data-flip={g.slug}
               className="text-12 text-subtle px-2.5 pb-1.5 font-mono font-semibold uppercase"
             >
               {g.title}
@@ -60,7 +65,7 @@ export function DocsSidebar({
               {g.items.map((item) => {
                 const current = g.slug === group && item.slug === slug;
                 return (
-                  <li key={item.slug}>
+                  <li key={item.slug} data-flip={`${g.slug}/${item.slug}`}>
                     <Link
                       href={docHref(g.slug, item.slug)}
                       aria-current={current ? "page" : undefined}

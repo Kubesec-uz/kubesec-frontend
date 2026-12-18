@@ -522,6 +522,53 @@ test.describe("with motion", () => {
     await expect.poll(() => cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     errors.expectNone();
   });
+
+  test("catalog: cards that stay slide to their places, the ones that come back fade in", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    // Animations at a tenth of their speed, so they are still running when looked at.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await page.goto("/courses");
+    const cards = page.locator("main li[data-flip]");
+    await expect(cards).toHaveCount(6);
+    // What each running animation of a card does: "transform" (slides) or "opacity" (fades in).
+    const flips = () =>
+      page.evaluate(() =>
+        document.getAnimations().flatMap((animation) => {
+          const effect = animation.effect as KeyframeEffect;
+          const card = effect.target as HTMLElement | null;
+          if (!card?.dataset.flip) return [];
+          return Object.keys(effect.getKeyframes()[0]!).filter((key) =>
+            ["transform", "opacity"].includes(key),
+          );
+        }),
+      );
+    await click(page, page.getByRole("radio", { name: "Pro" }));
+    await expect(cards).toHaveCount(5);
+    expect(await flips()).toContain("transform");
+    await click(page, page.getByRole("button", { name: "Filtrlarni tozalash" }).first());
+    await expect(cards).toHaveCount(6);
+    expect(await flips()).toContain("opacity");
+    errors.expectNone();
+  });
+});
+
+test("articles and docs: a reading bar fills as the reader gets to the end", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const path of [
+    "/articles/klasterdagi-5-ta-xato-sozlama",
+    "/docs/kubernetes-asoslari/pod-nima",
+  ]) {
+    await page.goto(path);
+    const bar = page.locator("main div[aria-hidden].bg-gradient-cta");
+    await expect(bar).toHaveCSS("transform", "matrix(0, 0, 0, 1, 0, 0)");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(bar).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  }
+  errors.expectNone();
 });
 
 test("empty results offer a way back: clearing the article search", async ({ page }) => {
@@ -564,6 +611,26 @@ test("pricing FAQ opens; unknown route shows the designed 404", async ({ page })
 
 test.describe("390px", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("course page: a start bar comes up once the header is gone, and goes at the card's button", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto("/courses/pod-security-standards");
+    const bar = page.locator('[role="region"][aria-label="Kursni boshlash"]');
+    await expect(bar).toHaveAttribute("data-state", "closed");
+    await expect(bar).toBeHidden();
+    await page
+      .locator("#course-hero")
+      .evaluate((hero) => window.scrollBy(0, hero.getBoundingClientRect().bottom + 10));
+    await expect(bar).toHaveAttribute("data-state", "open");
+    await expect(bar.getByRole("button", { name: "Kursga yozilish" })).toBeVisible();
+    // The course card's own button at the end of the page: one button on screen, never two.
+    await page.locator("#course-start").scrollIntoViewIfNeeded();
+    await expect(bar).toHaveAttribute("data-state", "closed");
+    await expect(bar).toBeHidden();
+    errors.expectNone();
+  });
 
   test("header menu navigates on mobile", async ({ page }) => {
     const errors = watchErrors(page);

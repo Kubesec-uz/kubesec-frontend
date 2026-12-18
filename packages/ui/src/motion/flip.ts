@@ -9,7 +9,8 @@ type Box = { x: number; y: number };
 /**
  * Layout changes without jumps, with transforms only (FLIP). Each call measures the children of
  * `root` that carry `data-flip="<stable key>"`; those that moved since the previous call are drawn
- * at their old place and slide to the new one, and (unless `enter: false`) new ones fade in. The
+ * at their old place and slide to the new one, and (unless `enter: false`) new ones fade in one
+ * after another (`stagger` apart, the 12th and later together, as `<Stagger>` does). The
  * change itself has already happened, so the page never waits for an animation. Positions are
  * relative to `root`, so scrolling between two calls does not count as a move. Reduced motion:
  * nothing moves.
@@ -21,6 +22,7 @@ export function createFlip({ enter = true }: { enter?: boolean } = {}) {
     const next = new Map<string, Box>();
     const before = last;
     const animate = before !== null && !prefersReducedMotion();
+    let entered = 0;
     for (const item of root.querySelectorAll<HTMLElement>("[data-flip]")) {
       const box = item.getBoundingClientRect();
       const now = { x: box.left - origin.left, y: box.top - origin.top };
@@ -31,7 +33,7 @@ export function createFlip({ enter = true }: { enter?: boolean } = {}) {
         if (enter) {
           item.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: motion.ms.base,
-            delay: motion.ms.fast,
+            delay: motion.ms.fast + Math.min(entered++, 11) * motion.ms.stagger,
             easing: motion.easing.standard,
             fill: "backwards",
           });

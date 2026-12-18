@@ -7,6 +7,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { EnrollButton } from "@/components/courses/enroll-button";
+import { StartBar } from "@/components/courses/start-bar";
 import { load, loadOptional } from "@/lib/api";
 import { enroll } from "@/lib/actions/learning";
 import { routes } from "@/lib/routes";
@@ -83,7 +84,10 @@ export default async function CourseDetailPage({ params }: Params) {
             )}
           />
 
-          <header className="rounded-xxl bg-gradient-course-hero flex flex-col gap-[18px] p-8">
+          <header
+            id="course-hero"
+            className="rounded-xxl bg-gradient-course-hero flex flex-col gap-[18px] p-8"
+          >
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
               {course.topics.map((topic) => (
                 <li
@@ -172,6 +176,7 @@ export default async function CourseDetailPage({ params }: Params) {
             </span>
           </div>
           <EnrollButton
+            id="course-start"
             action={enroll.bind(null, course.slug)}
             course={{ slug: course.slug, title: course.title }}
             optimistic={optimistic}
@@ -192,6 +197,18 @@ export default async function CourseDetailPage({ params }: Params) {
           </ul>
         </aside>
       </div>
+      <StartBar
+        label={t("startBar")}
+        title={course.title}
+        watch={{ hero: "course-hero", start: "course-start" }}
+      >
+        <EnrollButton
+          size="lg"
+          action={enroll.bind(null, course.slug)}
+          course={{ slug: course.slug, title: course.title }}
+          optimistic={optimistic}
+        />
+      </StartBar>
     </main>
   );
 }
