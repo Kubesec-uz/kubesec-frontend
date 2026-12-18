@@ -86,7 +86,7 @@ export function NotificationList({
               dateTone={TONE[item.kind]}
               unread={!item.read && !allRead}
               unreadLabel={tc("unread")}
-              className={order.has(item.id) ? "motion-shift" : undefined}
+              className={order.has(item.id) ? "motion-shift-enter" : undefined}
               style={
                 order.has(item.id)
                   ? ({

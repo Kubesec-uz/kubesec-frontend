@@ -910,6 +910,37 @@ insides for a library does not touch the pages.
   The overlays video uses the states page, where every overlay type sits in one place.
   To reverse: delete `e2e/videos`, the config and `docs/motion/*.webm`.
 
+### Checks (part 11.7)
+
+- **DECISION — reduced motion is checked on every route** — `e2e/tests/reduced.spec.ts` (project
+  `reduced`) opens every route of `e2e/routes.json` at 1440 px with reduced motion. It waits for
+  hydration and for the streamed parts (no skeleton left). Then nothing may be moving. It
+  scrolls to the end and back, and checks that nothing is moving, no element waits to be
+  revealed, and the page looks the same as before. Clocks, the terminal and the video are
+  masked. Differences of up to 16 levels per colour channel are allowed: after scrolling,
+  Chromium draws some rounded edges again a few levels apart (measured: at most 6, a few
+  pixels per page). A fade or a slide that was left over differs by far more. To reverse:
+  delete the file and its project.
+- **DECISION — one test per app takes the focus round every overlay** — It opens each menu and
+  dialog of the app with the mouse, checks that the focus is inside, closes it (Esc, or
+  "Bekor qilish") and checks that the focus is back on what opened it. For a dialog opened from
+  a menu item, that is the menu's button. Learner: the header menus, the dashboard's two menus,
+  the playgrounds' sort, the lab's stop dialog, the exam's finish dialog, a dialog from a menu
+  item and the drawer. Admin: a row menu and its block dialog, a confirmation, the add-module
+  dialog, a structure menu and its rename dialog, the lab session's stop dialog and the refund
+  dialog. The celebration, the unsaved-changes question and the mobile drawer have their own
+  tests. Toasts and tooltips take no focus.
+- **Found by the reduced check, fixed:**
+  - A button with a loading text kept its spinner in the markup while idle. The spinner was
+    invisible but turning, so an animation ran for nothing on every such button (with any
+    motion setting). An empty box of the spinner's size now keeps the width; the spinner is
+    there only while busy (unit test).
+  - The unread notifications' page entrance faded in for 120 ms with reduced motion. It now
+    uses `motion-shift-enter`, the same slide with no animation when reduced, like every
+    entrance. `motion-shift` (the exam's next question) keeps its short fade, because there
+    the content is replaced. At rest nothing changed: the pixel comparison of all 60 pages
+    differs only in the random avatar initials of the test accounts.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

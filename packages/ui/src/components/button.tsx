@@ -177,11 +177,13 @@ function LoadingLabel({
       </span>
     );
   }
+  // While idle, an empty box of the spinner's size keeps the width: a hidden spinner would keep
+  // turning for nothing.
   return (
     <span className="grid gap-[inherit]">
       <span className={cn(cell, busy && "invisible")}>{children}</span>
       <span className={cn(cell, busy ? "motion-fade" : "invisible")}>
-        <Spinner />
+        {busy ? <Spinner /> : <span className="inline-block size-4 shrink-0" />}
         {loadingText}
       </span>
     </span>

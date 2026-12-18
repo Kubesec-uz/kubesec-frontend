@@ -125,3 +125,32 @@ export function moving(page: Page) {
     }),
   );
 }
+
+type RoundTrip = {
+  /** How it is closed; Esc by default. */
+  close?: () => Promise<void>;
+  /** Where the focus must be afterwards; the opener by default. */
+  back?: Locator;
+};
+
+/**
+ * Opens an overlay with the real mouse, checks that the focus moved into it, closes it and
+ * checks that it is gone and the focus is back where it came from.
+ */
+export async function roundTrip(
+  page: Page,
+  opener: Locator,
+  overlay: Locator,
+  { close = () => page.keyboard.press("Escape"), back = opener }: RoundTrip = {},
+) {
+  await click(page, opener);
+  await expect(overlay).toBeVisible();
+  await expect
+    .poll(() => overlay.evaluate((el) => el.contains(document.activeElement)), {
+      message: "the focus is inside the overlay",
+    })
+    .toBe(true);
+  await close();
+  await expect(overlay).toHaveCount(0);
+  await expect(back).toBeFocused();
+}

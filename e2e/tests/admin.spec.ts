@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { click, drag, moving, signIn, watchErrors } from "./helpers";
+import { click, drag, moving, roundTrip, signIn, watchErrors } from "./helpers";
 
 /**
  * Key admin flows, clicked with the real mouse, against the fixture API (api/admin.ts). Every test
@@ -318,6 +318,45 @@ test("tables: a row lights up under the pointer and while its menu is open; the 
   expect(await page.evaluate(() => scrollY)).toBe(top + 60);
   expect((await head.boundingBox())?.y).toBe(0);
   expect((await table.boundingBox())?.y).toBe(-60);
+  errors.expectNone();
+});
+
+test("overlays: every menu and dialog gives the focus back when it closes", async ({ page }) => {
+  const errors = watchErrors(page);
+  const menu = page.getByRole("menu");
+  const dialog = page.getByRole("dialog");
+
+  // A user's row menu, and the dialog one of its items opens (back to the menu's button).
+  await open(page, "/users");
+  const actions = page.getByRole("button", { name: /^Amallar/ }).first();
+  await roundTrip(page, actions, menu);
+  await click(page, actions);
+  await roundTrip(page, page.getByRole("menuitem", { name: "Bloklash" }), dialog, {
+    back: actions,
+  });
+  // A confirmation on the user's page, closed by "Bekor qilish".
+  await click(page, row(page).first().getByRole("link").first());
+  await roundTrip(page, button(page, "Sessiyalarni tugatish"), dialog, {
+    close: () => click(page, dialog.getByRole("button", { name: "Bekor qilish" })),
+  });
+  // The course editor: a dialog with its own button; a row menu and the rename dialog of it.
+  await page.goto(COURSE);
+  await roundTrip(page, button(page, "+ Modul qoʻshish"), dialog);
+  const handle = button(page, "Amallar: Modul testi");
+  await roundTrip(page, handle, menu);
+  await click(page, button(page, "Amallar: 3. Pod Security Admission"));
+  await roundTrip(page, page.getByRole("menuitem", { name: "Nomini oʻzgartirish" }), dialog, {
+    back: button(page, "Amallar: 3. Pod Security Admission"),
+  });
+  // A lab session's stop dialog; a payment's refund dialog.
+  await page.goto("/labs");
+  await roundTrip(page, page.getByRole("button", { name: /^Toʻxtatish:/ }).first(), dialog);
+  await page.goto("/payments");
+  await click(page, page.getByRole("link", { name: "Toʻlangan" }));
+  await expect(row(page)).toHaveCount(1);
+  await click(page, row(page).getByRole("link"));
+  await roundTrip(page, button(page, "Pulni qaytarish"), dialog);
+  // (The unsaved-changes question and the mobile drawer: see "forms: leaving…" and "390px".)
   errors.expectNone();
 });
 

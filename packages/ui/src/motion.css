@@ -317,14 +317,24 @@
   }
 }
 
-/* A new item in the same place (the next exam question), or a new one in a list (unread
-   notifications): it slides in from the side it came from (--ks-shift: 16px from the right,
-   -16px from the left), after --ks-delay. Reduced motion: a short fade. */
+/* A new item in the same place (the next exam question): it slides in from the side it came
+   from (--ks-shift: 16px from the right, -16px from the left), after --ks-delay. Reduced
+   motion: a short fade, which says that the content was replaced. */
 @utility motion-shift {
   animation: ks-shift-in var(--duration-base) var(--ease-enter) var(--ks-delay, 0ms) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: ks-fade-in var(--duration-fast) linear;
+  }
+}
+
+/* The same slide as an entrance with the page (the unread notifications). Reduced motion: none,
+   like every entrance: the page is in its final state from the start. */
+@utility motion-shift-enter {
+  animation: ks-shift-in var(--duration-base) var(--ease-enter) var(--ks-delay, 0ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

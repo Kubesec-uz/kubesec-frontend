@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { HAS_HLS } from "./env.ts";
-import { click, moving, runningAnimations, signIn, signInAs, watchErrors } from "./helpers.ts";
+import {
+  click,
+  moving,
+  roundTrip,
+  runningAnimations,
+  signIn,
+  signInAs,
+  watchErrors,
+} from "./helpers.ts";
 
 /**
  * Key learner flows, clicked with the real mouse, against the fixture API (api/). Every test that
@@ -410,6 +418,47 @@ test("overlays: focus moves in, Esc closes them, focus returns to the trigger", 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(practice).toBeFocused();
+  errors.expectNone();
+});
+
+test("overlays: every menu and dialog gives the focus back when it closes", async ({ page }) => {
+  const errors = watchErrors(page);
+  const menu = page.getByRole("menu");
+  const dialog = page.getByRole("dialog");
+
+  // The header's menus.
+  await page.goto("/");
+  for (const name of ["Oʻrganish", "Amaliyot", "CTF"]) {
+    await roundTrip(page, page.getByRole("banner").getByRole("button", { name }), menu);
+  }
+  // The dashboard's courses and month menus; the playgrounds' sort.
+  await signIn(page);
+  await roundTrip(page, page.getByRole("button", { name: "Kurslarim" }), menu);
+  await roundTrip(page, page.getByRole("button", { name: /^Oy:/ }), menu);
+  await page.goto("/play");
+  await roundTrip(page, page.getByRole("button", { name: /^Saralash:/ }), menu);
+  // The lab's stop dialog, by Esc and by "Bekor qilish".
+  await page.goto(`${COURSE}/lab/pod-security-03`);
+  const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+  await roundTrip(page, stop, dialog);
+  await roundTrip(page, stop, dialog, {
+    close: () => click(page, dialog.getByRole("button", { name: "Bekor qilish" })),
+  });
+  // The exam's finish dialog.
+  await page.goto(`${COURSE}/exam`);
+  await click(page, page.locator("main form button"));
+  await roundTrip(page, page.getByRole("button", { name: "Yakunlash" }), dialog);
+  // A dialog opened from a menu item goes back to the menu's button; the drawer to its own.
+  // (The course's celebration, which nothing opens, gives it to the next lesson's link: see
+  // "the last lesson finishes the course".)
+  await page.goto("/dev/states#overlays");
+  const overlays = page.locator("#overlays");
+  const actions = overlays.getByRole("button", { name: "Amallar" });
+  await click(page, actions);
+  await roundTrip(page, page.getByRole("menuitem", { name: "Oʻchirish…" }), dialog, {
+    back: actions,
+  });
+  await roundTrip(page, overlays.getByRole("button", { name: "Menyu (drawer)" }), dialog);
   errors.expectNone();
 });
 

@@ -26,6 +26,7 @@ export default defineConfig({
     { name: "web", testMatch: /web\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "admin", testMatch: /admin\.spec\.ts/, use: { baseURL: ADMIN_URL } },
     { name: "a11y", testMatch: /a11y\.spec\.ts/ },
+    { name: "reduced", testMatch: /reduced\.spec\.ts/ },
   ],
   webServer: servers.map((server) => ({
     ...server,

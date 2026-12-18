@@ -90,6 +90,8 @@ describe("Button loading", () => {
     const button = screen.getByRole("button");
     // Both labels are always in the markup: the cell is as wide as the wider one.
     expect(button).toHaveTextContent("SaqlashSaqlanmoqda…");
+    // The hidden loading label holds the spinner's place with an empty box: no spinner turns.
+    expect(button.querySelector(".motion-spin")).toBeNull();
     rerender(
       <Button loading loadingText="Saqlanmoqda…">
         Saqlash
@@ -99,6 +101,7 @@ describe("Button loading", () => {
     expect(label).toHaveClass("invisible");
     expect(busy).not.toHaveClass("invisible");
     expect(busy).toHaveTextContent("Saqlanmoqda…");
+    expect(busy!.querySelector(".motion-spin")).not.toBeNull();
   });
 
   it("leaves buttons that never load unchanged", () => {

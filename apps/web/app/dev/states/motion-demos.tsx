@@ -80,6 +80,7 @@ const UTILITIES = [
   "motion-fade",
   "motion-pop",
   "motion-shift",
+  "motion-shift-enter",
   "motion-shake",
   "motion-highlight",
   "motion-pulse",
@@ -470,7 +471,7 @@ export function ListDemos() {
                   dateTone={i === 0 ? "green" : i === 1 ? "blue" : "muted"}
                   unread={unread}
                   unreadLabel="Oʻqilmagan"
-                  className={item.unread ? "motion-shift" : undefined}
+                  className={item.unread ? "motion-shift-enter" : undefined}
                   style={
                     {
                       "--ks-shift": "16px",
