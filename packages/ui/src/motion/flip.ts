@@ -25,7 +25,10 @@ export function createFlip({ enter = true }: { enter?: boolean } = {}) {
     let entered = 0;
     for (const item of root.querySelectorAll<HTMLElement>("[data-flip]")) {
       const box = item.getBoundingClientRect();
-      const now = { x: box.left - origin.left, y: box.top - origin.top };
+      // Its place in the layout: without the item's own transform, such as an entrance still
+      // rising or a slide still running.
+      const shift = translation(item);
+      const now = { x: box.left - shift.x - origin.left, y: box.top - shift.y - origin.top };
       next.set(item.dataset.flip ?? "", now);
       if (!animate || !item.animate) continue;
       const was = before.get(item.dataset.flip ?? "");
@@ -50,6 +53,15 @@ export function createFlip({ enter = true }: { enter?: boolean } = {}) {
     }
     last = next;
   };
+}
+
+/** How far an element's own transform moves it (none where DOMMatrix is missing: jsdom). */
+function translation(element: HTMLElement): Box {
+  const transform = getComputedStyle(element).transform;
+  if (!transform || transform === "none" || typeof DOMMatrixReadOnly === "undefined")
+    return { x: 0, y: 0 };
+  const matrix = new DOMMatrixReadOnly(transform);
+  return { x: matrix.m41, y: matrix.m42 };
 }
 
 /** `createFlip` after each React change of `deps` (the caller says what a change is). */

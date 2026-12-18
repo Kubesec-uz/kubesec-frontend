@@ -416,6 +416,39 @@ describe("createFlip", () => {
     flip(root);
     expect(spy).not.toHaveBeenCalled();
   });
+
+  it("measures places in the layout: an entrance still rising is not a move", () => {
+    reducedMotion(false);
+    const spy = vi.fn();
+    Element.prototype.animate = spy;
+    // jsdom has no DOMMatrix: a stand-in that reads a CSS matrix() translation.
+    vi.stubGlobal(
+      "DOMMatrixReadOnly",
+      class {
+        m41: number;
+        m42: number;
+        constructor(transform: string) {
+          const [, , , , x = 0, y = 0] = transform.slice(7, -1).split(",").map(Number);
+          this.m41 = x;
+          this.m42 = y;
+        }
+      },
+    );
+    // In the document: jsdom computes no style for a detached element.
+    const root = document.body.appendChild(document.createElement("div"));
+    root.getBoundingClientRect = () => ({ top: 0, left: 0 }) as DOMRect;
+    const flip = createFlip();
+    // First seen 12px below its place, as <Stagger>'s rise draws it.
+    const { a } = list(root, [["a", 112]]);
+    (a as HTMLElement).style.transform = "matrix(1, 0, 0, 1, 0, 12)";
+    flip(root);
+    // Later, at rest at its place (100): it did not move.
+    list(root, [["a", 100]]);
+    flip(root);
+    vi.unstubAllGlobals();
+    root.remove();
+    expect(spy).not.toHaveBeenCalled();
+  });
 });
 
 describe("Presence", () => {

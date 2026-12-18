@@ -4,8 +4,10 @@ import {
   Card,
   cn,
   DataTable,
+  FlipGroup,
   SegmentedNav,
   SegmentedNavLink,
+  Stagger,
   StatTile,
   Tabs,
   TabsContent,
@@ -72,6 +74,8 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
   if (me?.rank && !items.some((row) => row.isMe)) {
     rows.push({ rank: me.rank, kube: me.kube, userId: "me", displayName: null, isMe: true });
   }
+  // The order on screen: when another period changes it, the places slide (<FlipGroup>).
+  const order = [...podium.map((row) => `p:${row.userId}`), ...rows.map((row) => row.userId)];
   const stats = [
     { key: "rank", value: me?.rank ? `#${formatNumber(me.rank)}` : t("noRank"), green: false },
     { key: "kube", value: formatNumber(me?.kube ?? 0), green: true },
@@ -167,77 +171,88 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
               ))}
             </TabsList>
           </div>
-          <TabsContent
-            value="board"
-            className="max-w-page mx-auto box-content flex flex-col gap-6 px-6 pt-7 pb-16"
-          >
-            {items.length === 0 ? <EmptyResults title={t("empty")} /> : null}
-            <ol
-              aria-label={t("podiumLabel")}
-              className="m-0 grid list-none grid-cols-3 items-end gap-4 p-0"
+          <FlipGroup asChild watch={order.join(" ")}>
+            <TabsContent
+              value="board"
+              className="max-w-page mx-auto box-content flex flex-col gap-6 px-6 pt-7 pb-16"
             >
-              {podium.map((row) => {
-                const style = PLACE[row.place];
-                return (
-                  <li
-                    key={row.userId}
-                    className={cn(
-                      "box-content flex flex-col items-center justify-end gap-2.5 rounded-xl border p-[22px] text-center max-md:px-2",
-                      style.order,
-                      style.min,
-                      style.card,
-                    )}
-                  >
-                    <span className={cn("font-heading text-30 font-bold", style.tone)}>
-                      #{row.rank}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={cn("bg-line size-[60px] rounded-full border-2", style.tone)}
-                    />
-                    {/* Wraps on narrow screens (the design's names overflow at 390px). */}
-                    <span className="text-16 text-fg font-semibold [overflow-wrap:anywhere]">
-                      {row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))}
-                    </span>
-                    <span className="text-13 text-green-light font-mono font-medium">
-                      {t("kube", { n: formatNumber(row.kube) })}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-            {rows.length > 0 ? (
-              <DataTable
-                variant="leaderboard"
-                caption={t("tableCaption")}
-                minWidth={420}
-                rows={rows}
-                rowKey={(row) => row.userId}
-                rowClassName={(row) => (row.isMe ? "bg-accent-soft" : undefined)}
-                columns={[
-                  {
-                    key: "rank",
-                    header: t("cols.rank"),
-                    cell: (row) => `#${row.rank}`,
-                    className: "text-14 text-subtle font-mono font-semibold",
-                  },
-                  {
-                    key: "user",
-                    header: t("cols.user"),
-                    cell: (row) => (row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))),
-                    className: "text-fg",
-                  },
-                  {
-                    key: "kube",
-                    header: t("cols.kube"),
-                    cell: (row) => formatNumber(row.kube),
-                    align: "right",
-                    className: "text-green-light font-mono",
-                  },
-                ]}
-              />
-            ) : null}
-          </TabsContent>
+              {items.length === 0 ? <EmptyResults title={t("empty")} /> : null}
+              {/* The places rise one after another, #1 first; the learner's own lights up once. */}
+              <Stagger asChild when="view">
+                <ol
+                  aria-label={t("podiumLabel")}
+                  className="m-0 grid list-none grid-cols-3 items-end gap-4 p-0"
+                >
+                  {podium.map((row) => {
+                    const style = PLACE[row.place];
+                    return (
+                      <li
+                        key={row.userId}
+                        data-flip={`p:${row.userId}`}
+                        className={cn(
+                          "box-content flex flex-col items-center justify-end gap-2.5 rounded-xl border p-[22px] text-center max-md:px-2",
+                          style.order,
+                          style.min,
+                          style.card,
+                          row.isMe && "motion-highlight",
+                        )}
+                      >
+                        <span className={cn("font-heading text-30 font-bold", style.tone)}>
+                          #{row.rank}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={cn("bg-line size-[60px] rounded-full border-2", style.tone)}
+                        />
+                        {/* Wraps on narrow screens (the design's names overflow at 390px). */}
+                        <span className="text-16 text-fg font-semibold [overflow-wrap:anywhere]">
+                          {row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))}
+                        </span>
+                        <span className="text-13 text-green-light font-mono font-medium">
+                          {t("kube", { n: formatNumber(row.kube) })}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </Stagger>
+              {rows.length > 0 ? (
+                <DataTable
+                  variant="leaderboard"
+                  caption={t("tableCaption")}
+                  minWidth={420}
+                  rows={rows}
+                  rowKey={(row) => row.userId}
+                  rowFlip={(row) => row.userId}
+                  stagger="view"
+                  rowClassName={(row) =>
+                    row.isMe ? "bg-accent-soft *:motion-highlight" : undefined
+                  }
+                  columns={[
+                    {
+                      key: "rank",
+                      header: t("cols.rank"),
+                      cell: (row) => `#${row.rank}`,
+                      className: "text-14 text-subtle font-mono font-semibold",
+                    },
+                    {
+                      key: "user",
+                      header: t("cols.user"),
+                      cell: (row) => (row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))),
+                      className: "text-fg",
+                    },
+                    {
+                      key: "kube",
+                      header: t("cols.kube"),
+                      cell: (row) => formatNumber(row.kube),
+                      align: "right",
+                      className: "text-green-light font-mono",
+                    },
+                  ]}
+                />
+              ) : null}
+            </TabsContent>
+          </FlipGroup>
           {(["competitions", "flags"] as const).map((key) => (
             <TabsContent
               key={key}

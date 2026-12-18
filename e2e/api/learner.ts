@@ -178,6 +178,12 @@ function examResult(state: State): Schemas["AttemptResult"] {
   };
 }
 
+/** The leaderboard's KUBE per period: the learner's and the four others' (catalog.ts's board). */
+const PERIOD_KUBE: Record<string, { me: number; others: number[] }> = {
+  week: { me: 120, others: [40, 80, 60, 95] },
+  month: { me: 260, others: [300, 320, 150, 280] },
+};
+
 /** Accounts whose name starts with "yangi" (new) have not confirmed their e-mail. */
 const confirmed = (email: string) => !email.startsWith("yangi");
 /** Accounts whose name starts with "band" (busy) cannot enrol: the API answers 503 (rollback test). */
@@ -451,12 +457,18 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   });
 
   get("/api/v1/leaderboard", ({ user, query }) => {
-    const me = { userId: id(0x400), displayName: "Aziza Namuna", kube: 640, rank: 3, isMe: true };
-    const all = user ? [...board.slice(0, 2), me, ...board.slice(2)] : board;
-    const items = all
-      .map((row, i) => ({ ...row, rank: i + 1 }))
-      .slice(0, Number(query.get("limit") ?? 50));
-    return { items, me: user ? { kube: me.kube, rank: me.rank } : null, nextCursor: null };
+    // All time: the learner third. The week and the month rank everyone differently (the learner
+    // first, then fourth), so switching periods moves the places.
+    const period = query.get("period") ?? "all";
+    const score = PERIOD_KUBE[period] ?? { me: 640, others: board.map((row) => row.kube) };
+    const me = { userId: id(0x400), displayName: "Aziza Namuna", kube: score.me, isMe: true };
+    const others = board.map((row, i) => ({ ...row, kube: score.others[i] ?? row.kube }));
+    const ranked = (user ? [...others, me] : others)
+      .sort((a, b) => b.kube - a.kube)
+      .map((row, i) => ({ ...row, rank: i + 1 }));
+    const own = ranked.find((row) => row.isMe);
+    const items = ranked.slice(0, Number(query.get("limit") ?? 50));
+    return { items, me: own ? { kube: own.kube, rank: own.rank } : null, nextCursor: null };
   });
   get("/api/v1/comments", ({ user }) => page(user ? stateOf(user).comments : []));
   post("/api/v1/comments", (call) => {

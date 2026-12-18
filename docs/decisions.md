@@ -757,6 +757,29 @@ insides for a library does not touch the pages.
     "Toʻgʻri" / "Xato" verdict pops in 200 ms after its row. Ten rows end within 1.2 s. From the
     12th on, rows share one delay. A list below the window waits until it is seen. This uses
     the new `<Stagger when="view">`, which plays like `mount` on screen and waits below it.
+- **Leaderboard.**
+  - The podium places rise #1 first, then #2 and #3, and the table rows one after another. Below
+    the window they wait until seen (`<Stagger when="view">`; `DataTable` takes `stagger`).
+  - Another period ("Hafta", "Oy", "Barcha vaqt") ranks everyone again without a jump. Places
+    that stay on the podium or in the table slide to their new places, and newcomers fade in
+    (FLIP, `<FlipGroup>` around the board, `data-flip` on each place).
+  - Someone moving between the podium and the table fades in at the new place, because a card
+    sliding into a row would change shape on the way.
+- **DECISION — "the user's own row highlights": the accent light comes up over it once** — The
+  design marks the learner's row with its blue background (`bg-accent-soft`), and that stays
+  as drawn. The motion adds one soft pass of the accent at 12 %, the "continue learning"
+  colour. It rises with the row, peaks at about half a second, and is gone by the end of the
+  entrance (1.2 s); it runs again when a new period brings the row in. On the podium it covers
+  the card; on a row, each cell, because a table row cannot hold a positioned layer
+  (`motion-highlight`). Only opacity changes. Reduced motion: none. Why: a light that stays
+  would change the design's colours, and one that repeats would distract. To reverse: drop
+  `motion-highlight` in `ctf-board.tsx`.
+- **FLIP measures places in the layout.** `createFlip` now leaves out an item's own transform
+  when it measures, so a list first measured while its entrance was still rising does not
+  "slide" items that never moved.
+- **The fixture leaderboard ranks per period** (`e2e/api/learner.ts`): all time as before (the
+  learner third), the month fourth (in the table) and the week first, so the tests and the
+  videos show places changing.
 
 ## Later tasks
 

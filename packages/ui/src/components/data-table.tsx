@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { Stagger } from "../motion/stagger";
 
 export type Column<Row> = {
   key: string;
@@ -26,6 +27,8 @@ export function DataTable<Row>({
   variant = "admin",
   minWidth = 640,
   rowClassName,
+  rowFlip,
+  stagger,
   className,
 }: {
   columns: Column<Row>[];
@@ -36,9 +39,37 @@ export function DataTable<Row>({
   variant?: "admin" | "leaderboard" | "community";
   minWidth?: number;
   rowClassName?: (row: Row) => string | undefined;
+  /** A stable key per row: when the rows change order, a `<FlipGroup>` around slides them. */
+  rowFlip?: (row: Row) => string;
+  /** The rows rise in one after another (`<Stagger when>`). */
+  stagger?: "mount" | "view";
   className?: string;
 }) {
   const pad = variant === "admin" ? "px-[18px] py-[13px]" : "px-5 py-3.5";
+  const body = (
+    <tbody>
+      {rows.map((row, i) => (
+        <tr
+          key={rowKey(row, i)}
+          data-flip={rowFlip?.(row)}
+          className={cn(
+            "border-line border-t",
+            variant === "community" && "bg-card",
+            rowClassName?.(row),
+          )}
+        >
+          {columns.map((col) => (
+            <td
+              key={col.key}
+              className={cn(pad, col.align === "right" && "text-right", col.className)}
+            >
+              {col.cell ? col.cell(row) : String((row as Record<string, unknown>)[col.key] ?? "")}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  );
   return (
     <div
       className={cn(
@@ -84,29 +115,13 @@ export function DataTable<Row>({
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr
-              key={rowKey(row, i)}
-              className={cn(
-                "border-line border-t",
-                variant === "community" && "bg-card",
-                rowClassName?.(row),
-              )}
-            >
-              {columns.map((col) => (
-                <td
-                  key={col.key}
-                  className={cn(pad, col.align === "right" && "text-right", col.className)}
-                >
-                  {col.cell
-                    ? col.cell(row)
-                    : String((row as Record<string, unknown>)[col.key] ?? "")}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
+        {stagger ? (
+          <Stagger asChild when={stagger}>
+            {body}
+          </Stagger>
+        ) : (
+          body
+        )}
       </table>
     </div>
   );

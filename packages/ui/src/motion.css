@@ -369,6 +369,45 @@
   }
 }
 
+/*
+ * "This is you" (the learner's own place on a leaderboard): the accent light (the sheen's
+ * #60A5FA at 12 %) comes up over it once and goes. It starts as the item starts to rise in a
+ * <Stagger> (--ks-i) and ends with the entrance limit; at rest the element is as designed. On a
+ * table row, put it on the cells (`*:motion-highlight`): a row cannot hold a positioned layer.
+ * Reduced motion: none.
+ */
+@keyframes ks-highlight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+@utility motion-highlight {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    pointer-events: none;
+    animation: ks-highlight calc(var(--duration-entrance) - var(--ks-i, 0) * var(--stagger))
+      var(--ease-standard) calc(var(--ks-i, 0) * var(--stagger)) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      content: none;
+    }
+  }
+}
+
 /* A done mark just earned (lesson sidebar): the box beats once and the check is drawn from left
    to right, as a cover in the box's own colour slides off it. Reduced motion: shown at once. */
 @utility motion-check {

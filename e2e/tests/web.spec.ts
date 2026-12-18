@@ -460,6 +460,29 @@ test("exam: start, answer, go back, terminals, finish and the result page", asyn
   errors.expectNone();
 });
 
+test("leaderboard: another period ranks everyone again; the learner's own place is marked", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await signIn(page, { to: "/ctf" });
+  const podium = page.getByRole("list", { name: "Eng yaxshi uchlik" });
+  const table = page.getByRole("region", { name: "Reyting jadvali" });
+  await expect(podium.getByRole("listitem").filter({ hasText: "Siz" })).toContainText("#3");
+  // The month: the learner fourth, in the table, on the design's blue row.
+  await click(page, page.getByRole("link", { name: "Oy" }));
+  const own = table.locator("tr", { hasText: "Siz" });
+  await expect(own).toContainText("#4");
+  await expect(own).toHaveClass(/bg-accent-soft/);
+  await expect(podium.getByText("Siz")).toHaveCount(0);
+  // Reduced motion: the new order is simply there.
+  await expect.poll(() => moving(page)).toEqual([]);
+  await click(page, page.getByRole("link", { name: "Hafta" }));
+  await expect(podium.getByRole("listitem").filter({ hasText: "Siz" })).toContainText("#1");
+  await expect(own).toHaveCount(0);
+  await expect.poll(() => moving(page)).toEqual([]);
+  errors.expectNone();
+});
+
 test("playgrounds: category, search, sort, pages and cluster size", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: "/play" });
@@ -868,6 +891,73 @@ test.describe("with motion", () => {
     await page.clock.fastForward("25:30");
     await expect(timer).toContainText(/0[0-4]:\d\d/);
     expect(await runningAnimations(page)).toContain("ks-pulse");
+    errors.expectNone();
+  });
+
+  test("leaderboard: places rise in order, the learner's lights up, re-ranked places slide", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/ctf" });
+    // Animations at a tenth of their speed, so they are still running when looked at.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await page.reload();
+    const podium = page.getByRole("list", { name: "Eng yaxshi uchlik" });
+    await expect(podium).toBeVisible();
+    // The CSS animations on what matches `selector`: "name delay", in the page's order.
+    const css = (selector: string) =>
+      page.evaluate(
+        (selector) =>
+          document.getAnimations().flatMap((animation) => {
+            const effect = animation.effect as KeyframeEffect;
+            const target = effect.target as Element | null;
+            if (!(animation instanceof CSSAnimation) || !target?.matches(selector)) return [];
+            const name = animation.animationName + (effect.pseudoElement ?? "");
+            return [`${name} ${Number(effect.getTiming().delay)}`];
+          }),
+        selector,
+      );
+    // #1, #2, #3 one stagger step apart; the learner's (#3) lights up as it rises.
+    expect(await css("ol[aria-label='Eng yaxshi uchlik'] > li")).toEqual([
+      "ks-up 0",
+      "ks-up 60",
+      "ks-up 120",
+      "ks-highlight::after 120",
+    ]);
+    expect(await css("table tbody > tr")).toEqual(["ks-up 0", "ks-up 60"]);
+
+    // The month: the slides and fades of the places that changed (Web Animations, FLIP).
+    const flips = () =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .flatMap((animation) => {
+            if (animation instanceof CSSAnimation || animation instanceof CSSTransition) return [];
+            const effect = animation.effect as KeyframeEffect;
+            const flip = (effect.target as HTMLElement | null)?.dataset.flip;
+            if (!flip) return [];
+            const kind = "transform" in effect.getKeyframes()[0]! ? "slides" : "fades in";
+            return [`${flip.startsWith("p:") ? "podium" : "row"} ${kind}`];
+          })
+          .sort(),
+      );
+    await click(page, page.getByRole("link", { name: "Oy" }));
+    await expect(page.getByRole("region", { name: "Reyting jadvali" })).toContainText("Siz");
+    // #1 and #2 swap on the podium, a newcomer takes #3; in the table, the learner arrives
+    // above the row that was first.
+    expect(await flips()).toEqual([
+      "podium fades in",
+      "podium slides",
+      "podium slides",
+      "row fades in",
+      "row slides",
+    ]);
+    // The learner's row lights up as it comes.
+    expect(await css("table tbody > tr > td")).toContain("ks-highlight::after 0");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await expect.poll(() => moving(page)).toEqual([]);
     errors.expectNone();
   });
 
