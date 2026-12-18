@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 #
-# One Dockerfile for both Next.js apps (standalone output, non-root).
+# One Dockerfile for both Next.js apps (standalone output, non-root) and, as the separate target
+# `auth-theme`, for the sign-in theme of the identity server. The last stage is the app.
 #   docker buildx build --build-arg APP=web   -t kubesec-web .
 #   docker buildx build --build-arg APP=admin -t kubesec-admin .
 # The container listens on 3000.
@@ -39,6 +40,22 @@ ENV NEXT_PUBLIC_USE_MOCKS=$NEXT_PUBLIC_USE_MOCKS \
     NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
     NEXT_PUBLIC_LESSON_HLS_URL=$NEXT_PUBLIC_LESSON_HLS_URL
 RUN pnpm --filter "@kubesec/${APP}" build
+
+# ── auth-theme: the sign-in pages and e-mails as a theme JAR for the identity server ──
+#   docker build --target auth-theme -t kubesec-auth-theme .
+# The image only carries the file; run it with a volume at /out and it copies the JAR there.
+FROM deps AS auth-theme-build
+# The JAR is put together by Maven.
+RUN apk add --no-cache maven
+COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --offline
+RUN --mount=type=cache,id=maven-repo,target=/root/.m2 \
+    pnpm --filter @kubesec/auth-theme build:jar
+
+FROM ${NODE_IMAGE} AS auth-theme
+COPY --from=auth-theme-build /repo/apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar /theme/kubesec-auth-theme.jar
+CMD ["cp", "/theme/kubesec-auth-theme.jar", "/out/kubesec-auth-theme.jar"]
 
 # ── runtime: only the standalone server, its traced node_modules and static assets ──
 FROM ${NODE_IMAGE} AS runtime

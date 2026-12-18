@@ -42,6 +42,18 @@ build:
   script:
     - pnpm build
 
+# The sign-in theme of the identity server as a JAR (apps/auth-theme). Maven puts it together.
+auth-theme:
+  extends: .node
+  stage: build
+  script:
+    - apk add --no-cache maven unzip
+    - pnpm --filter @kubesec/auth-theme build:jar
+    - sh apps/auth-theme/scripts/check-jar.sh apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar
+  artifacts:
+    paths: [apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar]
+    expire_in: 30 days
+
 .image:
   stage: image
   image: docker:28

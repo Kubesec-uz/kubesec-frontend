@@ -2,6 +2,9 @@
 **/.next
 **/.turbo
 **/coverage
+**/dist
+**/dist_keycloak
+**/keycloakify-dev-resources
 **/playwright-report
 **/test-results
 **/*.tsbuildinfo

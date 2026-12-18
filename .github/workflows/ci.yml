@@ -2,6 +2,7 @@
 # self-hosting, see docs/decisions.md).
 #
 #   checks ─┬─ e2e
+#           ├─ auth-theme (the sign-in theme JAR, kept as an artifact)
 #           └─ image (web, admin) ── scan (web, admin)
 #
 # Security: every third-party action is pinned to a full commit SHA (version in the comment;
@@ -96,6 +97,39 @@ jobs:
             e2e/test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  auth-theme:
+    name: Sign-in theme (JAR)
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Maven puts the JAR together. Java and Maven are part of the runner image; this step fails
+      # first, and clearly, if a later image drops them.
+      - name: Java and Maven of the runner
+        run: |
+          java -version
+          mvn -version
+      - name: Build the theme JAR
+        run: pnpm --filter @kubesec/auth-theme build:jar
+      - name: Check the JAR
+        run: sh apps/auth-theme/scripts/check-jar.sh apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar
+      - name: Keep the JAR
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kubesec-auth-theme
+          path: apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar
+          retention-days: 30
+          if-no-files-found: error
 
   image:
     name: Image (${{ matrix.app }})
