@@ -6,6 +6,7 @@
   "scripts": {
     "api": "node api/server.ts",
     "e2e": "playwright test",
+    "stack": "playwright test -c playwright.stack.config.ts",
     "visual": "node visual/compare.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"

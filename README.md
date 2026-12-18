@@ -155,6 +155,25 @@ yourself, run `node scripts/serve-standalone.mjs <web|admin> [port]`.
 
 The HTML report is in `e2e/playwright-report/`.
 
+### Against the real stack
+
+`e2e/stack/` checks sign-in with the real identity server, API, worker and mail catcher of
+`../kubesec-deploy` (run `make up` there first; the tests start nothing):
+
+```sh
+pnpm --filter @kubesec/e2e stack
+```
+
+- a new user registers and lands signed in on the dashboard, and no page or e-mail on the way
+  names the identity server;
+- a user with an unconfirmed e-mail cannot start a lab, and can after following the link;
+- staff are asked for a one-time code, a learner is not;
+- the public sign-in hostname has no administration console, and no client accepts the password
+  grant.
+
+The tests read the development password and the one-time-code secret from `../kubesec-deploy/.env`
+(`KUBESEC_DEPLOY_ENV` names another file) and create new accounts in that stack.
+
 ## CI
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pushes to `main`,
