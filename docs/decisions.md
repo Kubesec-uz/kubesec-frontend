@@ -384,6 +384,70 @@ for a part of them, or has data that the design does not draw.
 - **Browser tests** name their user to the fixture identity server with a cookie (`e2e_user`):
   the browser reaches that server through redirects, which Playwright's `page.route` does not see.
 
+## Motion (step 11)
+
+The design package draws no motion. The hero reference (`kubesec-hero-motion`, its timing table)
+is the spec for the landing page; the v2.2 state boards (FormStates, Toasts, Menus, modals,
+LabStates, SystemStates, MobileOverlays) define what the states look like. Motion never changes
+layout, colours or text. Measurements before and after: [motion/README.md](motion/README.md).
+
+### Rules as built
+
+- **Only `transform` and `opacity` move.** Shadows never animate: a hovered card shows a layer
+  with the raised shadow whose opacity changes (`lift`). Colour changes on hover (border, text)
+  keep their short colour transition; they move nothing.
+- **Nothing waits for JavaScript to become visible.** Entrances that start with the page are CSS
+  animations from the first paint (no hydration gate). Content below the window is hidden only by
+  `<Reveal>`, after hydration and only while it is still off screen, so nothing that was seen
+  disappears and nothing flashes. The 1.2 s entrance limit holds everywhere except the landing
+  hero, which follows its reference table (terminal from 0.9 s, typing until 8 s).
+- **Reduced motion:** every animation has its reduced variant next to it in
+  `packages/ui/src/motion.css`: the final state, or a fade of at most 120 ms for overlays.
+  Loops (float, blink, pulse, shimmer) stop; spinners turn slowly; the typing terminal shows its
+  finished text. The browser suite runs with reduced motion (as before), so screenshots and
+  axe see final states.
+- **Tokens** (`packages/tokens/src/motion.json`): durations fast 120 ms, base 200 ms, slow 320 ms,
+  entrance 1.2 s; curves standard `(0.2, 0, 0, 1)`, enter `(0.2, 0.8, 0.2, 1)` (the reference's),
+  exit `(0.4, 0, 1, 1)`; stagger 60 ms. Shadow levels from the design: resting
+  `0 1px 2px /.3`, raised `0 12px 32px /.45` (Toasts board), floating `0 24px 64px /.55`
+  (modals). Menus (`0 16px 40px /.5` on the Menus board) use raised.
+
+### Library: none added
+
+Evaluated for exit animations, layout and drag (2026-12-18, npm): `motion` 15.0.3 (layout and drag
+features ≈ 30 KB gzip per app, i.e. about 60 KB for web and admin, over the 40 KB budget) and
+dnd-kit (`@dnd-kit/core` 6.3.1, last release 2024-12; `@dnd-kit/react` 0.5.4, not 1.0 yet). Built
+without a library instead:
+
+- **Exit animations:** Radix waits for the exit animation of its dialogs, menus, tooltips,
+  accordions and toasts (`data-state="closed"`). `<Presence>` gives the same to any element; it is
+  Radix's own Presence from the `radix-ui/internal` entry (already in both bundles). That entry is
+  internal: on a radix-ui upgrade, check `Presence` still exists (the unit test covers it).
+- **Layout:** `useFlip` (FLIP with the Web Animations API, transforms only) for accordions,
+  filtered results, rank changes and reordering.
+- **Drag:** the admin's module and lesson lists reorder with pointer and keyboard in a small
+  component of their own (see the admin part below).
+
+How to reverse: the primitives are the only places that animate layout or exits; swapping their
+insides for a library does not touch the pages.
+
+### Primitives (`@kubesec/ui`, `src/motion`)
+
+- `<Reveal>`: once, on scroll (one shared IntersectionObserver; threshold 0 with a margin, so very
+  tall sections are revealed too).
+- `<Stagger>`: children 60 ms apart, at most 11 steps (the last one starts at 660 ms). CSS only,
+  usable in server components; `when="visible"` waits for scrolling.
+- `<CountUp>`: the server renders the final number. A number on screen at load stays; one below
+  the window keeps its value until it is about to scroll in (screen readers that read ahead hear
+  the real number), then counts; one that appears after a client-side navigation counts from 0.
+  Same grouping as `formatNumber` ("12 400"), decimal comma.
+- `<TypeLines>`: the whole text is in the HTML from the start and each character fades in at its
+  time, so long commands wrap like the static terminal (a sliding cover would clip them at 390px,
+  as the reference does). Screen readers get each command as one text.
+- `<Skeleton>`, `<SkeletonGroup>`: the SystemStates band `#11151F → #1C2230 → #11151F` moving across;
+  a loading area appears only after 300 ms, as the board says.
+- `<Presence>`, `useFlip`, `useReducedMotion`, `useHydrated`.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

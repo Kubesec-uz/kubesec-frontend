@@ -10,3 +10,4 @@ export { Logo, LogoMark, Wordmark, type LogoSize } from "./components/logo";
 export { OtpInput } from "./components/otp-input";
 export { SegmentedNav, SegmentedNavLink } from "./components/segmented-control";
 export { Prompt, TerminalOutput } from "./components/terminal/terminal-output";
+export { Presence, Reveal, Stagger, prefersReducedMotion, useReducedMotion } from "./motion";

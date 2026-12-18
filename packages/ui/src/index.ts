@@ -1,6 +1,7 @@
 export { cn } from "./lib/cn";
 export { levelGlyphs, type CourseLevel } from "./lib/level";
 export * from "./icons";
+export * from "./motion";
 
 export { ActivityHeatmap, type ActivityLevel } from "./components/activity-heatmap";
 export { Avatar, Monogram, type AvatarSize } from "./components/avatar";

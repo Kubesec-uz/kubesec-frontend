@@ -3,6 +3,8 @@
  * They reproduce the design's page defaults (design/source/*.dc.html <helmet> styles).
  */
 
+@import "./motion.css";
+
 @layer base {
   html {
     /* Tailwind preflight sets 1.5; the design relies on the browser default. */

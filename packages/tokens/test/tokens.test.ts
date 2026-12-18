@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildTheme } from "../scripts/build-theme.mjs";
-import { color, designTokensOriginal, tokenExtensions } from "../src";
+import { color, designTokensOriginal, motion, shadow, tokenExtensions } from "../src";
 
 const root = join(__dirname, "..");
 
@@ -28,6 +28,12 @@ describe("tokens", () => {
     expect(color.bg.base).toBe("#07090F");
     expect(color.border.stronger).toBe("#3A4458");
     expect(color.brand.primary).toBe("#2563EB");
+  });
+
+  it("motion has the agreed durations, and an entrance never takes longer than 1.2 s", () => {
+    expect(motion.ms).toMatchObject({ fast: 120, base: 200, slow: 320 });
+    expect(motion.ms.entrance).toBeLessThanOrEqual(1200);
+    expect(Object.keys(shadow)).toEqual(expect.arrayContaining(["resting", "raised", "floating"]));
   });
 
   it("generated/theme.css is up to date", () => {

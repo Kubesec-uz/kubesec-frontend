@@ -1,0 +1,614 @@
+/*
+ * Motion: keyframes and utilities shared by web, admin and the sign-in theme.
+ *
+ * Rules (docs/decisions.md → Motion):
+ * - only `transform` and `opacity` move; colours may change with a short transition;
+ * - nothing waits for JavaScript to become visible: entrances are CSS animations that start with
+ *   the first paint and end within --duration-entrance (the landing hero follows its own
+ *   reference timing); content below the fold is hidden only by <Reveal>, after hydration, while
+ *   it is still off screen;
+ * - every animation has a reduced variant right next to it: the final state, or a short fade.
+ *
+ * Durations and curves come from @kubesec/tokens (motion.json).
+ */
+
+@keyframes ks-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ks-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Rises by --ks-rise (16px by default; the hero uses 18px). */
+@keyframes ks-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ks-rise, 16px));
+  }
+}
+
+@keyframes ks-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes ks-scale-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Menus, popovers and tooltips grow from their trigger (Radix sets the origin). */
+@keyframes ks-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(var(--ks-pop-y, -4px));
+  }
+}
+
+@keyframes ks-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes ks-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes ks-slide-out-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes ks-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ks-slide-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ks-slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ks-slide-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Small sideways moves: toasts, tab panels, wizard steps, exam questions (--ks-shift ±px). */
+@keyframes ks-shift-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--ks-shift, 16px));
+  }
+}
+
+@keyframes ks-shift-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--ks-shift, 16px) * -1));
+  }
+}
+
+@keyframes ks-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+/* "+10", "+N": rises, grows a little and fades (hero reference ksPop). */
+@keyframes ks-points {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.12);
+  }
+  60% {
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
+/* A badge or check that appears with a small overshoot. */
+@keyframes ks-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes ks-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ks-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ks-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Bars that fill from the left: progress, the hero's lab bar, the route bar. */
+@keyframes ks-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ks-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Live dot and timers that need attention: a soft pulse. */
+@keyframes ks-pulse {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes ks-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* The hero's 48px grid moves one cell (as a layer, so only its transform changes). */
+@keyframes ks-grid {
+  to {
+    transform: translate3d(48px, 48px, 0);
+  }
+}
+
+/* ── Utilities ─────────────────────────────────────────────────────────────────────────────── */
+
+/* Entrance: rise and fade. Stagger with --ks-delay (see <Stagger>). */
+@utility motion-up {
+  animation: ks-up var(--duration-slow) var(--ease-enter) var(--ks-delay, 0ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-fade {
+  animation: ks-fade-in var(--duration-base) var(--ease-standard) var(--ks-delay, 0ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-pop {
+  animation: ks-pop var(--duration-slow) var(--ease-enter) var(--ks-delay, 0ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-shake {
+  animation: ks-shake var(--duration-slow) var(--ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Bars: the fill grows from the left to its width. */
+@utility motion-fill {
+  transform-origin: left center;
+  animation: ks-fill var(--duration-slow) var(--ease-enter) var(--ks-delay, 0ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-float {
+  animation: ks-float 5s ease-in-out var(--ks-delay, 0ms) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-pulse {
+  animation: ks-pulse 1.4s var(--ease-standard) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility motion-spin {
+  animation: ks-spin 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    /* A spinner that does not turn still says "busy"; slow it down rather than freeze it. */
+    animation-duration: 2.4s;
+  }
+}
+
+@utility motion-blink {
+  animation: ks-blink 1s steps(1) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * Overlays driven by Radix's data-state (Radix waits for the exit animation before it unmounts).
+ * Reduced: a short fade.
+ */
+@utility motion-dialog {
+  &[data-state="open"] {
+    animation: ks-scale-in var(--duration-base) var(--ease-enter);
+  }
+  &[data-state="closed"] {
+    animation: ks-scale-out var(--duration-fast) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+@utility motion-scrim {
+  &[data-state="open"] {
+    animation: ks-fade-in var(--duration-base) var(--ease-standard);
+  }
+  &[data-state="closed"] {
+    animation: ks-fade-out var(--duration-fast) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+  }
+}
+
+@utility motion-popover {
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(
+      --radix-popover-content-transform-origin,
+      var(--radix-tooltip-content-transform-origin, center)
+    )
+  );
+  &[data-state="open"],
+  &[data-state="delayed-open"],
+  &[data-state="instant-open"] {
+    animation: ks-pop-in var(--duration-fast) var(--ease-enter);
+  }
+  &[data-side="top"] {
+    --ks-pop-y: 4px;
+  }
+  &[data-state="closed"] {
+    animation: ks-pop-out var(--duration-fast) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"],
+    &[data-state="delayed-open"],
+    &[data-state="instant-open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+@utility motion-drawer-left {
+  &[data-state="open"] {
+    animation: ks-slide-in-left var(--duration-slow) var(--ease-enter);
+  }
+  &[data-state="closed"] {
+    animation: ks-slide-out-left var(--duration-base) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+@utility motion-drawer-right {
+  &[data-state="open"] {
+    animation: ks-slide-in-right var(--duration-slow) var(--ease-enter);
+  }
+  &[data-state="closed"] {
+    animation: ks-slide-out-right var(--duration-base) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+@utility motion-sheet {
+  &[data-state="open"] {
+    animation: ks-slide-in-bottom var(--duration-slow) var(--ease-enter);
+  }
+  &[data-state="closed"] {
+    animation: ks-slide-out-bottom var(--duration-base) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+/* Panels that replace each other (tabs, wizard steps, exam questions): a short cross-fade with a
+   small sideways move; --ks-shift sets the direction. */
+@utility motion-swap {
+  &[data-state="open"],
+  &[data-state="active"] {
+    animation: ks-shift-in var(--duration-base) var(--ease-enter);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"],
+    &[data-state="active"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+  }
+}
+
+/*
+ * Hover lift for cards: one elevation level up. The raised shadow sits on a layer whose opacity
+ * changes, so no shadow is animated. Cards that clip their content (overflow: hidden) put
+ * `lift` on an outer element.
+ */
+@utility lift {
+  position: relative;
+  transition: transform var(--duration-base) var(--ease-standard);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+
+  &:focus-within::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* Pressed feedback for anything clickable that is not a <Button>. */
+@utility press {
+  transition: transform var(--duration-fast) var(--ease-standard);
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Skeletons (SystemStates board): blocks in the shape of the real content, the design's
+ * #11151F → #1C2230 → #11151F band moving across. A loading area appears only after 300 ms, so a
+ * quick answer shows no skeleton at all. Reduced: the band stands still, as drawn.
+ */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-card);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, transparent, var(--color-line), transparent);
+    animation: ks-shimmer 1.4s var(--ease-standard) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@utility skeleton-group {
+  animation: ks-fade-in var(--duration-base) linear 300ms both;
+}
+
+/* ── Primitives (src/motion) ───────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* <Reveal>: hidden only while below the window (set after hydration); rises when seen. */
+  [data-reveal="wait"]:not([data-stagger]),
+  [data-reveal="wait"][data-stagger] > * {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  [data-reveal="run"]:not([data-stagger]) {
+    animation: ks-up var(--duration-slow) var(--ease-enter) var(--ks-delay, 0ms) both;
+  }
+
+  /* <Stagger>: children one after another, --stagger apart; the 12th and later share a delay. */
+  [data-reveal="run"][data-stagger] > *,
+  [data-stagger="mount"] > * {
+    animation: ks-up var(--duration-slow) var(--ease-enter)
+      calc(var(--ks-delay, 0ms) + var(--ks-i, 0) * var(--stagger)) both;
+  }
+
+  /* <TypeLines>: each character appears at its time; later lines fade in at theirs. */
+  .ks-char {
+    animation: ks-fade-in 1ms linear both;
+  }
+
+  .ks-later {
+    animation: ks-fade-in var(--duration-fast) var(--ease-enter) var(--ks-at, 0ms) both;
+  }
+
+  /* Back at the start while waiting below the window (see <TypeLines play="visible">). */
+  [data-run="wait"] .ks-char,
+  [data-run="wait"] .ks-later {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+[data-stagger] > :nth-child(2) {
+  --ks-i: 1;
+}
+[data-stagger] > :nth-child(3) {
+  --ks-i: 2;
+}
+[data-stagger] > :nth-child(4) {
+  --ks-i: 3;
+}
+[data-stagger] > :nth-child(5) {
+  --ks-i: 4;
+}
+[data-stagger] > :nth-child(6) {
+  --ks-i: 5;
+}
+[data-stagger] > :nth-child(7) {
+  --ks-i: 6;
+}
+[data-stagger] > :nth-child(8) {
+  --ks-i: 7;
+}
+[data-stagger] > :nth-child(9) {
+  --ks-i: 8;
+}
+[data-stagger] > :nth-child(10) {
+  --ks-i: 9;
+}
+[data-stagger] > :nth-child(11) {
+  --ks-i: 10;
+}
+[data-stagger] > :nth-child(n + 12) {
+  --ks-i: 11;
+}
+
+/* Paper has no scrolling: print everything in its final state. */
+@media print {
+  [data-reveal],
+  [data-reveal] > *,
+  [data-stagger] > *,
+  .ks-char,
+  .ks-later {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
