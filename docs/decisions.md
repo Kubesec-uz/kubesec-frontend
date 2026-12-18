@@ -897,6 +897,19 @@ insides for a library does not touch the pages.
   without the API call) from `PointsEarned`, and `slideIn` (the next lesson's 16 px slide) from
   `CompleteLesson`. The screens use them as before.
 
+- **DECISION — the videos: Playwright, a drawn pointer, VP9** — The videos are Playwright
+  recordings (`e2e/playwright.videos.config.ts`, scripts in `e2e/videos/`), so they can be made
+  again after a change with one command. They run with motion on, at a person's pace (pauses,
+  typing with a delay, the mouse moving in steps). A recording has no mouse cursor, so the
+  recording scripts add a ring that follows the mouse (in those pages only; it takes no pointer
+  events). Registering is recorded on the real stack, because the fixture API has no sign-in
+  page; the other videos use the fixture servers. Playwright writes VP8 at about 3 Mbit/s
+  (33 MB for the eight files); re-encoded to VP9 with ffmpeg they are 6.7 MB with no visible
+  difference (frames compared). Course → lesson: the fixture learner, once enrolled, continues
+  where the course says (a text lesson); the video then opens a video lesson from the sidebar.
+  The overlays video uses the states page, where every overlay type sits in one place.
+  To reverse: delete `e2e/videos`, the config and `docs/motion/*.webm`.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

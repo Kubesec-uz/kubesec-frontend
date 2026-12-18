@@ -30,7 +30,7 @@ export async function drag(
 }
 
 /** The middle of the element, scrolled into view, once React has hydrated it. */
-async function middleOf(target: Locator) {
+export async function middleOf(target: Locator) {
   await target.scrollIntoViewIfNeeded();
   // Server-rendered controls do nothing until React hydrates them: wait for React's fiber key
   // on the element (not on elements React does not own, e.g. inside xterm).
