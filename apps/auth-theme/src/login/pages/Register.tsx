@@ -86,7 +86,7 @@ export function Register({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
-                placeholder={msgStr("ksNewPasswordPlaceholder")}
+                placeholder={msgStr("ksPasswordPlaceholder")}
                 aria-invalid={messagesPerField.existsError("password", "password-confirm")}
                 required
               />

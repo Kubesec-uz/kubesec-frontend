@@ -27,7 +27,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       ksName: "Ism familiya",
       ksNamePlaceholder: "Ismingiz",
       ksEmailPlaceholder: "siz@misol.uz",
-      ksPasswordPlaceholder: "Parolingiz",
+      ksPasswordPlaceholder: "••••••••",
       ksNewPasswordPlaceholder: "Yangi parol oʻylab toping",
       ksOr: "yoki",
       ksGithub: "GitHub orqali",

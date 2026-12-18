@@ -15,7 +15,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#07090F;">
 <tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
-  <tr><td style="padding:0 4px 20px;font-family:'Space Grotesk',Inter,Arial,sans-serif;font-size:22px;font-weight:700;color:#F9FAFB;">KubeSec<span style="color:#10D47A;">.uz</span></td></tr>
+  <tr><td style="padding:0 4px 20px;font-family:'Space Grotesk',Inter,Arial,sans-serif;font-size:22px;font-weight:700;color:#F9FAFB;">KubeSec<span style="color:#60A5FA;">.uz</span></td></tr>
   <tr><td style="padding:28px 32px;background-color:#11151F;border:1px solid #1C2230;border-radius:14px;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.6;color:#D1D5DB;">
     <#nested>
   </td></tr>

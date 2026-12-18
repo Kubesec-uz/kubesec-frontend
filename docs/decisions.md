@@ -5,15 +5,15 @@ Phase 5 (visual check) reports against this list.
 
 ## Agreed consistency changes
 
-| Area            | Design                                    | Implementation                                                                                                                                                         |
-| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public header   | Varies by page (width, background, links) | One header everywhere: 1240px, `rgba(7,9,15,.9)`, links to `/play` and `/ctf`. Signed-out visitors go to `/login`.                                                     |
-| Public footer   | Only on Main                              | The Main footer on all public pages, including Courses, CourseDetail and ArticleDetail. Checkout and 404 have no footer.                                               |
-| Outline buttons | Several styles                            | One style: pill radius (999px), `#3A4458` border. Inputs keep a 10px radius. Lab solid buttons keep 10px (`shape="rounded"`).                                          |
-| Avatar          | Grey and blue variants                    | One component, sizes kept per place. Initials use the blue style (`#2563EB`, white text) everywhere. Placeholder discs with no initials (author slots) keep `#1E3A8A`. |
-| Textarea radius | 12px in two places                        | 10px, like inputs                                                                                                                                                      |
-| Level glyphs    | Dashboard always shows `▮▮▯`              | Glyphs are computed from the level (`▮▯▯`, `▮▮▯`, `▮▮▮`)                                                                                                               |
-| Logo ".uz"      | Blue on Auth only, green elsewhere        | Green everywhere (brand). The Auth mark keeps its own size, 32×36 (`size="2xl"`).                                                                                      |
+| Area            | Design                                    | Implementation                                                                                                                                                                                        |
+| --------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public header   | Varies by page (width, background, links) | One header everywhere: 1240px, `rgba(7,9,15,.9)`, links to `/play` and `/ctf`. Signed-out visitors go to `/login`.                                                                                    |
+| Public footer   | Only on Main                              | The Main footer on all public pages, including Courses, CourseDetail and ArticleDetail. Checkout and 404 have no footer.                                                                              |
+| Outline buttons | Several styles                            | One style: pill radius (999px), `#3A4458` border. Inputs keep a 10px radius. Lab solid buttons keep 10px (`shape="rounded"`).                                                                         |
+| Avatar          | Grey and blue variants                    | One component, sizes kept per place. Initials use the blue style (`#2563EB`, white text) everywhere. Placeholder discs with no initials (author slots) keep `#1E3A8A`.                                |
+| Textarea radius | 12px in two places                        | 10px, like inputs                                                                                                                                                                                     |
+| Level glyphs    | Dashboard always shows `▮▮▯`              | Glyphs are computed from the level (`▮▯▯`, `▮▮▯`, `▮▮▮`)                                                                                                                                              |
+| Logo ".uz"      | Blue on Auth only, green elsewhere        | Blue `#60A5FA` (`text-accent`) everywhere: web, admin, the sign-in pages and their e-mails (decided 2026-12-18; replaces "green everywhere"). The Auth mark keeps its own size, 32×36 (`size="2xl"`). |
 
 ## Box sizing
 
@@ -363,6 +363,9 @@ for a part of them, or has data that the design does not draw.
 - **What still shows it:** the address bar (`auth.<domain>/realms/kubesec/…`) and the page source
   (the library's own script and class names). No visible text, title or e-mail does.
 - **The design's 6-digit code screen** is "check your e-mail": the server confirms by link.
+- **As on the board** (agreed 2026-12-18): the password fields of login and register show
+  "••••••••"; ".uz" of the wordmark is `#60A5FA` here and everywhere else (see the table at the
+  top, which replaces the earlier "green everywhere").
 - **Telegram** is hidden; the GitHub button appears when the realm has a provider `github`.
 - **`/auth/start`** (a route handler) starts Authorization Code with PKCE; the password grant is
   not used anywhere. It answers the router's own requests (prefetch, client-side navigation)

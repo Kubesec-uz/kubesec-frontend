@@ -103,11 +103,11 @@ export function LogoMark({
   );
 }
 
-/** "KubeSec.uz" — Space Grotesk 700, ".uz" in brand green. */
+/** "KubeSec.uz" — Space Grotesk 700, ".uz" in the accent blue (#60A5FA), as the Auth board draws it. */
 export function Wordmark({ size = "lg", className }: { size?: LogoSize; className?: string }) {
   return (
     <span className={cn("font-heading text-fg font-bold", WORDMARK_SIZE[size], className)}>
-      KubeSec<span className="text-green">.uz</span>
+      KubeSec<span className="text-accent">.uz</span>
     </span>
   );
 }
