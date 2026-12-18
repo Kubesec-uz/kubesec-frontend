@@ -14,6 +14,19 @@ function files(dir: string): [string, string][] {
   });
 }
 
+/** Keys and texts of `withCustomTranslations` in i18n.ts (a literal the build reads as it is). */
+function customTexts(): Map<string, string> {
+  const source = readFileSync(join(SRC, "login/i18n.ts"), "utf8");
+  const block = source.slice(source.indexOf(".withCustomTranslations("));
+  const entries = block.matchAll(/^\s+"?([\w.-]+)"?:\s*\n?\s*"((?:[^"\\]|\\.)*)",?$/gm);
+  return new Map([...entries].map(([, key, text]) => [key!, JSON.parse(`"${text}"`) as string]));
+}
+
+/** The message keys of the server's login theme (test/server-login-keys.txt). */
+const serverKeys = readFileSync(join(__dirname, "server-login-keys.txt"), "utf8")
+  .split("\n")
+  .filter((line) => line && !line.startsWith("#"));
+
 const placeholders = (text: string) =>
   [...text.matchAll(/\{\d+\}/g)].map(([found]) => found).sort();
 
@@ -24,6 +37,17 @@ describe("wording", () => {
     // A text is empty only where the original is (the terms of use, which the realm does not show).
     for (const [key, text] of Object.entries(uzbek)) {
       expect(text === "", key).toBe(source[key] === "");
+    }
+  });
+
+  it("has an Uzbek text for every message of the server, also those newer than the default set", () => {
+    const custom = customTexts();
+    const missing = serverKeys.filter((key) => !(key in uzbek) && !custom.has(key));
+    expect(missing).toEqual([]);
+    for (const [key, text] of custom) {
+      expect(text, key).not.toBe("");
+      expect(text, key).not.toMatch(/keycloak/i);
+      expect(text, key).not.toMatch(/['’‘]/);
     }
   });
 
