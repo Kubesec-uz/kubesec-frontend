@@ -485,6 +485,45 @@ test("route change: a thin bar runs at the top while the next page loads", async
   errors.expectNone();
 });
 
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("landing: sections rise in as they scroll into view; the board's scores count up", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    // After hydration, what is below the window waits hidden; nothing above it ever does.
+    const cta = page.locator("main > section").last().locator("[data-reveal]");
+    await expect(cta).toHaveAttribute("data-reveal", "wait");
+    expect(await cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    await expect(page.locator("main > section").first().locator("[data-reveal]")).toHaveCount(0);
+
+    const score = page.getByText(/ KUBE$/).first();
+    const final = await score.textContent();
+    await score.evaluate((element) => {
+      const seen: string[] = [];
+      Object.assign(window, { scores: seen });
+      new MutationObserver(() => seen.push(element.textContent ?? "")).observe(element, {
+        subtree: true,
+        characterData: true,
+        childList: true,
+      });
+    });
+    await score.scrollIntoViewIfNeeded();
+    const seen = () => page.evaluate(() => (window as unknown as { scores: string[] }).scores);
+    // From 0 up to the real value, which the server's HTML had from the start.
+    await expect.poll(async () => (await seen())[0]).toBe("0 KUBE");
+    await expect.poll(async () => (await seen()).at(-1)).toBe(final);
+    await expect(score).toHaveText(final!);
+
+    await cta.scrollIntoViewIfNeeded();
+    await expect(cta).toHaveAttribute("data-reveal", "run");
+    await expect.poll(() => cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    errors.expectNone();
+  });
+});
+
 test("empty results offer a way back: clearing the article search", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/articles");

@@ -229,7 +229,7 @@
       "title": "Klasterdan qochish musobaqalari",
       "text": "Zaif klasterlardan bayroqlarni toping, KUBE ball yigʻing va reytingda yuqorilang.",
       "cta": "Reytingni koʻrish →",
-      "score": "{n} KUBE"
+      "score": "<count>{n}</count> KUBE"
     },
     "business": {
       "eyebrow": "KOMPANIYALAR UCHUN",

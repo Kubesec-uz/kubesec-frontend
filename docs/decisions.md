@@ -606,6 +606,13 @@ insides for a library does not touch the pages.
   reference animates `box-shadow`), the lab card's bar scales (the reference animates `width`)
   and the grid layer moves by `transform` (the reference animates `background-position`).
   Reduced motion: every piece in its final state, "Tekshirilmoqda…" removed, "+10" shown.
+- **The rest of the landing** reveals as it scrolls in: the proof strip, the Labs/CTF pair, the
+  companies block and the reviews stagger; the course grid staggers its cards; headings and the
+  closing call to action rise. Nothing above the window is ever hidden (`<Reveal>` only hides what
+  is still below it after hydration). "Stats count up": the landing's only real numbers are the
+  CTF board's scores, so those count (`<CountUp>`, the server's HTML has the value); the "[N]"
+  placeholders (students, rating) have no number to count. The course tabs' sliding underline and
+  the cards' lift are the shared components' (part 11.2).
 
 ## Later tasks
 

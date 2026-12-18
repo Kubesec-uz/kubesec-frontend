@@ -1,11 +1,14 @@
 import {
   Avatar,
   Button,
+  CountUp,
   Eyebrow,
   HomeCourseCard,
   Monogram,
   Ok,
   Prompt,
+  Reveal,
+  Stagger,
   Tabs,
   TabsContent,
   TabsList,
@@ -138,7 +141,10 @@ export default async function HomePage() {
 
       {/* ── Social proof ── */}
       <section className="border-line bg-surface border-y">
-        <div className="max-w-narrow mx-auto box-content flex flex-wrap items-center justify-between gap-5 px-6 py-5">
+        <Stagger
+          when="visible"
+          className="max-w-narrow mx-auto box-content flex flex-wrap items-center justify-between gap-5 px-6 py-5"
+        >
           <div className="flex items-center gap-3.5">
             <div aria-hidden="true" className="flex">
               {proofAvatars.map((color, i) => (
@@ -164,19 +170,19 @@ export default async function HomePage() {
             </span>{" "}
             {t("proof.rating")}
           </span>
-        </div>
+        </Stagger>
       </section>
 
       {/* ── Courses ── */}
       <section className="bg-gradient-home-section-green">
         <div className="max-w-narrow mx-auto box-content flex flex-col items-center gap-9 px-6 py-24">
-          <div className="flex flex-col items-center gap-3.5 text-center">
+          <Reveal className="flex flex-col items-center gap-3.5 text-center">
             <h2 className="font-heading text-44 text-fg m-0 font-bold">{t("courses.title")}</h2>
             <p className="text-17 text-muted m-0">{t("courses.lead")}</p>
             <Button asChild size="lg">
               <Link href={routes.courses}>{t("courses.cta")}</Link>
             </Button>
-          </div>
+          </Reveal>
           <Tabs defaultValue="top" className="flex w-full flex-col items-center gap-9">
             <TabsList aria-label={t("courses.tabsLabel")}>
               {TABS.map((tab) => (
@@ -186,38 +192,41 @@ export default async function HomePage() {
               ))}
             </TabsList>
             {TABS.map((tab) => (
-              <TabsContent
-                key={tab}
-                value={tab}
-                className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-6"
-              >
-                {cards[tab].map((card) => (
-                  <HomeCourseCard
-                    key={card.key}
-                    href={card.href}
-                    title={card.title}
-                    tag={tc(`tags.${card.tag}`)}
-                    tagColor={tagColor[card.tag]}
-                    level={courseLevel(card.level)}
-                    levelLabel={tc(`levels.${courseLevel(card.level)}`)}
-                    hours={
-                      card.videoSeconds ? tc("hours", { n: formatHours(card.videoSeconds) }) : null
-                    }
-                    description={card.description}
-                    author={card.author}
-                    moreLabel={tc("more")}
-                  />
-                ))}
-                <Link
-                  href={routes.courses}
-                  className="rounded-card border-line-stronger font-heading text-22 text-fg hover:text-fg mt-[26px] flex min-h-[222px] flex-col items-center justify-center gap-2.5 border border-dashed font-bold"
+              <Reveal key={tab} asChild stagger>
+                <TabsContent
+                  value={tab}
+                  className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-6"
                 >
-                  {t("courses.all")}
-                  <span aria-hidden="true" className="text-28 text-accent">
-                    →
-                  </span>
-                </Link>
-              </TabsContent>
+                  {cards[tab].map((card) => (
+                    <HomeCourseCard
+                      key={card.key}
+                      href={card.href}
+                      title={card.title}
+                      tag={tc(`tags.${card.tag}`)}
+                      tagColor={tagColor[card.tag]}
+                      level={courseLevel(card.level)}
+                      levelLabel={tc(`levels.${courseLevel(card.level)}`)}
+                      hours={
+                        card.videoSeconds
+                          ? tc("hours", { n: formatHours(card.videoSeconds) })
+                          : null
+                      }
+                      description={card.description}
+                      author={card.author}
+                      moreLabel={tc("more")}
+                    />
+                  ))}
+                  <Link
+                    href={routes.courses}
+                    className="rounded-card border-line-stronger font-heading text-22 text-fg hover:text-fg mt-[26px] flex min-h-[222px] flex-col items-center justify-center gap-2.5 border border-dashed font-bold"
+                  >
+                    {t("courses.all")}
+                    <span aria-hidden="true" className="text-28 text-accent">
+                      →
+                    </span>
+                  </Link>
+                </TabsContent>
+              </Reveal>
             ))}
           </Tabs>
         </div>
@@ -225,7 +234,10 @@ export default async function HomePage() {
 
       {/* ── Labs + CTF ── */}
       <section className="border-line border-t">
-        <div className="max-w-narrow mx-auto box-content grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6 px-6 py-24">
+        <Stagger
+          when="visible"
+          className="max-w-narrow mx-auto box-content grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6 px-6 py-24"
+        >
           <article className="rounded-card-large border-line-accent bg-gradient-home-labs-card flex flex-col gap-4 border p-9">
             <Eyebrow>{t("labs.eyebrow")}</Eyebrow>
             <h3 className="font-heading text-32 text-fg m-0 leading-[1.15] font-bold">
@@ -272,19 +284,25 @@ export default async function HomePage() {
                       <span className="text-body-alt">{displayName ?? tc("anonymous")}</span>
                     </span>
                     <span className="text-13 text-green-light font-mono font-medium">
-                      {t("ctf.score", { n: formatNumber(kube) })}
+                      {t.rich("ctf.score", {
+                        n: formatNumber(kube),
+                        count: () => <CountUp value={kube} />,
+                      })}
                     </span>
                   </li>
                 ))}
               </ol>
             ) : null}
           </article>
-        </div>
+        </Stagger>
       </section>
 
       {/* ── For companies ── */}
       <section className="border-line bg-surface border-t">
-        <div className="max-w-narrow mx-auto box-content flex flex-wrap items-center gap-14 px-6 py-24">
+        <Stagger
+          when="visible"
+          className="max-w-narrow mx-auto box-content flex flex-wrap items-center gap-14 px-6 py-24"
+        >
           <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-[18px]">
             <Eyebrow>{t("business.eyebrow")}</Eyebrow>
             <h2 className="font-heading text-42 text-fg m-0 leading-[1.12] font-bold">
@@ -356,16 +374,21 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </Stagger>
       </section>
 
       {/* ── Testimonials (placeholders until real reviews exist) ── */}
       <section className="border-line border-t">
         <div className="max-w-narrow mx-auto box-content flex flex-col gap-10 px-6 py-24">
-          <h2 className="font-heading text-40 text-fg m-0 text-center font-bold">
-            {t("quotes.title")}
-          </h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
+          <Reveal asChild>
+            <h2 className="font-heading text-40 text-fg m-0 text-center font-bold">
+              {t("quotes.title")}
+            </h2>
+          </Reveal>
+          <Stagger
+            when="visible"
+            className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5"
+          >
             {homeQuotes.map((n) => (
               <figure
                 key={n}
@@ -386,13 +409,13 @@ export default async function HomePage() {
                 </figcaption>
               </figure>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 
       {/* ── Closing call to action ── */}
       <section className="px-6 pb-24">
-        <div className="max-w-narrow rounded-xxxl border-line-accent bg-home-cta mx-auto box-content flex flex-col items-center gap-[18px] border px-10 py-16 text-center">
+        <Reveal className="max-w-narrow rounded-xxxl border-line-accent bg-home-cta mx-auto box-content flex flex-col items-center gap-[18px] border px-10 py-16 text-center">
           <h2 className="font-heading text-44 text-fg m-0 max-w-[760px] font-bold">
             {t("cta.title")}
           </h2>
@@ -400,7 +423,7 @@ export default async function HomePage() {
           <Button asChild size="xl">
             <Link href={routes.register}>{t("cta.button")}</Link>
           </Button>
-        </div>
+        </Reveal>
       </section>
     </main>
   );
