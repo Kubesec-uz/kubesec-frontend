@@ -1,7 +1,8 @@
 export { useBecameTrue } from "./became";
 export { Confetti } from "./confetti";
 export { CountUp, formatCount, type CountUpProps } from "./count-up";
-export { createFlip, useFlip } from "./flip";
+export { releaseDrag, startDragReorder, type DragReorder } from "./drag";
+export { createFlip, useFlip, type Box } from "./flip";
 export { FlipGroup } from "./flip-group";
 export { isBelowFold, prefersReducedMotion, useHydrated, useReducedMotion } from "./media";
 export { whenNear, whenVisible } from "./observe";

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { click, signIn, watchErrors } from "./helpers";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { click, drag, moving, signIn, watchErrors } from "./helpers";
 
 /**
  * Key admin flows, clicked with the real mouse, against the fixture API (api/admin.ts). Every test
@@ -184,6 +184,140 @@ test("courses: the order, names and deletion of modules and lessons", async ({ p
   await click(page, page.getByRole("dialog").getByRole("button", { name: "Oʻchirish" }));
   await expect(page.getByText("2. PSA", { exact: true })).toHaveCount(0);
   await expect(lessons).toHaveCount(4);
+  errors.expectNone();
+});
+
+/** The structure's handles, top to bottom: modules with their lessons after them. */
+const outline = (page: Page) =>
+  page
+    .getByRole("region", { name: "Kurs tuzilishi" })
+    .getByRole("button", { name: /^Amallar: / })
+    .evaluateAll((handles) =>
+      handles.map((handle) => handle.getAttribute("aria-label")?.replace("Amallar: ", "")),
+    );
+const M1 = ["1. Kirish", "Pod hujum yuzasi", "Konteynerdan qochish misollari"];
+const M2 = ["2. securityContext", "runAsNonRoot va runAsUser", "Lab 01: rootʼni taqiqlash"];
+const M3 = ["3. Pod Security Admission", "Modul testi"];
+
+test("courses: the handles drag lessons and modules; Alt+arrows move them and say where", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, COURSE);
+  const handle = (title: string) => button(page, `Amallar: ${title}`);
+  const said = page.getByRole("status").filter({ hasText: /-modul/ });
+  expect(await outline(page)).toEqual([...M1, ...M2, ...M3]);
+
+  // Pulled past the end of its module, the first lesson goes last in it (it stays in its module).
+  await drag(page, handle("Pod hujum yuzasi"), 300);
+  const m1 = ["1. Kirish", "Konteynerdan qochish misollari", "Pod hujum yuzasi"];
+  await expect.poll(() => outline(page)).toEqual([...m1, ...M2, ...M3]);
+  await expect(said).toHaveText("Pod hujum yuzasi: 1-modul, 2-dars");
+  // The tallest module goes past the shortest one at the bottom.
+  await drag(page, handle("1. Kirish"), 1000);
+  await expect.poll(() => outline(page)).toEqual([...M2, ...M3, ...m1]);
+  await expect(said).toHaveText("1. Kirish: 3-modul");
+  // Esc while dragging puts it back.
+  await drag(page, handle("2. securityContext"), 400, () => page.keyboard.press("Escape"));
+  await expect(page.locator("[data-dragging]")).toHaveCount(0);
+  expect(await outline(page)).toEqual([...M2, ...M3, ...m1]);
+
+  // The keyboard: Alt+↑ on the handle; the handle keeps the focus.
+  await handle("1. Kirish").focus();
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect.poll(() => outline(page)).toEqual([...M2, ...m1, ...M3]);
+  await expect(said).toHaveText("1. Kirish: 2-modul");
+  await expect(handle("1. Kirish")).toBeFocused();
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect.poll(() => outline(page)).toEqual([...m1, ...M2, ...M3]);
+  await expect(handle("1. Kirish")).toBeFocused();
+  // A press that does not move still opens the menu.
+  await click(page, handle("Modul testi"));
+  await expect(page.getByRole("menuitem", { name: "Yuqoriga surish" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  expect(await outline(page)).toEqual([...m1, ...M2, ...M3]);
+  errors.expectNone();
+});
+
+test("forms: leaving with unsaved changes asks first; a save says so in place", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, COURSE);
+  const name = page.getByRole("textbox", { name: "Nomi", exact: true });
+  await click(page, name);
+  await page.keyboard.press("End");
+  await page.keyboard.type(" 2");
+  const users = page.getByRole("link", { name: "Foydalanuvchilar" });
+  const dialog = page.getByRole("dialog", { name: "Saqlanmagan oʻzgarishlar" });
+
+  // Staying (the default): the dialog closes, the page and what was typed stay.
+  await click(page, users);
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("hali saqlanmagan");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(users).toBeFocused();
+  await expect(page).toHaveURL(COURSE);
+  await expect(name).toHaveValue("Pod Security Standards 2");
+
+  // Saved: no question any more.
+  await click(page, button(page, "Saqlash"));
+  await expect(page.getByRole("status").filter({ hasText: "Saqlandi" })).toHaveText("✓Saqlandi");
+  await click(page, users);
+  await expect(page).toHaveURL("/users");
+
+  // Leaving without saving.
+  await page.goBack();
+  await click(page, name);
+  await page.keyboard.type("!");
+  await click(page, users);
+  await click(page, dialog.getByRole("button", { name: "Saqlamasdan chiqish" }));
+  await expect(page).toHaveURL("/users");
+  await expect(dialog).toHaveCount(0);
+  errors.expectNone();
+});
+
+test("tables: a row lights up under the pointer and while its menu is open; the header stays", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  // Low, so that the short list scrolls.
+  await page.setViewportSize({ width: 1440, height: 240 });
+  await open(page, "/users");
+  const background = (target: Locator) =>
+    target.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const token = (name: string) =>
+    page.evaluate((name) => {
+      const probe = document.body.appendChild(document.createElement("div"));
+      probe.style.background = `var(--color-${name})`;
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    }, name);
+  const first = row(page).first();
+  const rest = await background(row(page).nth(1));
+
+  await first.locator("td").nth(1).hover();
+  await expect.poll(() => background(first)).toBe(await token("card"));
+  expect(await background(row(page).nth(1))).toBe(rest);
+  await click(page, first.getByRole("button", { name: /^Amallar/ }));
+  await expect(page.getByRole("menu")).toBeVisible();
+  await expect.poll(() => background(first)).toBe(await token("accent-soft"));
+  await page.keyboard.press("Escape");
+
+  // Scrolled past the top of the table, its header stays at the top of the window.
+  const head = page.locator("thead th").first();
+  expect(await head.evaluate((element) => getComputedStyle(element).position)).toBe("sticky");
+  const table = page.getByRole("table");
+  const top = await table.evaluate((element) => element.getBoundingClientRect().top + scrollY);
+  await page.evaluate((y) => scrollTo(0, y), top + 60);
+  expect(await page.evaluate(() => scrollY)).toBe(top + 60);
+  expect((await head.boundingBox())?.y).toBe(0);
+  expect((await table.boundingBox())?.y).toBe(-60);
   errors.expectNone();
 });
 
@@ -379,6 +513,59 @@ test.describe("390px", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(menu).toBeFocused();
+    errors.expectNone();
+  });
+});
+
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("courses: a dragged row is lifted, the others make room, moved rows slide", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await open(page, COURSE);
+    const handle = (title: string) => button(page, `Amallar: ${title}`);
+    const item = (title: string) => handle(title).locator("xpath=ancestor::*[@data-flip][1]");
+    const style = (title: string, property: "transform" | "transition") =>
+      item(title).evaluate((element, property) => element.style[property], property);
+
+    // Held: the lesson is lifted and follows the pointer; the one it passed slides up.
+    await drag(page, handle("Pod hujum yuzasi"), 60, async () => {
+      await expect(item("Pod hujum yuzasi")).toHaveAttribute("data-dragging", "");
+      expect(await style("Pod hujum yuzasi", "transform")).toMatch(/^translateY\(\d+(\.\d+)?px\)$/);
+      expect(await style("Konteynerdan qochish misollari", "transform")).toMatch(
+        /^translateY\(-\d+(\.\d+)?px\)$/,
+      );
+      expect(await style("Konteynerdan qochish misollari", "transition")).toContain("transform");
+    });
+    const m1 = ["1. Kirish", "Konteynerdan qochish misollari", "Pod hujum yuzasi"];
+    await expect.poll(() => outline(page)).toEqual([...m1, ...M2, ...M3]);
+    // Let go: nothing is left on the rows.
+    await expect(page.locator("[data-dragging]")).toHaveCount(0);
+    expect(await style("Pod hujum yuzasi", "transform")).toBe("");
+    expect(await style("Konteynerdan qochish misollari", "transform")).toBe("");
+    await expect.poll(() => moving(page)).toEqual([]);
+
+    // Animations at a tenth of their speed, so they are still running when looked at.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await handle("2. securityContext").focus();
+    await page.keyboard.press("Alt+ArrowUp");
+    await expect.poll(() => outline(page)).toEqual([...M2, ...m1, ...M3]);
+    // The two modules that changed places slide to them; nothing else moves.
+    const sliding = await page.evaluate(() =>
+      document.getAnimations().flatMap((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (animation instanceof CSSAnimation || animation instanceof CSSTransition) return [];
+        if (!(target instanceof HTMLElement) || !target.dataset.flip) return [];
+        return [target.querySelector("button")?.getAttribute("aria-label")];
+      }),
+    );
+    expect(sliding).toEqual(["Amallar: 2. securityContext", "Amallar: 1. Kirish"]);
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await expect.poll(() => moving(page)).toEqual([]);
     errors.expectNone();
   });
 });

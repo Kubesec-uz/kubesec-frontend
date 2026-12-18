@@ -808,6 +808,33 @@
   }
 }
 
+/* An item that can be dragged to a new place in its list (motion/drag.ts): while it is dragged
+   it rides above the others with the raised shadow (a layer whose opacity changes, as in
+   `lift`). Where it goes, and the others making room, are transforms set by drag.ts. */
+@utility drag-item {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  &[data-dragging] {
+    z-index: 10;
+    cursor: grabbing;
+  }
+
+  &[data-dragging]::before {
+    opacity: 1;
+  }
+}
+
 /* The same lift when the moving element and the shadow's shape differ (a card with a tab above
    it): `lift-group` moves, the `lift-layer` inside it gets the shadow. */
 @utility lift-group {

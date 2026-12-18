@@ -7,17 +7,41 @@ import { API_URL } from "./env.ts";
  * that covers the control (e.g. a stray `touch-target` hit area) makes the test fail.
  */
 export async function click(page: Page, target: Locator) {
+  const { x, y } = await middleOf(target);
+  await page.mouse.click(x, y);
+}
+
+/**
+ * Presses the element with the real mouse, moves it `dy` pixels down (up when negative) in
+ * small steps, and lets go; `beforeRelease` runs while it is still held.
+ */
+export async function drag(
+  page: Page,
+  target: Locator,
+  dy: number,
+  beforeRelease?: () => Promise<void>,
+) {
+  const { x, y } = await middleOf(target);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + dy, { steps: 12 });
+  await beforeRelease?.();
+  await page.mouse.up();
+}
+
+/** The middle of the element, scrolled into view, once React has hydrated it. */
+async function middleOf(target: Locator) {
   await target.scrollIntoViewIfNeeded();
   // Server-rendered controls do nothing until React hydrates them: wait for React's fiber key
   // on the element (not on elements React does not own, e.g. inside xterm).
   await expect
     .poll(() => target.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__react"))), {
-      message: "click target is hydrated",
+      message: "target is hydrated",
     })
     .toBe(true);
   const box = await target.boundingBox();
-  if (!box) throw new Error("click target is not visible");
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  if (!box) throw new Error("target is not visible");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /** Collects uncaught errors and console errors (except 404s of probing requests). */

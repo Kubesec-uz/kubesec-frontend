@@ -13,7 +13,8 @@ export const DialogClose = DialogPrimitive.Close;
 /**
  * Centred modal: scrim rgba(3,6,14,.75); card #11151F, 18px radius, 28px padding, max 440px
  * content-box (498px outer), the floating shadow of the v2.2 modal boards. It scales in and out;
- * focus moves into it, Esc closes it and focus goes back to the trigger (Radix).
+ * focus moves into it, Esc closes it and focus goes back to the trigger (Radix), or, without one,
+ * to what had it when the dialog opened.
  *
  * Below 768px it is the v2.2 bottom sheet (MobileOverlays): full width at the bottom, 22px top
  * corners, #0C1018 with a #2A3242 top line, a 40×4 handle, full-width 48px buttons. It slides up,
@@ -30,10 +31,15 @@ export function DialogContent({
   children,
   dismissible = true,
   onInteractOutside,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { dismissible?: boolean }) {
   const close = useRef<HTMLButtonElement>(null);
   const drag = useSheetDrag(() => close.current?.click(), dismissible);
+  // What had the focus when it opened. Radix gives the focus back to the trigger only; a dialog
+  // opened by state (a link that asks first, a menu item) gives it back here instead.
+  const before = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="bg-overlay-scrim motion-scrim fixed inset-0 z-50" />
@@ -41,6 +47,20 @@ export function DialogContent({
         onInteractOutside={(event) => {
           if (!dismissible) event.preventDefault();
           onInteractOutside?.(event);
+        }}
+        onOpenAutoFocus={(event) => {
+          const active = document.activeElement;
+          before.current =
+            active instanceof HTMLElement && active !== document.body ? active : null;
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          const target = before.current;
+          before.current = null;
+          if (event.defaultPrevented || !target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
         }}
         className={cn(
           "border-line bg-card fixed z-50 flex flex-col gap-4 overflow-y-auto border",

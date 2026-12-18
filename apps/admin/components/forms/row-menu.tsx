@@ -7,11 +7,14 @@ import {
   DropdownMenuTrigger,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { useState, type PointerEvent } from "react";
 import type { Step } from "@/lib/outline";
 
 /**
- * The design's handle "⋮⋮" before modules, lessons and questions. It opens a menu and is not for
- * dragging: that way the order can also be changed with the keyboard and on a phone.
+ * The design's handle "⋮⋮" before modules, lessons and questions. It opens a menu (move,
+ * rename, delete), so everything also works with the keyboard; Alt+↑ and Alt+↓ move the row
+ * straight away. With `onDrag`, the handle also drags the row: a press that moves drags, a
+ * press that does not opens the menu.
  */
 export function RowMenu({
   label,
@@ -20,6 +23,7 @@ export function RowMenu({
   isLast,
   onRename,
   onDelete,
+  onDrag,
   disabled,
 }: {
   label: string;
@@ -29,16 +33,30 @@ export function RowMenu({
   onRename?: () => void;
   /** Absent while deleting is not allowed. */
   onDelete?: () => void;
+  /** Starts a drag (startDragReorder); the second argument opens the menu after a plain press. */
+  onDrag?: (event: PointerEvent<HTMLElement>, openMenu: () => void) => void;
   disabled?: boolean;
 }) {
   const t = useTranslations("form");
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         look="bare"
         indicator={false}
         disabled={disabled}
         aria-label={t("actionsFor", { name: label })}
+        aria-keyshortcuts={onMove ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+        className={onDrag ? "cursor-grab touch-none" : undefined}
+        onPointerDown={onDrag ? (event) => onDrag(event, () => setOpen(true)) : undefined}
+        onKeyDown={(event) => {
+          if (!onMove || !event.altKey) return;
+          const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+          if (step === 0 || (step === -1 && isFirst) || (step === 1 && isLast)) return;
+          // Before the menu's own arrow keys.
+          event.preventDefault();
+          onMove(step);
+        }}
       >
         ⋮⋮
       </DropdownMenuTrigger>

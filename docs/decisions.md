@@ -304,9 +304,9 @@ for a part of them, or has data that the design does not draw.
 - **Users:** the filters are links and the search is a form, so a filtered list has an address.
   "Jamoa" and "Taklif yuborilgan" are added. Lists page forwards only, because the API has cursors.
 - **Course editor:** the structure is saved at once, the details with "Saqlash". The design's price
-  field is the plan: courses have no price of their own. "⋮⋮" opens a menu (move, rename, delete);
-  it is not a drag handle, so it also works with the keyboard and on a phone. Nothing can be
-  deleted from a published course.
+  field is the plan: courses have no price of their own. "⋮⋮" opens a menu (move, rename, delete),
+  so everything works with the keyboard and on a phone. Since part 11.5 the handle also drags
+  modules and lessons (see "Motion", admin). Nothing can be deleted from a published course.
 - **Exam builder:** every question has its own panel and its own save button. Questions cannot be
   added to or deleted from a published exam.
 - **Article and lesson texts** are a small Markdown dialect that matches the API's blocks one to
@@ -799,6 +799,66 @@ insides for a library does not touch the pages.
   with a ✓ that pops: the success line of the FormStates board, as `Field` shows it. The ✓ is
   added; the design draws no saved state. The note is a shared `SaveStatus` in `@kubesec/ui`,
   which admin forms use as well (part 11.5, admin).
+- **Admin tables.**
+  - A row lights up under the pointer in `bg-card`, the colour of a highlighted menu item and of
+    the sidebar's hover. While its "•••" menu is open it stays lit in `bg-accent-soft`, the
+    selected tint of cards, radio cards and quiz choices: that is the row the menu acts on.
+    Colour only, 120 ms.
+  - The header row sticks to the top of the window. A table in a container of 760 px or more
+    clips instead of scrolling sideways (`overflow: clip`), because a scrolling box would hold
+    the sticky header inside itself. Clipping both ways keeps the card's rounded corners: with
+    `overflow-x: clip` alone the header's square corners showed over them. Below 760 px tables still scroll sideways, and there the
+    header does not stick.
+- **DECISION — no sort indicator and no bulk-select bar** — Neither exists to animate: no admin
+  board draws a sort arrow, a row checkbox or a bulk bar, and the API has no sort parameter and
+  no bulk endpoints (the only list of ids is for marking notifications read). Building them would
+  add controls the design does not have, and the bar would act on nothing. When the API gets
+  them, the bar can come in with `<Presence>` and `motion-up`, and the arrow can turn with a
+  transform. To reverse: add the controls first; nothing here stands in the way.
+- **DECISION — "wizard steps slide": nothing to slide yet** — The app has no wizard. The v2.3
+  package adds AdminCourseNew (a four-step wizard) and other new-item boards, newer than the
+  v2.2 screens the admin was built from; "+ Yangi kurs" is still one form, as v2.2 draws it.
+  `motion-shift` (the exam's question slide) is ready for the steps. To reverse: build the
+  wizard from the v2.3 board, then give each step `motion-shift` with the direction of travel.
+- **Saving in place.** Every admin form (`ActionForm`) shows the FormStates success after a save:
+  "✓ Saqlandi", the ✓ popping, in its live region, as in the learner's settings (`SaveStatus`).
+  The toasts of the AdminDialogs board stay for actions in dialogs.
+- **DECISION — leaving with unsaved changes asks first** — The Interactions board lists it: any
+  admin form, leaving with an unsaved change, opens "Saqlanmagan oʻzgarishlar". A form counts as
+  changed from the first input until a save succeeds. Then a click on a link to another page of
+  the app opens the dialog. "Bekor qilish" (the default, with the focus) keeps the page and what
+  was typed, and the focus goes back to the link. "Saqlamasdan chiqish" goes on. Closing or
+  reloading the tab gets the browser's own question. The text is new: the board names the modal
+  but does not draw it. The browser's Back button is not covered: the App Router has no way to
+  hold a navigation that has already begun. To reverse: drop `<UnsavedGuard>` from
+  `action-form.tsx`.
+- **Focus after a dialog opened without a trigger.** Radix gives the focus back to the dialog's
+  trigger only. A dialog opened from state (the unsaved-changes question, a dialog opened from a
+  menu item) now gives it back to what had it when it opened, if that is still on the page
+  (`DialogContent`). Before, it fell to the page body.
+- **DECISION — modules and lessons are dragged by their "⋮⋮" handle** — The AdminCourseEditor
+  board draws "⋮⋮", the usual drag handle, and the brief asks for drag-and-drop. A press that
+  moves at least 4 px drags. A press that does not move opens the menu, as before, so the menu
+  stays the way for keyboards, screen readers and phones.
+  - The row is lifted (the raised shadow) and follows the pointer within its list. Modules move
+    among modules; lessons move within their module. Moving a lesson into another module stays
+    with the menu, because a lesson dragged across modules would need the whole outline as one
+    list. The others slide aside to make room. An item is passed once the dragged one's edge is
+    past its middle, so items of any height can be passed. Esc or a cancelled touch puts
+    everything back.
+  - After the drop everything slides on from where it was seen to its new place (FLIP).
+  - Keyboard: Alt+↑ and Alt+↓ on the handle move the item at once (`aria-keyshortcuts`). The
+    menu's "Yuqoriga surish" and "Pastga surish" stay.
+  - Every move is announced in a live region, for example "Pod hujum yuzasi: 1-modul, 2-dars".
+    The focus stays on the handle: the move reorders the page, which would drop it.
+  - The new order shows at once (`useOptimistic`) and is saved behind it (`PUT …/outline`, the
+    whole order). If the save fails, the old order slides back and the error shows under the
+    list. The handles stay usable while it saves. Next.js runs server actions one at a time, so
+    the last move wins.
+  - Reduced motion: the dragged row still follows the pointer (that is the user's own
+    movement); the others jump, and nothing slides after the drop.
+  - Why no library: see "Library: none added". `startDragReorder` in `@kubesec/ui` is about 140
+    lines. To reverse: drop `onDrag` from the two `RowMenu`s in `structure.tsx`.
 
 ## Later tasks
 

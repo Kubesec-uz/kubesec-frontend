@@ -207,6 +207,10 @@
       "authors": "Har qatorda bitta: Ism Familiya — lavozim",
       "featuredRank": "Boʻsh qoldirilsa, bosh sahifada koʻrinmaydi."
     },
+    "moved": {
+      "module": "{title}: {n}-modul",
+      "lesson": "{title}: {module}-modul, {n}-dars"
+    },
     "covers": {
       "navy": "Toʻq koʻk",
       "blue": "Koʻk",
@@ -459,7 +463,12 @@
     "reason": "Sabab (audit jurnalida saqlanadi)",
     "slug": "Havola nomi (slug)",
     "slugHint": "Kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, sarlavhadan olinadi.",
-    "slugFixed": "Nashr qilingandan keyin havola oʻzgarmaydi."
+    "slugFixed": "Nashr qilingandan keyin havola oʻzgarmaydi.",
+    "unsaved": {
+      "title": "Saqlanmagan oʻzgarishlar",
+      "text": "Bu sahifadagi oʻzgarishlar hali saqlanmagan. Chiqsangiz, ular yoʻqoladi.",
+      "leave": "Saqlamasdan chiqish"
+    }
   },
   "pager": {
     "first": "Boshiga",

@@ -15,7 +15,9 @@ export type Column<Row> = {
 
 /**
  * Table inside a rounded card that scrolls sideways on narrow screens.
- * `admin`: 14px rows, 13/18 padding, header strip on #05070C.
+ * `admin`: 14px rows, 13/18 padding, header strip on #05070C. Where the table fits (760px and
+ * wider), the header strip sticks to the top of the window while the rows scroll under it; a row
+ * lights up under the pointer, and stays lit while its menu is open (the row being acted on).
  * `leaderboard`: 15px rows, 14/20 padding, header on the card background.
  * `community`: like leaderboard, but 13px medium header on #0C1018, rows on #11151F, #1C2230 border.
  */
@@ -45,7 +47,8 @@ export function DataTable<Row>({
   stagger?: "mount" | "view";
   className?: string;
 }) {
-  const pad = variant === "admin" ? "px-[18px] py-[13px]" : "px-5 py-3.5";
+  const admin = variant === "admin";
+  const pad = admin ? "px-[18px] py-[13px]" : "px-5 py-3.5";
   const body = (
     <tbody>
       {rows.map((row, i) => (
@@ -55,6 +58,8 @@ export function DataTable<Row>({
           className={cn(
             "border-line border-t",
             variant === "community" && "bg-card",
+            admin &&
+              "duration-fast ease-standard hover:bg-card has-[[aria-expanded=true]]:bg-accent-soft transition-colors",
             rowClassName?.(row),
           )}
         >
@@ -70,10 +75,13 @@ export function DataTable<Row>({
       ))}
     </tbody>
   );
-  return (
+  const region = (
     <div
       className={cn(
         "rounded-card bg-surface relative overflow-x-auto border",
+        // Fits: clip instead of scrolling, so the header can stick to the window (a scrolling
+        // box would hold it). Every admin table is at most 760px wide.
+        admin && "@min-[760px]:overflow-clip",
         variant === "community" ? "border-line" : "border-line-strong",
         className,
       )}
@@ -102,6 +110,7 @@ export function DataTable<Row>({
                 scope="col"
                 className={cn(
                   pad,
+                  admin && "bg-code sticky top-0 z-[1]",
                   variant === "community" ? "font-medium" : "font-semibold",
                   col.align === "right" ? "text-right" : "text-left",
                 )}
@@ -125,4 +134,6 @@ export function DataTable<Row>({
       </table>
     </div>
   );
+  // The table's own width decides (a container query), not the window's.
+  return admin ? <div className="@container">{region}</div> : region;
 }

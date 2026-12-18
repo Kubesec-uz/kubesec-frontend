@@ -189,6 +189,33 @@ describe("Dialog", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Labni toʻxtatish" })).toHaveFocus();
   });
+
+  it("opened without a trigger, gives the focus back to what had it", async () => {
+    const user = userEvent.setup();
+    function Asking() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Chiqish</Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent>
+              <DialogTitle>Saqlanmagan oʻzgarishlar</DialogTitle>
+              <DialogDescription>Chiqasizmi?</DialogDescription>
+              <DialogClose asChild>
+                <Button>Bekor qilish</Button>
+              </DialogClose>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Asking />);
+    await user.click(screen.getByRole("button", { name: "Chiqish" }));
+    expect(screen.getByRole("button", { name: "Bekor qilish" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Chiqish" })).toHaveFocus();
+  });
 });
 
 describe("DropdownMenu", () => {

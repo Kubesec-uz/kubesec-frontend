@@ -4,7 +4,7 @@ import { motion } from "@kubesec/tokens";
 import { useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
 import { prefersReducedMotion } from "./media";
 
-type Box = { x: number; y: number };
+export type Box = { x: number; y: number };
 
 /**
  * Layout changes without jumps, with transforms only (FLIP). Each call measures the children of
@@ -15,15 +15,23 @@ type Box = { x: number; y: number };
  * relative to `root`, so scrolling between two calls does not count as a move. Reduced motion:
  * nothing moves.
  */
-export function createFlip({ enter = true }: { enter?: boolean } = {}) {
+export function createFlip({
+  enter = true,
+  items = "[data-flip]",
+}: {
+  enter?: boolean;
+  /** Which elements in `root` to follow, e.g. ":scope > [data-flip]" for a list in a list. */
+  items?: string;
+} = {}) {
   let last: Map<string, Box> | null = null;
-  return (root: HTMLElement) => {
+  /** `from`: where some items are seen now, instead of their last place (one just dropped). */
+  return (root: HTMLElement, from?: Map<string, Box>) => {
     const origin = root.getBoundingClientRect();
     const next = new Map<string, Box>();
     const before = last;
     const animate = before !== null && !prefersReducedMotion();
     let entered = 0;
-    for (const item of root.querySelectorAll<HTMLElement>("[data-flip]")) {
+    for (const item of root.querySelectorAll<HTMLElement>(items)) {
       const box = item.getBoundingClientRect();
       // Its place in the layout: without the item's own transform, such as an entrance still
       // rising or a slide still running.
@@ -31,7 +39,8 @@ export function createFlip({ enter = true }: { enter?: boolean } = {}) {
       const now = { x: box.left - shift.x - origin.left, y: box.top - shift.y - origin.top };
       next.set(item.dataset.flip ?? "", now);
       if (!animate || !item.animate) continue;
-      const was = before.get(item.dataset.flip ?? "");
+      const key = item.dataset.flip ?? "";
+      const was = from?.get(key) ?? before.get(key);
       if (!was) {
         if (enter) {
           item.animate([{ opacity: 0 }, { opacity: 1 }], {
