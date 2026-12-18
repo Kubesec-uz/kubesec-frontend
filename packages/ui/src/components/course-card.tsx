@@ -77,13 +77,13 @@ export function CatalogCourseCard({
   return (
     <Link
       href={href}
-      className={cn(
-        cardLink,
-        "rounded-card border-line-strong bg-surface overflow-hidden border",
-        className,
-      )}
+      className={cn(cardLink, "rounded-card border-line-strong bg-surface lift border", className)}
     >
-      <div className="relative flex h-[178px] items-end p-3.5" style={{ background: cover }}>
+      {/* 15px = the card's 16px corner inside its 1px border, what overflow-hidden used to clip. */}
+      <div
+        className="relative flex h-[178px] items-end rounded-t-[15px] p-3.5"
+        style={{ background: cover }}
+      >
         <Tag variant="solid" fill={tagColor} className="absolute top-3 left-3">
           {tag}
         </Tag>
@@ -136,7 +136,7 @@ export function HomeCourseCard({
   moreLabel: ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div className={cn("lift-group flex flex-col", className)}>
       <span
         className="text-12 ml-1 self-start rounded-t-sm px-2.5 py-[5px] text-base font-semibold"
         style={{ backgroundColor: tagColor }}
@@ -147,7 +147,7 @@ export function HomeCourseCard({
         href={href}
         className={cn(
           cardLink,
-          "border-line-strong bg-surface flex-1 gap-3 rounded-[0_16px_16px_16px] border p-[22px]",
+          "border-line-strong bg-surface lift-layer flex-1 gap-3 rounded-[0_16px_16px_16px] border p-[22px]",
         )}
       >
         <div className="flex items-start justify-between gap-3">
@@ -197,11 +197,7 @@ export function DashboardCourseCard({
   return (
     <Link
       href={href}
-      className={cn(
-        cardLink,
-        "rounded-card border-line-strong bg-surface overflow-hidden border",
-        className,
-      )}
+      className={cn(cardLink, "rounded-card border-line-strong bg-surface lift border", className)}
     >
       <div className="flex flex-1 flex-col gap-3.5 p-[18px]">
         <div className="flex items-center justify-between">
@@ -231,7 +227,11 @@ export function DashboardCourseCard({
           </span>
         </div>
       </div>
-      <ProgressBar value={progress} size="sm" shape="flush" label={progressLabel} />
+      {/* The card no longer clips (the lift shadow would be cut): this 15px strip clips the bar
+          with the card's inner corner instead; it reaches 10px into the transparent area above. */}
+      <div className="-mt-2.5 flex h-[15px] items-end overflow-hidden rounded-b-[15px]">
+        <ProgressBar value={progress} size="sm" shape="flush" label={progressLabel} />
+      </div>
     </Link>
   );
 }
@@ -251,7 +251,11 @@ export function RecommendationCard({
   return (
     <Link
       href={href}
-      className={cn(cardLink, "border-line-strong bg-base gap-3 rounded-lg border p-4", className)}
+      className={cn(
+        cardLink,
+        "border-line-strong bg-base lift gap-3 rounded-lg border p-4",
+        className,
+      )}
     >
       <div className="flex items-center justify-between">
         <Tag variant="outline">{kind}</Tag>

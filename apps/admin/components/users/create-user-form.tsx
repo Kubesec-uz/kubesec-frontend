@@ -41,7 +41,7 @@ export function CreateUserForm() {
             </Field>
           </div>
           <RoleFields />
-          <Button type="submit" disabled={pending} className="self-start">
+          <Button type="submit" loading={pending} className="self-start">
             {t("create")}
           </Button>
         </>

@@ -1,13 +1,24 @@
+"use client";
+
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../motion/media";
 import { SearchIcon } from "../icons";
+
+/** The FormStates focus and hover glow: 4px of the accent at 18 %. */
+const glow = "shadow-[0_0_0_4px_transparent] focus-visible:shadow-[0_0_0_4px_rgb(96_165_250/0.18)]";
 
 export const inputVariants = cva(
   [
     "w-full rounded-input border border-line-strong px-3.5 font-body text-15 text-body-alt",
-    "transition-colors hover:border-line-stronger focus-visible:border-accent focus-visible:outline-offset-0",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    // Only colours change (border, and the glow's colour), so a focused field never moves.
+    "transition-[border-color,box-shadow,background-color] duration-fast ease-standard",
+    "hover:border-line-stronger focus-visible:border-accent focus-visible:outline-offset-0",
+    glow,
+    // A <Field> with an error or a success, or aria-invalid on the control itself.
+    "aria-[invalid=true]:border-danger! in-data-invalid:border-danger! in-data-valid:border-green-light!",
+    "disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-surface disabled:text-disabled",
   ],
   {
     variants: {
@@ -64,12 +75,16 @@ export function Select({
 
 /**
  * Label + control, stacked (14px label, 8px gap) — the design wraps every input in its
- * <label>. Pass `hint` / `error` for text under the control.
+ * <label>. Pass `hint` / `error` / `success` for text under the control.
+ *
+ * FormStates: an error turns the border red and shakes the control once (not with reduced
+ * motion); a success ("Sinf topildi: …") turns it green with a 12px green line and a ✓ that pops.
  */
 export function Field({
   label,
   hint,
   error,
+  success,
   className,
   children,
   ...props
@@ -77,15 +92,35 @@ export function Field({
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  success?: ReactNode;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLLabelElement>(null);
+  const invalid = Boolean(error);
+  useShakeOnError(ref, invalid ? error : null);
   return (
-    <label className={cn("text-14 text-body flex flex-col gap-2", className)} {...props}>
+    <label
+      ref={ref}
+      data-invalid={invalid || undefined}
+      data-valid={(!invalid && Boolean(success)) || undefined}
+      className={cn("text-14 text-body flex flex-col gap-2", className)}
+      {...props}
+    >
       {label}
       {children}
       {error ? (
-        <span className="text-13 text-danger" role="alert">
+        <span className="text-13 text-danger motion-fade" role="alert">
           {error}
+        </span>
+      ) : success ? (
+        <span
+          className="text-12 text-green-light motion-fade flex items-center gap-1.5"
+          role="status"
+        >
+          <span aria-hidden="true" className="motion-pop inline-block">
+            ✓
+          </span>
+          {success}
         </span>
       ) : hint ? (
         <span className="text-13 text-subtle">{hint}</span>
@@ -94,11 +129,40 @@ export function Field({
   );
 }
 
+const shake: Keyframe[] = [
+  { transform: "none" },
+  { transform: "translateX(-6px)" },
+  { transform: "translateX(6px)" },
+  { transform: "translateX(-4px)" },
+  { transform: "translateX(4px)" },
+  { transform: "none" },
+];
+
+/** Shake the field's control each time a new error appears. */
+function useShakeOnError(ref: RefObject<HTMLLabelElement | null>, error: ReactNode) {
+  // A text error shakes again when the text changes; an element only when the field turns invalid.
+  const key =
+    error == null || error === false
+      ? null
+      : typeof error === "string" || typeof error === "number"
+        ? String(error)
+        : "invalid";
+  useEffect(() => {
+    const control = ref.current?.querySelector<HTMLElement>(
+      "input, textarea, select, [role=group]",
+    );
+    if (!key || !control?.animate || prefersReducedMotion()) return;
+    control.animate(shake, { duration: 320, easing: "cubic-bezier(0.36, 0.07, 0.19, 0.97)" });
+  }, [ref, key]);
+}
+
 const searchVariants = cva(
   [
     "flex min-h-[46px] items-center gap-2 rounded-input border border-line-strong px-3.5 text-subtle",
-    "transition-colors hover:border-line-stronger",
+    "hover:border-line-stronger",
     "has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-accent",
+    "transition-[border-color,box-shadow] duration-fast ease-standard shadow-[0_0_0_4px_transparent]",
+    "has-[input:focus-visible]:shadow-[0_0_0_4px_rgb(96_165_250/0.18)]",
   ],
   {
     variants: {

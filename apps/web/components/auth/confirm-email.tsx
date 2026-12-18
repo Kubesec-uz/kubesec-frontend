@@ -33,7 +33,7 @@ export function ConfirmEmail({ email, reason }: { email?: string | null; reason:
         {email ? t("textWithEmail", { email }) : t("text")}
       </p>
       <form action={resend}>
-        <Button type="submit" size="xl" disabled={pending} className="w-full py-[14px]">
+        <Button type="submit" size="xl" loading={pending} className="w-full py-[14px]">
           {t("resend")}
         </Button>
       </form>

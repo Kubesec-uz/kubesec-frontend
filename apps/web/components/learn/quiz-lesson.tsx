@@ -111,8 +111,8 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
           <>
             <FormError result={result} />
             {complete ? null : <p className="text-14 text-subtle m-0">{t("answerAll")}</p>}
-            <Button type="button" disabled={!complete || pending} onClick={send}>
-              {pending ? t("checking") : t("submit")}
+            <Button type="button" disabled={!complete} loading={pending} onClick={send}>
+              {t("submit")}
             </Button>
           </>
         )}

@@ -92,8 +92,14 @@ export function CheckoutForm({
           </div>
         </dl>
         <FormError result={result} />
-        <Button type="submit" size="xl" disabled={pending} className="w-full py-[14px]">
-          {pending ? t("pending") : t("pay")}
+        <Button
+          type="submit"
+          size="xl"
+          loading={pending}
+          loadingText={t("pending")}
+          className="w-full py-[14px]"
+        >
+          {t("pay")}
         </Button>
       </aside>
     </form>

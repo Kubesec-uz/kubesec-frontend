@@ -265,7 +265,7 @@
 /* Bars: the fill grows from the left to its width. */
 @utility motion-fill {
   transform-origin: left center;
-  animation: ks-fill var(--duration-slow) var(--ease-enter) var(--ks-delay, 0ms) both;
+  animation: ks-fill calc(var(--duration-slow) * 2) var(--ease-enter) var(--ks-delay, 0ms) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -451,7 +451,11 @@
  */
 @utility lift {
   position: relative;
-  transition: transform var(--duration-base) var(--ease-standard);
+  /* The individual `translate` property, so a card's own transform (none today) and `press`
+     (`scale`) still combine; colour changes ride along so a card can also change its border. */
+  transition-property: translate, border-color, background-color, color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
 
   &::before {
     content: "";
@@ -466,35 +470,103 @@
 
   @media (hover: hover) {
     &:hover {
-      transform: translateY(-2px);
+      translate: 0 -2px;
     }
     &:hover::before {
       opacity: 1;
     }
   }
 
-  &:focus-within::before {
+  &:focus-visible::before,
+  &:has(:focus-visible)::before {
     opacity: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &:hover {
-      transform: none;
+      translate: none;
     }
   }
 }
 
-/* Pressed feedback for anything clickable that is not a <Button>. */
+/* The same lift when the moving element and the shadow's shape differ (a card with a tab above
+   it): `lift-group` moves, the `lift-layer` inside it gets the shadow. */
+@utility lift-group {
+  transition: translate var(--duration-base) var(--ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      translate: none;
+    }
+  }
+}
+
+@utility lift-layer {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    :where(.lift-group:hover) &::before {
+      opacity: 1;
+    }
+  }
+
+  :where(.lift-group:has(:focus-visible)) &::before {
+    opacity: 1;
+  }
+}
+
+/* The FormStates hover ring of the main buttons (0 0 0 4px #60A5FA at 18 %), on a layer whose
+   opacity changes. */
+@utility glow {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 4px rgb(96 165 250 / 0.18);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"])::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* Pressed feedback for anything clickable that is not a <Button>. It carries the colour
+   transitions too (instead of `transition-colors`, which would replace this transition). */
 @utility press {
-  transition: transform var(--duration-fast) var(--ease-standard);
+  transition-property: scale, color, background-color, border-color, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
 
   &:active:not(:disabled, [aria-disabled="true"]) {
-    transform: scale(0.98);
+    scale: 0.98;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &:active:not(:disabled, [aria-disabled="true"]) {
-      transform: none;
+      scale: none;
     }
   }
 }

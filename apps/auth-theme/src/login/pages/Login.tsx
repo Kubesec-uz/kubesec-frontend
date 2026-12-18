@@ -105,7 +105,7 @@ export function Login({
             </TextLink>
           ) : null}
           <input type="hidden" name="credentialId" value={auth.selectedCredential ?? ""} />
-          <Button type="submit" size="xl" className={SUBMIT} disabled={busy}>
+          <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
             {msg("doLogIn")}
           </Button>
         </form>

@@ -1,6 +1,10 @@
+"use client";
+
+import { motion } from "@kubesec/tokens";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../motion/media";
 
 const trackVariants = cva("w-full overflow-hidden bg-line", {
   variants: {
@@ -51,11 +55,34 @@ export function ProgressBar({
       className={cn(trackVariants({ size, shape }), className)}
       {...props}
     >
-      <div
-        className={cn("h-full", fills[fill], roundedFill && "rounded-pill")}
-        style={{ width: `${pct}%` }}
-      />
+      <Fill pct={pct} className={cn(fills[fill], roundedFill && "rounded-pill")} />
     </div>
+  );
+}
+
+/**
+ * The fill keeps the design's `width`; it grows from the left edge when it first paints
+ * (`motion-fill`, a scale) and, when the value changes, scales from the old width to the new.
+ */
+function Fill({ pct, className }: { pct: number; className: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useRef(pct);
+  useLayoutEffect(() => {
+    const from = shown.current;
+    shown.current = pct;
+    const fill = ref.current;
+    if (!fill || from === pct || pct === 0 || prefersReducedMotion() || !fill.animate) return;
+    fill.animate([{ transform: `scaleX(${from / pct})` }, { transform: "scaleX(1)" }], {
+      duration: motion.ms.slow * 2,
+      easing: motion.easing.enter,
+    });
+  }, [pct]);
+  return (
+    <div
+      ref={ref}
+      className={cn("motion-fill h-full origin-left", className)}
+      style={{ width: `${pct}%` }}
+    />
   );
 }
 

@@ -30,7 +30,7 @@ export function NewLessonForm({ course, module: moduleId }: { course: string; mo
             options={LESSON_KINDS}
             optionLabel={(kind) => te(`kind.${kind}`)}
           />
-          <Button type="submit" disabled={pending} className="self-start">
+          <Button type="submit" loading={pending} className="self-start">
             {t("create")}
           </Button>
         </>

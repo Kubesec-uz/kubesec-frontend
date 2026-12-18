@@ -73,8 +73,8 @@ export function ExamEntry({
             <p className="text-15 text-warning m-0">{t("intro.noAttempts")}</p>
           ) : (
             <form action={start}>
-              <Button type="submit" size="lg" disabled={pending}>
-                {pending ? t("intro.starting") : t(open ? "intro.resume" : "intro.start")}
+              <Button type="submit" size="lg" loading={pending}>
+                {t(open ? "intro.resume" : "intro.start")}
               </Button>
             </form>
           )}

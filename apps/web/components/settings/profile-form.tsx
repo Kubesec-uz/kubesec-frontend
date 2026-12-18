@@ -47,7 +47,7 @@ export function ProfileForm({ me }: { me: Schemas["Me"] }) {
       <div className="mt-3.5 flex flex-wrap items-center gap-3">
         <Button
           type="submit"
-          disabled={pending}
+          loading={pending}
           className="text-14 min-h-11 self-start px-[21px] py-0"
         >
           {t("save")}

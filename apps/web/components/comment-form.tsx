@@ -40,7 +40,7 @@ export function CommentForm({
       <Button
         type="submit"
         size="md"
-        disabled={pending}
+        loading={pending}
         className="text-14 min-h-11 self-start px-[21px] py-0"
       >
         {t("send")}

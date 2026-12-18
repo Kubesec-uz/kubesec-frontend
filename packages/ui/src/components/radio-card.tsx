@@ -22,7 +22,7 @@ export function RadioCard({
     <RadioGroup.Item
       className={cn(
         "border-line-strong bg-surface flex flex-[1_1_238px] flex-col gap-1 rounded-lg border p-[18px] text-left",
-        "hover:border-line-stronger transition-colors",
+        "hover:border-line-stronger press",
         "data-[state=checked]:border-accent data-[state=checked]:bg-accent-soft",
         className,
       )}

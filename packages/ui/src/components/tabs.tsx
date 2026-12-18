@@ -1,9 +1,19 @@
 "use client";
 
+import { motion } from "@kubesec/tokens";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot, Tabs as TabsPrimitive } from "radix-ui";
-import { createContext, useContext, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type RefObject,
+} from "react";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../motion/media";
 
 /**
  * Underline tabs (Radix Tabs). Four styles appear in the design:
@@ -46,6 +56,8 @@ const tabsTriggerVariants = cva(
   [
     "border-b-2 border-transparent bg-transparent font-body transition-colors",
     "disabled:pointer-events-none disabled:opacity-50",
+    // Once the list's sliding line is measured it draws the underline instead.
+    "in-data-indicator:border-b-transparent!",
   ],
   {
     variants: {
@@ -96,35 +108,128 @@ const tabsTriggerVariants = cva(
 );
 
 type TabsStyle = VariantProps<typeof tabsTriggerVariants>;
-const TabsStyleContext = createContext<TabsStyle>({});
+const TabsStyleContext = createContext<TabsStyle & { switched?: boolean }>({});
+
+const indicatorTones = { accent: "bg-accent", warning: "bg-warning", green: "bg-green-light" };
 
 export function Tabs({
   variant,
   size,
   tone,
+  onValueChange,
   ...props
 }: ComponentProps<typeof TabsPrimitive.Root> & TabsStyle) {
+  // Panels fade in only after the user changed tabs, never on the first paint.
+  const [switched, setSwitched] = useState(false);
   return (
-    <TabsStyleContext.Provider value={{ variant, size, tone }}>
-      <TabsPrimitive.Root {...props} />
+    <TabsStyleContext.Provider value={{ variant, size, tone, switched }}>
+      <TabsPrimitive.Root
+        onValueChange={(value) => {
+          setSwitched(true);
+          onValueChange?.(value);
+        }}
+        {...props}
+      />
     </TabsStyleContext.Provider>
   );
 }
 
-export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
-  const { variant, size } = useContext(TabsStyleContext);
+export function TabsList({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.List>) {
+  const { variant, size, tone } = useContext(TabsStyleContext);
+  const list = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+  useSlidingLine(list, line);
+  const lineTone = variant === "nav" ? indicatorTones[tone ?? "accent"] : "bg-accent";
   return (
-    <TabsPrimitive.List className={cn(tabsListVariants({ variant, size }), className)} {...props} />
+    <TabsPrimitive.List
+      ref={list}
+      className={cn(tabsListVariants({ variant, size }), "relative", className)}
+      {...props}
+    >
+      {children}
+      <span
+        ref={line}
+        aria-hidden="true"
+        hidden
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-top-left",
+          lineTone,
+        )}
+      />
+    </TabsPrimitive.List>
   );
 }
 
+/**
+ * One 2px line under the active tab that slides (translate + scaleX) to the next one. The server
+ * HTML draws the active tab's own border, which is in the same place: the line replaces it after
+ * hydration, so nothing changes on the first paint and the tabs work without JavaScript.
+ */
+function useSlidingLine(
+  listRef: RefObject<HTMLDivElement | null>,
+  lineRef: RefObject<HTMLSpanElement | null>,
+) {
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const line = lineRef.current;
+    if (!list || !line) return;
+    let slide = false;
+    const place = () => {
+      const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      if (!active) {
+        line.hidden = true;
+        delete list.dataset.indicator;
+        return;
+      }
+      line.style.transition =
+        slide && !prefersReducedMotion()
+          ? `transform ${motion.duration.slow} ${motion.easing.standard}`
+          : "none";
+      const top = active.offsetTop + active.offsetHeight - 2;
+      line.style.transform = `translate(${active.offsetLeft}px, ${top}px) scaleX(${active.offsetWidth})`;
+      line.hidden = false;
+      list.dataset.indicator = "";
+    };
+    const placeStill = () => {
+      slide = false;
+      place();
+      slide = true;
+    };
+    placeStill();
+    const switches = new MutationObserver(place);
+    switches.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"] });
+    const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(placeStill);
+    resizes?.observe(list);
+    return () => {
+      switches.disconnect();
+      resizes?.disconnect();
+      delete list.dataset.indicator;
+    };
+  }, [listRef, lineRef]);
+}
+
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
-  const style = useContext(TabsStyleContext);
-  return <TabsPrimitive.Trigger className={cn(tabsTriggerVariants(style), className)} {...props} />;
+  const { variant, size, tone } = useContext(TabsStyleContext);
+  return (
+    <TabsPrimitive.Trigger
+      className={cn(tabsTriggerVariants({ variant, size, tone }), className)}
+      {...props}
+    />
+  );
 }
 
 export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className={cn("outline-none", className)} {...props} />;
+  const { switched } = useContext(TabsStyleContext);
+  return (
+    <TabsPrimitive.Content
+      className={cn("outline-none", switched && "motion-fade", className)}
+      {...props}
+    />
+  );
 }
 
 /**

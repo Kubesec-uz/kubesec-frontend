@@ -3,7 +3,7 @@
  * apps/auth-theme (a Vite bundle served by the identity server) imports from this entry.
  */
 export { cn } from "./lib/cn";
-export { Button, buttonVariants, type ButtonProps } from "./components/button";
+export { Button, buttonVariants, Spinner, type ButtonProps } from "./components/button";
 export { Checkbox, CheckboxOption } from "./components/checkbox";
 export { Field, Input, inputVariants } from "./components/input";
 export { Logo, LogoMark, Wordmark, type LogoSize } from "./components/logo";

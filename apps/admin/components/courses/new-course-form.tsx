@@ -58,7 +58,7 @@ export function NewCourseForm() {
           <Field label={t("fields.description")}>
             <Textarea name="description" rows={6} maxLength={20_000} />
           </Field>
-          <Button type="submit" disabled={pending} className="self-start">
+          <Button type="submit" loading={pending} className="self-start">
             {t("create")}
           </Button>
         </>

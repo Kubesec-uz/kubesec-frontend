@@ -8,7 +8,7 @@ import { cn } from "../lib/cn";
 const boxVariants = cva(
   [
     "flex shrink-0 items-center justify-center border-[1.5px] border-line-stronger bg-transparent text-base",
-    "transition-colors disabled:opacity-50",
+    "press disabled:opacity-50",
   ],
   {
     variants: {

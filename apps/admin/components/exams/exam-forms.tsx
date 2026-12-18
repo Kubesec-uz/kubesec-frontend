@@ -28,7 +28,7 @@ export function NewExamForm({ courses }: { courses: Schemas["AdminCourse"][] }) 
             </Select>
           </Field>
           <ExamFields />
-          <Button type="submit" disabled={pending} className="self-start">
+          <Button type="submit" loading={pending} className="self-start">
             {t("create")}
           </Button>
         </>

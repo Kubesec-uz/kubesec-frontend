@@ -292,6 +292,7 @@
     "telegram": "Telegram",
     "linkedin": "LinkedIn",
     "copyLink": "Havolani nusxalash",
+    "copied": "Nusxalandi",
     "commentPlaceholder": "Fikringizni yozing…"
   },
   "about": {
@@ -612,7 +613,6 @@
       "unlimited": "cheklanmagan",
       "start": "Imtihonni boshlash",
       "resume": "Davom ettirish",
-      "starting": "Ochilmoqda…",
       "passed": "Siz bu imtihondan oʻtgansiz.",
       "noAttempts": "Urinishlar tugagan."
     },
@@ -620,7 +620,6 @@
     "noHint": "Bu savol uchun maslahat yoʻq.",
     "noTerminal": "Imtihon terminali hali ulanmagan",
     "noTerminalText": "Savollarga terminalsiz javob berishingiz mumkin.",
-    "submitting": "Yuborilmoqda…",
     "unconfirmed": "{n} ta savolning javobi tasdiqlanmagan. Ular javobsiz hisoblanadi."
   },
   "examResult": {
@@ -762,7 +761,7 @@
     "share": "Ulashish",
     "verifyText": "Ish beruvchi sertifikatni ID orqali tekshirishi mumkin:",
     "copy": "Havolani nusxalash",
-    "copied": "Havola nusxalandi",
+    "copied": "Nusxalandi",
     "pdfPending": "PDF tayyorlanmoqda",
     "empty": "Hali sertifikat yoʻq",
     "emptyText": "Kursni tugating yoki imtihondan oʻting — sertifikat shu yerda paydo boʻladi.",
@@ -873,7 +872,6 @@
     "attempts": "Urinishlar: {n}",
     "best": "Eng yaxshi natija: {value}%",
     "submit": "Javoblarni yuborish",
-    "checking": "Tekshirilmoqda…",
     "answerAll": "Yuborish uchun barcha savollarga javob bering.",
     "passed": "Test topshirildi: {score}%",
     "failed": "Natija: {score}%. Oʻtish uchun {passMark}% kerak.",

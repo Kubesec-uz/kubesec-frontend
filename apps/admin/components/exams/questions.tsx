@@ -107,7 +107,7 @@ function ExistingQuestion({
               value={value}
               onChange={(changed) => setValue((old) => ({ ...old, ...changed }))}
             />
-            <Button type="submit" disabled={saving} className="self-start">
+            <Button type="submit" loading={saving} className="self-start">
               {t("saveQuestion")}
             </Button>
           </>
@@ -153,7 +153,7 @@ function NewQuestion({
               onChange={(changed) => setValue((old) => ({ ...old, ...changed }))}
             />
             <div className="flex flex-wrap gap-2.5">
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" loading={saving}>
                 {tf("add")}
               </Button>
               <Button type="button" {...outlineButton} onClick={onDone}>

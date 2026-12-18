@@ -32,7 +32,7 @@ export function PricingCard({
   return (
     <article
       className={cn(
-        "rounded-card-large flex flex-col gap-[18px] border p-8",
+        "rounded-card-large lift flex flex-col gap-[18px] border p-8",
         featured ? "border-accent bg-accent-soft" : "border-line bg-card",
         className,
       )}

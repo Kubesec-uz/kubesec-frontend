@@ -358,7 +358,7 @@ test.describe("clipboard", () => {
     const errors = watchErrors(page);
     await signIn(page, { to: "/profile/certificates" });
     await click(page, page.getByRole("button", { name: "Havolani nusxalash" }).first());
-    await expect(page.getByRole("status").filter({ hasText: "Havola nusxalandi" })).toBeAttached();
+    await expect(page.getByRole("status").filter({ hasText: "Nusxalandi" })).toBeAttached();
     const link = await page.evaluate(() => navigator.clipboard.readText());
     expect(link).toContain("/verify/");
     await page.goto(new URL(link).pathname);

@@ -69,90 +69,103 @@ export function ArticleEditor({
         );
       }}
     >
-      {(pending) => (
-        <>
-          <Field label={t("title")}>
-            <Input
-              size="md"
-              name="title"
-              required
-              maxLength={200}
-              defaultValue={article?.title}
-              placeholder={t("titlePlaceholder")}
-              className="placeholder:text-body-alt"
-            />
-          </Field>
-          <div className="flex flex-wrap gap-3.5">
-            <SelectField
-              name="tag"
-              label={t("tag")}
-              options={ARTICLE_TAGS}
-              optionLabel={(tag) => tc(`tag.${tag}`)}
-              defaultValue={article?.tag}
-              className="flex-[1_1_220px]"
-            />
-            <Field label={t("author")} className="flex-[1_1_220px]">
+      {(pending, submitter) => {
+        // The pressed button spins; the others wait, disabled.
+        const state = (intent: string) =>
+          pending && submitter === intent
+            ? { loading: true }
+            : { loading: false, disabled: pending };
+        return (
+          <>
+            <Field label={t("title")}>
               <Input
                 size="md"
-                name="authorName"
+                name="title"
                 required
-                maxLength={100}
-                defaultValue={article?.authorName ?? author}
+                maxLength={200}
+                defaultValue={article?.title}
+                placeholder={t("titlePlaceholder")}
+                className="placeholder:text-body-alt"
               />
             </Field>
-          </div>
-          <Field label={t("excerpt")} hint={t("excerptHint")}>
-            <Textarea name="excerpt" rows={2} maxLength={500} defaultValue={existing?.excerpt} />
-          </Field>
-          <MarkdownField
-            name="text"
-            tools={["h2", "code"]}
-            rows={12}
-            defaultValue={existing ? articleToText(existing.blocks) : undefined}
-          />
-          <SlugField defaultValue={article?.slug} fixed={slugFixed} />
-          <div className="flex flex-wrap gap-2.5">
-            {status === "draft" ? null : (
-              <Button type="submit" name="intent" value="keep" disabled={pending}>
-                {t("save")}
-              </Button>
-            )}
-            <Button type="submit" name="intent" value="draft" disabled={pending} {...outlineButton}>
-              {status === "draft" ? t("saveDraft") : t("toDraft")}
-            </Button>
-            {status === "published" ? null : (
-              <Button type="submit" name="intent" value="publish" disabled={pending}>
-                {t("publish")}
-              </Button>
-            )}
-          </div>
-          {status === "published" ? null : (
-            <div className="flex flex-wrap items-end gap-2.5">
-              <Field label={t("publishAt")}>
+            <div className="flex flex-wrap gap-3.5">
+              <SelectField
+                name="tag"
+                label={t("tag")}
+                options={ARTICLE_TAGS}
+                optionLabel={(tag) => tc(`tag.${tag}`)}
+                defaultValue={article?.tag}
+                className="flex-[1_1_220px]"
+              />
+              <Field label={t("author")} className="flex-[1_1_220px]">
                 <Input
                   size="md"
-                  type="datetime-local"
-                  name="publishAt"
-                  defaultValue={
-                    status === "scheduled" && article?.publishedAt
-                      ? toTashkent(article.publishedAt)
-                      : undefined
-                  }
+                  name="authorName"
+                  required
+                  maxLength={100}
+                  defaultValue={article?.authorName ?? author}
                 />
               </Field>
+            </div>
+            <Field label={t("excerpt")} hint={t("excerptHint")}>
+              <Textarea name="excerpt" rows={2} maxLength={500} defaultValue={existing?.excerpt} />
+            </Field>
+            <MarkdownField
+              name="text"
+              tools={["h2", "code"]}
+              rows={12}
+              defaultValue={existing ? articleToText(existing.blocks) : undefined}
+            />
+            <SlugField defaultValue={article?.slug} fixed={slugFixed} />
+            <div className="flex flex-wrap gap-2.5">
+              {status === "draft" ? null : (
+                <Button type="submit" name="intent" value="keep" {...state("keep")}>
+                  {t("save")}
+                </Button>
+              )}
               <Button
                 type="submit"
                 name="intent"
-                value="schedule"
-                disabled={pending}
+                value="draft"
+                {...state("draft")}
                 {...outlineButton}
               >
-                {t("schedule")}
+                {status === "draft" ? t("saveDraft") : t("toDraft")}
               </Button>
+              {status === "published" ? null : (
+                <Button type="submit" name="intent" value="publish" {...state("publish")}>
+                  {t("publish")}
+                </Button>
+              )}
             </div>
-          )}
-        </>
-      )}
+            {status === "published" ? null : (
+              <div className="flex flex-wrap items-end gap-2.5">
+                <Field label={t("publishAt")}>
+                  <Input
+                    size="md"
+                    type="datetime-local"
+                    name="publishAt"
+                    defaultValue={
+                      status === "scheduled" && article?.publishedAt
+                        ? toTashkent(article.publishedAt)
+                        : undefined
+                    }
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  name="intent"
+                  value="schedule"
+                  {...state("schedule")}
+                  {...outlineButton}
+                >
+                  {t("schedule")}
+                </Button>
+              </div>
+            )}
+          </>
+        );
+      }}
     </ActionForm>
   );
 }

@@ -22,10 +22,12 @@ export function ActionForm({
   /** Shown after it worked; default "Saqlandi". */
   savedLabel?: string;
   className?: string;
-  children: ReactNode | ((pending: boolean) => ReactNode);
+  /** `submitter` is the `value` of the button that sent the form, for its loading state. */
+  children: ReactNode | ((pending: boolean, submitter: string | null) => ReactNode);
 }) {
   const t = useTranslations("form");
   const [result, setResult] = useState<ActionResult | null>(null);
+  const [submitter, setSubmitter] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
     <form
@@ -34,8 +36,9 @@ export function ActionForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (pending) return;
-        const submitter = (event.nativeEvent as SubmitEvent).submitter;
-        const form = new FormData(event.currentTarget, submitter);
+        const sender = (event.nativeEvent as SubmitEvent).submitter;
+        const form = new FormData(event.currentTarget, sender);
+        setSubmitter(sender?.getAttribute("value") ?? null);
         setResult(null);
         startTransition(async () => {
           const answer = await save(form);
@@ -43,7 +46,7 @@ export function ActionForm({
         });
       }}
     >
-      {typeof children === "function" ? children(pending) : children}
+      {typeof children === "function" ? children(pending, submitter) : children}
       <div className="contents">
         <span role="status" className="text-14 text-green-light empty:hidden">
           {pending ? t("saving") : result?.ok ? (savedLabel ?? t("saved")) : null}

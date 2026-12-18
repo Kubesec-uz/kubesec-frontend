@@ -1,6 +1,6 @@
 "use client";
 
-import { buttonVariants, cn } from "@kubesec/ui";
+import { buttonVariants, cn, CopyButton } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
@@ -38,13 +38,13 @@ export function ShareLinks({ title }: { title: string }) {
       >
         {t("linkedin")}
       </a>
-      <button
-        type="button"
-        className={pill}
-        onClick={() => void navigator.clipboard?.writeText(window.location.href)}
-      >
-        {t("copyLink")}
-      </button>
+      <CopyButton
+        size="md"
+        className="px-[22px] py-3 font-normal"
+        text={() => window.location.href}
+        label={t("copyLink")}
+        copiedLabel={t("copied")}
+      />
     </div>
   );
 }

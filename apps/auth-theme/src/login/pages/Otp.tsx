@@ -62,7 +62,13 @@ export function Otp({
             <ServerText html={messagesPerField.get("totp")} />
           </span>
         ) : null}
-        <Button type="submit" size="xl" className={SUBMIT} disabled={busy || code.length < DIGITS}>
+        <Button
+          type="submit"
+          size="xl"
+          className={SUBMIT}
+          disabled={code.length < DIGITS}
+          loading={busy}
+        >
           {msg("ksOtpCta")}
         </Button>
       </form>

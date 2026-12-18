@@ -95,7 +95,7 @@ export function Register({
             <input type="hidden" name="password-confirm" value={password} />
           </>
         ) : null}
-        <Button type="submit" size="xl" className={SUBMIT} disabled={busy}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
           {msg("doRegister")}
         </Button>
       </form>

@@ -46,7 +46,7 @@ export function ResetPassword({
             required
           />
         </Field>
-        <Button type="submit" size="xl" className={SUBMIT} disabled={busy}>
+        <Button type="submit" size="xl" className={SUBMIT} loading={busy}>
           {msg("ksForgotCta")}
         </Button>
       </form>

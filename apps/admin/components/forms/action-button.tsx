@@ -67,7 +67,7 @@ export function ActionButton({
                 variant="danger-solid"
                 size="md"
                 shape="rounded"
-                disabled={pending}
+                loading={pending}
                 onClick={start}
               >
                 {confirm.action}
@@ -76,7 +76,7 @@ export function ActionButton({
           </DialogContent>
         </Dialog>
       ) : (
-        <Button type="button" disabled={pending} onClick={start} {...button}>
+        <Button type="button" loading={pending} onClick={start} {...button}>
           {children}
         </Button>
       )}

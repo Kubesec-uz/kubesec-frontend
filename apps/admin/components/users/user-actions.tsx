@@ -80,7 +80,7 @@ export function RolesForm({ id, roles }: { id: string; roles: Schemas["Role"][] 
       {(pending) => (
         <>
           <RoleFields selected={roles} />
-          <Button type="submit" size="md" disabled={pending} className="self-start">
+          <Button type="submit" size="md" loading={pending} className="self-start">
             {t("saveRoles")}
           </Button>
         </>

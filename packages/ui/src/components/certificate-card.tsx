@@ -32,7 +32,7 @@ export function CertificateCard({
   return (
     <article
       className={cn(
-        "border-line-accent bg-gradient-certificate flex flex-col border",
+        "border-line-accent bg-gradient-certificate lift flex flex-col border",
         compact ? "gap-2.5 rounded-lg p-[18px]" : "gap-3 rounded-xl p-[22px]",
         className,
       )}

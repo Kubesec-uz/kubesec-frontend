@@ -7,9 +7,10 @@ export { ActivityHeatmap, type ActivityLevel } from "./components/activity-heatm
 export { Avatar, Monogram, type AvatarSize } from "./components/avatar";
 export { Badge, badgeVariants, Tag, tagVariants } from "./components/badge";
 export { Breadcrumb, type Crumb } from "./components/breadcrumb";
-export { Button, buttonVariants, type ButtonProps } from "./components/button";
+export { Button, buttonVariants, Spinner, type ButtonProps } from "./components/button";
 export { Card, cardVariants } from "./components/card";
 export { CertificateCard } from "./components/certificate-card";
+export { CopyButton, type CopyButtonProps } from "./components/copy-button";
 export { Checkbox, CheckboxOption, RadioOption, RadioOptionGroup } from "./components/checkbox";
 export {
   CatalogCourseCard,

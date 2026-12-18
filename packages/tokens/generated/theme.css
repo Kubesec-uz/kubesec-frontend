@@ -50,6 +50,8 @@
   --color-disabled: #6B7280; /* extensions.json: color.text.disabled */
   --color-faint: #4B5563; /* extensions.json: color.text.faint */
   --color-danger-solid: #DC2626; /* extensions.json: color.status.dangerSolid */
+  --color-danger-hover: #EF4444; /* extensions.json: color.status.dangerHover */
+  --color-danger-pressed: #B91C1C; /* extensions.json: color.status.dangerPressed */
   --color-silver: #CBD5E1; /* extensions.json: color.status.silver */
   --color-bronze: #F59E0B; /* extensions.json: color.status.bronze */
   --color-overlay-header: rgba(7, 9, 15, 0.9); /* extensions.json: color.overlay.header */

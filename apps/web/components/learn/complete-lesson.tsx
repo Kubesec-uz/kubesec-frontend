@@ -22,7 +22,7 @@ export function CompleteLesson({
         <span className="text-15 text-green-light font-semibold">{t("completed")}</span>
       ) : (
         <form action={submit}>
-          <Button type="submit" variant="success" size="md" disabled={pending}>
+          <Button type="submit" variant="success" size="md" loading={pending}>
             {t("complete")}
           </Button>
         </form>

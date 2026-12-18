@@ -15,7 +15,7 @@ import { cn } from "../lib/cn";
 const optionVariants = cva(
   [
     "w-full border border-line-strong bg-card px-4 text-center font-mono font-medium text-body-alt",
-    "transition-colors hover:border-line-stronger disabled:opacity-60",
+    "press hover:border-line-stronger disabled:opacity-60",
   ],
   {
     variants: {

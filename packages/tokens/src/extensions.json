@@ -23,6 +23,8 @@
     },
     "status": {
       "dangerSolid": "#DC2626",
+      "dangerHover": "#EF4444",
+      "dangerPressed": "#B91C1C",
       "silver": "#CBD5E1",
       "bronze": "#F59E0B"
     },

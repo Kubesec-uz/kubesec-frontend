@@ -10,12 +10,12 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
     <SwitchPrimitive.Root
       className={cn(
         "touch-target rounded-pill bg-line-stronger inline-flex h-[26px] w-[46px] shrink-0 items-center p-[3px]",
-        "data-[state=checked]:bg-brand transition-colors disabled:opacity-50",
+        "data-[state=checked]:bg-brand press disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="bg-fg block size-5 rounded-full transition-transform data-[state=checked]:translate-x-5" />
+      <SwitchPrimitive.Thumb className="bg-fg duration-base ease-standard block size-5 rounded-full transition-transform data-[state=checked]:translate-x-5 motion-reduce:transition-none" />
     </SwitchPrimitive.Root>
   );
 }

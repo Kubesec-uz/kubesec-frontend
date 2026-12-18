@@ -27,7 +27,7 @@ const rootVariants = cva("flex", {
 });
 
 const itemVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap font-body transition-colors disabled:opacity-50",
+  "press inline-flex items-center justify-center whitespace-nowrap font-body disabled:opacity-50",
   {
     variants: {
       variant: {

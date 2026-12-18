@@ -448,6 +448,45 @@ insides for a library does not touch the pages.
   a loading area appears only after 300 ms, as the board says.
 - `<Presence>`, `useFlip`, `useReducedMotion`, `useHydrated`.
 
+### Component states (part 11.2)
+
+- **Buttons follow the FormStates board.** Gradient: hover brightness 1.12 plus the 4px blue ring
+  (`glow`, an opacity layer), pressed brightness 0.9, disabled `#1C2230` on `#6B7280`. Outline:
+  hover card background and blue border, pressed `#1C2230`, disabled at 45 %. Danger solid: hover
+  `#EF4444`, pressed `#B91C1C` (two colours added to `extensions.json`). Every button scales to
+  0.98 while pressed (not with reduced motion). This changes the disabled look of gradient and
+  danger buttons from "faded" to the board's grey; how to reverse: the `disabled:` classes in
+  `button.tsx`.
+- **`loading` on `<Button>`:** a spinner, `aria-busy`, and `aria-disabled` instead of `disabled`,
+  so focus stays on the button; clicks and Enter in the form do nothing until it ends. The width
+  never changes: both labels sit in one grid cell. A visible loading text ("Ochilmoqda…") is used
+  only on full-width buttons (enrol, checkout, auth); elsewhere the spinner replaces the label,
+  because a longer loading text would make the idle button wider than the design. The texts that
+  no button shows any more (`exam.intro.starting`, `exam.submitting`, `quiz.checking`) were
+  removed. In admin forms with several submit buttons only the pressed one spins
+  (`ActionForm` passes the submitter's value).
+- **Lift only on cards that are a target** (course, recommendation, pricing and certificate cards,
+  `Card lift`): a static panel that rises looks clickable. The catalog and dashboard course cards
+  lost `overflow-hidden`, which would cut the shadow; their cover and progress bar round their own
+  corners (15px = 16px card corner inside the 1px border), so they look the same.
+- **Fields:** focus adds the 4px blue glow (only its colour changes); an error turns the border red
+  and shakes the control once per new message (320 ms, transform, not with reduced motion); a
+  `success` line is 12px green with a ✓ that pops (FormStates "Sinf topildi"). Disabled fields use
+  the board's `#2A3242` / `#0C1018` / `#6B7280` instead of 50 % opacity.
+- **Copy buttons** (`CopyButton`) show "Nusxalandi" for 2 s on top of their label, so the width
+  stays; the confirmation is also announced. The certificates and article pages use it.
+- **Tabs:** one 2px line slides to the active tab (translate + scaleX). The server HTML draws the
+  active tab's own border in the same place; the line takes over after hydration, so the first
+  paint and the no-JavaScript page are unchanged. Panels fade in only after a switch.
+- **Accordions:** the course syllabus opens at once and the modules below slide into place (FLIP);
+  the lessons fade in. Height is never animated. The lesson sidebar's modules got the sidebar's
+  own background (`bg-base`) so a sliding module covers the one it passes. FAQ answers fade in
+  when opened.
+- **Progress bars** keep their `width`; the fill grows from the left on first paint (scaleX) and
+  scales from the old value to the new one when it changes.
+- Switches, checkboxes, segmented controls, radio cards, quiz options and icon buttons press to
+  0.98 (`press`, which carries their colour transitions too).
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

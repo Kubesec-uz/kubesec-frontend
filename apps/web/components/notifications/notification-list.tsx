@@ -44,7 +44,8 @@ export function NotificationList({
           type="submit"
           variant="outline"
           className="px-[22px] font-normal"
-          disabled={pending || unreadCount === 0}
+          disabled={unreadCount === 0}
+          loading={pending}
         >
           {t("markAll")}
         </Button>

@@ -33,6 +33,11 @@ export const cardVariants = cva("border", {
       xl: "rounded-xl", // 18px
       large: "rounded-card-large", // 20px
     },
+    /**
+     * Rises 2px and gains the raised shadow on hover or keyboard focus. Only for cards that are a
+     * target themselves (a link card, a plan to pick); a static panel that lifts looks clickable.
+     */
+    lift: { true: "lift", false: "" },
   },
   defaultVariants: { tone: "surface", radius: "card" },
 });
@@ -43,7 +48,7 @@ export type CardProps = ComponentProps<"div"> &
     asChild?: boolean;
   };
 
-export function Card({ className, tone, radius, asChild, ...props }: CardProps) {
+export function Card({ className, tone, radius, lift, asChild, ...props }: CardProps) {
   const Comp = asChild ? Slot.Root : "div";
-  return <Comp className={cn(cardVariants({ tone, radius }), className)} {...props} />;
+  return <Comp className={cn(cardVariants({ tone, radius, lift }), className)} {...props} />;
 }

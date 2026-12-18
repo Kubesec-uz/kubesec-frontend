@@ -6,10 +6,13 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useRef,
+  useState,
   type ReactElement,
   type ReactNode,
 } from "react";
 import { cn } from "../lib/cn";
+import { useFlip } from "../motion/flip";
 import { ProgressRing } from "./progress";
 
 /**
@@ -18,18 +21,41 @@ import { ProgressRing } from "./progress";
  * - `sidebar` — lesson player sidebar: rows with a progress ring, divided by lines
  */
 type Variant = "card" | "sidebar";
-const VariantContext = createContext<Variant>("card");
+const VariantContext = createContext<{ variant: Variant; toggled: boolean }>({
+  variant: "card",
+  toggled: false,
+});
 
+/**
+ * Opening a module shows its lessons at once; the modules below slide from where they were to
+ * where they are now (transforms only, see useFlip) and the lessons fade in. Nothing animates
+ * on the first paint, and with reduced motion nothing moves.
+ */
 export function ModuleAccordion({
   variant = "card",
   className,
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: Omit<Accordion.AccordionSingleProps, "type" | "collapsible"> & { variant?: Variant }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [own, setOwn] = useState(defaultValue ?? "");
+  const [toggled, setToggled] = useState(false);
+  useFlip(root, [value ?? own]);
   return (
-    <VariantContext.Provider value={variant}>
+    <VariantContext.Provider value={{ variant, toggled }}>
       <Accordion.Root
+        ref={root}
         type="single"
         collapsible
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={(next) => {
+          setOwn(next);
+          setToggled(true);
+          onValueChange?.(next);
+        }}
         className={cn("flex flex-col", variant === "card" ? "gap-3.5" : "", className)}
         {...props}
       />
@@ -54,15 +80,17 @@ export function ModuleItem({
   children: ReactNode;
   className?: string;
 }) {
-  const variant = useContext(VariantContext);
+  const { variant, toggled } = useContext(VariantContext);
   const card = variant === "card";
   return (
     <Accordion.Item
       value={value}
+      data-flip={value}
       className={cn(
         card
           ? "border-line-strong bg-surface overflow-hidden rounded-lg border"
-          : "border-line flex flex-col border-b",
+          : // bg-base = the lesson sidebar's own background: a module that slides covers the one above.
+            "border-line bg-base flex flex-col border-b",
         className,
       )}
     >
@@ -91,7 +119,10 @@ export function ModuleItem({
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content
-        className={cn(card ? "border-line border-t" : "flex flex-col gap-0.5 px-1.5 pb-2.5")}
+        className={cn(
+          card ? "border-line border-t" : "flex flex-col gap-0.5 px-1.5 pb-2.5",
+          toggled && "motion-fade",
+        )}
       >
         {children}
       </Accordion.Content>

@@ -1,9 +1,8 @@
 import { formatDate } from "@kubesec/api-client/format";
-import { Button, CertificateCard } from "@kubesec/ui";
+import { Button, CertificateCard, CopyButton } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { CopyLinkButton } from "@/components/profile/copy-link-button";
 import { EmptyResults } from "@/components/empty-results";
 import { load } from "@/lib/api";
 
@@ -59,10 +58,11 @@ export default async function CertificatesPage() {
                     ) : (
                       <Button disabled>{t("pdfPending")}</Button>
                     )}
-                    <CopyLinkButton
+                    <CopyButton
                       text={cert.verifyUrl}
                       label={t("share")}
                       copiedLabel={t("copied")}
+                      className="px-[22px] font-normal"
                     />
                   </>
                 }
@@ -78,7 +78,12 @@ export default async function CertificatesPage() {
                 {verifyUrl}
               </span>
             </p>
-            <CopyLinkButton text={verifyUrl} label={t("copy")} copiedLabel={t("copied")} />
+            <CopyButton
+              text={verifyUrl}
+              label={t("copy")}
+              copiedLabel={t("copied")}
+              className="px-[22px] font-normal"
+            />
           </div>
         ) : null}
       </main>

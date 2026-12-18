@@ -15,7 +15,7 @@ export function IconButton({
       type={asChild ? undefined : (type ?? "button")}
       className={cn(
         "text-body relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent",
-        "hover:bg-card hover:text-fg transition-colors",
+        "hover:bg-card hover:text-fg press",
         className,
       )}
       {...props}

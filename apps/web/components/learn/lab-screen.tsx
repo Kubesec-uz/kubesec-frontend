@@ -164,7 +164,7 @@ export function LabScreen({
           <div className="mt-auto flex flex-wrap gap-2.5">
             {state === "open" ? (
               <form action={report} className="flex flex-1">
-                <Button type="submit" className="min-h-12 flex-1" disabled={pending}>
+                <Button type="submit" className="min-h-12 flex-1" loading={pending}>
                   {t("report")}
                 </Button>
               </form>

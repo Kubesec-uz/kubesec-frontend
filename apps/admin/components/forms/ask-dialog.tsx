@@ -131,7 +131,7 @@ function AskDialog({
             variant={variant}
             size="md"
             shape="rounded"
-            disabled={pending}
+            loading={pending}
           >
             {action}
           </Button>

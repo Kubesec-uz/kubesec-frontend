@@ -19,7 +19,10 @@ export function FaqItem({
       className={cn("group border-line bg-card rounded-lg border px-[22px] py-[18px]", className)}
     >
       <summary className="text-16 text-fg cursor-pointer font-medium">{question}</summary>
-      <div className="text-15 text-subtle mt-3 leading-[1.6]">{children}</div>
+      {/* The answer fades in each time the item opens (a closed <details> hides it). */}
+      <div className="text-15 text-subtle group-open:motion-fade mt-3 leading-[1.6]">
+        {children}
+      </div>
     </details>
   );
 }

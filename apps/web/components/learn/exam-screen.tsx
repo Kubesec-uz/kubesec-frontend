@@ -182,10 +182,10 @@ export function ExamScreen({
                     variant="danger-solid"
                     size="md"
                     shape="rounded"
-                    disabled={pending}
+                    loading={pending}
                     onClick={finish}
                   >
-                    {pending ? t("submitting") : t("confirmFinish")}
+                    {t("confirmFinish")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -268,7 +268,7 @@ export function ExamScreen({
                 ))}
               </QuizOptions>
               <FormError result={result} />
-              <Button className="min-h-12" onClick={confirm} disabled={pending || timeIsUp}>
+              <Button className="min-h-12" onClick={confirm} disabled={timeIsUp} loading={pending}>
                 {t("confirm")}
               </Button>
             </TabsContent>
