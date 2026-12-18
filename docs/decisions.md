@@ -737,6 +737,26 @@ insides for a library does not touch the pages.
   - With mocks off, the screen is as before ("Bajardim"). Why: the board's motion needs states
     to move between, and a mock with the board's own words shows them without inventing an API.
     To reverse: drop the `shell` branch in `lab-screen.tsx` and `lib/mock/lab-session.ts`.
+- **Exam.**
+  - The next question and its choices slide 16 px in from the side they came from: from the
+    right after "Javobni tasdiqlash" or "Keyingi", from the left after "Oldingi" (200 ms,
+    `motion-shift`). The first question comes with the page and does not move. Back from the
+    hint tab it is simply shown again. Reduced motion: a 120 ms fade.
+  - The progress segments change colour at once: the brief animates only transform and
+    opacity.
+- **DECISION — the exam timer pulses in the last five minutes** — The design's timer pill is
+  amber all the time, so colour cannot warn. In the last five minutes it pulses, as the lab's
+  minutes do: one rule for every countdown on the site. It stops at zero, when the attempt is
+  submitted. Reduced motion: no pulse; the time itself is always there. To reverse: drop
+  `hurry` in `exam-screen.tsx`.
+- **Exam result.**
+  - The score counts up from 0 when the page comes from the exam. A result opened directly
+    shows its number at once, like every `CountUp` on screen at load.
+  - The four tiles rise one after another, like the dashboard's.
+  - The answers come one by one: each row rises a stagger step after the one before, and its
+    "Toʻgʻri" / "Xato" verdict pops in 200 ms after its row. Ten rows end within 1.2 s. From the
+    12th on, rows share one delay. A list below the window waits until it is seen. This uses
+    the new `<Stagger when="view">`, which plays like `mount` on screen and waits below it.
 
 ## Later tasks
 

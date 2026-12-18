@@ -27,11 +27,14 @@ import {
 } from "@kubesec/ui";
 import { createMockShellSocket, XtermTerminal } from "@kubesec/ui/terminal";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { FormError } from "@/components/form-error";
 import { answerQuestion, finishExam, type OpenAttempt } from "@/lib/actions/learning";
 import type { MockShell } from "@/lib/mock/shell";
 import { routes } from "@/lib/routes";
+
+/** The timer pulses in the last five minutes, as the lab's does. */
+const WARN_SECONDS = 5 * 60;
 
 /** Seconds until the end, counted from when the server answered. */
 function useCountdown(seconds: number) {
@@ -80,6 +83,9 @@ export function ExamScreen({
     ),
   );
   const [choice, setChoice] = useState(answers[questions[current]?.id ?? ""] ?? "");
+  // Where the question on screen came from: 1 after a later one was chosen, -1 after an earlier
+  // one, 0 for the first (it appears with the page and does not move).
+  const [came, setCame] = useState<-1 | 0 | 1>(0);
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   const [terminals, setTerminals] = useState([1]);
@@ -90,6 +96,7 @@ export function ExamScreen({
   const unconfirmed = questions.filter((item) => !answers[item.id]).length;
 
   const go = (index: number) => {
+    setCame(index > current ? 1 : -1);
     setCurrent(index);
     setChoice(answers[questions[index]?.id ?? ""] ?? "");
     setResult(null);
@@ -111,6 +118,7 @@ export function ExamScreen({
         setAnswers(next);
         const after = questions.findIndex((item, i) => i > current && !next[item.id]);
         if (after < 0) return;
+        setCame(1);
         setCurrent(after);
         setChoice("");
       });
@@ -125,6 +133,7 @@ export function ExamScreen({
 
   const submitted = useRef(false);
   const timeIsUp = left === 0;
+  const hurry = !timeIsUp && left <= WARN_SECONDS;
   useEffect(() => {
     if (!timeIsUp || submitted.current) return;
     submitted.current = true;
@@ -146,7 +155,10 @@ export function ExamScreen({
             <span
               role="timer"
               aria-label={t("timeLeft")}
-              className="rounded-pill border-line-warning bg-warning-soft text-14 text-warning border px-3.5 py-[9px] font-mono font-semibold"
+              className={cn(
+                "rounded-pill border-line-warning bg-warning-soft text-14 text-warning border px-3.5 py-[9px] font-mono font-semibold",
+                hurry && "motion-pulse",
+              )}
             >
               <span aria-hidden="true">⏱ </span>
               {formatClock(left)}
@@ -195,7 +207,13 @@ export function ExamScreen({
       />
       <div className="flex flex-1 flex-wrap">
         <main className="border-line flex max-w-[560px] min-w-0 flex-[1_1_440px] flex-col border-r">
-          <Tabs defaultValue="question" variant="section" size="sm">
+          {/* Back from the hint, the question is just shown again: it did not change. */}
+          <Tabs
+            defaultValue="question"
+            variant="section"
+            size="sm"
+            onValueChange={() => setCame(0)}
+          >
             <TabsList aria-label={t("panes")} className="gap-[18px] px-[22px] py-3">
               {(["question", "hint"] as const).map((pane) => (
                 <TabsTrigger
@@ -247,26 +265,32 @@ export function ExamScreen({
                   <span aria-hidden="true"> ›</span>
                 </button>
               </div>
-              <h2
-                id="exam-question"
-                className="font-body text-18 text-fg m-0 leading-[1.5] font-semibold"
-              >
-                {question?.text}
-              </h2>
-              <QuizOptions
-                ref={options}
+              {/* The question and its choices slide in from the side they came from. */}
+              <div
                 key={current}
-                aria-labelledby="exam-question"
-                value={choice}
-                onValueChange={setChoice}
-                className="gap-[18px]"
+                className={cn("flex flex-col gap-[18px]", came !== 0 && "motion-shift")}
+                style={{ "--ks-shift": `${came * 16}px` } as CSSProperties}
               >
-                {question?.options.map((option) => (
-                  <QuizOption key={option.id} value={option.id}>
-                    {option.text}
-                  </QuizOption>
-                ))}
-              </QuizOptions>
+                <h2
+                  id="exam-question"
+                  className="font-body text-18 text-fg m-0 leading-[1.5] font-semibold"
+                >
+                  {question?.text}
+                </h2>
+                <QuizOptions
+                  ref={options}
+                  aria-labelledby="exam-question"
+                  value={choice}
+                  onValueChange={setChoice}
+                  className="gap-[18px]"
+                >
+                  {question?.options.map((option) => (
+                    <QuizOption key={option.id} value={option.id}>
+                      {option.text}
+                    </QuizOption>
+                  ))}
+                </QuizOptions>
+              </div>
               <FormError result={result} />
               <Button className="min-h-12" onClick={confirm} disabled={timeIsUp} loading={pending}>
                 {t("confirm")}

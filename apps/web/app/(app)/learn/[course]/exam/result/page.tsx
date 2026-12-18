@@ -1,5 +1,5 @@
 import { formatClock, formatNumber } from "@kubesec/api-client/format";
-import { Badge, Button, Card, cn, StatTile } from "@kubesec/ui";
+import { Badge, Button, Card, cn, CountUp, Stagger, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -70,7 +70,7 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
                   passed ? "text-green-light" : "text-warning",
                 )}
               >
-                {result.correct}/{result.total}
+                <CountUp value={result.correct} />/{result.total}
               </span>
               <span className="text-13 text-muted">
                 {t("passMark", { value: result.passMark })}
@@ -96,7 +96,7 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
             </div>
           </section>
         </Card>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+        <Stagger className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
           {stats.map((stat) => (
             <StatTile
               key={stat.key}
@@ -105,7 +105,7 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
               className="p-5"
             />
           ))}
-        </div>
+        </Stagger>
         <Card asChild radius="xl" className="overflow-hidden">
           <section aria-labelledby="review-title">
             <h2
@@ -114,24 +114,32 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
             >
               {t("reviewTitle")}
             </h2>
-            <ol className="m-0 list-none p-0">
-              {result.review.map((row, i) => (
-                <li
-                  key={row.questionId}
-                  className="border-line flex items-center justify-between gap-3 border-t px-5 py-3.5"
-                >
-                  <span className="text-15 text-fg flex gap-3.5">
-                    <span aria-hidden="true" className="text-13 text-subtle font-mono">
-                      {i + 1}
+            {/* The answers one by one: each row rises, then its verdict pops in. */}
+            <Stagger asChild when="view">
+              <ol className="m-0 list-none p-0">
+                {result.review.map((row, i) => (
+                  <li
+                    key={row.questionId}
+                    className="border-line flex items-center justify-between gap-3 border-t px-5 py-3.5"
+                  >
+                    <span className="text-15 text-fg flex gap-3.5">
+                      <span aria-hidden="true" className="text-13 text-subtle font-mono">
+                        {i + 1}
+                      </span>
+                      {row.text}
                     </span>
-                    {row.text}
-                  </span>
-                  <Badge tone={row.correct ? "green" : "danger"} variant="soft" size="md">
-                    {t(row.correct ? "correct" : "wrong")}
-                  </Badge>
-                </li>
-              ))}
-            </ol>
+                    <Badge
+                      tone={row.correct ? "green" : "danger"}
+                      variant="soft"
+                      size="md"
+                      className="motion-pop [--ks-delay:calc(var(--ks-i,0)_*_var(--stagger)_+_var(--duration-base))]"
+                    >
+                      {t(row.correct ? "correct" : "wrong")}
+                    </Badge>
+                  </li>
+                ))}
+              </ol>
+            </Stagger>
           </section>
         </Card>
       </main>

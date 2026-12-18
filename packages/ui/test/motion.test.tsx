@@ -111,6 +111,35 @@ describe("Stagger", () => {
     );
     expect(screen.getByTestId("group")).toHaveAttribute("data-stagger", "mount");
   });
+
+  it('when="view": on screen, plays with the page like mount', () => {
+    placeAt(100);
+    render(
+      <Stagger when="view" data-testid="group">
+        <span>a</span>
+      </Stagger>,
+    );
+    const group = screen.getByTestId("group");
+    expect(group).toHaveAttribute("data-stagger", "mount");
+    expect(group).not.toHaveAttribute("data-run");
+  });
+
+  it('when="view": below the window, plays when it scrolls in', () => {
+    placeAt(1200);
+    const io = fakeObserver();
+    render(
+      <Stagger when="view" asChild delay={100}>
+        <ol data-testid="group">
+          <li>a</li>
+        </ol>
+      </Stagger>,
+    );
+    const group = screen.getByTestId("group");
+    expect(group).toHaveAttribute("data-stagger", "mount");
+    expect(group.style.getPropertyValue("--ks-delay")).toBe("100ms");
+    act(() => io.show());
+    expect(group).toHaveAttribute("data-run", "run");
+  });
 });
 
 describe("CountUp", () => {

@@ -317,6 +317,16 @@
   }
 }
 
+/* A new item in the same place (the next exam question): it slides in from the side it came
+   from (--ks-shift: 16px from the right, -16px from the left). Reduced motion: a short fade. */
+@utility motion-shift {
+  animation: ks-shift-in var(--duration-base) var(--ease-enter);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: ks-fade-in var(--duration-fast) linear;
+  }
+}
+
 @utility motion-shake {
   animation: ks-shake var(--duration-slow) var(--ease-standard);
 
@@ -1023,10 +1033,12 @@
   }
 
   /* Back at the start while waiting below the window (usePlayWhenVisible: <TypeLines
-     play="visible">, progress fills, the activity grid). */
+     play="visible">, progress fills, the activity grid, <Stagger when="view">). */
   [data-run="wait"] .ks-char,
   [data-run="wait"] .ks-later,
-  [data-run="wait"] .motion-fade {
+  [data-run="wait"] .motion-fade,
+  [data-run="wait"] .motion-pop,
+  [data-run="wait"][data-stagger] > * {
     animation: none;
     opacity: 0;
   }

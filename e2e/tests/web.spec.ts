@@ -425,6 +425,8 @@ test("exam: start, answer, go back, terminals, finish and the result page", asyn
   await expect(namespace).toHaveAttribute("aria-checked", "true");
   await click(page, page.getByRole("button", { name: "Javobni tasdiqlash" }));
   await expect(question).not.toHaveText(first);
+  // Reduced motion: the next question is simply there (a short fade at most).
+  await expect.poll(() => moving(page)).toEqual([]);
 
   await click(page, page.getByRole("button", { name: "Oldingi" }));
   await expect(question).toHaveText(first);
@@ -452,6 +454,9 @@ test("exam: start, answer, go back, terminals, finish and the result page", asyn
   await expect(page).toHaveURL(/\/exam\/result\?attempt=/);
   // One of the three questions was answered, correctly.
   await expect(page.locator("main")).toContainText("1/3");
+  // Reduced motion: the score, the tiles and every answer at once, nothing moving.
+  await expect(page.getByRole("region", { name: "Javoblar tahlili" }).locator("li")).toHaveCount(3);
+  await expect.poll(() => moving(page)).toEqual([]);
   errors.expectNone();
 });
 
@@ -780,6 +785,89 @@ test.describe("with motion", () => {
     await expect.poll(() => moving(page)).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("link", { name: /^Keyingi:/ })).toBeFocused();
+    errors.expectNone();
+  });
+
+  test("exam: the next question slides in from its side, the score counts, answers come one by one", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: `${COURSE}/exam` });
+    await click(page, page.locator("main form button"));
+    const question = page.locator("h2#exam-question");
+    const first = await question.innerText();
+    // The first question comes with the page: it does not slide.
+    expect(await runningAnimations(page)).not.toContain("ks-shift-in");
+
+    // Animations at a tenth of their speed, so they are still running when looked at.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    // How far the question is from its place: > 0 coming from the right, < 0 from the left.
+    const offset = () =>
+      question.evaluate((h2) => new DOMMatrix(getComputedStyle(h2.parentElement!).transform).m41);
+    await click(page, page.getByRole("radio", { name: "Namespace" }));
+    await click(page, page.getByRole("button", { name: "Javobni tasdiqlash" }));
+    await expect(question).not.toHaveText(first);
+    expect(await runningAnimations(page)).toContain("ks-shift-in");
+    expect(await offset()).toBeGreaterThan(0);
+    await click(page, page.getByRole("button", { name: "Oldingi" }));
+    await expect(question).toHaveText(first);
+    expect(await offset()).toBeLessThan(0);
+
+    // The result: the score's digits as they change, from the exam page on (a client navigation).
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { scores: seen });
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const node = record.target;
+          if (node.parentElement?.closest("section[aria-labelledby=result-title]"))
+            seen.push(node.nodeValue ?? "");
+        }
+      }).observe(document.body, { subtree: true, characterData: true });
+    });
+    await click(page, page.getByRole("button", { name: "Yakunlash" }));
+    await click(page, page.getByRole("button", { name: "Ha, yakunlash" }));
+    await expect(page).toHaveURL(/\/exam\/result\?attempt=/);
+    const review = page.getByRole("region", { name: "Javoblar tahlili" });
+    await expect(review.locator("li")).toHaveCount(3);
+    // Each answer rises, one stagger step after the one before; its verdict pops in after it.
+    const timing = (selector: string, name: string) =>
+      review.evaluate(
+        (list, [selector, name]) =>
+          document.getAnimations().flatMap((animation) => {
+            const effect = animation.effect as KeyframeEffect;
+            const target = effect.target as Element | null;
+            if (!(animation instanceof CSSAnimation) || animation.animationName !== name) return [];
+            if (!target || !list.contains(target) || !target.matches(selector)) return [];
+            return [Number(effect.getTiming().delay)];
+          }),
+        [selector, name] as const,
+      );
+    expect(await timing("li", "ks-up")).toEqual([0, 60, 120]);
+    expect(await timing("li > :last-child", "ks-pop")).toEqual([200, 260, 320]);
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    const seen = () => page.evaluate(() => (window as unknown as { scores: string[] }).scores);
+    // From 0 to the one correct answer.
+    await expect.poll(async () => (await seen()).at(-1)).toBe("1");
+    expect(await seen()).toContain("0");
+    await expect(page.locator("main")).toContainText("1/3");
+    await expect.poll(() => moving(page)).toEqual([]);
+    errors.expectNone();
+  });
+
+  test("exam: in the last five minutes the timer pulses", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.clock.install();
+    await signIn(page, { to: `${COURSE}/exam` });
+    await click(page, page.locator("main form button"));
+    const timer = page.getByRole("timer");
+    await expect(timer).toContainText(/(30|29):\d\d/);
+    expect(await runningAnimations(page)).not.toContain("ks-pulse");
+    await page.clock.fastForward("25:30");
+    await expect(timer).toContainText(/0[0-4]:\d\d/);
+    expect(await runningAnimations(page)).toContain("ks-pulse");
     errors.expectNone();
   });
 
