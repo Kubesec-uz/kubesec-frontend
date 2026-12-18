@@ -487,6 +487,33 @@ insides for a library does not touch the pages.
 - Switches, checkboxes, segmented controls, radio cards, quiz options and icon buttons press to
   0.98 (`press`, which carries their colour transitions too).
 
+### Overlays and toasts (part 11.3)
+
+- **Dialogs** scale in (200 ms) over a fading scrim and scale out (120 ms); the content is itself
+  the fixed element, because Radix keeps a portal child mounted only while that child's own exit
+  animation runs (a centring wrapper made the exit vanish). Desktop dialogs carry the floating
+  shadow of the v2.2 modal boards.
+- **Below 768px every dialog is the v2.2 bottom sheet** (MobileOverlays board): it slides up from
+  the bottom, has the 40×4 handle and full-width 48px buttons with the action above "Bekor
+  qilish". Pulling the handle down past 96px (or a flick) closes it; a short pull springs back.
+- **Dangerous dialogs** (stop lab, finish exam, admin confirmations, danger questions) use
+  `dismissible={false}`: a click on the scrim and pulling the sheet do nothing (v2.2). **Esc still
+  closes them**, as the brief asks for every overlay; Esc equals "Bekor qilish", which is the
+  first button and gets the focus. How to reverse: `onEscapeKeyDown` in `DialogContent`.
+- **Menus and tooltips** grow from their trigger's side (`motion-popover`, Radix's transform
+  origin) and shrink on close; menus got the raised shadow of the Menus board. The admin drawer
+  slides from its side. Radix moves focus in and gives it back to the trigger.
+- **Toasts** (`toast()` and one `<Toaster>` in each app's root layout, on Radix Toast): the
+  Toasts board's look (380px, card, tone border and icon, 40px close), top right, on mobile at the
+  bottom with 12px sides; newest on top; at most three, a fourth makes the oldest leave. Success
+  and info close after 5 s, errors and warnings stay. A 2px line drains along the bottom; it pauses
+  exactly when Radix pauses its timer (hover, focus, window blur), by listening to Radix's
+  `toast.viewportPause` / `toast.viewportResume` events. Toasts slide in from the edge, can be
+  swiped right, and the others slide to their new place (FLIP from a MutationObserver, since Radix
+  removes a closed toast after its exit animation, outside React's render). Reduced motion: fades,
+  and no drain line. The certificate "Havolani nusxalash" shows the board's blue "Havola nusxalandi"
+  toast.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

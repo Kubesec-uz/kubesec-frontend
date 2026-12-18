@@ -165,7 +165,7 @@ export function ExamScreen({
                   {t("finish")}
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent dismissible={false}>
                 <DialogTitle>{t("finishTitle")}</DialogTitle>
                 <DialogDescription>{t("finishText")}</DialogDescription>
                 {unconfirmed > 0 ? (

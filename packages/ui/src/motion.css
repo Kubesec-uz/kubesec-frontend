@@ -112,6 +112,31 @@
   }
 }
 
+/* Toasts: in from the screen edge (right; bottom on mobile via --ks-toast-x/y), out after a swipe. */
+@keyframes ks-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--ks-toast-x, calc(100% + 16px)), var(--ks-toast-y, 0));
+  }
+}
+
+@keyframes ks-toast-swipe-out {
+  from {
+    transform: translateX(var(--radix-toast-swipe-end-x));
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 16px));
+  }
+}
+
+/* The time a toast has left: a line that runs down. */
+@keyframes ks-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes ks-shake {
   0%,
   100% {
@@ -425,6 +450,54 @@
     &[data-state="closed"] {
       animation: ks-fade-out var(--duration-fast) linear forwards;
     }
+  }
+}
+
+@utility motion-toast {
+  @media (width < 48rem) {
+    --ks-toast-x: 0;
+    --ks-toast-y: calc(100% + 16px);
+  }
+  &[data-state="open"] {
+    animation: ks-toast-in var(--duration-slow) var(--ease-enter);
+  }
+  &[data-state="closed"] {
+    animation: ks-scale-out var(--duration-base) var(--ease-exit) forwards;
+  }
+  &[data-swipe="move"] {
+    transform: translateX(var(--radix-toast-swipe-move-x));
+  }
+  &[data-swipe="cancel"] {
+    transform: translateX(0);
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  &[data-swipe="end"] {
+    animation: ks-toast-swipe-out var(--duration-base) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: ks-fade-in var(--duration-fast) linear;
+    }
+    &[data-state="closed"],
+    &[data-swipe="end"] {
+      animation: ks-fade-out var(--duration-fast) linear forwards;
+    }
+  }
+}
+
+/* Runs for the toast's duration (set inline); pauses with Radix's timer. Reduced motion: the
+   line is not shown (the toast still closes on time). */
+@utility motion-drain {
+  transform-origin: left center;
+  animation: ks-drain linear forwards;
+
+  :where([data-paused]) & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
   }
 }
 

@@ -53,7 +53,7 @@ export function ActionButton({
               {children}
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent dismissible={false}>
             <DialogTitle>{confirm.title}</DialogTitle>
             <DialogDescription>{confirm.text}</DialogDescription>
             <DialogFooter>

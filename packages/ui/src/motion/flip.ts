@@ -7,35 +7,35 @@ import { prefersReducedMotion } from "./media";
 type Box = { x: number; y: number };
 
 /**
- * Layout changes without jumps, with transforms only (FLIP). After each change of `deps`, the
- * children of `container` that carry `data-flip="<stable key>"` and moved are drawn at their old
- * place and slide to the new one; children that are new fade in. The change itself happens at
- * once, so the page never waits for an animation. Positions are measured relative to the
- * container, so scrolling between two changes does not count as a move. Reduced motion: nothing
- * moves.
+ * Layout changes without jumps, with transforms only (FLIP). Each call measures the children of
+ * `root` that carry `data-flip="<stable key>"`; those that moved since the previous call are drawn
+ * at their old place and slide to the new one, and (unless `enter: false`) new ones fade in. The
+ * change itself has already happened, so the page never waits for an animation. Positions are
+ * relative to `root`, so scrolling between two calls does not count as a move. Reduced motion:
+ * nothing moves.
  */
-export function useFlip(container: RefObject<HTMLElement | null>, deps: DependencyList) {
-  const last = useRef<Map<string, Box> | null>(null);
-  useLayoutEffect(() => {
-    const root = container.current;
-    if (!root) return;
+export function createFlip({ enter = true }: { enter?: boolean } = {}) {
+  let last: Map<string, Box> | null = null;
+  return (root: HTMLElement) => {
     const origin = root.getBoundingClientRect();
     const next = new Map<string, Box>();
-    const before = last.current;
+    const before = last;
     const animate = before !== null && !prefersReducedMotion();
     for (const item of root.querySelectorAll<HTMLElement>("[data-flip]")) {
       const box = item.getBoundingClientRect();
       const now = { x: box.left - origin.left, y: box.top - origin.top };
       next.set(item.dataset.flip ?? "", now);
-      if (!animate) continue;
+      if (!animate || !item.animate) continue;
       const was = before.get(item.dataset.flip ?? "");
       if (!was) {
-        item.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: motion.ms.base,
-          delay: motion.ms.fast,
-          easing: motion.easing.standard,
-          fill: "backwards",
-        });
+        if (enter) {
+          item.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: motion.ms.base,
+            delay: motion.ms.fast,
+            easing: motion.easing.standard,
+            fill: "backwards",
+          });
+        }
         continue;
       }
       const dx = was.x - now.x;
@@ -46,7 +46,16 @@ export function useFlip(container: RefObject<HTMLElement | null>, deps: Dependen
         easing: motion.easing.standard,
       });
     }
-    last.current = next;
+    last = next;
+  };
+}
+
+/** `createFlip` after each React change of `deps` (the caller says what a change is). */
+export function useFlip(container: RefObject<HTMLElement | null>, deps: DependencyList) {
+  const flip = useRef<ReturnType<typeof createFlip> | null>(null);
+  useLayoutEffect(() => {
+    flip.current ??= createFlip();
+    if (container.current) flip.current(container.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller says what a change is
   }, deps);
 }

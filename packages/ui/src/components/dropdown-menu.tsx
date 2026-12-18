@@ -51,7 +51,10 @@ export function DropdownMenuTrigger({
   );
 }
 
-/** Menu panel. Not drawn in the design; styled from the tokens like the other surfaces. */
+/**
+ * Menu panel: #0C1018 on #2A3242 with the raised shadow (v2.2 Menus board). It grows from the
+ * trigger's side and shrinks back on close; focus returns to the trigger (Radix).
+ */
 export function DropdownMenuContent({
   className,
   sideOffset = 8,
@@ -64,7 +67,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "border-line-strong bg-surface text-14 text-body z-50 min-w-[200px] rounded-md border p-1.5",
+          "border-line-strong bg-surface text-14 text-body shadow-raised motion-popover z-50 min-w-[200px] rounded-md border p-1.5",
           "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
           className,
         )}
@@ -75,7 +78,7 @@ export function DropdownMenuContent({
 }
 
 const itemClass =
-  "relative flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-sm px-3 text-body outline-none data-[highlighted]:bg-card data-[highlighted]:text-fg data-[disabled]:opacity-50";
+  "relative flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-sm px-3 text-body outline-none transition-colors duration-fast data-[highlighted]:bg-card data-[highlighted]:text-fg data-[disabled]:opacity-50";
 
 export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof Menu.Item>) {
   return <Menu.Item className={cn(itemClass, className)} {...props} />;

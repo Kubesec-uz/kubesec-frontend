@@ -1,9 +1,10 @@
 import { formatDate } from "@kubesec/api-client/format";
-import { Button, CertificateCard, CopyButton } from "@kubesec/ui";
+import { Button, CertificateCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
+import { CopyVerifyLink } from "@/components/profile/copy-verify-link";
 import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,12 +59,7 @@ export default async function CertificatesPage() {
                     ) : (
                       <Button disabled>{t("pdfPending")}</Button>
                     )}
-                    <CopyButton
-                      text={cert.verifyUrl}
-                      label={t("share")}
-                      copiedLabel={t("copied")}
-                      className="px-[22px] font-normal"
-                    />
+                    <CopyVerifyLink text={cert.verifyUrl} label={t("share")} />
                   </>
                 }
               />
@@ -78,12 +74,7 @@ export default async function CertificatesPage() {
                 {verifyUrl}
               </span>
             </p>
-            <CopyButton
-              text={verifyUrl}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-              className="px-[22px] font-normal"
-            />
+            <CopyVerifyLink text={verifyUrl} label={t("copy")} />
           </div>
         ) : null}
       </main>

@@ -1,4 +1,4 @@
-import { TooltipProvider } from "@kubesec/ui";
+import { Toaster, TooltipProvider } from "@kubesec/ui";
 import { fontVariables } from "@kubesec/ui/fonts";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
@@ -21,11 +21,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  const t = await getTranslations("common");
   return (
     <html lang={locale} className={fontVariables}>
       <body>
         <NextIntlClientProvider>
           <TooltipProvider>{children}</TooltipProvider>
+          <Toaster label={t("toasts")} closeLabel={t("close")} />
         </NextIntlClientProvider>
       </body>
     </html>

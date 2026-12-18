@@ -1,5 +1,5 @@
 export { CountUp, formatCount, type CountUpProps } from "./count-up";
-export { useFlip } from "./flip";
+export { createFlip, useFlip } from "./flip";
 export { isBelowFold, prefersReducedMotion, useHydrated, useReducedMotion } from "./media";
 export { whenNear, whenVisible } from "./observe";
 export { Presence } from "./presence";

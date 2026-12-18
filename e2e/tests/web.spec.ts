@@ -251,6 +251,34 @@ test("lab: terminal, hint, the stop dialog and reporting it as done", async ({ p
   errors.expectNone();
 });
 
+test("overlays: focus moves in, Esc closes them, focus returns to the trigger", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
+
+  // A dangerous dialog: focus starts on "Bekor qilish"; a click beside it does not close it.
+  const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+  await click(page, stop);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Bekor qilish" })).toBeFocused();
+  await page.mouse.click(8, 8);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(stop).toBeFocused();
+
+  // A header menu.
+  await page.goto("/");
+  const practice = page.getByRole("banner").getByRole("button", { name: "Amaliyot" });
+  await click(page, practice);
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(practice).toBeFocused();
+  errors.expectNone();
+});
+
 test("exam: start, answer, go back, terminals, finish and the result page", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: `${COURSE}/exam` });
@@ -358,7 +386,10 @@ test.describe("clipboard", () => {
     const errors = watchErrors(page);
     await signIn(page, { to: "/profile/certificates" });
     await click(page, page.getByRole("button", { name: "Havolani nusxalash" }).first());
-    await expect(page.getByRole("status").filter({ hasText: "Nusxalandi" })).toBeAttached();
+    await expect(page.getByRole("status").filter({ hasText: /^Nusxalandi$/ })).toBeAttached();
+    // The blue toast of the Toasts board, in the notifications region.
+    const toasts = page.getByRole("region", { name: /Bildirishnomalar/ });
+    await expect(toasts.getByText("Havola nusxalandi")).toBeVisible();
     const link = await page.evaluate(() => navigator.clipboard.readText());
     expect(link).toContain("/verify/");
     await page.goto(new URL(link).pathname);
@@ -427,6 +458,23 @@ test.describe("390px", () => {
     await expect(item).toBeVisible();
     await click(page, item);
     await expect(page).not.toHaveURL(/\/$/);
+    errors.expectNone();
+  });
+
+  test("a dialog is a bottom sheet with full-width buttons", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
+    const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+    await click(page, stop);
+    const sheet = await page.getByRole("dialog").boundingBox();
+    expect(sheet!.y + sheet!.height).toBeCloseTo(844, 0);
+    expect(sheet!.width).toBe(390);
+    const cancel = await page.getByRole("button", { name: "Bekor qilish" }).boundingBox();
+    expect(cancel!.width).toBeCloseTo(390 - 36, 0);
+    expect(cancel!.height).toBeGreaterThanOrEqual(48);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(stop).toBeFocused();
     errors.expectNone();
   });
 

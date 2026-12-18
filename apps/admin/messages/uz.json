@@ -6,6 +6,8 @@
     "badge": "Admin",
     "menuOpen": "Menyuni ochish",
     "menuClose": "Menyuni yopish",
+    "toasts": "Bildirishnomalar",
+    "close": "Yopish",
     "role": "Administrator",
     "signOut": "Chiqish"
   },

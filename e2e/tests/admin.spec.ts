@@ -230,6 +230,13 @@ test("labs: stop-session dialog cancels and confirms (sample data)", async ({ pa
   await click(page, page.getByRole("button", { name: "Bekor qilish" }));
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(stops).toHaveCount(before);
+  // Focus is back on the button that opened it; Esc closes it the same way.
+  await expect(stops.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(stops.first()).toBeFocused();
 
   await click(page, stops.first());
   await click(page, page.getByRole("button", { name: "Ha, toʻxtatish" }));
@@ -360,6 +367,18 @@ test.describe("390px", () => {
     await expect(page).toHaveURL(/\/payments$/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveText(/^Toʻlovlar/);
+    errors.expectNone();
+  });
+
+  test("mobile drawer closes on Esc and gives focus back to the menu button", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, "/");
+    const menu = page.getByRole("button", { name: "Menyuni ochish" });
+    await click(page, menu);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(menu).toBeFocused();
     errors.expectNone();
   });
 });

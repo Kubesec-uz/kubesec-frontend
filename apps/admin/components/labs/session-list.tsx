@@ -28,7 +28,7 @@ export function SessionList({ sessions }: { sessions: { id: string; label: strin
             {t("stop")}
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent dismissible={false}>
           <DialogTitle>{t("stopTitle")}</DialogTitle>
           <DialogDescription>{t("stopText")}</DialogDescription>
           <DialogFooter>

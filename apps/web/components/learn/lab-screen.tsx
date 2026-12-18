@@ -106,7 +106,7 @@ export function LabScreen({
                     {t("stop")}
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent dismissible={false}>
                   <DialogTitle>{t("stopTitle")}</DialogTitle>
                   <DialogDescription>{t("stopText")}</DialogDescription>
                   <DialogFooter>

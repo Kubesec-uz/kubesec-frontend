@@ -6,7 +6,8 @@ import { cn } from "../lib/cn";
 
 export const TooltipProvider = TooltipPrimitive.Provider;
 
-/** Small dark label on hover/focus. Not drawn in the design; styled from the tokens. */
+/** Small dark label on hover/focus. Not drawn in the design; styled from the tokens. It pops from
+ * its trigger's side (`motion-popover`); reduced motion: a fade. */
 export function Tooltip({
   content,
   children,
@@ -27,7 +28,7 @@ export function Tooltip({
           side={side}
           sideOffset={6}
           className={cn(
-            "border-line-strong bg-card text-13 text-fg z-50 rounded-sm border px-2.5 py-1.5",
+            "border-line-strong bg-card text-13 text-fg motion-popover z-50 rounded-sm border px-2.5 py-1.5",
             className,
           )}
         >

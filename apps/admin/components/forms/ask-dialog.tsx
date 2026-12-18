@@ -98,7 +98,8 @@ function AskDialog({
       }}
     >
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <DialogContent>
+      {/* A dangerous question stays open on a click beside it (v2.2); Esc still cancels. */}
+      <DialogContent dismissible={variant !== "danger-solid"}>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{text}</DialogDescription>
         <form
