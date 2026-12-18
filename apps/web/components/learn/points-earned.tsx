@@ -13,9 +13,14 @@ import { useEventually } from "@/lib/eventually";
  * is shown. Reduced motion: both appear as they are.
  */
 export function PointsEarned({ before }: { before: number }) {
-  const t = useTranslations("lesson");
   const after = useEventually(true, kubeTotal, (total) => total > before);
   if (after == null) return null;
+  return <PointsLine before={before} after={after} />;
+}
+
+/** "+10 KUBE" and the total counting up from `before` to `after` (also on /dev/states). */
+export function PointsLine({ before, after }: { before: number; after: number }) {
+  const t = useTranslations("lesson");
   const total = { n: formatNumber(after) };
   return (
     <span className="flex flex-wrap items-center gap-2.5">

@@ -871,6 +871,32 @@ insides for a library does not touch the pages.
   loops there; like every sign-in page that shows a server error, its card does not move. To
   reverse: drop `motion-float` from the four terminals.
 
+### Review material (part 11.6)
+
+- **DECISION — `/dev/states` in the web app, no Storybook** — The repository has no Storybook, and
+  adding one would add a toolchain to keep up for one page. The page is in the web app instead.
+  `next dev` serves it, and so do builds with the sample data (`NEXT_PUBLIC_USE_MOCKS=true`, the
+  build the browser tests and the videos use). A production build without the sample data
+  answers 404. It shows the states of the shared components side by side:
+  - rest, hover, focus-visible, pressed, disabled and loading;
+  - field errors and success; skeletons that turn into the card; empty and error states;
+  - every overlay and toast; the motion primitives, each with «Qayta» to replay;
+  - the lesson, course, exam, leaderboard, notification and settings moments;
+  - every lab state (the real lab components fed a sample session); the admin table and
+    dragging; the 404 terminal.
+
+  How hover, focus-visible and pressed are shown: on this page only, a small script copies
+  every CSS rule for `:hover`, `:active`, `:focus-visible` and `:focus-within` into a twin for
+  `.force-hover`, `.force-active`… (the method of Storybook's pseudo-states add-on). The cells
+  therefore use the real styles, and a test checks them against the button's own values. A
+  "Reduced motion" switch does the same for the `prefers-reduced-motion` rules, inside the
+  board. The JavaScript primitives (CountUp, FLIP, dragging) read the system setting only; the
+  page says so. To reverse: delete `apps/web/app/dev`.
+
+- **Small extractions for the page:** `PointsLine` (the "+N KUBE" chip and the counting total,
+  without the API call) from `PointsEarned`, and `slideIn` (the next lesson's 16 px slide) from
+  `CompleteLesson`. The screens use them as before.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

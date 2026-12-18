@@ -904,6 +904,20 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
+  test("dev states page: the reduced switch shows the reduced variants", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/dev/states");
+    await expect
+      .poll(async () => Number(await page.getByTestId("twins").textContent()))
+      .toBeGreaterThan(0);
+    const pressed = page.locator('[data-state-cell="pressed"] button').first();
+    const scale = () => pressed.evaluate((element) => getComputedStyle(element).scale);
+    await expect.poll(scale).toBe("0.98");
+    await click(page, page.getByRole("switch", { name: /Reduced motion/ }));
+    await expect.poll(scale).toBe("1");
+    errors.expectNone();
+  });
+
   test("404: the terminal illustration floats, and keeps floating", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/sahifa-topilmadi");
@@ -1120,6 +1134,31 @@ test("articles: a comment from a signed-in reader", async ({ page }) => {
   await page.getByRole("textbox").fill("Foydali maqola");
   await click(page, page.locator("form").getByRole("button"));
   await expect(page.locator("main li", { hasText: "Foydali maqola" })).toBeVisible();
+  errors.expectNone();
+});
+
+test("dev states page: the forced states use the real hover, focus and pressed styles", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/dev/states");
+  await expect
+    .poll(async () => Number(await page.getByTestId("twins").textContent()))
+    .toBeGreaterThan(0);
+  // The first matrix is the gradient button.
+  const button = (state: string) => page.locator(`[data-state-cell="${state}"] button`).first();
+  const style = (state: string, property: string) =>
+    button(state).evaluate(
+      (element, property) => getComputedStyle(element).getPropertyValue(property),
+      property,
+    );
+  // The rules arrive after the first paint: each cell eases into its state (120 ms).
+  await expect.poll(() => style("hover", "filter")).toBe("brightness(1.12)");
+  await expect.poll(() => style("pressed", "filter")).toBe("brightness(0.9)");
+  expect(await style("rest", "filter")).toBe("none");
+  expect(await style("focus-visible", "outline-style")).toBe("solid");
+  await expect(button("disabled")).toBeDisabled();
+  await expect(button("loading")).toHaveAttribute("aria-busy", "true");
   errors.expectNone();
 });
 

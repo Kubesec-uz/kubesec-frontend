@@ -39,11 +39,7 @@ export function CompleteLesson({
     const next = document.getElementById(NEXT_LESSON_ID);
     if (!next) return;
     next.focus();
-    if (prefersReducedMotion() || !next.animate) return;
-    next.animate([{ transform: "translateX(-16px)" }, { transform: "none" }], {
-      duration: motion.ms.slow,
-      easing: motion.easing.enter,
-    });
+    slideIn(next);
   }, [result]);
 
   return (
@@ -61,4 +57,13 @@ export function CompleteLesson({
       <FormError result={result} />
     </div>
   );
+}
+
+/** "Keyingi dars" slides in 16 px from the left once a lesson counts. Reduced motion: none. */
+export function slideIn(element: HTMLElement) {
+  if (prefersReducedMotion() || !element.animate) return;
+  element.animate([{ transform: "translateX(-16px)" }, { transform: "none" }], {
+    duration: motion.ms.slow,
+    easing: motion.easing.enter,
+  });
 }
