@@ -42,9 +42,10 @@ export function ErrorView({
           </Button>
         </div>
       </div>
+      {/* The illustration floats like the landing's cards; reduced motion: still. */}
       <TerminalOutput
         size="lg"
-        className="rounded-card border-line bg-code box-content min-w-0 flex-[1_1_420px] border p-6"
+        className="rounded-card border-line bg-code motion-float box-content min-w-0 flex-[1_1_420px] border p-6"
       >
         <Prompt>$</Prompt> kubectl get page{"\n"}
         <Warn>Error from server (ServiceUnavailable)</Warn>

@@ -487,6 +487,8 @@ test("courses: the sidebar marks the current section, also on unknown pages", as
   await expect(page).toHaveURL(/\/live$/);
   await expect(page.locator("h1")).toContainText("topilmadi");
   await expect(live).toHaveAttribute("aria-current", "page");
+  // Reduced motion: the illustration stands still.
+  await expect.poll(() => moving(page)).toEqual([]);
   errors.expectNone();
 });
 
@@ -566,6 +568,14 @@ test.describe("with motion", () => {
     expect(sliding).toEqual(["Amallar: 2. securityContext", "Amallar: 1. Kirish"]);
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await expect.poll(() => moving(page)).toEqual([]);
+    errors.expectNone();
+  });
+
+  test("unknown page: the terminal illustration floats", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, "/live");
+    await expect(page.locator("main pre")).toContainText("NotFound");
+    await expect.poll(() => moving(page)).toEqual([expect.stringMatching(/^ks-float on pre\./)]);
     errors.expectNone();
   });
 });

@@ -859,6 +859,17 @@ insides for a library does not touch the pages.
     movement); the others jump, and nothing slides after the drop.
   - Why no library: see "Library: none added". `startDragReorder` in `@kubesec/ui` is about 140
     lines. To reverse: drop `onDrag` from the two `RowMenu`s in `structure.tsx`.
+- **DECISION — 404 and error pages: the terminal floats** — The illustration of the NotFound
+  board is its terminal (`kubectl get page …`). It now floats as the landing's cards do: 6 px up
+  and back every 5 s, for as long as the page is open (`motion-float`). The same goes for the
+  error pages, which share the layout, and for the admin's 404 and error pages. No cursor or
+  extra prompt line was added: the board draws none, and a line would change the layout. Reduced
+  motion: it stands still. The loop has no pause button. WCAG 2.2.2 asks for one when something
+  moves for more than 5 s; the reference's floating cards and blinking prompt on the landing are
+  the same case, and the system's reduce-motion setting stops all of them. The sign-in theme's
+  error page has no illustration (a heading, the message and a button in the card), so nothing
+  loops there; like every sign-in page that shows a server error, its card does not move. To
+  reverse: drop `motion-float` from the four terminals.
 
 ## Later tasks
 

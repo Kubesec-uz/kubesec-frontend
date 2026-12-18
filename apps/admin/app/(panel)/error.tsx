@@ -35,7 +35,8 @@ export default function ErrorPage({
           </Button>
         }
       />
-      <TerminalOutput className="rounded-card border-line bg-code box-content border p-6">
+      {/* The illustration floats like the landing's cards; reduced motion: still. */}
+      <TerminalOutput className="rounded-card border-line bg-code motion-float box-content border p-6">
         <Prompt>$</Prompt> kubectl get page{"\n"}
         <Warn>Error from server (ServiceUnavailable)</Warn>
         {error.digest ? `\n# ${error.digest}` : null}

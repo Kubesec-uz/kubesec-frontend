@@ -904,6 +904,22 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
+  test("404: the terminal illustration floats, and keeps floating", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/sahifa-topilmadi");
+    const terminal = page.locator("main pre").last();
+    await expect(terminal).toContainText("NotFound");
+    const float = () =>
+      terminal.evaluate((element) =>
+        element.getAnimations().map((animation) => {
+          const name = (animation as CSSAnimation).animationName;
+          return `${name} ${animation.effect?.getComputedTiming().iterations}`;
+        }),
+      );
+    expect(await float()).toEqual(["ks-float Infinity"]);
+    errors.expectNone();
+  });
+
   test("leaderboard: places rise in order, the learner's lights up, re-ranked places slide", async ({
     page,
   }) => {
@@ -1117,6 +1133,8 @@ test("pricing FAQ opens; unknown route shows the designed 404", async ({ page })
   const response = await page.goto("/sahifa-topilmadi");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Bu sahifa klasterda topilmadi");
+  // Reduced motion: the illustration stands still.
+  await expect.poll(() => moving(page)).toEqual([]);
   await click(page, page.getByRole("link", { name: "Bosh sahifaga qaytish" }));
   await expect(page).toHaveURL(/\/$/);
   errors.expectNone();
