@@ -1,9 +1,7 @@
 import {
   Avatar,
   Button,
-  Cursor,
   Eyebrow,
-  Hl,
   HomeCourseCard,
   Monogram,
   Ok,
@@ -13,15 +11,12 @@ import {
   TabsList,
   TabsTrigger,
   TerminalOutput,
-  TerminalPanel,
-  TerminalStatus,
-  Warn,
 } from "@kubesec/ui";
 import type { Schemas } from "@kubesec/api-client";
 import { formatHours, formatNumber } from "@kubesec/api-client/format";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { HeroQuiz } from "@/components/home/hero-quiz";
+import { HeroDemo, heroTiming } from "@/components/home/hero-demo";
 import { loadOptional } from "@/lib/api";
 import { courseLevel, pathTag, tagColor } from "@/lib/catalog";
 import { homeQuotes, homeTeams, proofAvatars, proofTopics } from "@/lib/content/home";
@@ -86,26 +81,44 @@ export default async function HomePage() {
   return (
     <main>
       {/* ── Hero ── */}
-      <section className="bg-home-hero relative overflow-hidden">
-        <div className="max-w-narrow mx-auto box-content flex flex-col items-center gap-[22px] px-6 pt-[88px] text-center">
-          <span className="rounded-pill border-line-accent bg-overlay-hero-pill text-13 text-accent-hover border px-3.5 py-[7px] font-mono">
+      {/* The reference design/index.html: text rises in turn, then the lab window (HeroDemo). */}
+      <section className="hero-grid">
+        <div className="max-w-narrow mx-auto box-content flex flex-col items-center gap-[22px] px-6 pt-[72px] text-center">
+          <span
+            className="hero-up rounded-pill border-line-accent bg-overlay-hero-pill text-13 text-accent-hover border px-3.5 py-[7px] font-mono"
+            style={heroTiming("0s", { dur: "0.5s" })}
+          >
             {t("pill")}
           </span>
-          <h1 className="font-heading text-72 text-fg m-0 max-w-[960px] leading-[1.02] font-bold tracking-tight">
+          <h1
+            className="hero-up font-heading text-72 text-fg m-0 max-w-[960px] leading-[1.02] font-bold tracking-tight"
+            style={heroTiming("0.15s")}
+          >
             {t("titleLine1")}
             <br />
             <span className="text-gradient-cta">{t("titleLine2")}</span>
           </h1>
-          <p className="text-20 text-muted m-0 max-w-[640px] leading-[1.6]">{t("lead")}</p>
-          <div className="mt-1.5 flex flex-wrap justify-center gap-3.5">
-            <Button asChild size="xl">
+          <p
+            className="hero-up text-20 text-muted m-0 max-w-[640px] leading-[1.6]"
+            style={heroTiming("0.35s")}
+          >
+            {t("lead")}
+          </p>
+          <div
+            className="hero-up mt-1.5 flex flex-wrap justify-center gap-3.5"
+            style={heroTiming("0.5s")}
+          >
+            <Button asChild size="xl" className="shadow-cta-glow">
               <Link href={routes.register}>{t("start")}</Link>
             </Button>
             <Button asChild size="xl" variant="outline" className="px-[28px] font-medium">
               <Link href={routes.courses}>{t("findPath")}</Link>
             </Button>
           </div>
-          <ul className="text-14 text-muted m-0 flex list-none flex-wrap justify-center gap-[22px] p-0">
+          <ul
+            className="hero-up text-14 text-muted m-0 flex list-none flex-wrap justify-center gap-[22px] p-0"
+            style={heroTiming("0.65s")}
+          >
             {checks.map((check) => (
               <li key={check} className="flex items-center gap-[7px]">
                 <span
@@ -119,45 +132,7 @@ export default async function HomePage() {
             ))}
           </ul>
 
-          {/* Product preview: a question next to a lab terminal. */}
-          <div className="border-line-strong bg-surface shadow-hero-glow mt-[34px] flex w-full max-w-[1000px] flex-wrap overflow-hidden rounded-t-xl border border-b-0 text-left">
-            <div className="border-line flex min-w-0 flex-[1_1_340px] flex-col border-r">
-              <div className="border-line text-13 flex items-center justify-between border-b px-[18px] py-3">
-                <div className="flex gap-4">
-                  <span className="text-fg font-semibold">{t("demo.task")}</span>
-                  <span className="text-subtle">{t("demo.hint")}</span>
-                </div>
-                <span className="text-warning font-mono">{t("demo.timer")}</span>
-              </div>
-              <HeroQuiz counter={t("demo.counter")} question={t("demo.question")} />
-            </div>
-            <TerminalPanel
-              className="min-w-0 flex-[2_1_480px]"
-              tabs={[{ id: "t1", label: t("demo.terminal") }]}
-              activeTab="t1"
-              decorativeAdd
-              status={
-                <TerminalStatus tone="danger" dot="square" live={false}>
-                  {t("demo.stop")}
-                </TerminalStatus>
-              }
-              bodyClassName="px-5 py-[18px]"
-            >
-              <TerminalOutput size="xs">
-                <Prompt>student@lab:~$</Prompt> kubectl get ns team-a --show-labels{"\n"}
-                {"NAME     STATUS   AGE   LABELS\n"}
-                {"team-a   Active   4m    pod-security.kubernetes.io/enforce="}
-                <Hl>baseline</Hl>
-                {"\n\n"}
-                <Prompt>student@lab:~$</Prompt> kubectl apply -f privileged.yaml -n team-a{"\n"}
-                <Warn>{'Error from server (Forbidden): pods "debug" is forbidden:'}</Warn>
-                {"\n"}
-                <Warn>{'violates PodSecurity "baseline:latest": privileged'}</Warn>
-                {"\n"}
-                <Prompt>student@lab:~$</Prompt> <Cursor />
-              </TerminalOutput>
-            </TerminalPanel>
-          </div>
+          <HeroDemo />
         </div>
       </section>
 

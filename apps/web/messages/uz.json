@@ -172,15 +172,32 @@
     "lead": "DevOps, Kubernetes va bulut xavfsizligini haqiqiy muhitda oʻrganing. Amaliy koʻnikma oling va sertifikatga tayyorlaning.",
     "start": "Bepul boshlash",
     "findPath": "Oʻquv yoʻlingizni toping →",
-    "checks": ["Karta talab qilinmaydi", "Lab bir zumda ochiladi", "Oʻzbek tilida"],
+    "checks": ["Roʻyxatdan oʻtish bepul", "Lab bir zumda ochiladi", "Oʻzbek tilida"],
     "demo": {
       "task": "Vazifa",
       "hint": "Maslahat",
       "timer": "⏱ 59:27",
       "counter": "3 / 8",
-      "question": "team-a namespaceʼida qaysi Pod Security darajasi yoqilgan?",
+      "taskText": "team-a namespaceʼidagi «debug» podini Pod Security talablariga moslang.",
+      "taskHint": "privileged rejimni olib tashlang va podni qayta yarating.",
       "terminal": "Terminal 1",
-      "stop": "Labni toʻxtatish"
+      "connected": "● ulangan",
+      "lab": {
+        "label": "LAB HOLATI",
+        "name": "Pod Security · Lab 03",
+        "checking": "Tekshirilmoqda…",
+        "done": "✓ Bajarildi"
+      },
+      "kube": {
+        "label": "KUBE BALL",
+        "value": "[N]",
+        "points": "+10",
+        "rank": "Haftalik reytingda #[N]"
+      },
+      "certificate": {
+        "label": "Sertifikat",
+        "text": "Kurs [N]% tugatildi"
+      }
     },
     "proof": {
       "students": "[N]+",

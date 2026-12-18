@@ -86,19 +86,27 @@ test("lab: an unconfirmed e-mail shows the notice, and the message can be sent a
   errors.expectNone();
 });
 
-test("home: header menu, catalogue tabs and the quiz", async ({ page }) => {
+test("home: header menu, catalogue tabs and the hero demo", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
+
+  // Reduced motion (the config): the hero's last frame at once, nothing moving.
+  const hero = page.locator("main > section").first();
+  await expect(hero.getByText("pod/debug created")).toBeVisible();
+  await expect(hero.getByText("✓ Bajarildi")).toBeVisible();
+  await expect(hero.getByText("+10")).toBeVisible();
+  await expect(hero.getByText("Tekshirilmoqda…")).toBeHidden();
+  expect(await hero.evaluate((section) => section.getAnimations({ subtree: true }).length)).toBe(0);
+  // The floating cards are for wide screens only (hidden at 1280px and below).
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(hero.getByText("✓ Bajarildi")).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await click(page, page.getByRole("tab", { name: "Kasb treklari" }));
   await expect(page.getByRole("tab", { name: "Kasb treklari" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-
-  const baseline = page.getByRole("radio", { name: "baseline" }).first();
-  await click(page, baseline);
-  await expect(baseline).toHaveAttribute("aria-checked", "true");
 
   await click(page, page.getByRole("button", { name: "Oʻrganish" }));
   await expect(page.getByRole("menuitem")).toHaveText([

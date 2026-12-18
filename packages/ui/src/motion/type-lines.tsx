@@ -87,7 +87,9 @@ export function TypeLines({
     <span ref={ref} className={cn("ks-type-lines", className)}>
       {timed.map(({ line, at, typeAt, typeMs }, i) => {
         const later = i > 0 ? "ks-later" : undefined;
-        const style = { "--ks-at": ms(at) } as CSSProperties;
+        // The reference's fades: output 250 ms, a prompt 100 ms.
+        const fade = "output" in line ? 250 : 100;
+        const style = { "--ks-at": ms(at), "--ks-fade": ms(fade) } as CSSProperties;
         if ("output" in line)
           return (
             <span key={i} className={later} style={style}>
@@ -111,7 +113,10 @@ export function TypeLines({
         );
       })}
       {cursor ? (
-        <span className="ks-later" style={{ "--ks-at": ms(cursorAt) } as CSSProperties}>
+        <span
+          className="ks-later"
+          style={{ "--ks-at": ms(cursorAt), "--ks-fade": ms(100) } as CSSProperties}
+        >
           {prompt}{" "}
           <span
             aria-hidden="true"

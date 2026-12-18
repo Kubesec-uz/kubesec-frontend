@@ -155,6 +155,23 @@ describe("TypeLines", () => {
     expect(chars[0]!.style.animationDelay).toBe("2400ms");
     expect(chars[34]!.style.animationDelay).toBe("3371ms");
   });
+
+  it("fades output in over 250 ms and a later prompt over 100 ms, as the reference does", () => {
+    const { container } = render(
+      <TypeLines
+        prompt="$"
+        lines={[{ command: "a" }, { output: "out" }, { command: "b" }]}
+        cursor={{ at: 5000 }}
+      />,
+    );
+    const later = [...container.querySelectorAll<HTMLElement>(".ks-later")];
+    expect(later.map((line) => line.style.getPropertyValue("--ks-fade"))).toEqual([
+      "250ms",
+      "100ms",
+      "100ms",
+    ]);
+    expect(later[2]!.style.getPropertyValue("--ks-at")).toBe("5000ms");
+  });
 });
 
 describe("Presence", () => {

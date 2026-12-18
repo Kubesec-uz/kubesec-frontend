@@ -40,9 +40,3 @@ export const proofTopics = [
   "Falco",
   "CKS",
 ];
-
-/** Home demo: question 3 of 8 in the hero. */
-export const heroQuiz = {
-  options: ["privileged", "baseline", "restricted"],
-  correct: "baseline",
-};

@@ -707,6 +707,142 @@
   animation: ks-fade-in var(--duration-base) linear 300ms both;
 }
 
+/* ── Landing hero (reference design/index.html, its timing table) ──────────────────────────── */
+
+/* The terminal comes up from below the fold: 90px lower and a little smaller (ksRise). */
+@keyframes ks-hero-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(90px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* The floating cards slide out sideways from behind the terminal (ksFromR / ksFromL). */
+@keyframes ks-hero-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--ks-from, 140px)) scale(0.9);
+  }
+}
+
+/*
+ * The hero's background: the blue glow over a 48px grid that drifts one cell in 14 s. The grid is
+ * its own layer, a cell larger than the section on the top and left, so only its transform moves.
+ */
+@utility hero-grid {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-base);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  &::before {
+    inset: -48px 0 0 -48px;
+    z-index: -2;
+    background-image: var(--gradient-home-grid-line-h), var(--gradient-home-grid-line-v);
+    background-size:
+      48px 48px,
+      48px 48px;
+    animation: ks-grid 14s linear infinite;
+  }
+
+  &::after {
+    inset: 0;
+    z-index: -1;
+    background-image: var(--gradient-home-hero-glow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+/* Hero text: rises 18px; --ks-delay and --ks-dur follow the table (0 / .15 / .35 / .5 / .65 s). */
+@utility hero-up {
+  --ks-rise: 18px;
+  animation: ks-up var(--ks-dur, 0.6s) var(--ease-enter) var(--ks-delay, 0s) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* The product window: 0.9–1.9 s. Its shadow is a layer that fades in, so it seems to grow. */
+@utility hero-rise {
+  animation: ks-hero-rise 1s var(--ease-enter) 0.9s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility hero-rise-shadow {
+  animation: ks-fade-in 1s linear 0.9s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Floating cards: out from behind the terminal (--ks-from ±140px, --ks-delay 1.6/1.75/1.9 s). */
+@utility hero-side {
+  animation: ks-hero-side 0.8s var(--ease-enter) var(--ks-delay, 0s) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Generic timed pieces of the hero: fade in or out at --ks-delay for --ks-dur. */
+@utility hero-fade-in {
+  animation: ks-fade-in var(--ks-dur, 0.3s) var(--ease-enter) var(--ks-delay, 0s) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Reduced motion: gone at once. `visibility`, so a display utility on the element cannot undo it;
+   it shares a grid cell with what replaces it, so nothing moves. */
+@utility hero-fade-out {
+  animation: ks-fade-out var(--ks-dur, 0.3s) var(--ease-enter) var(--ks-delay, 0s) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    visibility: hidden;
+  }
+}
+
+/* The lab card's bar fills in 6 s from 2.2 s (ksBar, as a scale). */
+@utility hero-bar {
+  transform-origin: left center;
+  animation: ks-fill 6s linear 2.2s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* "+10" rises and fades at 8.2 s (ksPop). Reduced motion: it stays, as in the reference. */
+@utility hero-points {
+  animation: ks-points 1.6s var(--ease-enter) 8.2s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* ── Primitives (src/motion) ───────────────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -734,7 +870,8 @@
   }
 
   .ks-later {
-    animation: ks-fade-in var(--duration-fast) var(--ease-enter) var(--ks-at, 0ms) both;
+    animation: ks-fade-in var(--ks-fade, var(--duration-fast)) var(--ease-enter) var(--ks-at, 0ms)
+      both;
   }
 
   /* Back at the start while waiting below the window (see <TypeLines play="visible">). */

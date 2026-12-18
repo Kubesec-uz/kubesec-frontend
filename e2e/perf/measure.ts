@@ -10,7 +10,8 @@
  * It starts the fixture API and both standalone servers (as the browser suite does), signs in
  * through the fixture's identity server for the pages that need a session, and runs Lighthouse
  * RUNS times per page in the mobile and the desktop setting (the median is kept). Lighthouse is
- * not a dependency of this repository: pass its command in LIGHTHOUSE.
+ * not a dependency of this repository: pass its command in LIGHTHOUSE. ONLY=landing,lesson limits
+ * Lighthouse to those pages (for a quick look while working; the bundle sizes are always measured).
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -22,6 +23,7 @@ import { ADMIN_URL, WEB_URL } from "../tests/env.ts";
 import { signIn } from "../tests/helpers.ts";
 
 const RUNS = Number(process.env.RUNS ?? 3);
+const ONLY = process.env.ONLY?.split(",");
 const out = process.argv[2];
 if (!out) {
   console.error("usage: node perf/measure.ts <out.json>");
@@ -179,7 +181,7 @@ try {
       ["desktop", true],
     ] as const) {
       result.lighthouse[setting] = {};
-      for (const page of PAGES) {
+      for (const page of PAGES.filter((p) => !ONLY || ONLY.includes(p.name))) {
         const runs: Run[] = [];
         for (let i = 0; i < RUNS; i++)
           runs.push(

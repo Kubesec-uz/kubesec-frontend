@@ -569,6 +569,44 @@ insides for a library does not touch the pages.
   forum and board, the CTF period board (the arena link is already on that page), and the
   lab/exam "no terminal" notice. Error pages already offer "Qayta yuklash" and "Bosh sahifa".
 
+### Page by page (part 11.5)
+
+- **DECISION — the landing hero follows the motion reference, not Main.dc.html** — The brief
+  says the hero must be "exactly like the reference" (`design/index.html`, its timing table is
+  the spec), and the reference's hero differs from the v2.3 Main board. The reference wins where
+  they differ:
+  - top padding 72px (board: 88px);
+  - the window's left panel shows the lab task ("team-a namespaceʼidagi «debug» podini…", eight
+    step segments) instead of the board's quiz question with three answers (`HeroQuiz` removed);
+  - the terminal header has three window dots, "Terminal 1" and "● ulangan" instead of the
+    board's tab bar and "Labni toʻxtatish"; the terminal goes on to the fixed pod
+    ("pod/debug created") and ends at a blinking prompt;
+  - three floating cards (Lab holati, Kube ball, Sertifikat), hidden at 1280px and below;
+  - the first check reads "Roʻyxatdan oʻtish bepul" (board: "Karta talab qilinmaydi");
+  - "Bepul boshlash" has the reference's green glow; the window's shadow is the reference's
+    (`shadow-hero-terminal`, replacing `shadow-hero-glow` here).
+
+  The cards keep the reference's "[N]" placeholders, as the page does elsewhere for numbers no
+  API gives yet. To reverse: restore the hero block of `app/(public)/page.tsx` and
+  `components/home/hero-quiz.tsx` from commit 7a6f2b2, and the `home.demo`/`home.checks`
+  messages.
+
+- **Sizes are the reference's rendered sizes.** The reference has no `box-sizing` reset, so its
+  `min-height: 300px` terminal is 336px tall and its `min-width: 210px` cards are 244px wide;
+  the app uses those rendered sizes. Measured at 1440px, every box of the window and the cards
+  is within 1px of the reference (the page header above it is the app's own, 3px taller than
+  the prototype's).
+- **The hero moves with CSS only.** Every step is a CSS animation with the table's delay, so it
+  runs from the first paint without JavaScript. The hero is the one place where text appears
+  after the first paint, because the reference staggers it up (delays 0–0.65 s, so all of it is
+  in place by 1.25 s); the terminal text is in the HTML from the start, and each character only
+  fades in at its time (`<TypeLines>` with the table's times). Lighthouse on the landing after
+  this change: mobile 100/100, LCP 921 ms (before: 99/100, 923 ms), CLS 0. Departures that
+  keep to "transform and opacity only": the window's shadow is a layer that fades in (the
+  reference animates `box-shadow`), the lab card's bar scales (the reference animates `width`)
+  and the grid layer moves by `transform` (the reference animates `background-position`).
+  Reduced motion: every piece in its final state, "Tekshirilmoqda…" removed, "+10" shown.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
