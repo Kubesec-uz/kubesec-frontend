@@ -112,3 +112,23 @@ export const CloseIcon = (p: IconProps) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 );
+
+/** LabStates: a condition met, a condition failed, the terminal reconnecting. */
+export const CheckIcon = (p: IconProps) => (
+  <Svg strokeWidth={2} {...p}>
+    <path d="M20 6L9 17l-5-5" />
+  </Svg>
+);
+
+export const CrossIcon = (p: IconProps) => (
+  <Svg strokeWidth={2} {...p}>
+    <path d="M18 6L6 18M6 6l12 12" />
+  </Svg>
+);
+
+export const SignalIcon = (p: IconProps) => (
+  <Svg strokeWidth={2} {...p}>
+    <path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0" />
+    <path d="M12 19.5v.5" />
+  </Svg>
+);

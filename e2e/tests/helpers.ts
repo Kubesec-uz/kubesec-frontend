@@ -63,6 +63,17 @@ export async function signIn(page: Page, { app = "web", to = "/learn", ...more }
   return user;
 }
 
+/** The names of the CSS animations playing now ("ks-shake", "ks-wipe::after"…). */
+export function runningAnimations(page: Page) {
+  return page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      if (!(animation instanceof CSSAnimation) || animation.playState !== "running") return [];
+      const pseudo = (animation.effect as KeyframeEffect | null)?.pseudoElement ?? "";
+      return [`${animation.animationName}${pseudo}`];
+    }),
+  );
+}
+
 /**
  * What moves on the page: every running CSS and Web animation, and transitions of transform or
  * opacity. Left out: finished animations (one with `both` stays listed, holding its end state)

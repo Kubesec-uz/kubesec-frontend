@@ -131,10 +131,14 @@ export function TerminalStatus({
   tone = "green",
   dot = "glyph",
   live = true,
+  pulse,
   children,
   className,
 }: {
-  tone?: "green" | "danger";
+  /** warning: connecting or reconnecting (lab). */
+  tone?: "green" | "danger" | "warning";
+  /** The dot pulses while something is under way (connecting); reduced motion: still. */
+  pulse?: boolean;
   /** Announce changes politely (role=status). Turn off when it is a button's label. */
   live?: boolean;
   /** glyph = "●" character (exam), square = 8px block (home "Labni to'xtatish"), round = 8px dot (lab). */
@@ -142,8 +146,8 @@ export function TerminalStatus({
   children: ReactNode;
   className?: string;
 }) {
-  const color = tone === "green" ? "text-green-light" : "text-danger";
-  const bg = tone === "green" ? "bg-green" : "bg-danger";
+  const color = { green: "text-green-light", danger: "text-danger", warning: "text-warning" }[tone];
+  const bg = { green: "bg-green", danger: "bg-danger", warning: "bg-warning" }[tone];
   if (dot === "glyph") {
     // The design writes "● klaster tayyor" as one text run.
     return (
@@ -160,7 +164,12 @@ export function TerminalStatus({
     >
       <span
         aria-hidden="true"
-        className={cn("size-2", bg, dot === "square" ? "rounded-[2px]" : "rounded-full")}
+        className={cn(
+          "size-2",
+          bg,
+          dot === "square" ? "rounded-[2px]" : "rounded-full",
+          pulse && "motion-pulse",
+        )}
       />
       {children}
     </span>

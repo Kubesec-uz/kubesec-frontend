@@ -619,7 +619,54 @@
     "done": "✓ Lab tasdiqlangan.",
     "backToCourse": "Kursga qaytish →",
     "files": "Lab fayllari",
-    "exit": "Chiqish"
+    "exit": "Chiqish",
+    "connecting": "ulanmoqda…",
+    "sessionEnded": "sessiya tugadi",
+    "session": {
+      "marks": {
+        "done": "bajarildi",
+        "running": "jarayonda",
+        "todo": "kutilmoqda",
+        "failed": "bajarilmadi"
+      },
+      "provisioning": {
+        "status": "Tayyorlanmoqda",
+        "title": "Muhit tayyorlanmoqda…",
+        "steps": [
+          "Virtual klaster yaratildi",
+          "Lab sozlamalari qoʻllanmoqda",
+          "Terminal ulanmoqda"
+        ],
+        "progress": "Muhit tayyorlanishi"
+      },
+      "checking": {
+        "status": "Tekshirilmoqda",
+        "title": "Shartlar tekshirilmoqda…"
+      },
+      "failed": {
+        "status": "Bajarilmadi",
+        "title": "{met} / {total} shart bajarildi",
+        "hint": "Maslahat: {text}",
+        "hints": "Maslahatlar",
+        "recheck": "Qayta tekshirish"
+      },
+      "warning": {
+        "status": "{n} daqiqa qoldi",
+        "title": "Sessiya tugayapti",
+        "text": "Ishingizni saqlang. Muddat tugaganda muhit oʻchiriladi.",
+        "left": "Qolgan vaqt",
+        "extend": "Uzaytirish (+{n} daq)"
+      },
+      "ended": {
+        "status": "Tugadi",
+        "title": "Sessiya yakunlandi",
+        "text": "Muhit oʻchirildi. Natija: bajarilmagan.",
+        "textDone": "Muhit oʻchirildi. Natija: bajarildi.",
+        "back": "Darsga qaytish",
+        "restart": "Qayta boshlash"
+      },
+      "reconnecting": "Qayta ulanmoqda… ({n}/{total})"
+    }
   },
   "exam": {
     "timeLeft": "Qolgan vaqt",

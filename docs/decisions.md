@@ -704,6 +704,39 @@ insides for a library does not touch the pages.
 - **CountUp, two fixes found while building this.** It counts by the frames' own clock (a slowed
   or paused timeline gave negative progress). A number that has counted once and then changes
   on screen now shows its new value: before, a hydrated module ring would have kept the old one.
+- **Lab.** The LabStates board's cards, each with its motion:
+  - provisioning: a ✓ pops in for each step done, the current step's ring turns, and the bar
+    fills;
+  - checking: the conditions are ticked one by one;
+  - failed: the card shakes gently once (4 px; reduced motion: it simply appears);
+  - the last five minutes: the minutes pill pulses;
+  - the header's dot pulses while connecting;
+  - a lost connection: a layer fades in over the terminal with the board's "Qayta ulanmoqda…
+    (n/5)" pill and its signal icon pulsing.
+  - Each new state is a new card that rises in. The shared parts are `LabStateCard`,
+    `LabConditions` and `LabReconnecting` in `@kubesec/ui`.
+- **DECISION — lab sessions run in a mock until the API has them** — The backend has no
+  lab-session API yet (Phase 1 only records a lab as reported), so nothing real can provision,
+  check or expire. With mocks on (`NEXT_PUBLIC_USE_MOCKS`), `useMockLabSession` plays the
+  board's states:
+  - "Qayta boshlash" provisions a new environment: three steps of 0.8 s, then an empty shell.
+    The page opens ready, as the board's "warm pool" note says.
+  - The design's "Tekshirish" replaces "Bajardim". It checks each step for 0.6 s. A step counts
+    when its command ran in this session's shell, the opening transcript included. When all
+    pass, the lab is reported to the API as "Bajardim" did.
+  - A session lasts 45 minutes. In the last five, the warning card appears under the terminal,
+    with a toast. "Uzaytirish" adds 15 minutes and closes both. At zero the terminal goes away,
+    and the "Sessiya yakunlandi" card offers a new start.
+  - The browser going offline shows the reconnect layer; five tries, 2 s apart.
+  - The step texts are neutral: the board's "Tarmoq siyosatlari qoʻllanmoqda" belongs to its
+    netpol lab, so step 2 reads "Lab sozlamalari qoʻllanmoqda". A passed check shows the lab
+    screen's own success card.
+  - The mock never reaches the queue and provisioning-error cards. `/dev/states` shows them,
+    built from the same parts (part 11.6).
+  - `?labSeconds=N` starts a shorter session (mocks only), for tests and review.
+  - With mocks off, the screen is as before ("Bajardim"). Why: the board's motion needs states
+    to move between, and a mock with the board's own words shows them without inventing an API.
+    To reverse: drop the `shell` branch in `lab-screen.tsx` and `lib/mock/lab-session.ts`.
 
 ## Later tasks
 

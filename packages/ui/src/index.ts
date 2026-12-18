@@ -6,6 +6,12 @@ export * from "./motion";
 export { ActivityHeatmap, type ActivityLevel } from "./components/activity-heatmap";
 export { Avatar, Monogram, type AvatarSize } from "./components/avatar";
 export { Badge, badgeVariants, Tag, tagVariants } from "./components/badge";
+export {
+  LabConditions,
+  LabReconnecting,
+  LabStateCard,
+  type LabConditionState,
+} from "./components/lab-state";
 export { Breadcrumb, type Crumb } from "./components/breadcrumb";
 export { Button, buttonVariants, Spinner, type ButtonProps } from "./components/button";
 export { Card, cardVariants } from "./components/card";

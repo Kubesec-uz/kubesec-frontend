@@ -14,6 +14,7 @@ import { mocksEnabled } from "@/lib/mocks";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ course: string; lab: string }>;
+type Search = Promise<{ labSeconds?: string }>;
 
 /** `null`: the learner has not confirmed their e-mail yet, and labs need that. */
 const getLab = cache(async (slug: string, lab: string) => {
@@ -41,7 +42,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /** Lab.dc.html — /learn/[course]/lab/[lab] */
-export default async function LabPage({ params }: { params: Params }) {
+export default async function LabPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
   const { course: courseSlug, lab: labSlug } = await params;
   const found = await getLab(courseSlug, labSlug);
   if (!found) return <EmailNeeded course={courseSlug} />;
@@ -52,8 +59,15 @@ export default async function LabPage({ params }: { params: Params }) {
       lab={lab}
       state={item?.done ? "done" : item?.pending ? "pending" : "open"}
       shell={mocksEnabled ? labShell : undefined}
+      // The sample session's time left, shortened for tests and recordings (mocks only).
+      seconds={mocksEnabled ? sampleSeconds((await searchParams).labSeconds) : undefined}
     />
   );
+}
+
+function sampleSeconds(value: string | undefined): number | undefined {
+  const seconds = Number(value);
+  return Number.isInteger(seconds) && seconds > 0 ? seconds : undefined;
 }
 
 /** Labs start only for a confirmed e-mail: the notice with the "send again" button. */

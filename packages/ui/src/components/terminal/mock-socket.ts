@@ -25,6 +25,8 @@ export type MockShellOptions = {
    * is the line as typed, e.g. split with a "\\" continuation; the output comes from `commands`.
    */
   history?: { command: string; display?: string }[];
+  /** Told every command that runs, the transcript's included (the lab's mock checker). */
+  onCommand?: (command: string) => void;
 };
 
 const OPEN = 1;
@@ -38,6 +40,7 @@ export function createMockShellSocket({
   unknown = "{cmd}: command not found",
   latency = 150,
   history = [],
+  onCommand,
 }: MockShellOptions): TerminalSocket {
   const listeners: Record<string, Set<(e?: { data: string }) => void>> = {
     open: new Set(),
@@ -55,6 +58,7 @@ export function createMockShellSocket({
     if (trimmed === "clear") {
       emit("\x1b[2J\x1b[H");
     } else if (trimmed) {
+      onCommand?.(trimmed);
       const out = commands[trimmed] ?? unknown.replace("{cmd}", trimmed.split(/\s+/)[0] ?? trimmed);
       emit(out.replace(/\r?\n/g, "\r\n") + "\r\n");
     }

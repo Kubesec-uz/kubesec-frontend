@@ -17,16 +17,17 @@ import {
   FocusHeader,
   LogoMark,
   TerminalPanel,
-  TerminalStatus,
 } from "@kubesec/ui";
 import { createMockShellSocket, XtermTerminal } from "@kubesec/ui/terminal";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import { FormError } from "@/components/form-error";
 import { completeLesson } from "@/lib/actions/learning";
+import { useMockLabSession } from "@/lib/mock/lab-session";
 import type { MockShell } from "@/lib/mock/shell";
 import { routes } from "@/lib/routes";
+import { SessionCards, SessionOverlay, SessionStatus } from "./lab-session";
 
 const TERMINAL = "terminal";
 
@@ -34,16 +35,24 @@ const TERMINAL = "terminal";
  * Lab.dc.html: task on the left, files and the terminal on the right. The terminal needs the lab
  * orchestrator, so it only appears with the sample shell (lib/mocks.ts). "Bajardim" reports the lab
  * as done; it counts after the lab checker has confirmed it.
+ *
+ * With the sample shell the screen also plays a session as the LabStates board draws it
+ * (lib/mock/lab-session.ts): "Tekshirish", as in the design, checks the steps whose commands ran
+ * (and reports the lab when they all did), "Qayta boshlash" prepares a new environment, and the
+ * last five minutes warn.
  */
 export function LabScreen({
   lab,
   state,
   shell,
+  seconds = 45 * 60,
 }: {
   lab: Schemas["LabContent"];
   /** `pending`: reported, not checked yet. */
   state: "open" | "pending" | "done";
   shell?: MockShell;
+  /** The sample session's time left (mocks only; `?labSeconds=` shortens it). */
+  seconds?: number;
 }) {
   const t = useTranslations("lab");
   const tc = useTranslations("common");
@@ -55,10 +64,26 @@ export function LabScreen({
     null as ActionResult | null,
   );
 
+  const commands = useMemo(() => lab.steps.map((step) => step.command), [lab.steps]);
+  const mock = useMockLabSession({
+    enabled: Boolean(shell),
+    commands,
+    passed: state !== "open",
+    seconds,
+    onPassed: () => startTransition(() => report()),
+  });
+  const busy = mock.phase === "provisioning" || mock.phase === "checking";
+
   const restart = () => {
     setHint(false);
     setTab(TERMINAL);
     setSession((n) => n + 1);
+    mock.restart();
+  };
+  const showHint = () => {
+    setHint(true);
+    // After the hint card has rendered.
+    requestAnimationFrame(() => document.getElementById("lab-hint")?.focus());
   };
 
   return (
@@ -90,9 +115,7 @@ export function LabScreen({
         end={
           shell ? (
             <>
-              <TerminalStatus dot="round" className="text-13 text-green gap-2 font-mono">
-                {t("ready")}
-              </TerminalStatus>
+              <SessionStatus session={mock} />
               <Button variant="outline" size="compact" className="min-h-11" onClick={restart}>
                 {t("restart")}
               </Button>
@@ -162,7 +185,17 @@ export function LabScreen({
             ))}
           </ol>
           <div className="mt-auto flex flex-wrap gap-2.5">
-            {state === "open" ? (
+            {shell && mock.phase !== "passed" ? (
+              <Button
+                className="min-h-12 flex-1"
+                loading={mock.phase === "checking" || pending}
+                disabled={busy || mock.phase === "ended"}
+                onClick={mock.check}
+              >
+                {t("verify")}
+              </Button>
+            ) : null}
+            {!shell && state === "open" ? (
               <form action={report} className="flex flex-1">
                 <Button type="submit" className="min-h-12 flex-1" loading={pending}>
                   {t("report")}
@@ -185,6 +218,7 @@ export function LabScreen({
               tone="warning"
               radius="md"
               id="lab-hint"
+              tabIndex={-1}
               className="text-14 text-warning-light px-4 py-3.5 leading-[1.55]"
             >
               {lab.hint}
@@ -211,14 +245,26 @@ export function LabScreen({
             {/* xterm sizes itself to its box: keep the box out of the layout so it cannot grow it. */}
             <div hidden={tab !== TERMINAL} className="relative h-full">
               {shell ? (
-                <div className="absolute inset-2">
-                  <XtermTerminal
-                    key={session}
-                    label={t("terminal")}
-                    lineHeight={1.4}
-                    connect={() => createMockShellSocket(shell)}
-                  />
-                </div>
+                <>
+                  {mock.phase === "ended" || mock.phase === "provisioning" ? null : (
+                    <div className="absolute inset-2">
+                      <XtermTerminal
+                        key={session}
+                        label={t("terminal")}
+                        lineHeight={1.4}
+                        connect={() =>
+                          createMockShellSocket({
+                            ...shell,
+                            // A new environment starts with an empty shell.
+                            history: mock.environment === 0 ? shell.history : [],
+                            onCommand: mock.onCommand,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+                  <SessionOverlay session={mock} lab={lab} onRestart={restart} />
+                </>
               ) : (
                 <EmptyState
                   title={t("noTerminal")}
@@ -240,7 +286,8 @@ export function LabScreen({
             ))}
           </TerminalPanel>
           <div role="status" className="empty:hidden">
-            {state !== "open" ? (
+            {shell ? <SessionCards session={mock} lab={lab} onHint={showHint} /> : null}
+            {!shell && state !== "open" ? (
               <Card
                 tone="success"
                 radius="md"

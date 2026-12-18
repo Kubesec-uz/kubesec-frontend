@@ -182,11 +182,11 @@
   }
   20%,
   60% {
-    transform: translateX(-6px);
+    transform: translateX(calc(-1 * var(--ks-shake, 6px)));
   }
   40%,
   80% {
-    transform: translateX(6px);
+    transform: translateX(var(--ks-shake, 6px));
   }
 }
 

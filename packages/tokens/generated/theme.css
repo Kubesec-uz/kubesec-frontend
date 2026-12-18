@@ -45,6 +45,7 @@
   --color-accent-pale: #DBEAFE; /* extensions.json: color.text.accentPale */
   --color-accent-pale-alt: #BFDBFE; /* extensions.json: color.text.accentPaleAlt */
   --color-warning-light: #FCD34D; /* extensions.json: color.text.warningLight */
+  --color-warning-pale: #FDE68A; /* extensions.json: color.text.warningPale */
   --color-danger-light: #FCA5A5; /* extensions.json: color.text.dangerLight */
   --color-green-pale: #6EE7B7; /* extensions.json: color.text.greenPale */
   --color-disabled: #6B7280; /* extensions.json: color.text.disabled */
