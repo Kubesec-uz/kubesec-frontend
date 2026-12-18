@@ -8,3 +8,6 @@ packages/tokens/src/design-tokens.json
 .pnpm-store/
 # Copied unchanged from kubesec-backend (api/openapi.json)
 packages/api-client/openapi.json
+apps/auth-theme/src/kc.gen.tsx
+dist_keycloak/
+keycloakify-dev-resources/

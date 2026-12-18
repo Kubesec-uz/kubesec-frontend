@@ -18,6 +18,9 @@ export default [
       "**/generated/**",
       "**/next-env.d.ts",
       "**/playwright-report/**",
+      "**/dist_keycloak/**",
+      "**/keycloakify-dev-resources/**",
+      "apps/auth-theme/src/kc.gen.tsx",
     ],
   },
   ...nextVitals,
@@ -36,6 +39,11 @@ export default [
   {
     files: ["packages/**"],
     rules: { "@next/next/no-html-link-for-pages": "off" },
+  },
+  {
+    // A Vite bundle served by the identity server: no Next.js router or image component.
+    files: ["apps/auth-theme/**"],
+    rules: { "@next/next/no-html-link-for-pages": "off", "@next/next/no-img-element": "off" },
   },
   prettier,
 ];

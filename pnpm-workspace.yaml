@@ -8,3 +8,7 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+
+minimumReleaseAgeExclude:
+  - keycloakify@11.16.7
+  - vite@8.4.4

@@ -19,3 +19,6 @@ apps/web/public/dev-hls/
 
 # e2e visual comparison output (pnpm visual)
 e2e/visual-report/
+
+# Theme JAR and its build files (apps/auth-theme: pnpm build:jar)
+dist_keycloak/

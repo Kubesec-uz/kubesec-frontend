@@ -1,0 +1,104 @@
+import { Button, Field, Input } from "@kubesec/ui/core";
+import { useState } from "react";
+import { Layout } from "../components/Layout";
+import { AuthTabs, Heading, Notice, ServerText, SUBMIT } from "../components/parts";
+import type { I18n } from "../i18n";
+import type { KcContext } from "../KcContext";
+
+/** "Ism familiya" is one field in the design; the server stores a first and a last name. */
+export function splitName(full: string): { firstName: string; lastName: string } {
+  const [firstName = "", ...rest] = full.trim().split(/\s+/);
+  return { firstName, lastName: rest.join(" ") };
+}
+
+/** Auth.dc.html "register". */
+export function Register({
+  kcContext,
+  i18n,
+}: {
+  kcContext: Extract<KcContext, { pageId: "register.ftl" }>;
+  i18n: I18n;
+}) {
+  const { msg, msgStr } = i18n;
+  const { url, profile, message, messagesPerField, passwordRequired } = kcContext;
+  const value = (name: string) => profile.attributesByName[name]?.value ?? "";
+  const [name, setName] = useState(() => [value("firstName"), value("lastName")].join(" ").trim());
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { firstName, lastName } = splitName(name);
+
+  const error = (a: string, b: string) =>
+    messagesPerField.existsError(a, b) ? (
+      <ServerText html={messagesPerField.getFirstError(a, b)} />
+    ) : undefined;
+
+  return (
+    <Layout kcContext={kcContext} i18n={i18n} title={msgStr("doRegister")}>
+      <AuthTabs
+        i18n={i18n}
+        active="register"
+        loginUrl={url.loginUrl}
+        // This page; the server gives no address for it here.
+        registerUrl="#"
+      />
+      <Heading>{msg("ksRegisterTitle")}</Heading>
+      {messagesPerField.exists("global") ? <Notice message={message} /> : null}
+      <form
+        action={url.registrationAction}
+        method="post"
+        className="flex flex-col gap-5"
+        onSubmit={() => setBusy(true)}
+      >
+        <Field label={msg("ksName")} error={error("firstName", "lastName")}>
+          <Input
+            tone="card"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            placeholder={msgStr("ksNamePlaceholder")}
+            aria-invalid={messagesPerField.existsError("firstName", "lastName")}
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            required
+          />
+        </Field>
+        <input type="hidden" name="firstName" value={firstName} />
+        <input type="hidden" name="lastName" value={lastName} />
+        <Field label={msg("email")} error={error("email", "username")}>
+          <Input
+            tone="card"
+            type="email"
+            name="email"
+            defaultValue={value("email")}
+            autoComplete="email"
+            placeholder={msgStr("ksEmailPlaceholder")}
+            aria-invalid={messagesPerField.existsError("email", "username")}
+            required
+          />
+        </Field>
+        {passwordRequired ? (
+          <>
+            <Field label={msg("password")} error={error("password", "password-confirm")}>
+              <Input
+                tone="card"
+                type="password"
+                name="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                placeholder={msgStr("ksNewPasswordPlaceholder")}
+                aria-invalid={messagesPerField.existsError("password", "password-confirm")}
+                required
+              />
+            </Field>
+            {/* The design asks for the password once; the server wants it twice. */}
+            <input type="hidden" name="password-confirm" value={password} />
+          </>
+        ) : null}
+        <Button type="submit" size="xl" className={SUBMIT} disabled={busy}>
+          {msg("doRegister")}
+        </Button>
+      </form>
+    </Layout>
+  );
+}

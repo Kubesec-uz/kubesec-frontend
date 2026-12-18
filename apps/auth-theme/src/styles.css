@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@kubesec/tokens/theme.css";
+@import "@kubesec/ui/base.css";
+@import "./fonts.css";
+
+/* Scan the shared component sources for class names. */
+@source "../../../packages/ui/src/components";
+@source "../../../packages/ui/src/lib";
