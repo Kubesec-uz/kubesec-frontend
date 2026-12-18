@@ -3,10 +3,13 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ActivityHeatmap,
   CountUp,
   createFlip,
   formatCount,
   Presence,
+  ProgressBar,
+  ProgressRing,
   Reveal,
   SkeletonGroup,
   Stagger,
@@ -29,9 +32,14 @@ function placeAt(top: number) {
   });
 }
 
-/** A controllable IntersectionObserver: `show()` reports every watched element as visible. */
+/**
+ * A controllable IntersectionObserver: `show()` reports every watched element as visible.
+ * observe.ts creates its observers once per module, so every fake shares one set of watched
+ * elements: an observer made in an earlier test still reports to this one.
+ */
+const watched = new Set<{ cb: IntersectionObserverCallback; el: Element }>();
+
 function fakeObserver() {
-  const watched = new Set<{ cb: IntersectionObserverCallback; el: Element }>();
   class FakeObserver {
     constructor(private cb: IntersectionObserverCallback) {}
     observe(el: Element) {
@@ -60,6 +68,7 @@ function reducedMotion(on: boolean) {
 }
 
 afterEach(() => {
+  watched.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -180,6 +189,62 @@ describe("TypeLines", () => {
       "100ms",
     ]);
     expect(later[2]!.style.getPropertyValue("--ks-at")).toBe("5000ms");
+  });
+});
+
+describe("usePlayWhenVisible: progress fills and the activity grid", () => {
+  it("lets a bar on screen fill with the first paint", () => {
+    placeAt(100);
+    render(<ProgressBar value={40} label="Kurs progressi" />);
+    expect(screen.getByRole("progressbar").firstElementChild).not.toHaveAttribute("data-run");
+  });
+
+  it("fills a bar below the window when it scrolls in", () => {
+    placeAt(1200);
+    const io = fakeObserver();
+    render(<ProgressBar value={40} label="Kurs progressi" />);
+    const fill = screen.getByRole("progressbar").firstElementChild!;
+    expect(fill).not.toHaveAttribute("data-run");
+    act(() => io.show());
+    expect(fill).toHaveAttribute("data-run", "run");
+  });
+
+  it("leaves everything as it is with reduced motion", () => {
+    placeAt(1200);
+    reducedMotion(true);
+    render(<ActivityHeatmap levels={[0, 1, 2]} label="Faollik" />);
+    expect(screen.getByRole("img")).not.toHaveAttribute("data-run");
+  });
+
+  it("fades the grid in column by column, within the entrance limit", () => {
+    placeAt(100);
+    const levels = Array.from({ length: 182 }, () => 1 as const);
+    const { rerender } = render(<ActivityHeatmap levels={levels} label="Faollik" />);
+    const delays = () =>
+      [...screen.getByRole("img").children].map((cell) =>
+        (cell as HTMLElement).style.getPropertyValue("--ks-delay"),
+      );
+    // Month: 7 columns, one stagger step (60 ms) apart; the next row starts again.
+    expect(delays().slice(0, 8)).toEqual([
+      "0ms",
+      "60ms",
+      "120ms",
+      "180ms",
+      "240ms",
+      "300ms",
+      "360ms",
+      "0ms",
+    ]);
+    // Half a year: 26 columns, half a step apart, so the last starts at 750 ms.
+    rerender(<ActivityHeatmap levels={levels} layout="half-year" label="Faollik" />);
+    expect(delays()[25]).toBe("750ms");
+    expect(delays()[26]).toBe("0ms");
+  });
+
+  it("gives the ring its value as text", () => {
+    placeAt(100);
+    render(<ProgressRing value={75} />);
+    expect(screen.getByText(/^\d+%$/)).toBeInTheDocument();
   });
 });
 

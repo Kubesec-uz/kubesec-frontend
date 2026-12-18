@@ -62,3 +62,29 @@ export async function signIn(page: Page, { app = "web", to = "/learn", ...more }
   await page.waitForURL((url) => url.pathname + url.search === lands);
   return user;
 }
+
+/**
+ * What moves on the page: every CSS and Web animation, and transitions of transform or opacity.
+ * Colour transitions (a hover, a tab's border handing over to its sliding indicator) move nothing
+ * and are left out. Each entry names the animation and its element, so a failure reads well.
+ */
+export function moving(page: Page) {
+  return page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      const colourOnly =
+        animation instanceof CSSTransition &&
+        !/^(transform|translate|scale|rotate|opacity)$/.test(animation.transitionProperty);
+      if (colourOnly) return [];
+      const effect = animation.effect as KeyframeEffect | null;
+      const target = effect?.target;
+      const name =
+        animation instanceof CSSAnimation
+          ? animation.animationName
+          : animation instanceof CSSTransition
+            ? `transition ${animation.transitionProperty}`
+            : animation.id || "animation";
+      const where = target ? `${target.tagName.toLowerCase()}.${target.classList[0] ?? ""}` : "?";
+      return [`${name} on ${where}${effect?.pseudoElement ?? ""}`];
+    }),
+  );
+}

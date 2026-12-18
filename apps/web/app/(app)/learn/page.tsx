@@ -4,9 +4,11 @@ import {
   Button,
   Card,
   CertificateIcon,
+  cn,
   IconStat,
   ProgressBar,
   RecommendationCard,
+  Stagger,
   TabLink,
   Tag,
   TerminalIcon,
@@ -88,7 +90,10 @@ async function Dashboard({ searchParams }: { searchParams: Search }) {
               tone="panel"
               radius="xl"
               asChild
-              className="box-content flex min-w-0 flex-[999_1_560px] flex-col overflow-hidden"
+              className={cn(
+                "box-content flex min-w-0 flex-[999_1_560px] flex-col overflow-hidden",
+                next && "motion-sheen",
+              )}
             >
               <section aria-labelledby="continue-title">
                 {next ? (
@@ -157,11 +162,11 @@ async function Dashboard({ searchParams }: { searchParams: Search }) {
                   <h2 id="stats-title" className="text-12 tracking-8 text-body m-0 font-semibold">
                     {t("statsTitle")}
                   </h2>
-                  <div className="grid grid-cols-2 gap-4">
+                  <Stagger className="grid grid-cols-2 gap-4">
                     {tiles.map(({ key, icon, value }) => (
                       <IconStat key={key} icon={icon} value={value} label={t(`stats.${key}`)} />
                     ))}
-                  </div>
+                  </Stagger>
                 </section>
               </Card>
               {/* The assistant has no API: a sample, like the screens in lib/mocks.ts. */}

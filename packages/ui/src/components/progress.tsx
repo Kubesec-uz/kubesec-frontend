@@ -4,7 +4,9 @@ import { motion } from "@kubesec/tokens";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { cn } from "../lib/cn";
+import { CountUp } from "../motion/count-up";
 import { prefersReducedMotion } from "../motion/media";
+import { usePlayWhenVisible } from "../motion/play";
 
 const trackVariants = cva("w-full overflow-hidden bg-line", {
   variants: {
@@ -62,10 +64,12 @@ export function ProgressBar({
 
 /**
  * The fill keeps the design's `width`; it grows from the left edge when it first paints
- * (`motion-fill`, a scale) and, when the value changes, scales from the old width to the new.
+ * (`motion-fill`, a scale), or when it scrolls into view if it starts below the window, and, when
+ * the value changes, scales from the old width to the new.
  */
 function Fill({ pct, className }: { pct: number; className: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  usePlayWhenVisible(ref);
   const shown = useRef(pct);
   useLayoutEffect(() => {
     const from = shown.current;
@@ -88,7 +92,8 @@ function Fill({ pct, className }: { pct: number; className: string }) {
 
 /**
  * The 36px circle with a percentage used for modules in the lesson sidebar. In the design the
- * ring is a plain 2px border: blue for modules in progress, grey otherwise (not an arc).
+ * ring is a plain 2px border: blue for modules in progress, grey otherwise (not an arc). The
+ * number counts up to its value like the bars fill (CountUp: the final value at first paint).
  */
 export function ProgressRing({
   value,
@@ -107,7 +112,7 @@ export function ProgressRing({
         className,
       )}
     >
-      {value}%
+      <CountUp value={value} suffix="%" />
     </span>
   );
 }

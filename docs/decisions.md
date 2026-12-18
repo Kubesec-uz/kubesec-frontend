@@ -646,6 +646,22 @@ insides for a library does not touch the pages.
   - no white flash: the pages are drawn by script, so `index.html` makes the document dark from
     the first byte (`color-scheme: dark` and the base colour inline, before the stylesheet). The
     app pages after a sign-in already declare `color-scheme: dark` in their first bytes.
+- **Dashboard.**
+  - The four stats tiles rise one after another (`<Stagger>`) with the page.
+  - Every progress bar fills from the left, and the module rings count up to their value
+    (`CountUp`). A bar that starts below the window fills when it scrolls in.
+  - The month grid fades in column by column: one stagger step (60 ms) per column, or half a step
+    in the profile's 26-column grid, so it ends within the entrance limit. Choosing another month
+    draws the new grid the same way. Below the window, it waits until it is seen.
+  - These three share `usePlayWhenVisible`, which `<TypeLines>` already used: off-screen CSS
+    entrances go back to their start while nobody sees them and play when seen.
+- **DECISION — the "continue learning" highlight is one soft pass of light** — The brief asks
+  for "a gentle highlight" and the design has none. Once the card has appeared, a band of the
+  accent colour (#60A5FA at 12 %, token `gradient.sheen`) crosses it once, from 0.32 s to 1.2 s,
+  at an even pace. It ends beyond the card's edge, so the card at rest is the design's. It moves
+  by `transform`, never repeats, and is absent with reduced motion. Why: a highlight that stays
+  (a glow, a border) would change the design's colours; one that repeats would distract on the
+  page learners see most. To reverse: drop `motion-sheen` from the card in `learn/page.tsx`.
 
 ## Later tasks
 

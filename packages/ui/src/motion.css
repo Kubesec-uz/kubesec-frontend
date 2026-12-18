@@ -25,6 +25,15 @@
 }
 
 /* Rises by --ks-rise (16px by default; the hero uses 18px). */
+@keyframes ks-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @keyframes ks-up {
   from {
     opacity: 0;
@@ -294,6 +303,30 @@
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* Dashboard "continue learning": one soft accent light passes over the card once it has appeared.
+   It ends beyond the card's edge, so the card at rest is the design's. Reduced motion: none. */
+@utility motion-sheen {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-sheen);
+    pointer-events: none;
+    /* An even pace (like motion-float): the standard curve would rush it across. */
+    animation: ks-sheen calc(var(--duration-entrance) - var(--duration-slow)) ease-in-out
+      var(--duration-slow) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      content: none;
+    }
   }
 }
 
@@ -904,11 +937,18 @@
       both;
   }
 
-  /* Back at the start while waiting below the window (see <TypeLines play="visible">). */
+  /* Back at the start while waiting below the window (usePlayWhenVisible: <TypeLines
+     play="visible">, progress fills, the activity grid). */
   [data-run="wait"] .ks-char,
-  [data-run="wait"] .ks-later {
+  [data-run="wait"] .ks-later,
+  [data-run="wait"] .motion-fade {
     animation: none;
     opacity: 0;
+  }
+
+  [data-run="wait"].motion-fill {
+    animation: none;
+    transform: scaleX(0);
   }
 }
 

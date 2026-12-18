@@ -82,6 +82,8 @@ export function ActivityCard({ levels, month }: { levels: ActivityLevel[]; month
         </DropdownMenu>
       </div>
       <ActivityHeatmap
+        // A new month is a new grid: it fades in column by column again.
+        key={formatMonth(month)}
         levels={levels}
         label={t("activityAlt", { month: current.long, year: String(year) })}
         className={pending ? "opacity-60" : undefined}

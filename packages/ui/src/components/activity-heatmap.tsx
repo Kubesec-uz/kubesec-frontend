@@ -1,4 +1,9 @@
+"use client";
+
+import { motion } from "@kubesec/tokens";
+import { useRef, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { usePlayWhenVisible } from "../motion/play";
 
 /** 0 = no activity … 3 = most. Colours from the design (#11151F → #1E3A8A → #2563EB → #60A5FA). */
 export type ActivityLevel = 0 | 1 | 2 | 3;
@@ -13,6 +18,10 @@ const LEVEL_CLASS: Record<ActivityLevel, string> = {
 /**
  * Grid of day cells. `month` = 7 columns, 6px gap, 4px radius (dashboard);
  * `half-year` = 26 columns, 4px gap, 3px radius (profile).
+ *
+ * The cells fade in column by column (`motion-fade`, one stagger step per column, half a step
+ * in the wider grid so it stays within the entrance limit); below the window, when the grid
+ * scrolls in. Reduced motion: shown as they are.
  */
 export function ActivityHeatmap({
   levels,
@@ -26,8 +35,13 @@ export function ActivityHeatmap({
   label: string;
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  usePlayWhenVisible(ref);
+  const columns = layout === "month" ? 7 : 26;
+  const step = layout === "month" ? motion.ms.stagger : motion.ms.stagger / 2;
   return (
     <div
+      ref={ref}
       role="img"
       aria-label={label}
       className={cn(
@@ -40,10 +54,11 @@ export function ActivityHeatmap({
         <span
           key={i}
           className={cn(
-            "aspect-square",
+            "motion-fade aspect-square",
             layout === "month" ? "rounded-[4px]" : "rounded-[3px]",
             LEVEL_CLASS[level],
           )}
+          style={{ "--ks-delay": `${(i % columns) * step}ms` } as CSSProperties}
         />
       ))}
     </div>

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { HAS_HLS } from "./env.ts";
-import { click, signIn, signInAs, watchErrors } from "./helpers.ts";
+import { click, moving, signIn, signInAs, watchErrors } from "./helpers.ts";
 
 /**
  * Key learner flows, clicked with the real mouse, against the fixture API (api/). Every test that
@@ -554,6 +554,90 @@ test.describe("with motion", () => {
     expect(await flips()).toContain("opacity");
     errors.expectNone();
   });
+
+  test("dashboard: stats rise one after another, bars fill, the month grid fades in by column", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await page.reload();
+    // The CSS animations still playing on what matches `selector`: name, delay and
+    // pseudo-element (a finished one with `both` stays in getAnimations(), holding its end).
+    const running = (selector: string) =>
+      page.evaluate(
+        (selector) =>
+          document.getAnimations().flatMap((animation) => {
+            const effect = animation.effect as KeyframeEffect;
+            const target = effect.target as Element | null;
+            if (!(animation instanceof CSSAnimation) || animation.playState !== "running")
+              return [];
+            if (!target?.matches(selector)) return [];
+            const { delay } = effect.getTiming();
+            return [{ name: animation.animationName, delay, on: effect.pseudoElement }];
+          }),
+        selector,
+      );
+    // The page streams: its skeleton first, then the content, whose entrances start as it shows.
+    await expect(page.locator('[aria-labelledby="stats-title"]')).toBeVisible();
+    const stats = await running('[aria-labelledby="stats-title"] [data-stagger] > *');
+    expect(stats.map(({ name, delay }) => `${name} ${delay}`)).toEqual([
+      "ks-up 0",
+      "ks-up 60",
+      "ks-up 120",
+      "ks-up 180",
+    ]);
+    // The "continue" card: its bar fills, and one soft light passes over it after it appears.
+    expect(await running('[aria-labelledby="continue-title"] [role="progressbar"] > *')).toEqual([
+      { name: "ks-fill", delay: 0, on: null },
+    ]);
+    expect(await running('[aria-labelledby="continue-title"]')).toEqual([
+      { name: "ks-sheen", delay: 320, on: "::after" },
+    ]);
+    const grid = page.getByRole("img", { name: /faolligi/ });
+    await grid.scrollIntoViewIfNeeded();
+    const cells = await running('[aria-labelledby="activity-title"] [role="img"] > *');
+    expect(cells.slice(0, 8).map(({ name, delay }) => `${name} ${delay}`)).toEqual([
+      "ks-fade-in 0",
+      "ks-fade-in 60",
+      "ks-fade-in 120",
+      "ks-fade-in 180",
+      "ks-fade-in 240",
+      "ks-fade-in 300",
+      "ks-fade-in 360",
+      "ks-fade-in 0",
+    ]);
+    // At full speed it all ends in the design's state.
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await expect
+      .poll(() => running('[aria-labelledby="activity-title"] [role="img"] > *'))
+      .toEqual([]);
+    expect(
+      await grid
+        .locator("> *")
+        .last()
+        .evaluate((el) => getComputedStyle(el).opacity),
+    ).toBe("1");
+    errors.expectNone();
+  });
+});
+
+test("dashboard: with reduced motion everything is in its final state from the start", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  await expect(page.getByRole("img", { name: /faolligi/ })).toBeVisible();
+  expect(await moving(page)).toEqual([]);
+  // No light over the "continue" card either.
+  expect(
+    await page
+      .locator('[aria-labelledby="continue-title"]')
+      .evaluate((el) => getComputedStyle(el, "::after").content),
+  ).toBe("none");
+  errors.expectNone();
 });
 
 test("articles and docs: a reading bar fills as the reader gets to the end", async ({ page }) => {

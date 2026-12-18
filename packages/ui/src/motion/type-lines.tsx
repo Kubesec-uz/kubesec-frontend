@@ -1,9 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { isBelowFold, prefersReducedMotion } from "./media";
-import { whenNear, whenVisible } from "./observe";
+import { usePlayWhenVisible } from "./play";
 
 /**
  * A command typed after a prompt, or output that appears at once. Times are milliseconds from
@@ -69,17 +68,7 @@ export function TypeLines({
   className,
 }: TypeLinesProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (play !== "visible" || !element || prefersReducedMotion() || !isBelowFold(element)) return;
-    // Below the window: back to the start while nobody sees it, then play when it scrolls in.
-    const stopNear = whenNear(element, () => (element.dataset.run = "wait"));
-    const stop = whenVisible(element, () => (element.dataset.run = "run"));
-    return () => {
-      stopNear();
-      stop();
-    };
-  }, [play]);
+  usePlayWhenVisible(ref, play === "visible");
 
   const { timed, end } = schedule(lines, start, charsPerSecond);
   const cursorAt = typeof cursor === "object" ? cursor.at : end;

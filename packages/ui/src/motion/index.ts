@@ -2,6 +2,7 @@ export { CountUp, formatCount, type CountUpProps } from "./count-up";
 export { createFlip, useFlip } from "./flip";
 export { isBelowFold, prefersReducedMotion, useHydrated, useReducedMotion } from "./media";
 export { whenNear, whenVisible } from "./observe";
+export { usePlayWhenVisible } from "./play";
 export { Presence } from "./presence";
 export { Reveal, type RevealProps } from "./reveal";
 export { Skeleton, SkeletonGroup } from "./skeleton";
