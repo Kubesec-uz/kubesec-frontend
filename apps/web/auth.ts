@@ -3,9 +3,9 @@ import { createAuth } from "@kubesec/auth";
 import { createApiClient, unwrap } from "@kubesec/api-client";
 
 /**
- * core-api creates a learner's profile at their first request to it, and only then sends the
- * "confirm your e-mail" message. Asking for the profile right after signing in makes that happen
- * at registration, whatever page the learner lands on (docs/decisions.md).
+ * core-api creates a learner's profile, and sends the "confirm your e-mail" message, at their
+ * first authenticated request. Asking for the profile right after signing in only makes that
+ * happen at once; core-api does not depend on it (docs/decisions.md).
  */
 async function openProfile(token: string) {
   const api = createApiClient({

@@ -372,9 +372,9 @@ for a part of them, or has data that the design does not draw.
   this site they came from (`Referer`, same host only), else `/learn`. The landing page and the
   auth screens do not count as "came from": a new learner who registers from `/` opens the
   dashboard. To change: `returnPath` in `apps/web/lib/sign-in.ts`.
-- **Right after every sign-in** the web app asks core-api for `/api/v1/me`. That creates a new
-  learner's profile, and core-api sends the "confirm your e-mail" message when it creates one.
-  Without it the message would wait until the learner opens Profile or Settings.
+- **Right after every sign-in** the web app asks core-api for `/api/v1/me`. core-api creates a new
+  learner's profile, and sends the "confirm your e-mail" message, at their first authenticated
+  request to any endpoint; this call only makes it happen at once (backend D-67, D-68).
 - **Labs need a confirmed e-mail.** The lab page shows "Laboratoriyani boshlash uchun emailingizni
   tasdiqlang" with "Xatni qayta yuborish" (`POST /api/v1/me/email-verification`) when the API
   answers `email-unverified`. Everything else works unconfirmed.
