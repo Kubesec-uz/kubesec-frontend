@@ -205,10 +205,16 @@ test("lesson: completing a video, a text and a quiz", async ({ page }) => {
   await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });
   await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
   await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
+  // What the API credited (640 before), and the learner goes on from the next lesson's link.
+  const status = page.locator("main [role=status]").first();
+  await expect(status).toContainText("+10 KUBE");
+  await expect(status).toContainText("Jami: 650 KUBE");
+  await expect(page.getByRole("link", { name: /^Keyingi:/ })).toBeFocused();
 
   await page.goto(`${COURSE}/capabilities`);
   await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
   await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
+  await expect(status).toContainText("Jami: 660 KUBE");
 
   await page.goto(`${COURSE}/modul-testi`);
   const send = page.getByRole("button", { name: "Javoblarni yuborish" });
@@ -225,6 +231,33 @@ test("lesson: completing a video, a text and a quiz", async ({ page }) => {
   }
   await click(page, send);
   await expect(result).toContainText("100%");
+  await expect(result).toContainText("+20 KUBE");
+  errors.expectNone();
+});
+
+test("lesson: the last lesson finishes the course: a celebration, then the certificate", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await signIn(page, { role: "oxir", to: `${COURSE}/enforce-audit-warn-rejimlari` });
+  const next = page.getByRole("link", { name: /^Keyingi:/ });
+  await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
+  const dialog = page.getByRole("dialog", { name: "Tabriklaymiz, kursni tugatdingiz!" });
+  await expect(dialog).toBeVisible();
+  // The lesson's points and the course bonus, as credited.
+  await expect(page.locator("main [role=status]").first()).toContainText("+110 KUBE");
+  await expect(dialog.getByRole("heading", { name: "Pod Security Standards" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Sertifikatlar" })).toBeVisible();
+  // Reduced motion: the badge without confetti, and nothing moves.
+  await expect(dialog.locator(".motion-confetti")).toBeHidden();
+  await expect.poll(() => moving(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(next).toBeFocused();
+  // Once: the course is finished when the page opens again, so nothing is celebrated.
+  await page.reload();
+  await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   errors.expectNone();
 });
 
@@ -620,6 +653,40 @@ test.describe("with motion", () => {
         .last()
         .evaluate((el) => getComputedStyle(el).opacity),
     ).toBe("1");
+    errors.expectNone();
+  });
+
+  test("lesson: the check is drawn, the points pop in, and a finished course celebrates", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { role: "oxir", to: `${COURSE}/enforce-audit-warn-rejimlari` });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
+    const dialog = page.getByRole("dialog", { name: "Tabriklaymiz, kursni tugatdingiz!" });
+    await expect(dialog).toBeVisible();
+    const names = () =>
+      page.evaluate(() =>
+        document.getAnimations().flatMap((animation) => {
+          if (!(animation instanceof CSSAnimation) || animation.playState !== "running") return [];
+          const effect = animation.effect as KeyframeEffect;
+          return [`${animation.animationName}${effect.pseudoElement ?? ""}`];
+        }),
+      );
+    const now = await names();
+    // The sidebar's box beats and its check is drawn; the confetti flies; the points chip pops.
+    expect(now).toContain("ks-bump");
+    expect(now).toContain("ks-wipe::after");
+    expect(now.filter((name) => name === "ks-confetti")).toHaveLength(28);
+    await expect(page.getByText("+110 KUBE")).toBeVisible();
+    // Then the certificate card rises in, after the burst has begun.
+    await expect(dialog.getByRole("heading", { name: "Pod Security Standards" })).toBeVisible();
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await expect.poll(() => moving(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("link", { name: /^Keyingi:/ })).toBeFocused();
     errors.expectNone();
   });
 });

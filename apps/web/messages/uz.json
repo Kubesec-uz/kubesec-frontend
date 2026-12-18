@@ -586,7 +586,16 @@
     "exam": "Yakuniy imtihon",
     "complete": "Darsni tugatdim",
     "completed": "✓ Dars tugatildi",
+    "points": "+{n} KUBE",
+    "pointsTotal": "Jami: <count>{n}</count> KUBE",
     "noVideo": "Bu darsning videosi hali joylanmagan."
+  },
+  "courseDone": {
+    "badge": "KURS TUGATILDI",
+    "title": "Tabriklaymiz, kursni tugatdingiz!",
+    "text": "{course} kursining barcha darslari tugatildi.",
+    "examNext": "Sertifikat yakuniy imtihondan oʻtgach beriladi.",
+    "exam": "Yakuniy imtihonga oʻtish"
   },
   "lab": {
     "ready": "klaster tayyor",

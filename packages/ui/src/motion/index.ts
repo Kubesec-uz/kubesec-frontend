@@ -1,3 +1,5 @@
+export { useBecameTrue } from "./became";
+export { Confetti } from "./confetti";
 export { CountUp, formatCount, type CountUpProps } from "./count-up";
 export { createFlip, useFlip } from "./flip";
 export { isBelowFold, prefersReducedMotion, useHydrated, useReducedMotion } from "./media";

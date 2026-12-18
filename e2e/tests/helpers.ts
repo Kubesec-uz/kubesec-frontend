@@ -64,13 +64,15 @@ export async function signIn(page: Page, { app = "web", to = "/learn", ...more }
 }
 
 /**
- * What moves on the page: every CSS and Web animation, and transitions of transform or opacity.
- * Colour transitions (a hover, a tab's border handing over to its sliding indicator) move nothing
- * and are left out. Each entry names the animation and its element, so a failure reads well.
+ * What moves on the page: every running CSS and Web animation, and transitions of transform or
+ * opacity. Left out: finished animations (one with `both` stays listed, holding its end state)
+ * and colour transitions (a hover, a tab's border handing over to its sliding indicator), which
+ * move nothing. Each entry names the animation and its element, so a failure reads well.
  */
 export function moving(page: Page) {
   return page.evaluate(() =>
     document.getAnimations().flatMap((animation) => {
+      if (animation.playState !== "running") return [];
       const colourOnly =
         animation instanceof CSSTransition &&
         !/^(transform|translate|scale|rotate|opacity)$/.test(animation.transitionProperty);

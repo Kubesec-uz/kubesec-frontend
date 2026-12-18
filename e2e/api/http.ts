@@ -79,12 +79,12 @@ export const id = (n: number) =>
   `00000000-0000-7000-8000-${n.toString(16).padStart(12, "0")}` as const;
 
 /** State per signed-in user, so tests that run together do not see each other. */
-export function perUser<T>(create: () => T) {
+export function perUser<T>(create: (user: string) => T) {
   const all = new Map<string, T>();
   return (user: string): T => {
     const known = all.get(user);
     if (known) return known;
-    const created = create();
+    const created = create(user);
     all.set(user, created);
     return created;
   };

@@ -1,12 +1,14 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ActivityHeatmap,
+  Confetti,
   CountUp,
   createFlip,
   formatCount,
+  LessonListItem,
   Presence,
   ProgressBar,
   ProgressRing,
@@ -14,6 +16,7 @@ import {
   SkeletonGroup,
   Stagger,
   TypeLines,
+  useBecameTrue,
 } from "../src";
 
 /** Puts every element's top edge `top` px from the top of an 800px window. */
@@ -136,6 +139,29 @@ describe("CountUp", () => {
     expect(screen.getByText(/ ta$/).textContent).not.toBe("12 400 ta");
   });
 
+  it("counts a growing total from where it was (points before and after a lesson)", () => {
+    placeAt(100);
+    render(<CountUp from={640} value={750} suffix=" KUBE" />);
+    // New on screen: it starts from the old total before its first paint.
+    expect(screen.getByText(/ KUBE$/)).toHaveTextContent("640 KUBE");
+  });
+
+  it("shows a new value of a number that has counted (a module ring after a lesson)", async () => {
+    // From the server, below the window; it counts when seen, then its value changes on screen.
+    placeAt(1200);
+    const io = fakeObserver();
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(<CountUp value={75} suffix="%" />);
+    document.body.append(container);
+    const root = await act(async () => hydrateRoot(container, <CountUp value={75} suffix="%" />));
+    act(() => io.show());
+    placeAt(100);
+    await act(async () => root.render(<CountUp value={100} suffix="%" />));
+    expect(container).toHaveTextContent("100%");
+    act(() => root.unmount());
+    container.remove();
+  });
+
   it("keeps the final value below the window until it is about to scroll in", () => {
     placeAt(1200);
     const io = fakeObserver();
@@ -245,6 +271,49 @@ describe("usePlayWhenVisible: progress fills and the activity grid", () => {
     placeAt(100);
     render(<ProgressRing value={75} />);
     expect(screen.getByText(/^\d+%$/)).toBeInTheDocument();
+  });
+});
+
+describe("useBecameTrue: what just happened on screen", () => {
+  function Probe({ value }: { value: boolean }) {
+    return <span>{useBecameTrue(value) ? "yangi" : "oldin"}</span>;
+  }
+
+  it("is true from the render in which the value turned true, not for one true from the start", () => {
+    const { rerender } = render(<Probe value={false} />);
+    expect(screen.getByText("oldin")).toBeInTheDocument();
+    rerender(<Probe value />);
+    expect(screen.getByText("yangi")).toBeInTheDocument();
+    render(<Probe value />);
+    expect(screen.getAllByText("oldin")).toHaveLength(1);
+  });
+
+  it("draws the check of a lesson completed on screen, and only then", () => {
+    const row = (done: boolean) => (
+      <LessonListItem
+        variant="sidebar"
+        kind="video"
+        title="Dars"
+        duration="05:56"
+        done={done}
+        doneLabel="Tugatilgan"
+      />
+    );
+    const box = (container: HTMLElement) => within(container).getByText("Tugatilgan").parentElement;
+    const completed = render(row(false));
+    completed.rerender(row(true));
+    expect(box(completed.container)).toHaveClass("motion-check");
+    // A page that opens with the lesson done shows it done, without drawing it again.
+    const opened = render(row(true));
+    expect(box(opened.container)).not.toHaveClass("motion-check");
+  });
+
+  it("throws the same 28 confetti pieces every time, hidden from screen readers", () => {
+    const { container } = render(<Confetti />);
+    const burst = container.firstElementChild!;
+    expect(burst).toHaveAttribute("aria-hidden", "true");
+    expect(burst.children).toHaveLength(28);
+    expect((burst.children[1] as HTMLElement).style.getPropertyValue("--ks-delay")).toBe("40ms");
   });
 });
 

@@ -48,6 +48,25 @@ export async function completeLesson(
   return result;
 }
 
+/**
+ * The learner's KUBE total. The API credits the points of a completion shortly after it (from its
+ * outbox, within about a second), so the lesson screen reads the total before and then again
+ * until it grows, and shows what was really earned.
+ */
+export async function kubeTotal(): Promise<number | null> {
+  const result = await submit((api) => api.GET("/api/v1/me/stats"));
+  return result.ok ? result.data.kube : null;
+}
+
+/** The learner's certificate for a course, once the API has issued it (also shortly after). */
+export async function courseCertificate(
+  courseSlug: string,
+): Promise<Schemas["MyCertificate"] | null> {
+  const result = await submit((api) => api.GET("/api/v1/me/certificates"));
+  if (!result.ok) return null;
+  return result.data.find((certificate) => certificate.courseSlug === courseSlug) ?? null;
+}
+
 /** Sends the answers of a quiz; the server grades them. */
 export async function submitQuiz(
   courseSlug: string,

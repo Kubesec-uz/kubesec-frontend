@@ -662,6 +662,48 @@ insides for a library does not touch the pages.
   by `transform`, never repeats, and is absent with reduced motion. Why: a highlight that stays
   (a glow, a border) would change the design's colours; one that repeats would distract on the
   page learners see most. To reverse: drop `motion-sheen` from the card in `learn/page.tsx`.
+- **Lesson.**
+  - A lesson marked done while the sidebar is on screen gets its check drawn. The box beats once,
+    and a cover in the box's own colour slides off the ✓ from left to right (`motion-check`,
+    transform only). A page that opens with the lesson already done shows it done, with no
+    animation (`useBecameTrue`).
+  - The module rings count to their new value; the course bar scales to it (part 11.2).
+- **DECISION — the "+N" chip shows what the API really credited** — The API's answer to a
+  completion has no points, and the backend credits them shortly afterwards from its outbox
+  (about 0.5 s; video and text lessons 10, quiz 20, lab 30, finishing a course 100 more). The
+  screen reads the learner's KUBE total (`/me/stats`) before sending the completion. Then it asks
+  again with growing pauses (0.3 to 2.4 s, about 4.5 s in all) until the total grows. Then
+  "+N KUBE" pops in (the landing hero's green chip) and "Jami: … KUBE" counts up from the old
+  total to the new one. If nothing is credited in time (a lesson that counted before), nothing
+  is shown. Why: a number copied from the backend's table would be wrong after any change there,
+  and it would miss the course bonus; asking costs a few small reads after a click. Screen
+  readers hear the final total, not the counting digits. Quiz passes show the same. To reverse:
+  remove `<PointsEarned>` from `complete-lesson.tsx` and `quiz-lesson.tsx`.
+- **DECISION — "next lesson slides in" moves the existing link** — The design draws
+  "Keyingi: … →" at the bottom of every lesson, and it is already on screen. When a lesson is
+  completed, the link slides in 16 px from the left (320 ms) and takes the focus. The pressed
+  button has just been replaced by "✓ Dars tugatildi", and the next lesson is where the learner
+  goes on. A second "next" button would repeat the link. Reduced motion: the focus moves, nothing
+  slides.
+- **DECISION — finishing a course: a one-time celebration in a dialog, then the certificate**
+  - When the last lesson counts on the lesson screen (the course reaches 100 %), a dialog opens.
+    Confetti (28 pieces, the design's accent, green and amber, transform and opacity only,
+    1.2 s) bursts behind the "KURS TUGATILDI" badge, under "Tabriklaymiz, kursni tugatdingiz!"
+    (worded like the design's exam result).
+  - The certificate card (the profile's compact card) rises in once the API has issued it. Its
+    place shows a skeleton of the card until then. A course whose certificate waits for the exam
+    says so and leads there.
+  - Once: it opens only for a course finished on screen. `localStorage` also remembers it, in
+    case the course gets new lessons later. Closing it moves focus to the next lesson's link.
+  - Reduced motion: no confetti; the badge and the card simply appear.
+  - Labs do not trigger it yet: in Phase 1 a lab is only reported, and the checker verifies it
+    later, so a course never finishes on the lab screen.
+  - Why a dialog: the design has no "course finished" screen, and a dialog keeps the lesson
+    page's layout as it is. It also brings focus handling, Esc and the mobile sheet. To reverse:
+    remove `<CourseComplete>` from the lesson page.
+- **CountUp, two fixes found while building this.** It counts by the frames' own clock (a slowed
+  or paused timeline gave negative progress). A number that has counted once and then changes
+  on screen now shows its new value: before, a hydrated module ring would have kept the old one.
 
 ## Later tasks
 

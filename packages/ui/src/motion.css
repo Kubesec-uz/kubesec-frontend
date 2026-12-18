@@ -25,6 +25,35 @@
 }
 
 /* Rises by --ks-rise (16px by default; the hero uses 18px). */
+@keyframes ks-bump {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes ks-wipe {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ks-confetti {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--ks-x)), calc(-50% + var(--ks-y))) rotate(var(--ks-r));
+  }
+}
+
 @keyframes ks-sheen {
   from {
     transform: translateX(-100%);
@@ -327,6 +356,62 @@
     &::after {
       content: none;
     }
+  }
+}
+
+/* A done mark just earned (lesson sidebar): the box beats once and the check is drawn from left
+   to right, as a cover in the box's own colour slides off it. Reduced motion: shown at once. */
+@utility motion-check {
+  position: relative;
+  animation: ks-bump var(--duration-slow) var(--ease-standard);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    transform-origin: right center;
+    animation: ks-wipe var(--duration-slow) var(--ease-standard) var(--duration-fast) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+/* <Confetti>: pieces fly out once from the middle (or `--ks-burst-y` from the top) and fade
+   (1.2 s with their delays). The layer clips them, so a scrolling parent never grows a scrollbar.
+   Reduced motion: not drawn. */
+@utility motion-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  & .ks-piece {
+    position: absolute;
+    top: var(--ks-burst-y, 50%);
+    left: 50%;
+    width: 7px;
+    height: 11px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: ks-confetti calc(var(--duration-entrance) - 120ms) var(--ease-enter)
+      var(--ks-delay, 0ms) both;
+  }
+
+  & .ks-piece-round {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
   }
 }
 

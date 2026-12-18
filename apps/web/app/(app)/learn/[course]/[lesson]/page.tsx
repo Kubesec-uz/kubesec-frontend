@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { DocBlocks } from "@/components/doc-blocks";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
+import { CourseComplete } from "@/components/learn/course-complete";
+import { NEXT_LESSON_ID } from "@/components/learn/ids";
 import { LessonSidebar } from "@/components/learn/lesson-sidebar";
 import { LessonVideo } from "@/components/learn/lesson-video";
 import { QuizLesson } from "@/components/learn/quiz-lesson";
@@ -13,7 +15,7 @@ import { completeLesson } from "@/lib/actions/learning";
 import { getLearner } from "@/lib/learner";
 import { load, loadOptional } from "@/lib/api";
 import { getLearnCourse } from "@/lib/course";
-import { learnItemHref, routes } from "@/lib/routes";
+import { examHref, learnItemHref, routes } from "@/lib/routes";
 
 type Params = Promise<{ course: string; lesson: string }>;
 
@@ -114,7 +116,7 @@ export default async function LessonPage({ params }: { params: Params }) {
             )}
             {next ? (
               <Button asChild size="sm" className="max-w-full whitespace-normal">
-                <Link href={learnItemHref(course.slug, next)}>
+                <Link id={NEXT_LESSON_ID} href={learnItemHref(course.slug, next)}>
                   {t("next", { name: next.short ?? next.title })}
                 </Link>
               </Button>
@@ -122,6 +124,11 @@ export default async function LessonPage({ params }: { params: Params }) {
           </div>
         </div>
       </main>
+      <CourseComplete
+        course={course}
+        done={course.progress === 100}
+        examHref={exam ? examHref(course.slug) : null}
+      />
     </div>
   );
 }

@@ -3,14 +3,29 @@ import { board } from "./catalog.ts";
 import { COURSE, COURSE_TITLE, grade, lessons, modules, questions } from "./course.ts";
 import { Fail, id, notFound, page, perUser, signedIn, type router } from "./http.ts";
 
-/** The signed-in learner's data, halfway through the design's course. */
+/**
+ * The signed-in learner's data, halfway through the design's course. Accounts whose name starts
+ * with "oxir" (last) have one lesson left: completing it finishes the course (celebration test).
+ */
 
 const EXAM = id(0x5000);
 const ATTEMPT = id(0x5001);
 const DAY = 24 * 60 * 60 * 1000;
 
-const stateOf = perUser(() => ({
-  done: new Set(lessons.slice(0, 4).map((lesson) => lesson.slug)),
+const LAST_LESSON = "enforce-audit-warn-rejimlari";
+const almostDone = (email: string) => email.startsWith("oxir");
+
+const stateOf = perUser((email) => ({
+  done: new Set(
+    (almostDone(email)
+      ? lessons.filter(({ slug }) => slug !== LAST_LESSON)
+      : lessons.slice(0, 4)
+    ).map((lesson) => lesson.slug),
+  ),
+  /** KUBE points; completions add the backend's amounts (gamification::domain). */
+  kube: 640,
+  /** Certificates; "oxir" gets the course's when it finishes it (its exam counts as passed). */
+  certificates: almostDone(email) ? [] : certificates(),
   /** Labs that were reported but not checked. */
   pending: new Set<string>(),
   quizAttempts: 0,
@@ -94,10 +109,33 @@ const certificate = (n: number, courseTitle: string): Schemas["MyCertificate"] =
   pdfUrl: "http://127.0.0.1:4010/certificate.pdf",
   verifyUrl: `http://localhost:3100/verify/KS-E2E${n}-TEST`,
 });
-const certificates = [
+const certificates = () => [
   certificate(1, "RBAC va ServiceAccount"),
   certificate(2, "Kubernetes xavfsizlik asoslari"),
 ];
+
+/** Points for a counted lesson, and the course bonus, as the backend gives them. */
+const LESSON_POINTS: Partial<Record<Schemas["LessonKind"], number>> = {
+  video: 10,
+  text: 10,
+  quiz: 20,
+  lab: 30,
+};
+const COURSE_BONUS = 100;
+
+/** A lesson counts for the first time: points, and when it was the last one, the certificate. */
+function counted(state: State, lesson: Schemas["LessonOutline"]) {
+  if (state.done.has(lesson.slug)) return;
+  state.done.add(lesson.slug);
+  state.kube += LESSON_POINTS[lesson.kind] ?? 0;
+  if (lessons.every(({ slug }) => state.done.has(slug))) {
+    state.kube += COURSE_BONUS;
+    state.certificates.unshift({
+      ...certificate(3, COURSE_TITLE),
+      issuedAt: new Date().toISOString(),
+    });
+  }
+}
 
 const lessonById = (wanted: string | undefined) => {
   const lesson = lessons.find((item) => item.id === wanted);
@@ -173,7 +211,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   });
   get("/api/v1/me/stats", (call) => {
     signedIn(call);
-    return { courses: 2, labs: 5, kube: 640, ctfRank: 3 };
+    return { courses: 2, labs: 5, kube: mine(call).kube, ctfRank: 3 };
   });
   get("/api/v1/me/activity", ({ query }) => {
     const from = Date.parse(query.get("from") ?? "");
@@ -199,7 +237,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       earnedAt: null,
     },
   ]);
-  get("/api/v1/me/certificates", () => certificates);
+  get("/api/v1/me/certificates", (call) => mine(call).certificates);
 
   get("/api/v1/me/learning", (call) => {
     const course = learnCourse(mine(call));
@@ -276,7 +314,8 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     const lesson = lessonById(call.params.id);
     const { status } = call.body as Schemas["ProgressRequest"];
     const verified = lesson.kind === "video" || lesson.kind === "text";
-    if (status === "completed") (verified ? state.done : state.pending).add(lesson.slug);
+    if (status === "completed" && verified) counted(state, lesson);
+    if (status === "completed" && !verified) state.pending.add(lesson.slug);
     return {
       lessonId: lesson.id,
       status,
@@ -306,7 +345,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     );
     state.quizAttempts += 1;
     state.quizBest = Math.max(state.quizBest ?? 0, score);
-    if (score >= 60) state.done.add(lesson.slug);
+    if (score >= 60) counted(state, lesson);
     return {
       attemptId: id(0x5100),
       passMark: 60,

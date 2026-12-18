@@ -6,7 +6,8 @@ import { Badge, Button, Card, QuizOption, QuizOptions } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
-import { submitQuiz } from "@/lib/actions/learning";
+import { kubeTotal, submitQuiz } from "@/lib/actions/learning";
+import { PointsEarned } from "./points-earned";
 
 /**
  * A quiz lesson. Not designed as a screen; built from the exam's question parts. Only the answers
@@ -16,6 +17,8 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
   const t = useTranslations("quiz");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ActionResult<Schemas["QuizResult"]> | null>(null);
+  // The KUBE total before the answers went: a pass shows what it really earned.
+  const [before, setBefore] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
   const graded = result?.ok ? result.data : null;
   const complete = quiz.questions.every((question) => answers[question.id]);
@@ -26,8 +29,12 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
         questionId,
         optionId,
       }));
+      const total = await kubeTotal();
       const answer = await submitQuiz(courseSlug, quiz.lessonId, sent);
-      startTransition(() => setResult(answer));
+      startTransition(() => {
+        setBefore(total);
+        setResult(answer);
+      });
     });
 
   return (
@@ -94,6 +101,7 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
                 ? t("passed", { score: graded.score })
                 : t("failed", { score: graded.score, passMark: graded.passMark })}
             </p>
+            {graded.passed && before !== null ? <PointsEarned before={before} /> : null}
             {graded.passed ? null : (
               <Button
                 type="button"

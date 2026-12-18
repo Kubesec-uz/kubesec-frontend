@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../lib/cn";
+import { useBecameTrue } from "../motion/became";
 import { useFlip } from "../motion/flip";
 import { ProgressRing } from "./progress";
 
@@ -171,6 +172,8 @@ export function LessonListItem({
   children?: ReactNode;
   className?: string;
 }) {
+  // Marked done while the list is on screen (the lesson just completed): the check is drawn.
+  const justDone = useBecameTrue(done);
   if (variant === "detail") {
     return (
       <div
@@ -211,6 +214,7 @@ export function LessonListItem({
         className={cn(
           "text-10 flex size-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] text-base",
           done ? "border-accent bg-accent" : "border-line-stronger bg-transparent",
+          justDone && "motion-check",
         )}
       >
         {done ? <span aria-hidden="true">✓</span> : null}
