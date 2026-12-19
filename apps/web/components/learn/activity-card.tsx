@@ -1,15 +1,13 @@
 "use client";
 
 import { formatDate } from "@kubesec/api-client/format";
-import { cn, usePlayWhenVisible } from "@kubesec/ui";
+import { ACTIVITY_LEVEL_CLASS, ACTIVITY_LEVELS, cn, usePlayWhenVisible } from "@kubesec/ui";
 import { motion } from "@kubesec/tokens";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { HEAT_WEEKS, type HeatCell, type HeatGrid, streakOf } from "@/lib/heatmap";
 import { routes } from "@/lib/routes";
-
-const LEVEL_CLASS = ["bg-card", "bg-line-accent", "bg-brand", "bg-accent"] as const;
 
 /** One column starts 40 ms after the one before: all 13 are in within 0.5 s plus the fade. */
 const COLUMN_STEP_MS = Math.round(motion.ms.stagger * (2 / 3));
@@ -18,8 +16,8 @@ const GAP = 3;
 const PITCH = CELL + GAP;
 
 /**
- * Dashboard "FAOLLIK — OXIRGI 3 OY": 13 weeks × 7 days (12 px cells, 3 px gap, the profile's four
- * shades), month names on top, Du/Cho/Ju on the left, the streak and the legend below. The
+ * Dashboard "FAOLLIK — OXIRGI 3 OY": 13 weeks × 7 days (12 px cells, 3 px gap, the profile's five
+ * levels), month names on top, Du/Cho/Ju on the left, the streak and the legend below. The
  * columns fade in once; the tooltip follows the pointer over a day.
  */
 export function ActivityCard({ grid }: { grid: HeatGrid }) {
@@ -73,7 +71,7 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
                   data-cell={cell ? i : undefined}
                   className={cn(
                     "motion-fade rounded-[3px]",
-                    cell ? LEVEL_CLASS[cell.level] : "invisible",
+                    cell ? ACTIVITY_LEVEL_CLASS[cell.level] : "invisible",
                   )}
                   style={
                     {
@@ -91,8 +89,8 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
         <span className="text-body">{t("streak", { n: streak })}</span>
         <span className="flex items-center gap-1.5" aria-hidden="true">
           {t("less")}
-          {LEVEL_CLASS.map((tone) => (
-            <span key={tone} className={cn("size-3 rounded-[3px]", tone)} />
+          {ACTIVITY_LEVELS.map((level) => (
+            <span key={level} className={cn("size-3 rounded-[3px]", ACTIVITY_LEVEL_CLASS[level])} />
           ))}
           {t("more")}
         </span>

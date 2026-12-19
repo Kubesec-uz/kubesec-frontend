@@ -1,12 +1,12 @@
 import "server-only";
 import type { Schemas } from "@kubesec/api-client";
 import { isoDay } from "@kubesec/api-client/format";
-import type { ActivityLevel } from "@kubesec/ui";
+import { type ActivityLevel, toActivityLevel } from "@kubesec/ui";
 import { load } from "@/lib/api";
 import { buildHeatGrid, heatRange } from "@/lib/heatmap";
 
 const levelsOf = (days: Schemas["ActivityDay"][]) =>
-  days.map(({ level }) => Math.min(3, Math.max(0, level)) as ActivityLevel);
+  days.map(({ level }) => toActivityLevel(level));
 
 /** The dashboard's 13 weeks, laid out as columns. */
 export async function recentActivity(now: Date) {

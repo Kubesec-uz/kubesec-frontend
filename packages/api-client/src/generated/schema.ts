@@ -2463,7 +2463,7 @@ export interface components {
             date: string;
             /**
              * Format: int32
-             * @description Heatmap shade 0–3.
+             * @description Heatmap level 0–4: 0 actions, 1–2, 3–5, 6–9, 10 or more.
              */
             level: number;
         };

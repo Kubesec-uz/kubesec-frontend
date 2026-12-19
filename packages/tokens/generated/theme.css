@@ -67,6 +67,11 @@
   --color-overlay-hero-avatar: rgba(255, 255, 255, 0.2); /* extensions.json: color.overlay.heroAvatar */
   --color-overlay-player: rgba(5, 7, 12, 0.8); /* extensions.json: color.overlay.player */
   --color-overlay-hero-card: rgba(12, 16, 24, 0.92); /* extensions.json: color.overlay.heroCard */
+  --color-heat-0: #161B22; /* extensions.json: color.heat.0 */
+  --color-heat-1: #0E4429; /* extensions.json: color.heat.1 */
+  --color-heat-2: #006D32; /* extensions.json: color.heat.2 */
+  --color-heat-3: #26A641; /* extensions.json: color.heat.3 */
+  --color-heat-4: #39D353; /* extensions.json: color.heat.4 */
   --color-transparent: transparent;
   --color-current: currentColor;
 

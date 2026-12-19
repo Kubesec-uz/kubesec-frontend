@@ -2,18 +2,9 @@
 
 import { motion } from "@kubesec/tokens";
 import { useRef, type CSSProperties } from "react";
+import { ACTIVITY_LEVEL_CLASS, type ActivityLevel } from "../lib/activity-level";
 import { cn } from "../lib/cn";
 import { usePlayWhenVisible } from "../motion/play";
-
-/** 0 = no activity … 3 = most. Colours from the design (#11151F → #1E3A8A → #2563EB → #60A5FA). */
-export type ActivityLevel = 0 | 1 | 2 | 3;
-
-const LEVEL_CLASS: Record<ActivityLevel, string> = {
-  0: "bg-card",
-  1: "bg-line-accent",
-  2: "bg-brand",
-  3: "bg-accent",
-};
 
 /**
  * Grid of day cells. `month` = 7 columns, 6px gap, 4px radius (dashboard);
@@ -56,7 +47,7 @@ export function ActivityHeatmap({
           className={cn(
             "motion-fade aspect-square",
             layout === "month" ? "rounded-[4px]" : "rounded-[3px]",
-            LEVEL_CLASS[level],
+            ACTIVITY_LEVEL_CLASS[level],
           )}
           style={{ "--ks-delay": `${(i % columns) * step}ms` } as CSSProperties}
         />

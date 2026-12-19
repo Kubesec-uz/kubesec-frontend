@@ -3,7 +3,13 @@ export { levelGlyphs, type CourseLevel } from "./lib/level";
 export * from "./icons";
 export * from "./motion";
 
-export { ActivityHeatmap, type ActivityLevel } from "./components/activity-heatmap";
+export { ActivityHeatmap } from "./components/activity-heatmap";
+export {
+  ACTIVITY_LEVEL_CLASS,
+  ACTIVITY_LEVELS,
+  type ActivityLevel,
+  toActivityLevel,
+} from "./lib/activity-level";
 export { Avatar, Monogram, type AvatarSize } from "./components/avatar";
 export { Badge, badgeVariants, Tag, tagVariants } from "./components/badge";
 export {

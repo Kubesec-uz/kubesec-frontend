@@ -1121,7 +1121,26 @@ the API refuses what is not allowed); `AssignmentTarget` has no course slug or l
 go to the course page, and the catalog's first hundred courses give the slugs); there is no list
 of teachers for the admin's schedule form (all users, first hundred); the order of
 `GET /live/{id}/chat` items is not stated (the page sorts them by time); the activity level is
-0–3 while the brief speaks of five shades.
+0–3 while the brief speaks of five shades. (Answered on 2026-12-20: see "Follow-ups after step 12".)
+
+## Follow-ups after step 12
+
+The product owner's answers of 2026-12-20 to the step 12 report.
+
+- **Heatmap: five levels in five colours.** The API's activity level is now 0–4 (0 actions, 1–2,
+  3–5, 6–9, 10 or more; backend D-112). Every heatmap (dashboard, profile, the `/ui` showcase)
+  draws them as `bg-heat-0` … `bg-heat-4`: #161B22, #0E4429, #006D32, #26A641, #39D353, new tokens
+  `color.heat` in `packages/tokens/src/extensions.json`. This reverses step 12's "four shades of
+  the profile heatmap". The v2.3 boards in the design package still show four blue shades
+  (#11151F, #1E3A8A, #2563EB, #60A5FA); the colours follow the owner's answer, which names the
+  Dashboard and Profile boards. The dashboard legend shows all five. The levels and their classes
+  live in `packages/ui/src/lib/activity-level.ts`, outside the `"use client"` heatmap component,
+  so server code (`lib/activity.ts`) can call `toActivityLevel`. To reverse: the four classes in
+  `ACTIVITY_LEVEL_CLASS` and a clamp to 3.
+- **BigBlueButton join link** (c813cd9). The lesson page no longer asks for the join address while
+  rendering a BigBlueButton lesson: the button asks for a single-use link (60 s) and opens it at
+  once. A link that could not be used comes back as `/live/[id]?join=expired|denied|ended|unavailable`,
+  shown under the button until the next try.
 
 ## Later tasks
 

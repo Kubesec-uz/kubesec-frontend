@@ -39,7 +39,7 @@ describe("heatmap grid", () => {
   it("clamps levels and fills days the API did not send", () => {
     const week = grid.cells.slice(84);
     expect(week.map((cell) => cell?.level)).toEqual([
-      3,
+      4,
       0,
       3,
       undefined,

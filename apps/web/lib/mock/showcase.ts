@@ -112,18 +112,21 @@ export const dashboardTabs = {
   sub: ["JARAYONDA ([N])", "TUGATILGAN ([N])", "SAQLANGAN ([N])"],
 };
 
+/** Seven days of levels that the grids below cycle through: every one of the five levels. */
+const SHADES: ActivityLevel[] = [0, 1, 0, 2, 3, 0, 4];
+
 /**
  * Dashboard.dc.html month grid: the design's shading formula
- * (days after the 14th empty, the rest cycling through 4 shades).
+ * (days after the 14th empty, the rest cycling through the five levels).
  */
 export const monthActivity: ActivityLevel[] = (() => {
-  const shade: ActivityLevel[] = [0, 0, 1, 0, 2, 0, 3];
+  const shade = SHADES;
   return Array.from({ length: 31 }, (_, i) => (i > 13 ? 0 : shade[(i * 3 + 1) % 7]!));
 })();
 
 /** Profile.dc.html 26-column grid, same formula over 26 × 7 days. */
 export const halfYearActivity: ActivityLevel[] = (() => {
-  const shade: ActivityLevel[] = [0, 0, 1, 0, 2, 0, 3];
+  const shade = SHADES;
   return Array.from({ length: 26 * 7 }, (_, i) => shade[(i * 3 + 1) % 7]!);
 })();
 

@@ -15,6 +15,8 @@ export const color = {
   brand: designTokens.color.brand,
   status: { ...designTokens.color.status, ...extensions.color.status },
   overlay: extensions.color.overlay,
+  /** Activity heatmap, level 0 (none) … 4 (most). */
+  heat: extensions.color.heat,
 } as const;
 
 export const gradient = { ...designTokens.gradient, ...extensions.gradient } as const;

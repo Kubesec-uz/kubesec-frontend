@@ -222,12 +222,17 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   get("/api/v1/me/activity", ({ query }) => {
     const from = Date.parse(query.get("from") ?? "");
     const days = Math.round((Date.parse(query.get("to") ?? "") - from) / DAY) + 1;
-    const shade = [0, 0, 1, 0, 2, 0, 3];
-    return Array.from({ length: days }, (_, i) => ({
-      date: new Date(from + i * DAY).toISOString().slice(0, 10),
-      count: shade[(i * 3 + 1) % 7] ?? 0,
-      level: shade[(i * 3 + 1) % 7] ?? 0,
-    }));
+    // Levels 0–4 with a count from each band (0, 1–2, 3–5, 6–9, 10+).
+    const shade = [0, 1, 0, 2, 3, 0, 4];
+    const counts = [0, 2, 4, 7, 12];
+    return Array.from({ length: days }, (_, i) => {
+      const level = shade[(i * 3 + 1) % 7] ?? 0;
+      return {
+        date: new Date(from + i * DAY).toISOString().slice(0, 10),
+        count: counts[level] ?? 0,
+        level,
+      };
+    });
   });
   get("/api/v1/me/achievements", () => [
     {

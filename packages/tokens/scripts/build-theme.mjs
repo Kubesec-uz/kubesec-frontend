@@ -17,6 +17,7 @@ const COLOR_NAME = {
   brand: (k) => (k === "primary" ? "brand" : kebab(k)), // bg-brand, text-accent, text-green …
   status: (k) => kebab(k), // text-warning, text-danger, bg-danger-solid …
   overlay: (k) => `overlay-${kebab(k)}`,
+  heat: (k) => `heat-${k}`, // bg-heat-0 (no activity) … bg-heat-4 (most)
 };
 
 export function buildTheme() {

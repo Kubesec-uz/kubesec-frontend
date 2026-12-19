@@ -1,6 +1,6 @@
 import type { Schemas } from "@kubesec/api-client";
 import { isoDay } from "@kubesec/api-client/format";
-import type { ActivityLevel } from "@kubesec/ui";
+import { type ActivityLevel, toActivityLevel } from "@kubesec/ui";
 
 /** Dashboard heatmap: 13 weeks of 7 days, the current week last, weeks start on Monday. */
 export const HEAT_WEEKS = 13;
@@ -31,8 +31,6 @@ export function heatRange(now: Date): { from: string; to: string } {
   return { from: format(parse(to) - (HEAT_DAYS - 1) * DAY), to };
 }
 
-const level = (value: number): ActivityLevel => Math.min(3, Math.max(0, value)) as ActivityLevel;
-
 /** Lays the days out as 13 week columns ending with the week of `today` ("2026-12-16"). */
 export function buildHeatGrid(days: Schemas["ActivityDay"][], today: string): HeatGrid {
   const end = parse(today);
@@ -43,7 +41,7 @@ export function buildHeatGrid(days: Schemas["ActivityDay"][], today: string): He
     if (time > end) return null;
     const date = format(time);
     const day = known.get(date);
-    return { date, count: day?.count ?? 0, level: level(day?.level ?? 0) };
+    return { date, count: day?.count ?? 0, level: toActivityLevel(day?.level ?? 0) };
   });
   const months: HeatGrid["months"] = [];
   for (let column = 0; column < HEAT_WEEKS; column++) {

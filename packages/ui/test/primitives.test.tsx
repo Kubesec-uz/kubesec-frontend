@@ -18,6 +18,7 @@ import {
   StarRating,
   StepProgress,
   Tag,
+  toActivityLevel,
 } from "../src";
 import { expectNoAxeViolations } from "./axe";
 
@@ -255,11 +256,24 @@ describe("Content blocks", () => {
     render(
       <>
         <StarRating label="5 dan 5" />
-        <ActivityHeatmap levels={[0, 1, 2, 3]} label="Dekabr 2026 faolligi" />
+        <ActivityHeatmap levels={[0, 1, 2, 3, 4]} label="Dekabr 2026 faolligi" />
       </>,
     );
     expect(screen.getByRole("img", { name: "5 dan 5" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Dekabr 2026 faolligi" }).children).toHaveLength(4);
+    expect(screen.getByRole("img", { name: "Dekabr 2026 faolligi" }).children).toHaveLength(5);
+  });
+
+  it("draws the five activity levels in the five heat colours", () => {
+    render(<ActivityHeatmap levels={[0, 1, 2, 3, 4]} label="Faollik" />);
+    const cells = [...screen.getByRole("img", { name: "Faollik" }).children];
+    expect(cells.map((cell) => [...cell.classList].find((c) => c.startsWith("bg-")))).toEqual([
+      "bg-heat-0",
+      "bg-heat-1",
+      "bg-heat-2",
+      "bg-heat-3",
+      "bg-heat-4",
+    ]);
+    expect([-1, 0, 2.4, 4, 9].map(toActivityLevel)).toEqual([0, 0, 2, 4, 4]);
   });
 });
 
