@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { signIn, watchErrors } from "./helpers.ts";
+import { fakeChat, signIn, watchErrors } from "./helpers.ts";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
@@ -23,6 +23,7 @@ for (const route of all) {
   for (const { name, width } of widths) {
     test(`${route.app} ${route.path} @${name}`, async ({ browser }) => {
       const page = await browser.newPage({ baseURL: route.base });
+      await fakeChat(page);
       if (route.session)
         await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
       const watch = watchErrors(page);

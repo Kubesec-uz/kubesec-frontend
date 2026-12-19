@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { CLASS_NEW, CLASS_STUDENT, CLASS_TEACHER, JOIN_CODE } from "../api/classroom.ts";
+import { LESSON } from "../api/live.ts";
 import { HAS_HLS } from "./env.ts";
 import {
   click,
+  fakeChat,
   moving,
   roundTrip,
   runningAnimations,
@@ -1361,5 +1364,326 @@ test.describe("390px", () => {
     await click(page, done);
     await expect(done).toHaveAttribute("aria-selected", "true");
     errors.expectNone();
+  });
+});
+
+// ---- Classrooms ------------------------------------------------------------------------------
+
+test.describe("classrooms", () => {
+  test("my classes: active and archive, join by code, create a class", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/classes" });
+    await expect(page.getByRole("heading", { name: "Sinfxonalarim", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Kiberxavfsizlik asoslari/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Faol \(2\)/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // The live banner of the lesson on air.
+    await expect(page.getByText("Tarmoq hujumlari va himoyasi")).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Arxiv (0)" }));
+    await expect(page.getByText("Arxiv boʻsh")).toBeVisible();
+
+    await page.goto("/classes");
+    await page.getByLabel("Sinf kodi").fill("join-2345");
+    await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
+    await expect(page).toHaveURL(new RegExp(`/classes/${CLASS_NEW}$`));
+    await expect(
+      page.getByRole("heading", { name: "Linux va tarmoq xavfsizligi", level: 1 }),
+    ).toBeVisible();
+
+    await page.goto("/classes");
+    await click(page, page.getByRole("button", { name: /sinf yaratish/ }));
+    await page.getByLabel("Sinf nomi").fill("Yangi sinf");
+    await click(page, page.getByRole("button", { name: "Yaratish" }));
+    await expect(page.getByRole("heading", { name: "Yangi sinf", level: 1 })).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a wrong code says so; the invite link shows the class first", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/classes" });
+    await page.getByLabel("Sinf kodi").fill("WRONG234");
+    await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
+    await expect(page.getByRole("alert")).toBeVisible();
+
+    await page.goto(`/join/${JOIN_CODE}`);
+    await expect(
+      page.getByRole("heading", { name: "Linux va tarmoq xavfsizligi", level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByText("18 talaba")).toBeVisible();
+    await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
+    await expect(page).toHaveURL(new RegExp(`/classes/${CLASS_NEW}$`));
+    // Opening the link again: already a member.
+    await page.goto(`/join/${JOIN_CODE}`);
+    await expect(page.getByRole("link", { name: "Sinfni ochish" })).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a signed-out visitor of an invite link signs in and comes back", async ({ page }) => {
+    await signInAs(page, "aziza.taklif@example.test");
+    await page.goto(`/join/${JOIN_CODE}`);
+    await expect(page).toHaveURL(new RegExp(`/join/${JOIN_CODE}$`));
+  });
+
+  test("student view: feed with the live lesson, assignments with status, members", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: `/classes/${CLASS_STUDENT}` });
+    await expect(
+      page.getByRole("heading", { name: "Kiberxavfsizlik asoslari", level: 1 }),
+    ).toBeVisible();
+    // The feed merges the announcement, the assignment posts and the class's live lessons.
+    await expect(
+      page.getByText("Bu haftada tarmoq xavfsizligi mavzusini boshlaymiz."),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Efirga qoʻshilish" }).first()).toBeVisible();
+    await expect(page.getByText("Yaqin muddatlar")).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Topshiriqlar" }));
+    await expect(page).toHaveURL(/tab=assignments$/);
+    await expect(page.getByText("nmap bilan tarmoqni tahlil qilish").first()).toBeVisible();
+    await expect(page.getByText("Kutilmoqda").first()).toBeVisible();
+    await expect(page.getByText("Bajarildi")).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Jonli darslar", exact: true }).last());
+    await expect(page.getByRole("link", { name: "Efirga qoʻshilish" })).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Baholarim" }));
+    await expect(page.getByText("40%")).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Aʼzolar" }));
+    await expect(page.getByText("Bobur Aliyev")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("teacher view: gradebook search and filter, CSV, assignment, announcement, code, roster", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: `/classes/${CLASS_TEACHER}` });
+    await expect(page.getByText("TALABALAR", { exact: true })).toBeVisible();
+    const book = page.getByRole("region", { name: "Baholar jurnali" });
+    await expect(book.getByRole("row")).toHaveCount(6);
+    await book.getByRole("searchbox", { name: "Talaba qidirish" }).fill("dilno");
+    await expect(book.getByRole("row")).toHaveCount(2);
+    await book.getByRole("searchbox", { name: "Talaba qidirish" }).fill("");
+    await click(page, book.getByRole("radio", { name: "Kechikkanlar" }));
+    await expect(book.getByRole("row").nth(1)).toContainText("Kechikdi");
+    await click(page, book.getByRole("radio", { name: "Barchasi" }));
+
+    // The CSV is the API's, streamed with the server-side token.
+    const csv = await page.request.get(`/classes/${CLASS_TEACHER}/gradebook.csv`);
+    expect(csv.headers()["content-type"]).toContain("text/csv");
+    expect(await csv.text()).toContain("Bobur Aliyev");
+
+    // Announcement.
+    await page.getByLabel("Eʼlon matni").fill("Ertaga test bo‘ladi");
+    await click(page, page.getByRole("button", { name: "Eʼlon qilish" }));
+    await expect(page.getByLabel("Eʼlon matni")).toHaveValue("");
+
+    // Assignment: a lesson picked from the catalog.
+    // Kind, course, lesson: the second select is the course.
+    await page.locator("form select").nth(1).selectOption({ label: "Pod Security Standards" });
+    await expect(page.getByLabel("Dars tanlang")).toBeEnabled();
+    await page.getByLabel("Muddat").fill("2026-12-30T18:00");
+    await click(page, page.getByRole("button", { name: "Topshiriqni yuborish" }));
+    await expect(page.getByText("Topshiriq yuborildi").first()).toBeVisible();
+
+    // Join code: rotate gives a new one.
+    const code = page.getByTestId("join-code");
+    const before = await code.textContent();
+    await click(page, page.getByRole("button", { name: "Kodni yangilash" }));
+    await expect(code).not.toHaveText(before ?? "");
+
+    // Roster: remove a student after asking.
+    const roster = page.getByRole("region", { name: /Aʼzolar \(6\)/ }).first();
+    await click(page, roster.getByRole("button", { name: "Chiqarish" }).first());
+    await click(page, page.getByRole("dialog").getByRole("button", { name: "Chiqarish" }));
+    await expect(page.getByRole("heading", { name: /Aʼzolar \(5\)/ })).toBeVisible();
+    errors.expectNone();
+  });
+});
+
+// ---- Live lessons ----------------------------------------------------------------------------
+
+test.describe("live lessons", () => {
+  test("schedule: on air now, upcoming by day, reminder toggle, recordings", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/live" });
+    await expect(page.getByText("HOZIR EFIRDA")).toBeVisible();
+    await expect(page.getByText("42 tomoshabin")).toBeVisible();
+    await expect(page.getByText("Vaqtlar Toshkent vaqti boʻyicha (UTC+5)")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /BUGUN/ })).toBeVisible();
+    await expect(
+      page.getByText("Konteyner image xavfsizligi: Trivy bilan skanerlash"),
+    ).toBeVisible();
+    // A lesson for another class is not offered to a learner who is not in it.
+    await expect(page.getByText("Faqat sinf aʼzolari uchun dars")).toHaveCount(0);
+
+    const soon = page.getByRole("listitem").filter({ hasText: "Konteyner image xavfsizligi" });
+    await click(page, soon.getByRole("button", { name: "Eslatma qoʻyish" }));
+    await expect(soon.getByRole("button", { name: "Eslatma qoʻyildi" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.reload();
+    await expect(
+      page
+        .getByRole("listitem")
+        .filter({ hasText: "Konteyner image xavfsizligi" })
+        .getByRole("button", { name: "Eslatma qoʻyildi" }),
+    ).toBeVisible();
+
+    await click(page, page.getByRole("link", { name: "Yozuvlar" }));
+    await expect(page.getByText("RBAC: rollar va ruxsatlar")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a teacher plans a lesson from the schedule", async ({ page }) => {
+    await signIn(page, { to: "/live" });
+    await page.getByLabel("Dars nomi").fill("Yangi jonli dars");
+    await page.getByLabel("Boshlanish vaqti").fill("2027-01-20T18:00");
+    await click(page, page.getByRole("button", { name: "Rejalashtirish" }));
+    await expect(page.getByText("Dars rejalashtirildi", { exact: true }).first()).toBeVisible();
+  });
+
+  test("on air: player, chat, pinned message, a question that waits, reconnecting", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const chat = await fakeChat(page, { closeFirst: true });
+    await signIn(page, { to: `/live/${LESSON.onAir}` });
+    await expect(
+      page.getByRole("heading", { name: "Tarmoq hujumlari va himoyasi", level: 1 }),
+    ).toBeVisible();
+    await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toBeVisible();
+    await expect(page.getByText("JONLI", { exact: true })).toBeVisible();
+    await expect(page.getByText("42 tomoshabin")).toBeVisible();
+    await expect(page.getByText("Savollaringizni «Savollar» bo'limiga yozing.")).toBeVisible();
+    await expect(page.getByText("Endi Wireshark'da trafikni ko'ramiz.")).toBeVisible();
+
+    // The server drops the socket (1001): a fresh ticket, a new welcome.
+    await expect.poll(() => chat.connections(), { timeout: 15_000 }).toBe(2);
+    await expect(page.getByText("Endi Wireshark'da trafikni ko'ramiz.")).toBeVisible();
+
+    const input = page.getByLabel("Xabar", { exact: true });
+    await input.fill("Salom, savolim bor");
+    await input.press("Enter");
+    await expect(page.getByText("Salom, savolim bor")).toHaveCount(1);
+    expect(chat.received).toContainEqual(
+      expect.objectContaining({ type: "send", text: "Salom, savolim bor" }),
+    );
+
+    await click(page, page.getByRole("tab", { name: /Savollar \(1\)/ }));
+    await expect(page.getByText("MITM hujumida HTTPS to'liq himoya qiladimi?")).toBeVisible();
+    await page.getByPlaceholder("Savolingizni yozing…").fill("NetworkPolicy nima?");
+    await click(page, page.getByRole("button", { name: "Savol", exact: true }));
+    await expect(page.getByText("Kutilmoqda")).toBeVisible();
+    await expect(page.getByText(/tasdiqlagach hammaga koʻrinadi/)).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("states: countdown with reminder, waiting for the teacher, recording being prepared, recording", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const chat = await fakeChat(page, { state: "scheduled" });
+    await signIn(page, { to: `/live/${LESSON.soon}` });
+    await expect(page.getByText("Dars boshlanishiga")).toBeVisible();
+    await expect(page.getByRole("timer")).toHaveText(/\d+:\d{2}:\d{2}/);
+    await click(
+      page,
+      page.getByRole("main").getByRole("button", { name: "Eslatma qoʻyish" }).first(),
+    );
+    await expect(page.getByRole("button", { name: "Eslatma qoʻyildi" }).first()).toBeVisible();
+
+    await page.goto(`/live/${LESSON.waiting}`);
+    await expect(page.getByText("Oʻqituvchi efirni boshlashini kutyapmiz…")).toBeVisible();
+
+    chat.server.state = "ended";
+    await page.goto(`/live/${LESSON.ended}`);
+    await expect(page.getByText("Dars yakunlandi")).toBeVisible();
+    await expect(page.getByText(/Yozuv tayyorlanmoqda/)).toBeVisible();
+
+    chat.server.state = "recording_ready";
+    await page.goto(`/live/${LESSON.recording}`);
+    await expect(
+      page.locator('iframe[src*="youtube-nocookie.com/embed/abcDEF12345"]'),
+    ).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a class-only lesson asks to join the class", async ({ page }) => {
+    await fakeChat(page);
+    await signIn(page, { to: `/live/${LESSON.classOnly}` });
+    await expect(page.getByText("Bu dars faqat sinf aʼzolari uchun")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sinfga qoʻshilish" })).toBeVisible();
+  });
+
+  test("signed out: a public lesson is watched, the chat only read", async ({ page }) => {
+    const errors = watchErrors(page);
+    await fakeChat(page, { canPost: false });
+    await page.goto(`/live/${LESSON.onAir}`);
+    await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toBeVisible();
+    await expect(page.getByText("Endi Wireshark'da trafikni ko'ramiz.")).toBeVisible();
+    await expect(page.getByLabel("Xabar", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Kirish" }).last()).toBeVisible();
+    // The signed-out schedule is public, too.
+    await page.goto("/live");
+    await expect(page.getByText("HOZIR EFIRDA")).toBeVisible();
+    await page.goto(`/live/${LESSON.classOnly}`);
+    await expect(page.getByText("Bu darsni koʻrish uchun kiring")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("studio: the key stays hidden until asked, is never in the page or storage, rotating asks first", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await fakeChat(page, { state: "scheduled" });
+    await signIn(page, { to: `/live/${LESSON.mineYoutube}/studio` });
+    await expect(page.getByRole("heading", { name: "Efir studiyasi", level: 1 })).toBeVisible();
+    await expect(page.getByTestId("ingest-server")).toHaveText(
+      "rtmps://live.example.test:443/live/",
+    );
+    const key = page.getByTestId("stream-key");
+    await expect(key).not.toContainText("sk_test");
+    expect(await page.content()).not.toContain("sk_test");
+
+    await click(page, page.getByRole("button", { name: "Kalitni koʻrsatish" }));
+    await expect(key).toContainText("sk_test_");
+    const stored = await page.evaluate(() =>
+      JSON.stringify([localStorage, sessionStorage, document.cookie]),
+    );
+    expect(stored).not.toContain("sk_test");
+    await click(page, page.getByRole("button", { name: "Kalitni yashirish" }));
+    await expect(key).not.toContainText("sk_test");
+
+    await click(page, page.getByRole("button", { name: "Kalitni yangilash" }));
+    await expect(page.getByRole("dialog")).toContainText("Kalit yangilansinmi?");
+    await click(page, page.getByRole("dialog").getByRole("button", { name: "Kalitni yangilash" }));
+    await expect(key).toContainText("sk_test_");
+
+    // Settings and going on air.
+    await click(page, page.getByRole("switch", { name: "Yozib olish" }));
+    await expect(page.getByRole("switch", { name: "Yozib olish" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await click(page, page.getByRole("button", { name: "Efirni boshlash" }));
+    await expect(page.getByText("EFIRDA", { exact: true })).toBeVisible();
+    await click(page, page.getByRole("button", { name: "Efirni tugatish" }));
+    await click(page, page.getByRole("dialog").getByRole("button", { name: "Efirni tugatish" }));
+    await expect(page.getByText("TUGAGAN", { exact: true })).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("studio of a BigBlueButton lesson joins as the moderator; a learner who is not its teacher is sent to the lesson", async ({
+    page,
+  }) => {
+    await fakeChat(page, { state: "scheduled" });
+    await signIn(page, { to: `/live/${LESSON.mineBbb}/studio` });
+    await expect(page.getByRole("button", { name: "Moderator sifatida qoʻshilish" })).toBeVisible();
+    await expect(page.getByTestId("stream-key")).toHaveCount(0);
+    await page.goto(`/live/${LESSON.soon}/studio`);
+    await expect(page).toHaveURL(new RegExp(`/live/${LESSON.soon}$`));
   });
 });

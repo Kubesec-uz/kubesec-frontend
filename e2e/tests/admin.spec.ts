@@ -606,6 +606,98 @@ test("courses: the sidebar marks the current section, also on unknown pages", as
   errors.expectNone();
 });
 
+test.describe("live lessons", () => {
+  test("list: stats without a cost, filters, search, ending and cancelling", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, "/live");
+    await expect(page.getByRole("heading", { name: "Jonli darslar", level: 1 })).toBeVisible();
+    await expect(page.getByText("BU OY JONLI DARSLAR")).toBeVisible();
+    await expect(page.getByText("TOMOSHA DAQIQALARI")).toBeVisible();
+    await expect(page.getByText("SAQLANGAN YOZUVLAR")).toBeVisible();
+    // D-76: no price anywhere on the page.
+    await expect(page.getByText(/XARAJAT|\$\d/)).toHaveCount(0);
+    const all = await row(page).count();
+    expect(all).toBeGreaterThan(5);
+
+    await click(page, page.getByRole("link", { name: "Efirda" }));
+    await expect(row(page)).toHaveCount(1);
+    await expect(row(page).first()).toContainText("EFIRDA");
+    await click(page, page.getByRole("link", { name: "Yozuvlar" }));
+    await expect(row(page)).toHaveCount(1);
+    await expect(row(page).first()).toContainText("Yozuv tayyor");
+    await click(page, page.getByRole("link", { name: "Barchasi" }));
+    await expect(page).toHaveURL(/\/live$/);
+    await expect(row(page)).toHaveCount(all);
+
+    await page.getByRole("searchbox", { name: "Dars yoki sinf qidirish" }).fill("trivy");
+    await page.keyboard.press("Enter");
+    await expect(row(page)).toHaveCount(1);
+    await page.getByRole("searchbox", { name: "Dars yoki sinf qidirish" }).fill("");
+    await page.keyboard.press("Enter");
+    await expect(row(page)).toHaveCount(all);
+
+    // End the lesson that is on air.
+    await click(
+      page,
+      row(page).filter({ hasText: "EFIRDA" }).getByRole("button", { name: "Tugatish" }),
+    );
+    await click(page, page.getByRole("dialog").getByRole("button", { name: "Tugatish" }));
+    await expect(row(page).filter({ hasText: "EFIRDA" })).toHaveCount(0);
+    // Cancel a planned one.
+    const planned = row(page).filter({ hasText: "Rejalashtirilgan" }).first();
+    await click(page, planned.getByRole("button", { name: "Bekor qilish" }));
+    await click(
+      page,
+      page.getByRole("dialog").getByRole("button", { name: "Bekor qilish" }).last(),
+    );
+    await expect(row(page).filter({ hasText: "Bekor qilindi" })).toHaveCount(1);
+    errors.expectNone();
+  });
+
+  test("schedule a lesson", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, "/live");
+    const before = await row(page).count();
+    await click(page, page.getByRole("button", { name: "Dars rejalashtirish" }));
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Dars nomi").fill("Yangi admin darsi");
+    await dialog.getByLabel("Boshlanish vaqti").fill("2027-02-01T18:00");
+    await click(page, dialog.getByRole("button", { name: "Rejalashtirish" }));
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(row(page)).toHaveCount(before + 1);
+    await expect(page.getByText("Yangi admin darsi")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("providers: the YouTube channel is connected through Google's return page and disconnected", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await open(page, "/live");
+    const panel = page.getByRole("region", { name: "Efir provayderi" });
+    await expect(panel.getByText("Kanal ulanmagan")).toBeVisible();
+    await expect(panel.getByText("Ulangan")).toBeVisible(); // BigBlueButton
+    // The fixture's "Google" sends the admin straight back with a code and a state.
+    await click(page, panel.getByRole("button", { name: "YouTube kanalini ulash" }));
+    await expect(page).toHaveURL(/\/live$/);
+    await expect(panel.getByText("Kanal ulangan")).toBeVisible();
+    await expect(panel.getByText("KubeSec.uz")).toBeVisible();
+    await click(page, panel.getByRole("button", { name: "Uzish" }));
+    await click(page, page.getByRole("dialog").getByRole("button", { name: "Uzish" }));
+    await expect(panel.getByText("Kanal ulanmagan")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("the return page of Google explains a missing code and a refusal", async ({ page }) => {
+    await open(page, "/live/youtube/callback");
+    await expect(page.getByRole("alert").filter({ hasText: "Havola toʻliq emas" })).toBeVisible();
+    await page.goto("/live/youtube/callback?error=access_denied");
+    await expect(page.getByRole("alert").filter({ hasText: "Ruxsat berilmadi" })).toBeVisible();
+    await click(page, page.getByRole("link", { name: "Jonli darslarga qaytish" }));
+    await expect(page).toHaveURL(/\/live$/);
+  });
+});
+
 test.describe("390px", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

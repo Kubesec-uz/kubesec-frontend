@@ -1,0 +1,367 @@
+import type { Schemas } from "@kubesec/api-client";
+import { COURSE_TITLE, lessons } from "./course.ts";
+import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } from "./http.ts";
+
+/**
+ * Classrooms (Classrooms/Classroom/TeacherClassroom boards). Every signed-in learner has their
+ * own copy: a class they study in ("Kiberxavfsizlik asoslari"), a class they teach
+ * ("Kubernetes xavfsizligi"), and the class that the code JOIN2345 opens.
+ */
+
+export const CLASS_STUDENT = id(0xa001);
+export const CLASS_TEACHER = id(0xa002);
+export const CLASS_NEW = id(0xa003);
+export const JOIN_CODE = "JOIN2345";
+const ME = "Aziza Namuna";
+const OWNER = { id: id(0xa100), name: "Sardor Karimov" };
+const NOW = () => new Date().toISOString();
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (n: number) => new Date(Date.now() + n * DAY).toISOString();
+
+type Task = Schemas["Assignment"] & { done: Set<string> };
+
+const detail = (
+  classId: string,
+  name: string,
+  role: Schemas["MemberRole"],
+  extra: Partial<Schemas["ClassDetail"]> = {},
+): Schemas["ClassDetail"] => ({
+  id: classId,
+  name,
+  subject: "Kiberxavfsizlik",
+  group: "KS-24",
+  description: null,
+  owner: role === "teacher" ? { id: id(0xa101), name: ME } : OWNER,
+  coTeachers: [],
+  students: 5,
+  role,
+  createdAt: "2026-11-01T09:00:00Z",
+  archivedAt: null,
+  joinCode:
+    role === "teacher"
+      ? { code: "KUBE2345", inviteUrl: "http://localhost:3100/join/KUBE2345", expiresAt: null }
+      : null,
+  myProgressPercent: role === "student" ? 40 : null,
+  averageProgressPercent: role === "teacher" ? 62 : null,
+  ...extra,
+});
+
+const target = (
+  kind: "course" | "lesson",
+  title: string,
+  lessonKind: string | null,
+): Schemas["AssignmentTarget"] => ({
+  id: id(0xa200 + title.length),
+  kind,
+  title,
+  lessonKind,
+  courseId: id(0x102),
+  courseTitle: COURSE_TITLE,
+});
+
+const task = (
+  n: number,
+  t: Schemas["AssignmentTarget"],
+  due: number | null,
+  status: Schemas["AssignmentStatus"] | null,
+): Task => ({
+  id: id(0xa300 + n),
+  classId: CLASS_STUDENT,
+  target: t,
+  dueAt: due === null ? null : inDays(due),
+  allowLate: true,
+  createdAt: "2026-12-01T09:00:00Z",
+  myStatus: status,
+  completedCount: 3,
+  completedAt: status === "done" ? "2026-12-05T09:00:00Z" : null,
+  done: new Set(),
+});
+
+const stateOf = perUser(() => ({
+  joined: false,
+  created: [] as Schemas["ClassDetail"][],
+  archived: false,
+  code: "KUBE2345",
+  announcements: [
+    {
+      id: id(0xa400),
+      classId: CLASS_STUDENT,
+      author: OWNER,
+      body: "Bu haftada tarmoq xavfsizligi mavzusini boshlaymiz.",
+      createdAt: "2026-12-10T08:00:00Z",
+    },
+  ] as Schemas["Announcement"][],
+  tasks: [
+    task(1, target("lesson", "nmap bilan tarmoqni tahlil qilish", "lab"), 3, "pending"),
+    task(2, target("lesson", "OWASP Top 10: A01–A03", "video"), 6, "pending"),
+    task(3, target("course", COURSE_TITLE, null), 12, "done"),
+  ],
+  members: [
+    {
+      userId: id(0xa101),
+      name: ME,
+      role: "teacher",
+      owner: true,
+      joinedAt: "2026-11-01T09:00:00Z",
+    },
+    ...[
+      "Bobur Aliyev",
+      "Dilnoza Rustamova",
+      "Eldor Qodirov",
+      "Feruza Tursunova",
+      "Gulnora Ismoilova",
+    ].map((name, i): Schemas["ClassMember"] => ({
+      userId: id(0xa110 + i),
+      name,
+      role: "student",
+      owner: false,
+      joinedAt: "2026-11-02T09:00:00Z",
+    })),
+  ] as Schemas["ClassMember"][],
+}));
+
+const card = (d: Schemas["ClassDetail"], next: Task | undefined): Schemas["ClassCard"] => ({
+  id: d.id,
+  name: d.name,
+  subject: d.subject,
+  group: d.group,
+  owner: d.owner,
+  role: d.role,
+  students: d.students,
+  archivedAt: d.archivedAt,
+  progressPercent: d.myProgressPercent ?? d.averageProgressPercent ?? 0,
+  nextDeadline:
+    next && next.dueAt
+      ? {
+          assignmentId: next.id,
+          dueAt: next.dueAt,
+          kind: next.target.kind,
+          lessonKind: next.target.lessonKind,
+          title: next.target.title ?? "",
+        }
+      : null,
+});
+
+export function classroom(routes: ReturnType<typeof router>) {
+  const { get, post, put, patch, delete: remove } = routes;
+  const mine = (call: Call) => stateOf(signedIn(call));
+
+  const all = (call: Call): Schemas["ClassDetail"][] => {
+    const state = mine(call);
+    return [
+      detail(CLASS_STUDENT, "Kiberxavfsizlik asoslari", "student"),
+      detail(CLASS_TEACHER, "Kubernetes xavfsizligi", "teacher", {
+        archivedAt: state.archived ? NOW() : null,
+        joinCode: {
+          code: state.code,
+          inviteUrl: `http://localhost:3100/join/${state.code}`,
+          expiresAt: null,
+        },
+        students: state.members.length - 1,
+      }),
+      ...(state.joined ? [detail(CLASS_NEW, "Linux va tarmoq xavfsizligi", "student")] : []),
+      ...state.created,
+    ];
+  };
+  const byId = (call: Call) => {
+    const found = all(call).find(({ id: classId }) => classId === call.params.id);
+    if (!found) throw notFound();
+    return found;
+  };
+
+  get("/api/v1/classes", (call) => {
+    const archived = call.query.get("archived") === "true";
+    const next = mine(call).tasks.find(({ myStatus }) => myStatus === "pending");
+    return all(call)
+      .filter((d) => Boolean(d.archivedAt) === archived)
+      .map((d) => card(d, d.role === "student" ? next : undefined));
+  });
+  get("/api/v1/me/classes", (call) =>
+    all(call)
+      .filter((d) => !d.archivedAt)
+      .map((d) => card(d, undefined)),
+  );
+  post("/api/v1/classes", (call) => {
+    const body = call.body as Schemas["ClassDraft"];
+    if (!body.name) throw new Fail(422, "validation");
+    const created = detail(id(0xa500 + mine(call).created.length), body.name, "teacher", {
+      subject: body.subject,
+      group: body.group,
+      students: 0,
+    });
+    mine(call).created.push(created);
+    return created;
+  });
+  post("/api/v1/classes/join", (call) => {
+    const { code } = call.body as Schemas["JoinRequest"];
+    if (code !== JOIN_CODE) throw notFound();
+    mine(call).joined = true;
+    return detail(CLASS_NEW, "Linux va tarmoq xavfsizligi", "student");
+  });
+  get("/api/v1/classes/join/{code}", (call) => {
+    signedIn(call);
+    if (call.params.code !== JOIN_CODE) throw notFound();
+    return {
+      id: CLASS_NEW,
+      name: "Linux va tarmoq xavfsizligi",
+      ownerName: OWNER.name,
+      students: 18,
+      member: mine(call).joined,
+    };
+  });
+  get("/api/v1/classes/{id}", (call) => byId(call));
+  patch("/api/v1/classes/{id}", (call) => ({ ...byId(call), ...(call.body as object) }));
+  post("/api/v1/classes/{id}/archive", (call) => {
+    byId(call);
+    mine(call).archived = true;
+    return { ...byId(call), archivedAt: NOW() };
+  });
+  post("/api/v1/classes/{id}/restore", (call) => {
+    byId(call);
+    mine(call).archived = false;
+    return byId(call);
+  });
+  post("/api/v1/classes/{id}/leave", (call) => {
+    byId(call);
+    mine(call).joined = false;
+  });
+  post("/api/v1/classes/{id}/code", (call) => {
+    byId(call);
+    const state = mine(call);
+    state.code = `NEW${Math.floor(Math.random() * 90000 + 10000)}`.slice(0, 8);
+    return {
+      code: state.code,
+      inviteUrl: `http://localhost:3100/join/${state.code}`,
+      expiresAt: null,
+    };
+  });
+
+  post("/api/v1/classes/{id}/announcements", (call) => {
+    byId(call);
+    const { body } = call.body as Schemas["AnnouncementDraft"];
+    const created: Schemas["Announcement"] = {
+      id: id(0xa410 + mine(call).announcements.length),
+      classId: call.params.id!,
+      author: { id: id(0xa101), name: ME },
+      body,
+      createdAt: NOW(),
+    };
+    mine(call).announcements.unshift(created);
+    return created;
+  });
+  remove("/api/v1/classes/{id}/announcements/{announcement_id}", (call) => {
+    const state = mine(call);
+    state.announcements = state.announcements.filter(
+      ({ id: a }) => a !== call.params.announcement_id,
+    );
+  });
+
+  const strip = ({ done: _done, ...rest }: Task): Schemas["Assignment"] => rest;
+  get("/api/v1/classes/{id}/assignments", (call) => {
+    byId(call);
+    return mine(call).tasks.map(strip);
+  });
+  post("/api/v1/classes/{id}/assignments", (call) => {
+    byId(call);
+    const draft = call.body as Schemas["AssignmentDraft"];
+    const lesson = lessons.find(({ id: lessonId }) => lessonId === draft.targetId);
+    const created = task(
+      mine(call).tasks.length + 1,
+      draft.kind === "course"
+        ? target("course", COURSE_TITLE, null)
+        : target("lesson", lesson?.title ?? "Dars", lesson?.kind ?? null),
+      null,
+      "pending",
+    );
+    created.dueAt = draft.dueAt ?? null;
+    created.allowLate = draft.allowLate ?? false;
+    mine(call).tasks.push(created);
+    return strip(created);
+  });
+  patch("/api/v1/classes/{id}/assignments/{assignment_id}", (call) => {
+    const found = mine(call).tasks.find(({ id: a }) => a === call.params.assignment_id);
+    if (!found) throw notFound();
+    return strip(found);
+  });
+  remove("/api/v1/classes/{id}/assignments/{assignment_id}", (call) => {
+    const state = mine(call);
+    state.tasks = state.tasks.filter(({ id: a }) => a !== call.params.assignment_id);
+  });
+
+  get("/api/v1/classes/{id}/feed", (call) => {
+    byId(call);
+    const state = mine(call);
+    return page([
+      ...state.announcements.map((announcement): Schemas["FeedItem"] => ({
+        id: announcement.id,
+        kind: "announcement",
+        createdAt: announcement.createdAt,
+        announcement,
+      })),
+      ...state.tasks.map((assignment): Schemas["FeedItem"] => ({
+        id: id(0xa600 + Number(assignment.id.slice(-2))),
+        kind: "assignment",
+        createdAt: assignment.createdAt,
+        assignment: strip(assignment),
+      })),
+    ]);
+  });
+
+  const book = (call: Call): Schemas["Gradebook"] => {
+    byId(call);
+    const state = mine(call);
+    const students = state.members.filter(({ role }) => role === "student");
+    const columns = state.tasks.map(({ id: assignmentId, target: t, dueAt }) => ({
+      assignmentId,
+      dueAt,
+      target: t,
+    }));
+    const statuses: Schemas["AssignmentStatus"][] = ["done", "late", "pending", "overdue", "done"];
+    const rows = students.map((member, i) => ({
+      userId: member.userId,
+      name: member.name,
+      progressPercent: 100 - i * 18,
+      cells: columns.map(({ assignmentId }, j) => ({
+        assignmentId,
+        status: statuses[(i + j) % statuses.length]!,
+        completedAt: null,
+      })),
+    }));
+    return {
+      columns,
+      rows,
+      summary: {
+        students: students.length,
+        averagePercent: 64,
+        completed: 9,
+        expected: students.length * columns.length,
+      },
+    };
+  };
+  get("/api/v1/classes/{id}/gradebook", book);
+  get("/api/v1/classes/{id}/gradebook.csv", (call) => {
+    const { columns, rows } = book(call);
+    const head = ["Talaba", ...columns.map(({ target: t }) => t.title ?? ""), "Progress"];
+    return [
+      head,
+      ...rows.map((r) => [r.name ?? "", ...r.cells.map((c) => c.status), `${r.progressPercent}%`]),
+    ]
+      .map((line) => line.join(","))
+      .join("\n");
+  });
+
+  get("/api/v1/classes/{id}/members", (call) => {
+    byId(call);
+    return mine(call).members;
+  });
+  remove("/api/v1/classes/{id}/members/{user_id}", (call) => {
+    const state = mine(call);
+    state.members = state.members.filter(({ userId }) => userId !== call.params.user_id);
+  });
+  put("/api/v1/classes/{id}/members/{user_id}/role", (call) => {
+    const found = mine(call).members.find(({ userId }) => userId === call.params.user_id);
+    if (!found) throw notFound();
+    found.role = (call.body as Schemas["RoleChange"]).role;
+    return found;
+  });
+}

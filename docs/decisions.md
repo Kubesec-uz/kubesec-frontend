@@ -134,7 +134,7 @@ Details:
 - **Design v2:** the 17 changed sources differ only in the header nav or the admin sidebar. The v2
   `site/` export and screenshots drew some lists empty (for example the Dashboard tabs, cards and
   heatmap). This is fixed in v2.1 (see Phase 5).
-- **`/classes` and `/live`** return the not-found page until Phase 6.
+- **`/classes` and `/live`** are built in step 12 (see "Step 12"); they were the not-found page until then.
 - **Sign-in:** with Keycloak configured, cabinet pages need a session; signed-out visitors go to
   `/login`. Without Keycloak (local stub), the design's placeholder learner (`[ISM]`, "JA") is shown.
 - **Dashboard:** course cards open the lesson (Pod Security Standards) or the course page. The
@@ -192,8 +192,7 @@ Details:
 > mock version: [The real API](#the-real-api) replaces it.
 
 - **Shell:** the sidebar is 269px wide (240px content-box + 14px padding + 1px border), as drawn;
-  Phase 1 had 240px. "Jonli darslar" (`/live`, design v2) shows the not-found page inside the
-  shell until Phase 6. The admin 404 uses the site's NotFound copy and terminal.
+  Phase 1 had 240px. "Jonli darslar" (`/live`, design v2) is built in step 12. The admin 404 uses the site's NotFound copy and terminal.
 - **Design artifact not reproduced:** in AdminCourseEditor (Kurs ma'lumotlari), AdminExams (Savol
   matni) and AdminContent (Muharrir) the form labels keep `flex: 1 1 220px` inside a column, so
   each field grows to 220px tall with empty space under it. Here the fields take their own height.
@@ -1056,6 +1055,73 @@ insides for a library does not touch the pages.
   The review video `docs/motion/landing-hero.webm` is recorded again. To reverse: restore the
   times in `motion.css` ("The landing hero"), `hero-demo.tsx` and the hero of
   `app/(public)/page.tsx` from commit 7334e88.
+
+## Step 12: classrooms, live lessons, the 3-month heatmap
+
+Contract: `packages/api-client` as committed in "step 12 contract" (backend decisions D-70 to D-79).
+The fixture API (`e2e/api/classroom.ts`, `e2e/api/live.ts`) answers every new route with fixtures
+typed against it. Nothing here edits the generated types.
+
+- **Dashboard heatmap.** The v2.3 Dashboard board still draws the monthly calendar; the step 12
+  brief replaces it by "FAOLLIK — OXIRGI 3 OY": 13 week columns × 7 days (Monday first, the
+  current week last, days after today empty), 12 px cells, 3 px gap, month names above, Du/Cho/Ju
+  at the left (rows 1, 3, 5), the streak and a Kam → Koʻp legend below, "Toʻliq yillik faollik ›"
+  to `/profile`, a tooltip "[N] ta faollik · [SANA]" under the pointer. Data: `GET /me/activity`
+  for the last 91 days (`lib/heatmap.ts`, unit tested). The cells use the shades of the profile
+  heatmap, which are four (the API's level is 0–3), not five as the brief says; the legend shows
+  those four. The columns fade in once, 40 ms apart (0.52 s plus the 0.2 s fade). The month and
+  year selectors and `?month=` are gone (`lib/month.ts` too). To reverse: restore
+  `components/learn/activity-card.tsx` and `lib/month.ts` from commit 7334e88.
+- **Routes and access.** `/classes` and `/join/[code]` need a sign-in (proxy); `/live` and
+  `/live/[id]` do not: public lessons are watched by signed-out visitors, the chat read-only. The
+  studio (`/live/[id]/studio`) is in the signed-in group; a learner who is not the lesson's
+  teacher is sent to the lesson page. The header is the learner's when signed in, the public one
+  otherwise (`LiveHeader`).
+- **Class page.** One route, two views by `role`: a student's tabs (Lenta, Topshiriqlar, Jonli
+  darslar, Baholarim, Aʼzolar; `?tab=`) with the deadlines and the lesson plan at the side, and
+  the teacher's single page (stats, gradebook, assignments, roster; assignment, announcement,
+  invite and next lesson at the side). The feed merges `GET /classes/{id}/feed` and
+  `GET /live?classId=` by date (D-72); the lesson on air is the banner and not repeated in the
+  feed. The assignment badge is the lesson kind (D-71): Lab, Video, Matn, Test; "Kurs" for a
+  course. An assignment opens the course page (`/courses/<slug>`), because the target has the
+  course id but no slug or lesson slug.
+- **CSV.** The browser has no token, so `/classes/[id]/gradebook.csv` is a route handler that
+  asks the API with the server-side token and streams the answer on.
+- **Chat socket (D-73).** A server action asks for the ticket; the browser opens the returned
+  address. `lib/chat.ts` is the reducer (welcome replaces everything, so a reconnect starts
+  clean; own messages are pending until `ack`; a broadcast that arrives before the `ack` is not
+  shown twice), `components/live/use-live-chat.ts` the connection: close codes 4401, 4403, 4404,
+  4410 and 4429 are final, 1001 and abnormal closes reconnect with a new ticket after 1, 2, 4 …
+  at most 15 s, ping every 25 s. Moderation (delete, pin) is REST. Signed-out viewers ask for a
+  ticket too; without one the chat shows the history of the page and no input.
+- **Player states.** `lib/live.ts` maps the lesson state to the LiveStates board: countdown with
+  the reminder (`scheduled`), waiting for the teacher (start time passed), on air, "Dars
+  yakunlandi" while the recording is prepared (`ended`), the recording (`recording_ready`),
+  cancelled; class-only and sign-in denials from `viewer.denial`. A YouTube recording is embedded
+  (nocookie), other recording addresses open in a new tab. BigBlueButton lessons show a button
+  that asks for a fresh signed address when clicked (it expires).
+- **Studio.** The stream key is asked for on "Kalitni koʻrsatish", kept in the component's state
+  only, dropped on "Yashirish" and on leaving; it is not in the page, in storage or in a URL, and
+  the action is never revalidated. Rotating asks first. A BigBlueButton lesson has no key: the
+  teacher joins as the moderator. Start and end also set the state locally, so the page does not
+  depend on the socket's `state` message.
+- **AdminLive (D-76).** No cost. Stats: lessons this month, watch minutes, recordings (minutes
+  and count). Filters Barchasi / Efirda / Rejalashtirilgan / Yozuvlar and the search are in the
+  address (`?filter=&q=`). The provider panel shows the YouTube channel (connect, disconnect) and
+  the BigBlueButton status; a provider missing from `GET /admin/live/providers` is not shown and
+  not offered in the schedule form. `/live/youtube/callback` posts `code` and `state` once and
+  returns to the list (D-79).
+- **Motion.** Entrances use the step 11 classes (`Stagger`, `motion-fade`); the only things that
+  tick are the countdown and the studio clock (text, not animation). Everything stops within 5 s
+  and reduced motion shows the final state.
+
+Open contract questions (workarounds in brackets): the class detail does not say whether the
+caller is the owner or a co-teacher (every teacher sees the role select and the archive button;
+the API refuses what is not allowed); `AssignmentTarget` has no course slug or lesson slug (links
+go to the course page, and the catalog's first hundred courses give the slugs); there is no list
+of teachers for the admin's schedule form (all users, first hundred); the order of
+`GET /live/{id}/chat` items is not stated (the page sorts them by time); the activity level is
+0–3 while the brief speaks of five shades.
 
 ## Later tasks
 

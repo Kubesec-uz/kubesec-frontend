@@ -6,9 +6,11 @@
  */
 import { createServer } from "node:http";
 import { admin } from "./admin.ts";
+import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
 import { Fail, readBody, router } from "./http.ts";
 import { learner } from "./learner.ts";
+import { live } from "./live.ts";
 import { oidc, subjectOf } from "./oidc.ts";
 
 const port = Number(process.argv[2] ?? 4010);
@@ -19,6 +21,8 @@ const routes = router();
 catalog(routes);
 learner(routes);
 admin(routes);
+classroom(routes);
+live(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);

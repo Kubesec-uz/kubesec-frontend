@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { LESSON } from "../api/live.ts";
 import { API_URL } from "./env.ts";
 
 /**
@@ -153,4 +154,112 @@ export async function roundTrip(
   await close();
   await expect(overlay).toHaveCount(0);
   await expect(back).toBeFocused();
+}
+
+// ---- The chat socket of the live lessons -----------------------------------------------------
+
+/** What the chat's welcome says about each lesson of the fixture API. */
+const STATES: Record<string, string> = {
+  onAir: "live",
+  ended: "ended",
+  recording: "recording_ready",
+};
+
+export const person = {
+  id: "00000000-0000-7000-8000-00000000a101",
+  name: "Aziza Namuna",
+  role: "viewer",
+};
+export const teacherPerson = {
+  id: "00000000-0000-7000-8000-00000000a100",
+  name: "Sardor Karimov",
+  role: "teacher",
+};
+export const chatMessage = (id: string, text: string, author = teacherPerson) => ({
+  id: `00000000-0000-7000-8000-0000000c${id}`,
+  text,
+  author,
+  sentAt: new Date().toISOString(),
+});
+
+/** The chat socket of the lessons: the server's side played by the test (no server involved). */
+export async function fakeChat(
+  page: Page,
+  {
+    canPost = true,
+    state,
+    closeFirst = false,
+  }: { canPost?: boolean; state?: string; closeFirst?: boolean } = {},
+) {
+  let connections = 0;
+  const received: unknown[] = [];
+  const server = { state };
+  const stateOf = (url: string) =>
+    server.state ??
+    STATES[Object.entries(LESSON).find(([, id]) => url.includes(id))?.[0] ?? ""] ??
+    "scheduled";
+  await page.routeWebSocket(/\/chat\/ws/, (ws) => {
+    connections += 1;
+    const first = connections === 1;
+    ws.send(
+      JSON.stringify({
+        type: "welcome",
+        canModerate: false,
+        canPost,
+        history: [chatMessage("0001", "Endi Wireshark'da trafikni ko'ramiz.")],
+        pinned: chatMessage("0002", "Savollaringizni «Savollar» bo'limiga yozing."),
+        questions: [
+          {
+            id: "00000000-0000-7000-8000-0000000d0001",
+            text: "MITM hujumida HTTPS to'liq himoya qiladimi?",
+            status: "approved",
+            votes: 3,
+            voted: false,
+            askedAt: new Date().toISOString(),
+            author: { ...person, name: "Bobur Aliyev" },
+          },
+        ],
+        state: stateOf(ws.url()),
+        viewers: 42,
+        you: canPost ? person : null,
+      }),
+    );
+    ws.onMessage((raw) => {
+      const message = JSON.parse(String(raw)) as { type: string; clientId?: string; text?: string };
+      received.push(message);
+      if (message.type === "send") {
+        ws.send(
+          JSON.stringify({
+            type: "ack",
+            clientId: message.clientId,
+            id: `00000000-0000-7000-8000-0000000c1${received.length}`,
+          }),
+        );
+        ws.send(
+          JSON.stringify({
+            type: "message",
+            message: chatMessage(`1${received.length}`, message.text ?? "", person),
+          }),
+        );
+      }
+      if (message.type === "ask") {
+        ws.send(
+          JSON.stringify({
+            type: "question",
+            question: {
+              id: "00000000-0000-7000-8000-0000000d0002",
+              text: message.text,
+              status: "pending",
+              votes: 0,
+              voted: false,
+              askedAt: new Date().toISOString(),
+              author: person,
+            },
+          }),
+        );
+      }
+    });
+    if (closeFirst && first) setTimeout(() => ws.close({ code: 1001 }), 400);
+  });
+  return { connections: () => connections, received, server };
 }

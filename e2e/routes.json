@@ -1,5 +1,5 @@
 {
-  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. The Auth design (login, register, forgot password) is the theme of the identity server (apps/auth-theme); /login here is only its error state, and /register and /forgot-password redirect. Phase 6 screens (Classrooms, Classroom, TeacherClassroom, LiveSchedule, LiveLesson, LiveStudio, AdminLive) are not built yet.",
+  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. The Auth design (login, register, forgot password) is the theme of the identity server (apps/auth-theme); /login here is only its error state, and /register and /forgot-password redirect.",
   "web": [
     {
       "path": "/",
@@ -149,11 +149,47 @@
     },
     {
       "path": "/classes",
-      "status": 404
+      "design": "Classrooms",
+      "session": true
+    },
+    {
+      "path": "/classes/00000000-0000-7000-8000-00000000a001",
+      "design": "Classroom",
+      "session": true
+    },
+    {
+      "path": "/classes/00000000-0000-7000-8000-00000000a002",
+      "design": "TeacherClassroom",
+      "session": true
+    },
+    {
+      "path": "/join/JOIN2345",
+      "session": true
     },
     {
       "path": "/live",
-      "status": 404
+      "design": "LiveSchedule",
+      "session": true
+    },
+    {
+      "path": "/live/00000000-0000-7000-8000-00000000b001",
+      "design": "LiveLesson",
+      "session": true
+    },
+    {
+      "path": "/live/00000000-0000-7000-8000-00000000b002",
+      "design": "LiveStates",
+      "session": true
+    },
+    {
+      "path": "/live/00000000-0000-7000-8000-00000000b007",
+      "design": "LiveStates",
+      "session": true
+    },
+    {
+      "path": "/live/00000000-0000-7000-8000-00000000b008/studio",
+      "design": "LiveStudio",
+      "session": true
     }
   ],
   "admin": [
@@ -270,6 +306,11 @@
       "path": "/live",
       "session": true,
       "status": 404
+    },
+    {
+      "path": "/live",
+      "design": "AdminLive",
+      "session": true
     }
   ]
 }

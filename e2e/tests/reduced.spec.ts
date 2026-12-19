@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { moving, signIn, watchErrors } from "./helpers.ts";
+import { fakeChat, moving, signIn, watchErrors } from "./helpers.ts";
 
 /**
  * Every route, twice.
@@ -26,7 +26,7 @@ const all: AppRoute[] = [
 ];
 
 /** Changing by themselves: clocks, the terminal (its box, which is there before xterm), videos. */
-const LIVE = ['[role="timer"]', "[data-terminal]", "video"];
+const LIVE = ['[role="timer"]', "[data-terminal]", "video", "iframe"];
 /** Moving while something loads, or the terminal's caret: not counted with motion on. */
 const EXEMPT = /^ks-(spin|shimmer)\b|xterm/;
 
@@ -37,6 +37,7 @@ async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" |
     viewport: { width: 1440, height: 900 },
     reducedMotion,
   });
+  await fakeChat(page);
   if (route.session)
     await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
   const watch = watchErrors(page);
