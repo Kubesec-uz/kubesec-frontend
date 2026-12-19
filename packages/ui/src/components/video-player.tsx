@@ -23,8 +23,11 @@ export type VideoPlayerLabels = {
 /**
  * Lesson video (Lesson.dc.html): 16:9 gradient poster with the title, and a control bar.
  * With `src` (an HLS playlist) the video plays through hls.js, or natively where the browser
- * supports HLS; hls.js is loaded only then. Without `src` (mock data) the poster and the
- * design's static control state are shown and the controls are disabled.
+ * supports HLS; hls.js is loaded only then. Nothing of the video itself loads until it is
+ * played (preload none; hls.js fetches only the playlist): the segments are megabytes, and on a
+ * phone they used to take the bandwidth the page needs. Until then the bar shows `placeholder`,
+ * the lesson's saved position. Without `src` (mock data) the poster and the design's static
+ * control state are shown and the controls are disabled.
  */
 export function VideoPlayer({
   src,
@@ -48,7 +51,7 @@ export function VideoPlayer({
   /** Shown on the poster until playback starts. */
   title: ReactNode;
   labels: VideoPlayerLabels;
-  /** Static state without a source: position, duration text and progress (0–100). */
+  /** Position, duration text and progress (0–100) shown until the video has loaded, or always without a source. */
   placeholder: { position: string; duration: string; progress: number };
   className?: string;
 }) {
@@ -70,10 +73,16 @@ export function VideoPlayer({
     } else {
       void import("hls.js").then(({ default: Hls }) => {
         if (cancelled || !Hls.isSupported()) return;
-        const hls = new Hls();
+        const hls = new Hls({ autoStartLoad: false });
         hls.loadSource(src);
         hls.attachMedia(el);
-        destroy = () => hls.destroy();
+        // From the start, as with autoStartLoad; onLoadedMetadata then goes to `startAt`.
+        const start = () => hls.startLoad();
+        el.addEventListener("play", start, { once: true });
+        destroy = () => {
+          el.removeEventListener("play", start);
+          hls.destroy();
+        };
       });
     }
     return () => {
@@ -89,7 +98,8 @@ export function VideoPlayer({
   }, [showCaptions]);
 
   const live = Boolean(src);
-  const progress = live
+  const loaded = live && Number.isFinite(time.duration);
+  const progress = loaded
     ? time.duration > 0
       ? (time.current / time.duration) * 100
       : 0
@@ -127,6 +137,7 @@ export function VideoPlayer({
       <video
         ref={video}
         playsInline
+        preload="none"
         className={cn("bg-base absolute inset-0 size-full", started ? "" : "invisible")}
         onPlay={() => {
           setPlaying(true);
@@ -183,8 +194,8 @@ export function VideoPlayer({
           <div className="bg-accent rounded-pill h-full" style={{ width: `${progress}%` }} />
         </div>
         <span className="text-12 text-body font-mono whitespace-nowrap">
-          {live
-            ? `${clock(time.current)} / ${Number.isFinite(time.duration) ? clock(time.duration) : placeholder.duration}`
+          {loaded
+            ? `${clock(time.current)} / ${clock(time.duration)}`
             : `${placeholder.position} / ${placeholder.duration}`}
         </span>
         <span className="flex items-center whitespace-nowrap">

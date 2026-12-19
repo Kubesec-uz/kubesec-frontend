@@ -423,6 +423,31 @@ describe("VideoPlayer", () => {
     );
   });
 
+  it("loads nothing of the video before it is played and shows the saved position", () => {
+    const { container } = render(
+      <VideoPlayer
+        title="Pod Security Admission"
+        src="/dev-hls/lesson.m3u8"
+        placeholder={{ position: "00:24", duration: "05:00", progress: 8 }}
+        labels={{
+          play: "Ijro etish",
+          pause: "Pauza",
+          progress: "Video progressi",
+          speed: "Tezlik",
+          captions: "Subtitrlar",
+          fullscreen: "To'liq ekran",
+        }}
+      />,
+    );
+    expect(container.querySelector("video")).toHaveAttribute("preload", "none");
+    expect(screen.getByText("00:24 / 05:00")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ijro etish" })).toBeEnabled();
+    expect(screen.getByRole("progressbar", { name: "Video progressi" })).toHaveAttribute(
+      "aria-valuenow",
+      "8",
+    );
+  });
+
   it("takes the duration from the video without crashing on a queued state update", () => {
     const { container } = render(
       <VideoPlayer

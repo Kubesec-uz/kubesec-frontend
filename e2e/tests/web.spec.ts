@@ -208,6 +208,40 @@ test("lesson: player controls", async ({ page }) => {
   errors.expectNone();
 });
 
+for (const engine of ["native HLS", "hls.js"]) {
+  test(`lesson: with ${engine}, the video loads only when it is played`, async ({ page }) => {
+    test.skip(!HAS_HLS, "no dev stream: pnpm --filter @kubesec/web dev:hls, then build");
+    const errors = watchErrors(page);
+    if (engine === "hls.js") {
+      // This Chromium plays HLS itself; without that the player takes hls.js.
+      await page.addInitScript(() => {
+        const canPlayType = HTMLMediaElement.prototype.canPlayType;
+        HTMLMediaElement.prototype.canPlayType = function (type) {
+          return type.includes("mpegurl") ? "" : canPlayType.call(this, type);
+        };
+      });
+    }
+    const segments: string[] = [];
+    page.on("request", (request) => {
+      if (/\/dev-hls\/.*\.(mp4|m4s)$/.test(request.url())) segments.push(request.url());
+    });
+    await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });
+    // Settled: before the fix the segments (megabytes) were fetched by now.
+    await page.waitForLoadState("networkidle");
+    expect(segments).toEqual([]);
+    await expect(page.locator("video")).toHaveJSProperty("readyState", 0);
+
+    await click(page, page.getByRole("button", { name: "Ijro etish" }));
+    await expect
+      .poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), {
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0);
+    expect(segments.length).toBeGreaterThan(0);
+    errors.expectNone();
+  });
+}
+
 test("lesson: completing a video, a text and a quiz", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });

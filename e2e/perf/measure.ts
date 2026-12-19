@@ -12,6 +12,8 @@
  * RUNS times per page in the mobile and the desktop setting (the median is kept). Lighthouse is
  * not a dependency of this repository: pass its command in LIGHTHOUSE. ONLY=landing,lesson limits
  * Lighthouse to those pages (for a quick look while working; the bundle sizes are always measured).
+ * REPORTS=<dir> also keeps every Lighthouse report there (<setting>-<page>-<run>.json), to see
+ * what makes a score.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -123,7 +125,7 @@ async function firstLoad(app: App, path: string, cookie: string) {
 
 type Run = { performance: number; accessibility: number; lcp: number; cls: number; tbt: number };
 
-function runLighthouse(url: string, cookie: string, desktop: boolean): Promise<Run> {
+function runLighthouse(url: string, cookie: string, desktop: boolean, name: string): Promise<Run> {
   const args = [
     url,
     "--output=json",
@@ -142,6 +144,7 @@ function runLighthouse(url: string, cookie: string, desktop: boolean): Promise<R
     child.on("close", (code) => {
       if (code !== 0) return reject(new Error(`lighthouse exited with ${code} for ${url}`));
       const report = JSON.parse(json);
+      if (process.env.REPORTS) writeFileSync(join(process.env.REPORTS, `${name}.json`), json);
       const audit = (id: string) => report.audits[id].numericValue as number;
       resolve({
         performance: Math.round(report.categories.performance.score * 100),
@@ -194,6 +197,7 @@ try {
               base(page.app) + page.path,
               page.session ? cookies[page.app] : "",
               desktop,
+              `${setting}-${page.name.replaceAll(" ", "-")}-${i + 1}`,
             ),
           );
         const pick = (key: keyof Run) => median(runs.map((r) => r[key]));

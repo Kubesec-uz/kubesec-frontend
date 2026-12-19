@@ -997,6 +997,28 @@ insides for a library does not touch the pages.
   uses), because `goBack` waits for a step that never comes. To reverse: drop `onNavigate` from
   `unsaved-guard.tsx`.
 
+- **DECISION — the lesson video loads when it is played** — The lesson page's mobile Lighthouse
+  score was 75 (median of 3; desktop 96). The report showed why: the browser fetched the video
+  as the page loaded (`preload` auto; the test stream's playlist, init segment and two segments,
+  1.79 MB), and Lighthouse's simulated slow 4G line (1.6 Mbit/s) charged that to the largest
+  paint, the `<video>`: 7.38 s simulated against 0.50 s observed. The player now sets
+  `preload="none"` (native HLS) and starts hls.js with `autoStartLoad: false`, calling
+  `startLoad()` on the first play; until then the bar shows the lesson's saved position. Mobile:
+  75 → 100, LCP 7,379 → 892 ms, time to interactive 9.6 → 4.6 s, page weight 2.32 MB → 525 KB.
+  Desktop: 96 → 100, LCP 1,359 → 246 ms. The first press now waits for the playlist and first
+  segment. Browser tests check both paths (native HLS, and hls.js with native HLS hidden): no
+  segment before the press, playback after it. Not changed, with their size on this page:
+  - fonts: 226 KB of 525 KB, eleven Latin files preloaded on every page (Inter 4 weights,
+    JetBrains Mono 4, Space Grotesk 3). Fewer preloads would trade bytes for a later swap of the
+    headings and code on all pages; every page scores 99–100 already;
+  - hls.js: 179 KB gzip, loaded after hydration only where the browser has no native HLS
+    (Firefox; Chrome 160 and Safari play HLS themselves). Loading it on the first press instead
+    would add its download to that press;
+  - Lighthouse's other notes: legacy JavaScript 14 KiB, unused JavaScript 27 KiB.
+
+  To reverse: drop `preload="none"`, `autoStartLoad` and the `play` listener from
+  `video-player.tsx`.
+
 - **Found while testing, fixed:**
   - The reduced check on the lab page compared a screenshot taken before the terminal (xterm,
     loaded on demand) had drawn with one taken after; the mask then covered different areas. The
