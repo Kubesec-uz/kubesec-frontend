@@ -1147,9 +1147,11 @@ The product owner's answers of 2026-12-20 to the step 12 report.
   catalog lookup of the first hundred courses is gone. The teacher's assignment form still needs a
   list of courses to pick from: `allCatalogCourses()` reads every page of `GET /courses`.
 - **Teachers in the admin schedule form.** The "first 100 users" lookup is gone. The form's teacher
-  field is a search over `GET /api/v1/admin/teachers` (backend D-113): holders of the teacher role
-  who are not blocked, by name or e-mail, 20 at a time with "Yana koʻrsatish". It loads when the
-  dialog opens, not with the page, because every call asks Keycloak. The choice is a radio group
+  field is a search over `GET /api/v1/admin/teachers` (backend D-113, D-114): accounts with the
+  teacher role that are not blocked, by name or e-mail, 20 at a time with "Yana koʻrsatish". The
+  roles are core-api's copy (from each person's sign-in and from role changes in this app; since
+  2026-12-20 Keycloak is not asked), so a teacher appears after their first sign-in or once the role
+  is given here. It loads when the dialog opens, not with the page. The choice is a radio group
   (`teacherId`, required); the chosen teacher stays in the list while another search runs, and an
   invited teacher is marked "Taklif yuborilgan". Enter in the search box searches and does not send
   the form. The board AdminLive has no schedule dialog, so the picker follows the dialog's fields.

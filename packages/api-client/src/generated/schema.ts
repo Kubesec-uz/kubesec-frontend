@@ -673,7 +673,8 @@ export interface paths {
         };
         /**
          * Accounts with the teacher role that are not blocked, newest first: who can be given a live
-         *     lesson. The role is read from Keycloak on every call.
+         *     lesson. The roles are the copy in our profiles (D-114): Keycloak's as of the person's newest
+         *     token, or of the last change through this API.
          */
         get: operations["list_teachers"];
         put?: never;
@@ -825,7 +826,7 @@ export interface paths {
         get?: never;
         /**
          * Replaces an account's roles. They are in the person's tokens from the next token refresh
-         *     (within 5 minutes).
+         *     (within 5 minutes); lists that go by role (teachers) have them at once.
          */
         put: operations["set_roles"];
         post?: never;
@@ -8960,15 +8961,6 @@ export interface operations {
             };
             /** @description Invalid search or cursor */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Keycloak is not configured or does not answer */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
