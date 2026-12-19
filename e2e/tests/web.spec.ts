@@ -827,7 +827,7 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
-  test("dashboard: stats rise one after another, bars fill, the month grid fades in by column", async ({
+  test("dashboard: stats rise one after another, bars fill, the 3-month grid fades in by column", async ({
     page,
   }) => {
     const errors = watchErrors(page);
@@ -868,19 +868,14 @@ test.describe("with motion", () => {
     expect(await running('[aria-labelledby="continue-title"]')).toEqual([
       { name: "ks-sheen", delay: 320, on: "::after" },
     ]);
-    const grid = page.getByRole("img", { name: /faolligi/ });
+    const grid = page.getByRole("img", { name: /oydagi faollik/ });
     await grid.scrollIntoViewIfNeeded();
     const cells = await running('[aria-labelledby="activity-title"] [role="img"] > *');
-    expect(cells.slice(0, 8).map(({ name, delay }) => `${name} ${delay}`)).toEqual([
-      "ks-fade-in 0",
-      "ks-fade-in 60",
-      "ks-fade-in 120",
-      "ks-fade-in 180",
-      "ks-fade-in 240",
-      "ks-fade-in 300",
-      "ks-fade-in 360",
-      "ks-fade-in 0",
-    ]);
+    // One delay per week column (7 days), 40 ms apart: the 13 columns are in within 0.5 s.
+    expect(cells).toHaveLength(91);
+    expect([...new Set(cells.map(({ delay }) => delay))]).toEqual(
+      Array.from({ length: 13 }, (_, week) => week * 40),
+    );
     // At full speed it all ends in the design's state.
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await expect
@@ -1200,7 +1195,7 @@ test("dashboard: with reduced motion everything is in its final state from the s
 }) => {
   const errors = watchErrors(page);
   await signIn(page);
-  await expect(page.getByRole("img", { name: /faolligi/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /oydagi faollik/ })).toBeVisible();
   expect(await moving(page)).toEqual([]);
   // No light over the "continue" card either.
   expect(
@@ -1339,6 +1334,23 @@ test.describe("390px", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(stop).toBeFocused();
+    errors.expectNone();
+  });
+
+  test("dashboard: the 3-month grid shows a tooltip per day and links to the year", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page);
+    const card = page.locator('[aria-labelledby="activity-title"]');
+    await expect(card.getByText("Kam")).toBeVisible();
+    await expect(card.getByText("Du", { exact: true })).toBeVisible();
+    await card.locator("[data-cell]").nth(10).hover();
+    await expect(page.getByRole("tooltip")).toHaveText(/^\d+ ta faollik · \d{2}\.\d{2}\.\d{4}$/);
+    await expect(card.getByRole("link", { name: /Toʻliq yillik faollik/ })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
     errors.expectNone();
   });
 

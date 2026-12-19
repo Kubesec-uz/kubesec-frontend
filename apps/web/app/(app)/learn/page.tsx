@@ -25,7 +25,7 @@ import { getLearner } from "@/lib/learner";
 import { load } from "@/lib/api";
 import { courseLevel } from "@/lib/catalog";
 import { mocksEnabled } from "@/lib/mocks";
-import { monthActivity, parseMonth } from "@/lib/activity";
+import { recentActivity } from "@/lib/activity";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,24 +33,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-type Search = Promise<{ month?: string }>;
-
-/** Dashboard.dc.html — /learn (`?month=2026-12` picks the month of the activity grid). */
-export default function DashboardPage({ searchParams }: { searchParams: Search }) {
+/** Dashboard.dc.html — /learn (the activity card is the 3-month grid, see docs/decisions.md). */
+export default function DashboardPage() {
   return (
     <Loading fallback={<DashboardSkeleton />}>
-      <Dashboard searchParams={searchParams} />
+      <Dashboard />
     </Loading>
   );
 }
 
-async function Dashboard({ searchParams }: { searchParams: Search }) {
-  const month = parseMonth((await searchParams).month, new Date());
-  const [learner, learning, recommendations, levels, t, tc] = await Promise.all([
+async function Dashboard() {
+  const [learner, learning, recommendations, grid, t, tc] = await Promise.all([
     getLearner(),
     load((api) => api.GET("/api/v1/me/learning")),
     load((api) => api.GET("/api/v1/me/recommendations")),
-    monthActivity(month),
+    recentActivity(new Date()),
     getTranslations("dashboard"),
     getTranslations("common"),
   ]);
@@ -224,7 +221,7 @@ async function Dashboard({ searchParams }: { searchParams: Search }) {
       <main className="max-w-page mx-auto box-content flex flex-col gap-8 px-6 pt-7 pb-16">
         <div className="flex flex-wrap items-start gap-6">
           <DashboardCourses courses={learning} />
-          <ActivityCard levels={levels} month={month} />
+          <ActivityCard grid={grid} />
         </div>
         {recommendations.length > 0 ? (
           <Card radius="xl" asChild className="box-content flex flex-col gap-4 p-[22px]">
