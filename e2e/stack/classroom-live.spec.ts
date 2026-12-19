@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { WEB } from "./env.ts";
+import { DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
 
 /**
  * Classrooms and live lessons against the running stack (the fake live provider:
@@ -12,6 +12,11 @@ import { WEB } from "./env.ts";
 
 const COURSE = "namuna-kurs-1";
 const PASSWORD = () => `Sinov-${randomUUID()}`;
+/** Names of this run: the seeded teacher keeps the classes and lessons of earlier runs. */
+const RUN = randomUUID().slice(0, 6);
+const CLASS = `Sinov sinfi ${RUN}`;
+const LIVE_CLASS = `Efir sinfi ${RUN}`;
+const LESSON = `Efir sinovi ${RUN}`;
 
 /** Registers a new learner through the identity server's page and lands on the dashboard. */
 async function register(browser: Browser, name: string) {
@@ -28,6 +33,27 @@ async function register(browser: Browser, name: string) {
   return { context, page, email };
 }
 
+/**
+ * Signs in the seeded teacher (realm role `teacher`, which creating a class and scheduling a lesson
+ * need; a registered learner does not have it). Staff sign in with a one-time code.
+ */
+async function signInTeacher(browser: Browser) {
+  const context = await browser.newContext({ baseURL: WEB });
+  const page = await context.newPage();
+  await page.goto(`${WEB}/login`);
+  await expect(page.getByRole("heading", { name: "Qaytganingizdan xursandmiz" })).toBeVisible();
+  await page.getByLabel("Email").fill("teacher@kubesec.example");
+  await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
+  await page.getByRole("button", { name: "Kirish", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Bir martalik kodni kiriting" })).toBeVisible();
+  const code = await freshStaffCode();
+  await page.getByLabel("Kod raqami").first().click();
+  await page.keyboard.type(code);
+  await page.getByRole("button", { name: "Tasdiqlash" }).click();
+  await page.waitForURL((url) => url.origin === WEB && !url.pathname.startsWith("/login"));
+  return { context, page };
+}
+
 /** The class page's join code, read from the teacher's page. */
 async function codeOf(page: Page) {
   const code = (await page.getByTestId("join-code").textContent())?.trim();
@@ -38,15 +64,15 @@ async function codeOf(page: Page) {
 test("a class: the teacher creates it, a student joins by code, the teacher assigns a lesson, the student completes it, the teacher sees the progress", async ({
   browser,
 }) => {
-  const teacher = await register(browser, "Ustoz");
+  const teacher = await signInTeacher(browser);
   const student = await register(browser, "Talaba");
 
   // The teacher creates a class.
   await teacher.page.goto(`${WEB}/classes`);
   await teacher.page.getByRole("button", { name: /sinf yaratish/ }).click();
-  await teacher.page.getByLabel("Sinf nomi").fill("Sinov sinfi");
+  await teacher.page.getByLabel("Sinf nomi").fill(CLASS);
   await teacher.page.getByRole("button", { name: "Yaratish" }).click();
-  await expect(teacher.page.getByRole("heading", { name: "Sinov sinfi", level: 1 })).toBeVisible();
+  await expect(teacher.page.getByRole("heading", { name: CLASS, level: 1 })).toBeVisible();
   const classUrl = teacher.page.url();
   const code = await codeOf(teacher.page);
 
@@ -54,7 +80,7 @@ test("a class: the teacher creates it, a student joins by code, the teacher assi
   await student.page.goto(`${WEB}/classes`);
   await student.page.getByLabel("Sinf kodi").fill(code);
   await student.page.getByRole("button", { name: "Qoʻshilish" }).click();
-  await expect(student.page.getByRole("heading", { name: "Sinov sinfi", level: 1 })).toBeVisible();
+  await expect(student.page.getByRole("heading", { name: CLASS, level: 1 })).toBeVisible();
 
   // The teacher assigns a lesson of the sample course (a text or video lesson completes at once).
   await teacher.page.reload();
@@ -93,31 +119,32 @@ test("a class: the teacher creates it, a student joins by code, the teacher assi
 test("a live lesson on the fake provider: scheduled by the teacher, joined by a student, chat works, then it ends", async ({
   browser,
 }) => {
-  const teacher = await register(browser, "Ustoz");
+  const teacher = await signInTeacher(browser);
   const student = await register(browser, "Talaba");
 
   // A class so that both are in it, and a lesson that starts in a few minutes.
   await teacher.page.goto(`${WEB}/classes`);
   await teacher.page.getByRole("button", { name: /sinf yaratish/ }).click();
-  await teacher.page.getByLabel("Sinf nomi").fill("Efir sinfi");
+  await teacher.page.getByLabel("Sinf nomi").fill(LIVE_CLASS);
   await teacher.page.getByRole("button", { name: "Yaratish" }).click();
   const code = await codeOf(teacher.page);
   await student.page.goto(`${WEB}/classes`);
   await student.page.getByLabel("Sinf kodi").fill(code);
   await student.page.getByRole("button", { name: "Qoʻshilish" }).click();
-  await expect(student.page.getByRole("heading", { name: "Efir sinfi", level: 1 })).toBeVisible();
+  await expect(student.page.getByRole("heading", { name: LIVE_CLASS, level: 1 })).toBeVisible();
 
   await teacher.page.goto(`${WEB}/live`);
-  await teacher.page.getByLabel("Dars nomi").fill("Efir sinovi");
+  await teacher.page.getByLabel("Dars nomi").fill(LESSON);
   const soon = new Date(Date.now() + 5 * 60_000 + 5 * 60 * 60_000); // Tashkent wall clock, UTC+5
   await teacher.page.getByLabel("Boshlanish vaqti").fill(soon.toISOString().slice(0, 16));
-  await teacher.page.locator("form select").nth(1).selectOption({ label: "Efir sinfi" });
+  await teacher.page.locator("form select").nth(1).selectOption({ label: LIVE_CLASS });
   await teacher.page.getByRole("button", { name: "Rejalashtirish" }).click();
   await expect(teacher.page.getByText("Dars rejalashtirildi").first()).toBeVisible();
 
   // The teacher opens the studio of the lesson and goes on air.
   await teacher.page.goto(`${WEB}/live`);
-  await teacher.page.getByRole("link", { name: "Efir sinovi" }).first().click();
+  await teacher.page.getByRole("link", { name: LESSON }).first().click();
+  await teacher.page.waitForURL(/\/live\/[0-9a-f-]{36}$/);
   const lessonUrl = teacher.page.url();
   await teacher.page.goto(`${lessonUrl}/studio`);
   await expect(

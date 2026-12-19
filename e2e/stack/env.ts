@@ -45,3 +45,14 @@ export function staffCode(at = Date.now()) {
   const offset = mac[mac.length - 1]! & 0x0f;
   return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
+
+/**
+ * A one-time code nobody has sent yet: waits for the next 30-second window. Keycloak takes a code
+ * once, also across test runs (a run started right after another found the teacher's code used),
+ * and a code typed in the last moments of its window was refused once it arrived in the next
+ * (both measured on this stack). Costs up to 30 s per staff sign-in.
+ */
+export async function freshStaffCode() {
+  await new Promise((done) => setTimeout(done, 30_000 - (Date.now() % 30_000) + 500));
+  return staffCode();
+}

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { ADMIN, AUTH, AUTH_ADMIN, DEV_PASSWORD, MAIL, WEB, staffCode } from "./env.ts";
+import { ADMIN, AUTH, AUTH_ADMIN, DEV_PASSWORD, MAIL, WEB, freshStaffCode } from "./env.ts";
 
 /**
  * Sign-in against the real stack (kubesec-deploy): the identity server is there, but nobody sees
@@ -169,7 +169,9 @@ test("a user with an unconfirmed e-mail cannot start a lab; after confirming, th
 
   // Now the lab opens, without signing in again.
   await page.goto(lab);
-  await expect(page.getByRole("button", { name: "Bajardim" })).toBeVisible();
+  // "Bajardim" reports the lab; a stack built with NEXT_PUBLIC_USE_MOCKS=true shows the sample
+  // shell, whose "Tekshirish" reports it once the checks pass (motion step 5g).
+  await expect(page.getByRole("button", { name: /^(Bajardim|Tekshirish)$/ })).toBeVisible();
 });
 
 test("staff sign in with a one-time code; a learner is not asked for one", async ({ browser }) => {
@@ -187,7 +189,7 @@ test("staff sign in with a one-time code; a learner is not asked for one", async
   await expect(staff.getByRole("heading", { name: "Bir martalik kodni kiriting" })).toBeVisible();
   expect(new URL(staff.url()).origin).toBe(AUTH);
   await staff.getByLabel("Kod raqami").first().click();
-  await staff.keyboard.type(staffCode());
+  await staff.keyboard.type(await freshStaffCode());
   await staff.getByRole("button", { name: "Tasdiqlash" }).click();
   await staff.waitForURL((url) => url.origin === ADMIN && !url.pathname.startsWith("/signin"));
   await pages.expectNoServerName();
