@@ -191,9 +191,10 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
 
 async function TeacherClass({ id }: { id: string }) {
   const path = { params: { path: { id } } };
-  const [t, detail, gradebook, assignments, members, lessons, courses, attendance] =
+  const [t, me, detail, gradebook, assignments, members, lessons, courses, attendance] =
     await Promise.all([
       getTranslations("classes"),
+      load((api) => api.GET("/api/v1/me")),
       load((api) => api.GET("/api/v1/classes/{id}", path)),
       load((api) => api.GET("/api/v1/classes/{id}/gradebook", path)),
       load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
@@ -205,6 +206,8 @@ async function TeacherClass({ id }: { id: string }) {
       ),
     ]);
   const { summary } = gradebook;
+  // Roles and archiving belong to the owner; an administrator outside the class counts as one.
+  const isOwner = detail.role === null || me.id === detail.owner.id;
   const next = lessons
     .filter(({ state }) => state === "scheduled" || state === "live")
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
@@ -240,7 +243,7 @@ async function TeacherClass({ id }: { id: string }) {
               </h2>
               <AssignmentList assignments={assignments} slugs={slugs} teacher />
             </section>
-            <Roster classId={id} members={members} canChangeRoles />
+            <Roster classId={id} members={members} canChangeRoles={isOwner} />
           </div>
           <aside aria-label={t("side")} className="flex min-w-0 flex-col gap-5">
             <Card tone="surface" asChild className="flex flex-col gap-3 p-5">
@@ -293,7 +296,9 @@ async function TeacherClass({ id }: { id: string }) {
             <Card tone="surface" className="p-5">
               <InviteCard classId={id} joinCode={detail.joinCode ?? null} />
             </Card>
-            <ClassMenu classId={id} mode={detail.archivedAt ? "restore" : "archive"} />
+            {isOwner ? (
+              <ClassMenu classId={id} mode={detail.archivedAt ? "restore" : "archive"} />
+            ) : null}
           </aside>
         </div>
       </main>

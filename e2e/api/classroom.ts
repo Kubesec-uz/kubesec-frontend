@@ -11,6 +11,7 @@ import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } f
 export const CLASS_STUDENT = id(0xa001);
 export const CLASS_TEACHER = id(0xa002);
 export const CLASS_NEW = id(0xa003);
+export const CLASS_CO = id(0xa004);
 export const JOIN_CODE = "JOIN2345";
 const ME = "Aziza Namuna";
 const OWNER = { id: id(0xa100), name: "Sardor Karimov" };
@@ -31,7 +32,7 @@ const detail = (
   subject: "Kiberxavfsizlik",
   group: "KS-24",
   description: null,
-  owner: role === "teacher" ? { id: id(0xa101), name: ME } : OWNER,
+  owner: role === "teacher" ? { id: id(0x400), name: ME } : OWNER,
   coTeachers: [],
   students: 5,
   role,
@@ -164,6 +165,9 @@ export function classroom(routes: ReturnType<typeof router>) {
     ];
   };
   const byId = (call: Call) => {
+    // A class the caller only co-teaches: someone else owns it.
+    if (call.params.id === CLASS_CO)
+      return detail(CLASS_CO, "Tarmoq xavfsizligi", "teacher", { owner: OWNER });
     const found = all(call).find(({ id: classId }) => classId === call.params.id);
     if (!found) throw notFound();
     return found;

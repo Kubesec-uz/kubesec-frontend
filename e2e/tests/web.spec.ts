@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CLASS_NEW, CLASS_STUDENT, CLASS_TEACHER, JOIN_CODE } from "../api/classroom.ts";
+import { CLASS_CO, CLASS_NEW, CLASS_STUDENT, CLASS_TEACHER, JOIN_CODE } from "../api/classroom.ts";
 import { LESSON } from "../api/live.ts";
 import { HAS_HLS } from "./env.ts";
 import {
@@ -1453,13 +1453,24 @@ test.describe("classrooms", () => {
     errors.expectNone();
   });
 
+  test("a co-teacher cannot change roles or archive the class", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: `/classes/${CLASS_CO}` });
+    await expect(page.getByRole("heading", { name: "Baholar jurnali" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sinfni arxivlash" })).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: /^Rol:/ })).toHaveCount(0);
+    errors.expectNone();
+  });
+
   test("teacher view: gradebook search and filter, CSV, assignment, announcement, code, roster", async ({
     page,
   }) => {
     const errors = watchErrors(page);
     await signIn(page, { to: `/classes/${CLASS_TEACHER}` });
     await expect(page.getByText("TALABALAR", { exact: true })).toBeVisible();
-    const book = page.getByRole("region", { name: "Baholar jurnali" });
+    const book = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: "Baholar jurnali" }) });
     await expect(book.getByRole("row")).toHaveCount(6);
     await book.getByRole("searchbox", { name: "Talaba qidirish" }).fill("dilno");
     await expect(book.getByRole("row")).toHaveCount(2);
@@ -1493,7 +1504,9 @@ test.describe("classrooms", () => {
     await expect(code).not.toHaveText(before ?? "");
 
     // Roster: remove a student after asking.
-    const roster = page.getByRole("region", { name: /Aʼzolar \(6\)/ }).first();
+    const roster = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: /Aʼzolar \(6\)/ }) });
     await click(page, roster.getByRole("button", { name: "Chiqarish" }).first());
     await click(page, page.getByRole("dialog").getByRole("button", { name: "Chiqarish" }));
     await expect(page.getByRole("heading", { name: /Aʼzolar \(5\)/ })).toBeVisible();
