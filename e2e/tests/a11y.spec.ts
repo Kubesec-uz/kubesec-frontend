@@ -31,6 +31,8 @@ for (const route of all) {
       const response = await page.goto(route.path);
       expect(response?.status()).toBe(route.status ?? 200);
       await page.evaluate(() => document.fonts.ready);
+      // React reveals streamed parts a moment after `load`: check the page, not its skeleton.
+      await expect(page.locator(".skeleton-group")).toHaveCount(0);
 
       // Nothing may stick out sideways (tables and tab strips scroll inside their own box).
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
