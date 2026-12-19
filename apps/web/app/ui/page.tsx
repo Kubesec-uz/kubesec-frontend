@@ -592,8 +592,18 @@ export default async function ShowcasePage() {
               <SegmentedControlItem value="labs">FAQAT LABLAR</SegmentedControlItem>
             </SegmentedControl>
           </Demo>
+          <Demo label='SegmentedNav variant="tabs" (page tabs, links)'>
+            <SegmentedNav aria-label="Sinflar">
+              <SegmentedNavLink active>
+                <Link href={routes.classes}>Faol (3)</Link>
+              </SegmentedNavLink>
+              <SegmentedNavLink>
+                <Link href={`${routes.classes}?tab=archive`}>Arxiv (1)</Link>
+              </SegmentedNavLink>
+            </SegmentedNav>
+          </Demo>
           <Demo label='SegmentedNav variant="gradient" (auth, links)' className="max-w-[420px]">
-            <SegmentedNav aria-label="Hisob" className="w-full">
+            <SegmentedNav variant="gradient" aria-label="Hisob" className="w-full">
               <SegmentedNavLink active>
                 <Link href={routes.login}>{t("nav.login")}</Link>
               </SegmentedNavLink>

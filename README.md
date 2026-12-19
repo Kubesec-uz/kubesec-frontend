@@ -138,12 +138,17 @@ pnpm build                                                    # after code chang
 pnpm e2e
 ```
 
-It has three projects:
+It has five projects:
 
 - **a11y:** every route at 1440px and 390px. It checks the HTTP status, runs axe (no violations),
   checks for horizontal overflow, and checks for console errors.
 - **web** and **admin:** the key flows, clicked with the real mouse at the centre of each control.
   A control covered by another element therefore fails the test.
+- **reduced:** every route twice. With reduced motion, the page is in its final state from the
+  start. With motion on, nothing moves for longer than 5 s.
+- **segmented:** the segmented tab control at 1440px and 390px: the `/dev/states` demo with short
+  and long labels, and every route that uses it. It measures the label fit, padding, gap, focus
+  ring and hit area, and attaches a screenshot of each control to the report.
 
 Run one project with `pnpm e2e --project=web`. The lesson's playback check runs only when the
 test stream exists and the web build has `NEXT_PUBLIC_LESSON_HLS_URL`.

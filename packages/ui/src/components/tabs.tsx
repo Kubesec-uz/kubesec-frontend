@@ -14,6 +14,7 @@ import {
 } from "react";
 import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "../motion/media";
+import { segmentedItem, segmentedTrack, useScrollTrack } from "./segmented-control";
 
 /**
  * Underline tabs (Radix Tabs). Four styles appear in the design:
@@ -21,12 +22,14 @@ import { prefersReducedMotion } from "../motion/media";
  * - `section` / md — community tabs (15px medium)
  * - `nav` / lg — full-width uppercase strips (dashboard, CTF, profile); active text = line = tone
  * - `nav` / sm — the dashboard's secondary course filter
+ * - `pill` — tabs that look like the segmented control's `tabs` pills (LiveLesson chat panel)
  */
 const tabsListVariants = cva("flex", {
   variants: {
     variant: {
       section: "",
       nav: "",
+      pill: "",
     },
     size: {
       sm: "",
@@ -65,6 +68,7 @@ const tabsTriggerVariants = cva(
         section:
           "text-subtle hover:text-body data-[state=active]:border-accent data-[state=active]:text-fg",
         nav: "font-semibold text-body hover:text-fg",
+        pill: "",
       },
       size: {
         sm: "",
@@ -142,24 +146,35 @@ export function TabsList({
   const { variant, size, tone } = useContext(TabsStyleContext);
   const list = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
+  const pill = variant === "pill";
+  // Without the line element (pills) the hook does nothing.
   useSlidingLine(list, line);
+  useScrollTrack(list, pill);
   const lineTone = variant === "nav" ? indicatorTones[tone ?? "accent"] : "bg-accent";
   return (
     <TabsPrimitive.List
       ref={list}
-      className={cn(tabsListVariants({ variant, size }), "relative", className)}
+      data-slot={pill ? "segmented" : undefined}
+      className={cn(
+        pill
+          ? segmentedTrack({ variant: "tabs" })
+          : [tabsListVariants({ variant, size }), "relative"],
+        className,
+      )}
       {...props}
     >
       {children}
-      <span
-        ref={line}
-        aria-hidden="true"
-        hidden
-        className={cn(
-          "pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-top-left",
-          lineTone,
-        )}
-      />
+      {pill ? null : (
+        <span
+          ref={line}
+          aria-hidden="true"
+          hidden
+          className={cn(
+            "pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-top-left",
+            lineTone,
+          )}
+        />
+      )}
     </TabsPrimitive.List>
   );
 }
@@ -212,11 +227,16 @@ function useSlidingLine(
   }, [listRef, lineRef]);
 }
 
+/** A pill tab is the segmented control's `tabs` item; the others are underlined. */
+const triggerClass = (style: TabsStyle) =>
+  style.variant === "pill" ? segmentedItem({ variant: "tabs" }) : tabsTriggerVariants(style);
+
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
   const { variant, size, tone } = useContext(TabsStyleContext);
   return (
     <TabsPrimitive.Trigger
-      className={cn(tabsTriggerVariants({ variant, size, tone }), className)}
+      data-slot={variant === "pill" ? "segmented-item" : undefined}
+      className={cn(triggerClass({ variant, size, tone }), className)}
       {...props}
     />
   );
@@ -248,11 +268,7 @@ export function TabLink({
     <Slot.Root
       data-state={active ? "active" : "inactive"}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "inline-flex items-center",
-        tabsTriggerVariants({ variant, size, tone }),
-        className,
-      )}
+      className={cn("inline-flex items-center", triggerClass({ variant, size, tone }), className)}
       {...props}
     />
   );

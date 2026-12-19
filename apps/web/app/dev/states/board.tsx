@@ -30,6 +30,7 @@ import { FORCED, REDUCED, useForcedStates } from "./forced-states";
 import { LabStates } from "./lab-states";
 import { AdminDemos, LearningDemos, ListDemos, MotionDemos, NotFoundDemo } from "./motion-demos";
 import { LoadingDemos, OverlayDemos } from "./overlay-demos";
+import { SegmentedDemos } from "./segmented-demos";
 
 const STATES = ["rest", "hover", "focus-visible", "pressed", "disabled", "loading"] as const;
 export type State = (typeof STATES)[number];
@@ -41,6 +42,7 @@ export const forced = (state: State) =>
 const SECTIONS = [
   ["buttons", "Buttons"],
   ["inputs", "Inputs & choices"],
+  ["segmented", "Segmented controls"],
   ["cards", "Cards"],
   ["overlays", "Overlays & toasts"],
   ["loading", "Navigation, loading, empty & error"],
@@ -196,6 +198,10 @@ export function StatesBoard() {
               )}
             />
           ))}
+        </Section>
+
+        <Section id="segmented" title="Segmented controls">
+          <SegmentedDemos />
         </Section>
 
         <Section id="cards" title="Cards">

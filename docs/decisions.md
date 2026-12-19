@@ -1156,6 +1156,72 @@ The product owner's answers of 2026-12-20 to the step 12 report.
   invited teacher is marked "Taklif yuborilgan". Enter in the search box searches and does not send
   the form. The board AdminLive has no schedule dialog, so the picker follows the dialog's fields.
 
+## The segmented tab control (follow-up, 2026-12-20)
+
+The classes ("Faol (0) / Arxiv (0)") and live ("Kelgusi darslar / Yozuvlar") tabs used
+`SegmentedNav`'s default style, the auth switch's `gradient`. That style was made for two
+full-width halves: no padding, no gap, `flex-1`. On a row sized to its content, the active
+gradient pill shrank to a circle or let the label overflow.
+
+- **The boards' page tabs are a style of their own.** Classrooms, LiveSchedule, LiveLesson,
+  TeacherClassroom and AdminLive all draw the same control:
+  - the track: border #2A3242, #0C1018, 4px padding and 4px gap;
+  - each item: 36px high, 14px each side, 14px text;
+  - the active item: a #E5ECF7 pill with 600-weight text.
+
+  That is the new `tabs` variant, and `SegmentedNav` now defaults to it. The auth switch names
+  `variant="gradient"`. The active pill is therefore light, as drawn, not gradient.
+
+- **One rule for every variant.** Every item:
+  - is as wide as its label plus its padding (`shrink-0`, `whitespace-nowrap`);
+  - sits 4px from the next one;
+  - has its own focus ring (2px accent, 2px offset).
+
+  `light` (Leaderboard), `warning` (Lesson), `accent` (Playgrounds) and `gradient` (Auth) have no
+  gap on their boards; they gained the 4px gap the owner asked for. `chip` keeps its 8px. The
+  selected state uses one variant, `chosen:` (base.css), because Radix marks it `data-state="on"`
+  in a toggle group and `"active"` in tabs.
+
+- **A row that does not fit scrolls sideways.** Labels never wrap, and pills are never squeezed.
+  This applies to `tabs`, `light` and `gradient`. At 390px it happens to the gradebook filter
+  (3 items) and to the admin live filters (4 items).
+  - The scrollbar is hidden.
+  - The edge that hides more items fades out over 24px (`data-overflow`).
+  - The track's 4px padding holds the focus ring and the 44px hit area.
+  - `useScrollTrack` centres the chosen item on load and the focused item on focus. Chrome's own
+    focus scroll stops once an item is partly visible; the browser test caught a half-hidden
+    "Topshirmaganlar" with its ring cut off.
+  - `warning` and `accent` hold fixed short labels and keep the board's 3px track, which a
+    scrolling box would clip.
+  - To reverse: drop `scrolls` from the three variants, and the rows overflow the page instead.
+- **No page-local copies.**
+  - The live chat's hand-made tablist is now `Tabs variant="pill"`: the same classes, real
+    `tablist`/`tab`/`tabpanel` semantics, and no sliding line.
+  - The admin live filters were badge-style `FilterLinks`; AdminLive draws them as these tabs, so
+    they are `SegmentedNav` now. The other admin lists keep `FilterLinks`, as on AdminUsers.
+  - The teacher's assignment form keeps its `Select` (step 12: course or lesson, not the board's
+    Lab/Modul/Imtihon/CTF).
+- **The browser test measures instead of comparing pixels** (`e2e/tests/segmented.spec.ts`,
+  project `segmented`). A pixel baseline made on Fedora would differ from CI's Ubuntu by font
+  anti-aliasing. The test checks, in the browser:
+  - every label on one line inside its padding (≥ 7px), and 4px gaps;
+  - the chosen pill painted and visible on load;
+  - the track inside the window, scrolling and fading when it overflows;
+  - no page overflow;
+  - a focus ring per item that the track does not cut off;
+  - points 21px above and below each item's middle reaching the item.
+
+  It runs at 1440 and 390 on:
+  - `/dev/states#segmented` (short and long labels: link tabs, panel tabs, toggle group, the
+    420px auth switch);
+  - every route that uses the control: /classes (both tabs), a teacher's class (gradebook),
+    /live (both tabs), a live lesson (chat), /ctf, /play, /articles, a lesson (sidebar filter),
+    /ui and admin /live.
+
+  It attaches a screenshot of each control at rest to the report. With the old look on `tabs`, it
+  failed on padding and gap at both widths, and found a 606px-wide page at 390. The auth theme is
+  not served in the fixture suite; its `gradient` style is checked through the demo.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

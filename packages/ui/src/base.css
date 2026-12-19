@@ -81,6 +81,16 @@
   }
 }
 
+/*
+ * The selected option of a segmented control: Radix marks it data-state="on" in a toggle group
+ * (and SegmentedNavLink copies that) but data-state="active" in tabs; one style serves both.
+ */
+@custom-variant chosen {
+  &:is([data-state="on"], [data-state="active"]) {
+    @slot;
+  }
+}
+
 /* Visually hidden but read by screen readers (same technique as the design's hidden labels). */
 @utility visually-hidden {
   position: absolute;

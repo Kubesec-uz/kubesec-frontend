@@ -64,7 +64,7 @@ export function AuthTabs({
     }
   };
   return (
-    <SegmentedNav aria-label={msgStr("ksTabs")}>
+    <SegmentedNav variant="gradient" aria-label={msgStr("ksTabs")}>
       <SegmentedNavLink active={active === "login"}>
         <a href={loginUrl} onClick={active === "login" ? undefined : leave("login")}>
           {msg("doLogIn")}

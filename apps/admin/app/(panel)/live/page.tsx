@@ -1,10 +1,19 @@
 import { formatDateTime, formatNumber } from "@kubesec/api-client/format";
-import { AdminPageHeader, Badge, DataTable, EmptyState, SearchInput, StatTile } from "@kubesec/ui";
+import {
+  AdminPageHeader,
+  Badge,
+  DataTable,
+  EmptyState,
+  SearchInput,
+  SegmentedNav,
+  SegmentedNavLink,
+  StatTile,
+} from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { EmptyAction } from "@/components/empty-action";
-import { FilterLinks } from "@/components/filter-links";
 import { ActionButton } from "@/components/forms/action-button";
 import { ProviderPanel } from "@/components/live/provider-panel";
 import { ScheduleDialog } from "@/components/live/schedule-dialog";
@@ -73,15 +82,16 @@ async function Live({ searchParams }: { searchParams: Search }) {
             wrapperClassName="min-w-[min(330px,100%)]"
           />
         </form>
-        <FilterLinks
-          label={t("filters")}
-          items={LIVE_FILTERS.map((key) => ({
-            key,
-            label: t(`filter.${key}`),
-            href: withQuery(routes.live, { q, filter: key === "all" ? undefined : key }),
-            active: key === filter,
-          }))}
-        />
+        {/* AdminLive.dc.html draws these filters as the segmented tabs, not as filter pills. */}
+        <SegmentedNav aria-label={t("filters")}>
+          {LIVE_FILTERS.map((key) => (
+            <SegmentedNavLink key={key} active={key === filter}>
+              <Link href={withQuery(routes.live, { q, filter: key === "all" ? undefined : key })}>
+                {t(`filter.${key}`)}
+              </Link>
+            </SegmentedNavLink>
+          ))}
+        </SegmentedNav>
       </div>
       <div className="flex flex-wrap items-start gap-[18px]">
         <div className="box-content min-w-0 flex-[999_1_560px]">
