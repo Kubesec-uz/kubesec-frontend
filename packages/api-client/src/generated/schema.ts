@@ -11926,8 +11926,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description BigBlueButton is not configured, or no such meeting */
+            /** @description BigBlueButton is not configured */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No lesson has this meeting; BigBlueButton stops retrying */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };
