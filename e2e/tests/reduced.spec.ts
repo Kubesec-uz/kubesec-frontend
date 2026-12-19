@@ -53,8 +53,10 @@ async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" |
       ),
     )
     .toBe(true);
-  // Streamed parts have arrived (their skeletons are gone).
+  // Streamed parts have arrived (their skeletons are gone), and a live lesson's chat has had its
+  // first answer (history, pinned message, questions, viewers) or given up.
   await expect(page.locator(".skeleton-group")).toHaveCount(0);
+  await expect(page.locator('[data-chat="connecting"]')).toHaveCount(0);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

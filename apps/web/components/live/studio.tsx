@@ -43,11 +43,12 @@ export function Studio({
 }) {
   const t = useTranslations("studio");
   const { lesson } = studio;
+  const chatEnabled = lesson.state === "live" || lesson.state === "scheduled";
   const { chat, setLesson } = useLiveChat({
     lessonId: lesson.id,
     state: lesson.state,
     history: [],
-    enabled: lesson.state === "live" || lesson.state === "scheduled",
+    enabled: chatEnabled,
   });
   const [now, setNow] = useState(serverNow);
   useEffect(() => {
@@ -72,7 +73,10 @@ export function Studio({
   const pendingQuestions = moderated.filter(({ status }) => status === "pending");
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div
+      data-chat={chatEnabled ? chat.connection : undefined}
+      className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+    >
       <div className="flex min-w-0 flex-col gap-5">
         <Card tone="surface" className="flex flex-col gap-3.5 p-5">
           <div className="flex flex-wrap items-center gap-3">

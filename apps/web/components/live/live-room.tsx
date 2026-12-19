@@ -41,17 +41,21 @@ export function LiveRoom({
   const t = useTranslations("live.room");
   const now = useNow(serverNow);
   const { viewer } = lesson;
+  const chatEnabled = viewer.canWatch && lesson.chat && lesson.state !== "cancelled";
   const { chat, post, vote, dismissError } = useLiveChat({
     lessonId: lesson.id,
     state: lesson.state,
     history,
-    enabled: viewer.canWatch && lesson.chat && lesson.state !== "cancelled",
+    enabled: chatEnabled,
   });
   const phase = phaseOf({ state: chat.lesson, startsAt: lesson.startsAt }, now);
   const live = phase === "live";
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div
+      data-chat={chatEnabled ? chat.connection : undefined}
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]"
+    >
       <div className="flex min-w-0 flex-col gap-5">
         <div className="rounded-card border-line-strong relative flex aspect-video w-full flex-col overflow-hidden border bg-black">
           {viewer.canWatch ? (
