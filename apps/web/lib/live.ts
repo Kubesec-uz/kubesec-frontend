@@ -90,3 +90,10 @@ export const onAir = (lessons: Lesson[]) => lessons.find(({ state }) => state ==
 
 /** The server's clock for a page that ticks on: its first render must match on both sides. */
 export const serverTime = () => Date.now();
+
+/** Why a join link sent the browser back (`/live/[id]?join=…`, set by `GET /live/{id}/room`). */
+export const JOIN_ERRORS = ["expired", "denied", "ended", "unavailable"] as const;
+export type JoinError = (typeof JOIN_ERRORS)[number];
+
+export const parseJoinError = (value: string | string[] | undefined): JoinError | null =>
+  JOIN_ERRORS.find((reason) => reason === value) ?? null;

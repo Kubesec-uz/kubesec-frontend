@@ -206,10 +206,11 @@ export function live(routes: ReturnType<typeof router>) {
     const found = find(call);
     if (!found.viewer.canWatch) throw new Fail(403, "forbidden");
     if (found.provider === "bbb") {
+      // Our own single-use link (60 s); the API makes the room's address when it is opened.
       return {
         kind: "redirect",
-        url: "https://bbb.example.test/join?token=signed",
-        expiresAt: at(5),
+        url: `https://api.example.test/api/v1/live/${found.id}/room?ticket=${"ab".repeat(32)}`,
+        expiresAt: at(1),
       };
     }
     return {

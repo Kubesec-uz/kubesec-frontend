@@ -1601,8 +1601,9 @@ export interface paths {
         put?: never;
         /**
          * BigBlueButton's "recording ready" callback, registered on `create`. The body is verified with
-         *     the shared secret as the BigBlueButton documentation describes; the lesson becomes
-         *     `recording_ready`.
+         *     the shared secret (`BBB_SECRET`) as the BigBlueButton documentation describes ("Recording ready
+         *     callback URL", <https://docs.bigbluebutton.org/development/api/#recording-ready-callback-url>)
+         *     before anything is looked up; the lesson becomes `recording_ready`.
          */
         post: operations["bbb_recording_ready"];
         delete?: never;
@@ -1803,7 +1804,9 @@ export interface paths {
         };
         /**
          * How the caller gets into a lesson that is on air. Its teacher gets in as the host. The access
-         *     rule is checked first: `public` lets signed-out callers in, `class` only members.
+         *     rule is checked first: `public` lets signed-out callers in, `class` only members. For a
+         *     BigBlueButton room the answer is a single-use link of ours (60 s); the room's own address is
+         *     made only when that link is opened (`GET /live/{id}/room`).
          */
         get: operations["join_live_lesson"];
         put?: never;
@@ -1884,6 +1887,29 @@ export interface paths {
         post?: never;
         /** Removes the caller's reminder. */
         delete: operations["drop_live_reminder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opens a personal room (BigBlueButton) with a link from `GET /live/{id}/join`, once and within
+         *     60 seconds; the browser comes here by itself, without a token. The access rule is checked again
+         *     for whoever the link was made for, and only then is the provider's own join address made: 303
+         *     to it. Otherwise 303 back to the lesson's page on the web with `join` set to `expired` (unknown,
+         *     used or too old), `denied`, `ended` (not on air) or `unavailable` (the provider failed).
+         */
+        get: operations["open_live_room"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4702,11 +4728,17 @@ export interface components {
         };
         /** @description How to get into a live lesson. */
         LiveJoin: {
-            /** @description When a personal address stops working (RFC 3339); `null` when it does not expire. */
+            /**
+             * @description When the link stops working (RFC 3339, 60 s after it was made); `null` for an address that
+             *     does not expire (an embedded player).
+             */
             expiresAt?: string | null;
             /** @description Show the address in a frame, or open it as a page. */
             kind: components["schemas"]["JoinKind"];
-            /** @description The address. It may be personal: do not store or share it. */
+            /**
+             * @description The address. For a personal room (BigBlueButton) it is our own single-use link
+             *     (`/live/{id}/room`), valid until `expiresAt`: open it right away, do not store or share it.
+             */
             url: string;
         };
         /** @description A live lesson. */
@@ -12996,6 +13028,32 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
+            };
+        };
+    };
+    open_live_room: {
+        parameters: {
+            query: {
+                /** @description The ticket in the link from `GET /api/v1/live/{id}/join`. */
+                ticket: string;
+            };
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description To the room, or back to `<web>/live/{id}?join=<reason>` */
+            303: {
+                headers: {
+                    /** @description Where the browser goes */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { endsAt, groupByDay, onAir, phaseOf, recordingEmbed, secondsUntil } from "../lib/live";
+import {
+  endsAt,
+  groupByDay,
+  onAir,
+  parseJoinError,
+  phaseOf,
+  recordingEmbed,
+  secondsUntil,
+} from "../lib/live";
 
 const NOW = Date.parse("2026-12-16T10:00:00Z"); // 15:00 in Tashkent
 
@@ -61,5 +69,15 @@ describe("recordings", () => {
 
   it("finds the lesson on air", () => {
     expect(onAir([])).toBeNull();
+  });
+});
+
+describe("join link errors", () => {
+  it("accepts only the reasons the API sends", () => {
+    expect(parseJoinError("expired")).toBe("expired");
+    expect(parseJoinError("unavailable")).toBe("unavailable");
+    expect(parseJoinError("nope")).toBeNull();
+    expect(parseJoinError(["expired", "denied"])).toBeNull();
+    expect(parseJoinError(undefined)).toBeNull();
   });
 });

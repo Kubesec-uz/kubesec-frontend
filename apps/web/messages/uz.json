@@ -1237,6 +1237,12 @@
       "bbb": "Dars BigBlueButton xonasida oʻtadi.",
       "joinRoom": "Darsga qoʻshilish",
       "failed": "Efirga ulanib boʻlmadi. Qayta urinib koʻring.",
+      "joinError": {
+        "expired": "Kirish havolasi eskirgan yoki ishlatilgan. Qayta qoʻshiling.",
+        "denied": "Bu darsga kirish huquqingiz yoʻq.",
+        "ended": "Dars hozir efirda emas.",
+        "unavailable": "Xonani ochib boʻlmadi. Qayta urinib koʻring."
+      },
       "reconnecting": "Qayta ulanmoqda…",
       "recordingReady": "Dars yozuvi tayyor",
       "watchRecording": "Yozuvni koʻrish",

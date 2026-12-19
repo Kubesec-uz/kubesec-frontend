@@ -178,7 +178,7 @@ export async function scheduleLesson(
   return result;
 }
 
-/** How to watch now: the embed address (YouTube) or the signed address of a room (BigBlueButton). */
+/** How to watch now: the embed address (YouTube) or a single-use link to the room (BigBlueButton, 60 s). */
 export async function joinInfo(lessonId: string): Promise<ActionResult<Schemas["LiveJoin"]>> {
   return submit((client) =>
     client.GET("/api/v1/live/{id}/join", { params: { path: { id: lessonId } } }),

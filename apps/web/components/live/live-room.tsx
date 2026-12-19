@@ -11,7 +11,14 @@ import { ReminderButton } from "@/components/live/reminder-button";
 import { useLiveChat } from "@/components/live/use-live-chat";
 import { joinInfo, recordingInfo } from "@/lib/actions/live";
 import type { ChatMessage } from "@/lib/chat";
-import { phaseOf, recordingEmbed, secondsUntil, formatTime, type Phase } from "@/lib/live";
+import {
+  phaseOf,
+  recordingEmbed,
+  secondsUntil,
+  formatTime,
+  type JoinError,
+  type Phase,
+} from "@/lib/live";
 import { loginHref, routes } from "@/lib/routes";
 
 /** Ticks every second from `start`, the server's clock: the first render is the same on both sides. */
@@ -30,6 +37,7 @@ export function LiveRoom({
   history,
   signedIn,
   join,
+  joinError = null,
   serverNow,
 }: {
   lesson: Schemas["LiveLesson"];
@@ -37,6 +45,8 @@ export function LiveRoom({
   history: ChatMessage[];
   signedIn: boolean;
   join: Schemas["LiveJoin"] | null;
+  /** Why the last join link sent the browser back here. */
+  joinError?: JoinError | null;
 }) {
   const t = useTranslations("live.room");
   const now = useNow(serverNow);
@@ -64,6 +74,7 @@ export function LiveRoom({
               phase={phase}
               now={now}
               join={join}
+              joinError={joinError}
               signedIn={signedIn}
               reconnecting={chat.connection === "reconnecting" && live}
             />
@@ -142,6 +153,7 @@ function Stage({
   phase,
   now,
   join,
+  joinError,
   signedIn,
   reconnecting,
 }: {
@@ -149,6 +161,7 @@ function Stage({
   phase: Phase;
   now: number;
   join: Schemas["LiveJoin"] | null;
+  joinError: JoinError | null;
   signedIn: boolean;
   reconnecting: boolean;
 }) {
@@ -187,7 +200,9 @@ function Stage({
         </Center>
       );
     case "live":
-      return <Player lesson={lesson} join={join} reconnecting={reconnecting} />;
+      return (
+        <Player lesson={lesson} join={join} joinError={joinError} reconnecting={reconnecting} />
+      );
     case "preparing":
       return (
         <Center>
@@ -216,22 +231,29 @@ function Stage({
   }
 }
 
-/** YouTube: an embedded player. BigBlueButton: a button that opens the room with a fresh link. */
+/**
+ * YouTube: an embedded player. BigBlueButton: a button that asks for a single-use link (60 s)
+ * and opens it at once; a link that could not be used comes back here with `joinError`.
+ */
 function Player({
   lesson,
   join,
+  joinError,
   reconnecting,
 }: {
   lesson: Schemas["LiveLesson"];
   join: Schemas["LiveJoin"] | null;
+  joinError: JoinError | null;
   reconnecting: boolean;
 }) {
   const t = useTranslations("live.room");
   const [info, setInfo] = useState(join);
   const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState(joinError);
   const [pending, start] = useTransition();
   const open = (then: (value: Schemas["LiveJoin"]) => void) =>
     start(async () => {
+      setNotice(null);
       const result = await joinInfo(lesson.id);
       setFailed(!result.ok);
       if (result.ok) then(result.data);
@@ -244,15 +266,16 @@ function Player({
   }, []);
 
   if (lesson.provider === "bbb" || info?.kind === "redirect") {
+    const message = failed ? t("failed") : notice ? t(`joinError.${notice}`) : null;
     return (
       <Center>
         <p className="text-14 text-muted m-0">{t("bbb")}</p>
         <Button loading={pending} onClick={() => open(({ url }) => window.location.assign(url))}>
           {t("joinRoom")}
         </Button>
-        {failed ? (
+        {message ? (
           <p role="alert" className="text-13 text-warning m-0">
-            {t("failed")}
+            {message}
           </p>
         ) : null}
       </Center>
