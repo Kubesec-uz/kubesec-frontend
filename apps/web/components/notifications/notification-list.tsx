@@ -24,6 +24,10 @@ const TONE: Record<
   payment_succeeded: "green",
   payment_refunded: "warning",
   forum_reply: "muted",
+  class_assignment: "blue",
+  class_deadline: "warning",
+  class_announcement: "blue",
+  live_starting: "green",
 };
 
 /**

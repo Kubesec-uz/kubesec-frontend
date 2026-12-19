@@ -382,6 +382,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/live/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Numbers of the live lessons page. */
+        get: operations["admin_live_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/youtube": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The YouTube channel and whether it is connected. */
+        get: operations["admin_youtube_channel"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnects the channel: revokes the token at Google and forgets it. Scheduled YouTube lessons
+         *     keep their broadcasts but cannot be started until a channel is connected again.
+         */
+        delete: operations["admin_youtube_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/youtube/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finishes connecting: exchanges the code, seals the refresh token, reads the channel. */
+        post: operations["admin_youtube_callback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/youtube/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts connecting the channel: Google's authorization address. */
+        post: operations["admin_youtube_connect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/live/{id}": {
         parameters: {
             query?: never;
@@ -902,6 +974,319 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every class (administrators). */
+        get: operations["list_all_classes"];
+        put?: never;
+        /** Creates a class owned by the caller (realm role `teacher` or admin). */
+        post: operations["create_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Joins a class by code as a student. Joining again changes nothing. */
+        post: operations["join_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/join/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a code leads to, before joining (invite link page). */
+        get: operations["preview_class_code"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A class (members and administrators). */
+        get: operations["get_class"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a class (its teachers). */
+        patch: operations["update_class"];
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Posts an announcement (teachers). Students are notified. */
+        post: operations["post_class_announcement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/announcements/{announcement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes an announcement (teachers). */
+        delete: operations["delete_class_announcement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archives a class (owner or administrator): read-only for everyone, code stops working. */
+        post: operations["archive_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assignments of a class, nearest deadline first (no deadline last). */
+        get: operations["list_class_assignments"];
+        put?: never;
+        /** Assigns a course or lesson (teachers). Students are notified. */
+        post: operations["create_class_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraws an assignment (teachers). */
+        delete: operations["delete_class_assignment"];
+        options?: never;
+        head?: never;
+        /** Changes an assignment's deadline or late rule (teachers). */
+        patch: operations["update_class_assignment"];
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a new join code; the old code and its invite link stop working. */
+        post: operations["rotate_class_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The class feed: announcements and new-assignment posts, newest first. */
+        get: operations["class_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/gradebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Progress of every student (teachers and administrators). */
+        get: operations["class_gradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/gradebook.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The gradebook as CSV (RFC 4180, UTF-8 with a byte order mark so spreadsheets read the
+         *     Uzbek letters).
+         */
+        get: operations["export_class_gradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leaves a class (not the owner). Audited. */
+        post: operations["leave_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members of a class: teachers first, then students by name. */
+        get: operations["list_class_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a member (teachers remove students; the owner also co-teachers). Audited. */
+        delete: operations["remove_class_member"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/members/{user_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a member's role (owner or administrator). Audited. */
+        put: operations["change_class_member_role"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Brings an archived class back (owner or administrator). */
+        post: operations["restore_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/comments": {
         parameters: {
             query?: never;
@@ -1171,11 +1556,55 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The schedule, earliest first. Cancelled lessons are shown to their teacher only. */
+        /**
+         * The schedule, earliest first. Cancelled lessons are shown to their teacher only; `class`
+         *     lessons only to members of their class (and administrators).
+         */
         get: operations["list_live_lessons"];
         put?: never;
         /** Plans a live lesson of the calling teacher. */
         post: operations["create_live_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance of a class's live lessons (teachers of the class, administrators). A student
+         *     attended when they joined while the lesson was on air.
+         */
+        get: operations["get_live_attendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/callbacks/bbb/recording-ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * BigBlueButton's "recording ready" callback, registered on `create`. The body is verified with
+         *     the shared secret as the BigBlueButton documentation describes; the lesson becomes
+         *     `recording_ready`.
+         */
+        post: operations["bbb_recording_ready"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1206,7 +1635,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One live lesson. */
+        /**
+         * One live lesson. Anyone may read it (signed out too): `viewer` says whether the caller may
+         *     watch.
+         */
         get: operations["get_live_lesson"];
         put?: never;
         post?: never;
@@ -1228,6 +1660,117 @@ export interface paths {
         put?: never;
         /** Calls off an own lesson that has not started. */
         post: operations["cancel_live_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The chat of a lesson, during and after it (same access rule as watching). */
+        get: operations["list_live_chat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a chat message (its teacher, administrators). Everyone gets `deleted`. */
+        delete: operations["delete_live_chat_message"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat/mutes/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mutes a user in this lesson's chat and questions (moderators; not the teacher). Audited. */
+        put: operations["mute_live_chat_user"];
+        post?: never;
+        /** Unmutes a user (moderators). */
+        delete: operations["unmute_live_chat_user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pins a message (moderators). Everyone gets `pinned`. */
+        put: operations["pin_live_chat_message"];
+        post?: never;
+        /** Unpins (moderators). */
+        delete: operations["unpin_live_chat_message"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A single-use ticket for the chat socket. Signed-out callers get a read-only ticket for `public`
+         *     lessons.
+         */
+        post: operations["create_live_chat_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/chat/ws": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The chat socket (WebSocket upgrade). The browser sends `ChatClientMessage` frames and receives
+         *     `ChatServerMessage` frames (JSON text). Close codes are in the description of
+         *     `ChatServerMessage`'s module (`crates/live/src/chat.rs`).
+         */
+        get: operations["open_live_chat_socket"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1258,9 +1801,52 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** How the caller gets into a lesson that is on air. Its teacher gets in as the host. */
+        /**
+         * How the caller gets into a lesson that is on air. Its teacher gets in as the host. The access
+         *     rule is checked first: `public` lets signed-out callers in, `class` only members.
+         */
         get: operations["join_live_lesson"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The questions the caller may see: approved and answered ones, plus the caller's own; teachers
+         *     and administrators see all. Most votes first.
+         */
+        get: operations["list_live_questions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/questions/{question_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Approves, answers or hides a question (moderators). Receivers get `question` or
+         *     `questionRemoved`.
+         */
+        put: operations["set_live_question_status"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1285,6 +1871,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/live/{id}/reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets a reminder: the caller is notified when the lesson goes on air. */
+        put: operations["set_live_reminder"];
+        post?: never;
+        /** Removes the caller's reminder. */
+        delete: operations["drop_live_reminder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/live/{id}/start": {
         parameters: {
             query?: never;
@@ -1296,6 +1900,60 @@ export interface paths {
         put?: never;
         /** Goes on air with an own lesson. Creates its session at the provider first. */
         post: operations["start_live_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/stream-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reveals the stream key: the assigned teacher only, from 30 minutes before the start until the
+         *     lesson ends. Answered with `Cache-Control: no-store`.
+         */
+        post: operations["reveal_live_stream_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/stream-key/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces the stream key (same rules as revealing it); the old key stops working. */
+        post: operations["rotate_live_stream_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/studio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The teacher's studio of a lesson (its teacher and administrators). */
+        get: operations["get_live_studio"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1381,6 +2039,23 @@ export interface paths {
         };
         /** The caller's certificates, newest first (revoked ones are left out). */
         get: operations["my_certificates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's classes ("Sinfxonalarim"). */
+        get: operations["list_my_classes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2023,6 +2698,15 @@ export interface components {
         };
         /** @description A live lesson in the admin app. */
         AdminLiveLesson: {
+            /** @description Who may watch. */
+            access: components["schemas"]["LiveAccess"];
+            /**
+             * Format: uuid
+             * @description The class it is for.
+             */
+            classId?: string | null;
+            /** @description The class name. */
+            className?: string | null;
             /**
              * Format: int32
              * @description Planned length in minutes.
@@ -2035,10 +2719,17 @@ export interface components {
              * @description Id.
              */
             id: string;
+            /**
+             * Format: int32
+             * @description Most viewers at once (after it went on air).
+             */
+            peakViewers?: number | null;
             /** @description Where it is broadcast. */
             provider: components["schemas"]["LiveProviderKind"];
             /** @description The provider's id of the session, once it exists. */
             providerSessionId?: string | null;
+            /** @description The recording (state `recording_ready`). */
+            recordingUrl?: string | null;
             /** @description When it went on air (RFC 3339). */
             startedAt?: string | null;
             /** @description Planned start (RFC 3339). */
@@ -2057,13 +2748,33 @@ export interface components {
         };
         /** @description A new live lesson for a teacher. */
         AdminLiveLessonDraft: {
+            /** @description Who may watch (default `signed_in`); `class` needs `classId`. */
+            access?: components["schemas"]["LiveAccess"];
+            /** @description Chat on the lesson page (default `true`). */
+            chat?: boolean;
+            /**
+             * Format: uuid
+             * @description The class it is for (any class).
+             */
+            classId?: string | null;
+            /**
+             * Format: uuid
+             * @description The course it belongs to.
+             */
+            courseId?: string | null;
+            /** @description Up to 2000 characters. */
+            description?: string | null;
             /**
              * Format: int32
              * @description Planned length in minutes (5–600).
              */
             durationMin: number;
+            /** @description Questions need the teacher's approval (default `true`). */
+            moderateQuestions?: boolean;
             /** @description Where it is broadcast; one of the available providers. */
             provider: components["schemas"]["LiveProviderKind"];
+            /** @description Record the lesson (default `true`). */
+            record?: boolean;
             /**
              * Format: date-time
              * @description Planned start (RFC 3339, in the future).
@@ -2076,6 +2787,32 @@ export interface components {
             teacherId: string;
             /** @description Title (1–200 characters). */
             title: string;
+        };
+        /**
+         * @description Numbers of the live lessons page ("Jonli darslar"). There is no cost figure: YouTube and a
+         *     self-hosted BigBlueButton have no per-minute price to multiply.
+         */
+        AdminLiveStats: {
+            /**
+             * Format: int32
+             * @description Lessons that start this calendar month (Tashkent time), cancelled ones not counted.
+             */
+            monthLessons: number;
+            /**
+             * Format: int64
+             * @description Their total length in minutes (time on air).
+             */
+            recordingMinutes: number;
+            /**
+             * Format: int32
+             * @description Lessons with a recording.
+             */
+            recordings: number;
+            /**
+             * Format: int64
+             * @description Minutes watched this month: the sum over lessons of socket-minutes on our page.
+             */
+            watchMinutes: number;
         };
         /** @description A module in the course editor. */
         AdminModule: {
@@ -2239,6 +2976,30 @@ export interface components {
              */
             durationSeconds?: number | null;
         };
+        /** @description A teacher's announcement. */
+        Announcement: {
+            /** @description The teacher who wrote it. */
+            author: components["schemas"]["ClassPerson"];
+            /** @description Plain text, 1–4000 characters (line breaks kept). */
+            body: string;
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            classId: string;
+            /** @description When it was posted (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+        };
+        /** @description A new announcement. */
+        AnnouncementDraft: {
+            /** @description Plain text, 1–4000 characters. */
+            body: string;
+        };
         /** @description Body of `PUT /attempts/{id}/answers/{questionId}`. */
         AnswerRequest: {
             /**
@@ -2347,6 +3108,88 @@ export interface components {
          * @enum {string}
          */
         ArticleTag: "kubernetes" | "security" | "devops";
+        /** @description An assignment of a class. */
+        Assignment: {
+            /** @description Whether completing after the deadline still counts (as `late`). */
+            allowLate: boolean;
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            classId: string;
+            /** @description Student: when the caller completed it (RFC 3339). */
+            completedAt?: string | null;
+            /**
+             * Format: int32
+             * @description Teacher: students who completed it (`done` or `late`); `null` for students.
+             */
+            completedCount?: number | null;
+            /** @description When it was given (RFC 3339). */
+            createdAt: string;
+            /** @description Deadline (RFC 3339); `null` for none. */
+            dueAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            myStatus?: components["schemas"]["AssignmentStatus"] | null;
+            /** @description The course or lesson. */
+            target: components["schemas"]["AssignmentTarget"];
+        };
+        /** @description A new assignment. */
+        AssignmentDraft: {
+            /** @description Default `true`. */
+            allowLate?: boolean;
+            /**
+             * Format: date-time
+             * @description Deadline (RFC 3339, in the future); absent or `null` for none.
+             */
+            dueAt?: string | null;
+            /** @description Course or lesson. */
+            kind: components["schemas"]["TargetKind"];
+            /**
+             * Format: uuid
+             * @description The course id or lesson id (must exist and be published).
+             */
+            targetId: string;
+        };
+        /** @description Changes to an assignment: absent keeps, `null` clears the deadline. */
+        AssignmentPatch: {
+            /** @description Late work allowed. */
+            allowLate?: boolean | null;
+            /**
+             * Format: date-time
+             * @description Deadline (RFC 3339).
+             */
+            dueAt?: string | null;
+        };
+        /**
+         * @description Where one student is with one assignment.
+         * @enum {string}
+         */
+        AssignmentStatus: "done" | "late" | "pending" | "overdue";
+        /** @description What an assignment points at. */
+        AssignmentTarget: {
+            /**
+             * Format: uuid
+             * @description The course (for a lesson: its course).
+             */
+            courseId: string;
+            /** @description For a lesson: the course title. */
+            courseTitle?: string | null;
+            /**
+             * Format: uuid
+             * @description The course id or the lesson id.
+             */
+            id: string;
+            /** @description Course or lesson. */
+            kind: components["schemas"]["TargetKind"];
+            /** @description For a lesson: `video`, `text`, `lab` or `quiz`. */
+            lessonKind?: string | null;
+            /** @description Title of the course or lesson; `null` if it was deleted. */
+            title?: string | null;
+        };
         /** @description An exam attempt. */
         Attempt: {
             /** @description Answers given so far. */
@@ -2494,6 +3337,213 @@ export interface components {
             /** @description Role or position. */
             role: string;
         };
+        /** @description Who wrote something. */
+        ChatAuthor: {
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            id: string;
+            /** @description Display name. */
+            name: string;
+            /** @description Role in this lesson. */
+            role: components["schemas"]["ChatRole"];
+        };
+        /** @description A message from the browser. */
+        ChatClientMessage: {
+            /** @description The client's id for this message (1–64 characters), echoed in `ack` or `error`. */
+            clientId: string;
+            /** @description 1–500 characters. */
+            text: string;
+            /** @enum {string} */
+            type: "send";
+        } | {
+            /** @description The client's id, echoed back. */
+            clientId: string;
+            /** @description 1–300 characters. */
+            text: string;
+            /** @enum {string} */
+            type: "ask";
+        } | {
+            /**
+             * Format: uuid
+             * @description Question id.
+             */
+            questionId: string;
+            /** @enum {string} */
+            type: "vote";
+        } | {
+            /** @enum {string} */
+            type: "ping";
+        };
+        /**
+         * @description Why the server refused a client message.
+         * @enum {string}
+         */
+        ChatErrorCode: "rate_limited" | "muted" | "invalid_text" | "not_allowed" | "not_found" | "bad_message";
+        /** @description A chat message. Stored with the lesson and readable after it ends. */
+        ChatMessage: {
+            /** @description Author. */
+            author: components["schemas"]["ChatAuthor"];
+            /**
+             * Format: uuid
+             * @description Id (UUIDv7: sorts by time).
+             */
+            id: string;
+            /** @description When it was sent (RFC 3339). */
+            sentAt: string;
+            /** @description Plain text, 1–500 characters. */
+            text: string;
+        };
+        /** @description A muted user. */
+        ChatMute: {
+            /** @description Until when (RFC 3339); `null` for the rest of the lesson. */
+            until?: string | null;
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            userId: string;
+        };
+        /** @description One page of chat history. */
+        ChatPage: {
+            /** @description Messages, newest first. */
+            items: components["schemas"]["ChatMessage"][];
+            /** @description Cursor of the next (older) page; `null` at the end. */
+            nextCursor?: string | null;
+        };
+        /** @description A question to the teacher. */
+        ChatQuestion: {
+            /** @description When it was asked (RFC 3339). */
+            askedAt: string;
+            /** @description Author. */
+            author: components["schemas"]["ChatAuthor"];
+            /**
+             * Format: uuid
+             * @description Id (UUIDv7).
+             */
+            id: string;
+            /** @description Status. */
+            status: components["schemas"]["QuestionStatus"];
+            /** @description Plain text, 1–300 characters. */
+            text: string;
+            /** @description Whether the receiving user upvoted it. */
+            voted: boolean;
+            /**
+             * Format: int32
+             * @description Upvotes.
+             */
+            votes: number;
+        };
+        /**
+         * @description Role of a chat participant.
+         * @enum {string}
+         */
+        ChatRole: "teacher" | "moderator" | "viewer";
+        /** @description A message from the server. */
+        ChatServerMessage: {
+            /** @description Whether the caller may moderate (teacher, administrator). */
+            canModerate: boolean;
+            /** @description Whether the caller may send and ask now. */
+            canPost: boolean;
+            /** @description The last 50 messages, oldest first. */
+            history: components["schemas"]["ChatMessage"][];
+            /** @description Until when the caller is muted (RFC 3339); `null` when not muted. */
+            mutedUntil?: string | null;
+            pinned?: components["schemas"]["ChatMessage"] | null;
+            /** @description Questions this caller may see, most votes first. */
+            questions: components["schemas"]["ChatQuestion"][];
+            /** @description Lesson state. */
+            state: components["schemas"]["LectureState"];
+            /** @enum {string} */
+            type: "welcome";
+            /**
+             * Format: int32
+             * @description Sockets connected to this lesson now.
+             */
+            viewers: number;
+            you?: components["schemas"]["ChatAuthor"] | null;
+        } | {
+            /** @description The client's id. */
+            clientId: string;
+            /**
+             * Format: uuid
+             * @description The stored id.
+             */
+            id: string;
+            /** @enum {string} */
+            type: "ack";
+        } | {
+            /** @description The message. */
+            message: components["schemas"]["ChatMessage"];
+            /** @enum {string} */
+            type: "message";
+        } | {
+            /**
+             * Format: uuid
+             * @description Message id.
+             */
+            messageId: string;
+            /** @enum {string} */
+            type: "deleted";
+        } | {
+            message?: components["schemas"]["ChatMessage"] | null;
+            /** @enum {string} */
+            type: "pinned";
+        } | {
+            /** @description The question as this receiver sees it. */
+            question: components["schemas"]["ChatQuestion"];
+            /** @enum {string} */
+            type: "question";
+        } | {
+            /**
+             * Format: uuid
+             * @description Question id.
+             */
+            questionId: string;
+            /** @enum {string} */
+            type: "question_removed";
+        } | {
+            /** @enum {string} */
+            type: "muted";
+            /** @description Until when (RFC 3339); `null` when unmuted. */
+            until?: string | null;
+        } | {
+            /**
+             * Format: int32
+             * @description Sockets connected to this lesson now.
+             */
+            count: number;
+            /** @enum {string} */
+            type: "viewers";
+        } | {
+            /** @description The new state. */
+            state: components["schemas"]["LectureState"];
+            /** @enum {string} */
+            type: "state";
+        } | {
+            /** @description The client's id of the refused message, if it had one. */
+            clientId?: string | null;
+            /** @description Why. */
+            code: components["schemas"]["ChatErrorCode"];
+            /**
+             * Format: int64
+             * @description For `rate_limited`: when to try again.
+             */
+            retryAfterMs?: number | null;
+            /** @enum {string} */
+            type: "error";
+        } | {
+            /** @enum {string} */
+            type: "pong";
+        };
+        /** @description A ticket for the chat socket. */
+        ChatTicket: {
+            /** @description When the ticket expires unused (RFC 3339; 60 s). */
+            expiresAt: string;
+            /** @description The socket address with the ticket, `wss://…/api/v1/live/{id}/chat/ws?ticket=…`. */
+            url: string;
+        };
         /** @description Body of `POST /checkout`. */
         CheckoutRequest: {
             /** @description Billing period. */
@@ -2519,6 +3569,157 @@ export interface components {
             provider: components["schemas"]["Provider"];
             /** @description Provider checkout page; the browser goes there. */
             redirectUrl: string;
+        };
+        /** @description A class in a list ("Sinfxonalarim"). */
+        ClassCard: {
+            /** @description When it was archived (RFC 3339); `null` while active. */
+            archivedAt?: string | null;
+            /** @description Group label, e.g. "KS-24". */
+            group?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Name. */
+            name: string;
+            nextDeadline?: components["schemas"]["NextDeadline"] | null;
+            /** @description The owner (teacher). */
+            owner: components["schemas"]["ClassPerson"];
+            /**
+             * Format: int32
+             * @description Student: own progress; teacher or administrator: the class average (0–100).
+             */
+            progressPercent: number;
+            role?: components["schemas"]["MemberRole"] | null;
+            /**
+             * Format: int32
+             * @description Number of students.
+             */
+            students: number;
+            /** @description Subject line shown above the name, e.g. "Kubernetes xavfsizligi". */
+            subject?: string | null;
+        };
+        /** @description A class page's header and the caller's place in it. */
+        ClassDetail: {
+            /** @description When it was archived (RFC 3339). */
+            archivedAt?: string | null;
+            /**
+             * Format: int32
+             * @description Teacher or administrator: the class average (0–100); `null` for students.
+             */
+            averageProgressPercent?: number | null;
+            /** @description Co-teachers (the owner not included). */
+            coTeachers: components["schemas"]["ClassPerson"][];
+            /** @description When it was created (RFC 3339). */
+            createdAt: string;
+            /** @description Description. */
+            description?: string | null;
+            /** @description Group label. */
+            group?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            joinCode?: components["schemas"]["JoinCode"] | null;
+            /**
+             * Format: int32
+             * @description Student: own progress (0–100); `null` for others.
+             */
+            myProgressPercent?: number | null;
+            /** @description Name. */
+            name: string;
+            /** @description The owner. */
+            owner: components["schemas"]["ClassPerson"];
+            role?: components["schemas"]["MemberRole"] | null;
+            /**
+             * Format: int32
+             * @description Number of students.
+             */
+            students: number;
+            /** @description Subject line. */
+            subject?: string | null;
+        };
+        /** @description A new class. The caller becomes its owner; a join code is made at once. */
+        ClassDraft: {
+            /**
+             * Format: int32
+             * @description Days until the first code expires, 1–365; absent or `null` for never.
+             */
+            codeExpiresInDays?: number | null;
+            /** @description Up to 2000 characters. */
+            description?: string | null;
+            /** @description Up to 40 characters. */
+            group?: string | null;
+            /** @description 1–120 characters. */
+            name: string;
+            /** @description Up to 80 characters. */
+            subject?: string | null;
+        };
+        /** @description A member of a class. */
+        ClassMember: {
+            /** @description When they joined (RFC 3339). */
+            joinedAt: string;
+            /** @description Display name. */
+            name?: string | null;
+            /** @description Whether this is the owner. */
+            owner: boolean;
+            /** @description Role. */
+            role: components["schemas"]["MemberRole"];
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            userId: string;
+        };
+        /** @description Changes to a class: absent keeps, `null` clears (not the name). */
+        ClassPatch: {
+            /** @description Up to 2000 characters. */
+            description?: string | null;
+            /** @description Up to 40 characters. */
+            group?: string | null;
+            /** @description 1–120 characters. */
+            name?: string | null;
+            /** @description Up to 80 characters. */
+            subject?: string | null;
+        };
+        /** @description A person shown in a class. */
+        ClassPerson: {
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            id: string;
+            /** @description Display name; `null` if the profile is gone. */
+            name?: string | null;
+        };
+        /** @description What a join code leads to, shown before joining (the invite link page). */
+        ClassPreview: {
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            id: string;
+            /** @description Whether the caller is already a member. */
+            member: boolean;
+            /** @description Name. */
+            name: string;
+            /** @description The owner's display name. */
+            ownerName?: string | null;
+            /**
+             * Format: int32
+             * @description Number of students.
+             */
+            students: number;
+        };
+        /** @description A new join code (the old one stops working at once). */
+        CodeRotation: {
+            /**
+             * Format: int32
+             * @description Days until it expires, 1–365; absent or `null` for never.
+             */
+            expiresInDays?: number | null;
         };
         /** @description A comment. */
         Comment: {
@@ -3030,6 +4231,35 @@ export interface components {
          * @enum {string}
          */
         ExportStatus: "queued" | "running" | "done" | "failed";
+        /**
+         * @description One item of the class feed, newest first. Live lessons are not in it: the page adds them from
+         *     `GET /api/v1/live?classId=`.
+         */
+        FeedItem: {
+            announcement?: components["schemas"]["Announcement"] | null;
+            assignment?: components["schemas"]["Assignment"] | null;
+            /** @description When (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Id of the announcement or assignment.
+             */
+            id: string;
+            /** @description What it is. */
+            kind: components["schemas"]["FeedKind"];
+        };
+        /**
+         * @description What an item of the class feed is.
+         * @enum {string}
+         */
+        FeedKind: "announcement" | "assignment";
+        /** @description One page of the feed. */
+        FeedPage: {
+            /** @description Items, newest first. */
+            items: components["schemas"]["FeedItem"][];
+            /** @description Cursor of the next page; `null` at the end. */
+            nextCursor?: string | null;
+        };
         /** @description One invalid field. */
         FieldError: {
             /** @description Machine-readable reason, e.g. `length` or `required`. */
@@ -3038,6 +4268,79 @@ export interface components {
             field: string;
             /** @description Human-readable message (English). */
             message: string;
+        };
+        /** @description The progress of every student of a class, from verified completions only. */
+        Gradebook: {
+            /** @description Assignments, oldest first. */
+            columns: components["schemas"]["GradebookColumn"][];
+            /** @description Students by name. */
+            rows: components["schemas"]["GradebookRow"][];
+            /** @description Totals. */
+            summary: components["schemas"]["GradebookSummary"];
+        };
+        /** @description One student's cell. */
+        GradebookCell: {
+            /**
+             * Format: uuid
+             * @description Assignment id.
+             */
+            assignmentId: string;
+            /** @description When it was completed (RFC 3339). */
+            completedAt?: string | null;
+            /** @description Status. */
+            status: components["schemas"]["AssignmentStatus"];
+        };
+        /** @description A column of the gradebook. */
+        GradebookColumn: {
+            /**
+             * Format: uuid
+             * @description Assignment id.
+             */
+            assignmentId: string;
+            /** @description Deadline (RFC 3339). */
+            dueAt?: string | null;
+            /** @description The course or lesson. */
+            target: components["schemas"]["AssignmentTarget"];
+        };
+        /** @description One student's row. */
+        GradebookRow: {
+            /** @description One cell per column, in column order. */
+            cells: components["schemas"]["GradebookCell"][];
+            /** @description Display name. */
+            name?: string | null;
+            /**
+             * Format: int32
+             * @description Share of assignments `done` or `late` (0–100).
+             */
+            progressPercent: number;
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            userId: string;
+        };
+        /** @description Numbers above the gradebook. */
+        GradebookSummary: {
+            /**
+             * Format: int32
+             * @description Average progress (0–100).
+             */
+            averagePercent: number;
+            /**
+             * Format: int32
+             * @description Completed cells (`done` or `late`).
+             */
+            completed: number;
+            /**
+             * Format: int32
+             * @description All cells (students × assignments).
+             */
+            expected: number;
+            /**
+             * Format: int32
+             * @description Students.
+             */
+            students: number;
         };
         /** @description Text inside a docs paragraph or callout: plain text, inline code or a link. */
         Inline: string | {
@@ -3049,11 +4352,30 @@ export interface components {
             /** @description Link text. */
             text: string;
         };
+        /** @description The join code of a class and the invite link that carries it. */
+        JoinCode: {
+            /** @description The code, upper case (input is case-insensitive). */
+            code: string;
+            /** @description When the code stops working (RFC 3339); `null` for never. */
+            expiresAt?: string | null;
+            /** @description The invite link, `<web>/join/<code>`. */
+            inviteUrl: string;
+        };
+        /**
+         * @description Why the caller may not watch.
+         * @enum {string}
+         */
+        JoinDenial: "sign_in" | "class_only";
         /**
          * @description How the browser uses the address.
          * @enum {string}
          */
         JoinKind: "embed" | "redirect";
+        /** @description Joining by code. */
+        JoinRequest: {
+            /** @description The code, any case; spaces and dashes are ignored. */
+            code: string;
+        };
         /** @description Content of a lab lesson. */
         LabContent: {
             /** @description Course code for the breadcrumb. */
@@ -3209,13 +4531,33 @@ export interface components {
         };
         /** @description A new live lesson. */
         LectureDraft: {
+            /** @description Who may watch (default `signed_in`); `class` needs `classId`. */
+            access?: components["schemas"]["LiveAccess"];
+            /** @description Chat on the lesson page (default `true`). */
+            chat?: boolean;
+            /**
+             * Format: uuid
+             * @description The class it is for; the teacher must teach that class (administrators: any class).
+             */
+            classId?: string | null;
+            /**
+             * Format: uuid
+             * @description The course it belongs to.
+             */
+            courseId?: string | null;
+            /** @description Up to 2000 characters. */
+            description?: string | null;
             /**
              * Format: int32
              * @description Planned length in minutes (5–600).
              */
             durationMin: number;
+            /** @description Questions are shown to everyone only after the teacher approves them (default `true`). */
+            moderateQuestions?: boolean;
             /** @description Where it is broadcast; one of the available providers. */
             provider: components["schemas"]["LiveProviderKind"];
+            /** @description Record the lesson (default `true`). */
+            record?: boolean;
             /**
              * Format: date-time
              * @description Planned start (RFC 3339, in the future).
@@ -3226,12 +4568,31 @@ export interface components {
         };
         /** @description Changes to a live lesson that has not started. Absent fields stay as they are. */
         LecturePatch: {
+            access?: components["schemas"]["LiveAccess"] | null;
+            /** @description Chat on the lesson page. */
+            chat?: boolean | null;
+            /**
+             * Format: uuid
+             * @description The class; `null` detaches it (then `access` must not be `class`).
+             */
+            classId?: string | null;
+            /**
+             * Format: uuid
+             * @description The course; `null` detaches it.
+             */
+            courseId?: string | null;
+            /** @description Up to 2000 characters; `null` clears. */
+            description?: string | null;
             /**
              * Format: int32
              * @description Planned length in minutes (5–600).
              */
             durationMin?: number | null;
+            /** @description Questions need the teacher's approval. */
+            moderateQuestions?: boolean | null;
             provider?: components["schemas"]["LiveProviderKind"] | null;
+            /** @description Record the lesson. */
+            record?: boolean | null;
             /**
              * Format: date-time
              * @description Planned start (RFC 3339, in the future).
@@ -3244,7 +4605,7 @@ export interface components {
          * @description State of a live lesson.
          * @enum {string}
          */
-        LectureState: "scheduled" | "live" | "ended" | "cancelled";
+        LectureState: "scheduled" | "live" | "ended" | "recording_ready" | "cancelled";
         /**
          * @description Lesson kind.
          * @enum {string}
@@ -3321,8 +4682,28 @@ export interface components {
             positionSeconds: number;
             previous?: components["schemas"]["LearnItem"] | null;
         };
+        /**
+         * @description Who may watch a live lesson and its recording. Checked whenever someone joins.
+         * @enum {string}
+         */
+        LiveAccess: "public" | "signed_in" | "class";
+        /** @description Attendance of a class's live lessons. */
+        LiveAttendance: {
+            /**
+             * Format: int32
+             * @description Average share of students who joined each of them (0–100); `null` without lessons.
+             */
+            averagePercent?: number | null;
+            /**
+             * Format: int32
+             * @description Ended lessons of the class.
+             */
+            lessons: number;
+        };
         /** @description How to get into a live lesson. */
         LiveJoin: {
+            /** @description When a personal address stops working (RFC 3339); `null` when it does not expire. */
+            expiresAt?: string | null;
             /** @description Show the address in a frame, or open it as a page. */
             kind: components["schemas"]["JoinKind"];
             /** @description The address. It may be personal: do not store or share it. */
@@ -3330,6 +4711,24 @@ export interface components {
         };
         /** @description A live lesson. */
         LiveLesson: {
+            /** @description Who may watch. */
+            access: components["schemas"]["LiveAccess"];
+            /** @description Whether the page has a chat. */
+            chat: boolean;
+            /**
+             * Format: uuid
+             * @description The class it is for.
+             */
+            classId?: string | null;
+            /** @description The class name. */
+            className?: string | null;
+            /**
+             * Format: uuid
+             * @description The course it belongs to.
+             */
+            courseId?: string | null;
+            /** @description Description. */
+            description?: string | null;
             /**
              * Format: int32
              * @description Planned length in minutes.
@@ -3344,8 +4743,14 @@ export interface components {
             id: string;
             /** @description Whether the caller is its teacher. */
             mine: boolean;
+            /** @description Whether questions need the teacher's approval. */
+            moderateQuestions: boolean;
             /** @description Where it is broadcast. */
             provider: components["schemas"]["LiveProviderKind"];
+            /** @description Whether it is recorded. */
+            record: boolean;
+            /** @description The recording (state `recording_ready`); watch it on our page, never link it elsewhere. */
+            recordingUrl?: string | null;
             /** @description When it went on air (RFC 3339). */
             startedAt?: string | null;
             /** @description Planned start (RFC 3339). */
@@ -3356,6 +4761,13 @@ export interface components {
             teacherName?: string | null;
             /** @description Title. */
             title: string;
+            /** @description What the caller may do. */
+            viewer: components["schemas"]["LiveViewer"];
+            /**
+             * Format: int32
+             * @description Sockets connected now (on air only).
+             */
+            viewers?: number | null;
         };
         /**
          * @description Where a live lesson is broadcast.
@@ -3373,6 +4785,52 @@ export interface components {
         LiveRecording: {
             /** @description Its address; `null` while the provider has none. */
             url?: string | null;
+        };
+        /** @description Numbers of a lesson. */
+        LiveStats: {
+            /**
+             * Format: int64
+             * @description Seconds on air so far (or in total).
+             */
+            durationSec: number;
+            /**
+             * Format: int32
+             * @description Most sockets at once.
+             */
+            peakViewers: number;
+            /**
+             * Format: int32
+             * @description Questions waiting for approval.
+             */
+            pendingQuestions: number;
+            /**
+             * Format: int32
+             * @description Questions asked.
+             */
+            questions: number;
+            /**
+             * Format: int32
+             * @description Sockets connected now.
+             */
+            viewers: number;
+        };
+        /** @description The teacher's studio ("Efir studiyasi"). */
+        LiveStudio: {
+            ingest?: components["schemas"]["StudioIngest"] | null;
+            /** @description The lesson. */
+            lesson: components["schemas"]["LiveLesson"];
+            /** @description Numbers. */
+            stats: components["schemas"]["LiveStats"];
+        };
+        /** @description What the caller may do with a live lesson. */
+        LiveViewer: {
+            /** @description Whether the caller may moderate the chat and questions (its teacher, administrators). */
+            canModerate: boolean;
+            /** @description Whether the caller may watch the lesson (join when on air, the recording afterwards). */
+            canWatch: boolean;
+            denial?: components["schemas"]["JoinDenial"] | null;
+            /** @description Whether the caller set a reminder. */
+            reminder: boolean;
         };
         /**
          * @description Interface language.
@@ -3416,6 +4874,11 @@ export interface components {
             /** @description Skills. */
             skills: string[];
         };
+        /**
+         * @description A member's role in a class. The owner is a teacher member too.
+         * @enum {string}
+         */
+        MemberRole: "teacher" | "student";
         /** @description A module with its lessons in the wanted order. */
         ModuleOrder: {
             /**
@@ -3462,6 +4925,14 @@ export interface components {
             count: number;
             /** @description `YYYY-MM` (UTC). */
             month: string;
+        };
+        /** @description How long to mute. */
+        MuteRequest: {
+            /**
+             * Format: int32
+             * @description Minutes, 1–1440; absent or `null` for the rest of the lesson.
+             */
+            minutes?: number | null;
         };
         /** @description A certificate of the caller. */
         MyCertificate: {
@@ -3570,6 +5041,22 @@ export interface components {
             /** @description Title, 5–200 characters. */
             title: string;
         };
+        /** @description The next deadline of a class for the caller. */
+        NextDeadline: {
+            /**
+             * Format: uuid
+             * @description Assignment id.
+             */
+            assignmentId: string;
+            /** @description Deadline (RFC 3339). */
+            dueAt: string;
+            /** @description Course or lesson. */
+            kind: components["schemas"]["TargetKind"];
+            /** @description The lesson's kind (`video`, `text`, `lab`, `quiz`); `null` for a course. */
+            lessonKind?: string | null;
+            /** @description Title of the course or lesson. */
+            title: string;
+        };
         /** @description The lesson to continue with. */
         NextLesson: {
             /** @description Course slug. */
@@ -3594,6 +5081,8 @@ export interface components {
             id: string;
             /** @description What it is about; the frontend picks the tone from it. */
             kind: components["schemas"]["NotificationKind"];
+            /** @description Where it leads in the web app, a path such as `/classes/<id>`; `null` for nowhere. */
+            link?: string | null;
             /** @description Whether the user has read it. */
             read: boolean;
             /** @description Title. */
@@ -3603,7 +5092,7 @@ export interface components {
          * @description What a notification is about. The frontend maps it to a tone (colour).
          * @enum {string}
          */
-        NotificationKind: "welcome" | "certificate_issued" | "exam_passed" | "payment_succeeded" | "payment_refunded" | "forum_reply";
+        NotificationKind: "welcome" | "certificate_issued" | "exam_passed" | "payment_succeeded" | "payment_refunded" | "forum_reply" | "class_assignment" | "class_deadline" | "class_announcement" | "live_starting";
         /** @description A page of notifications, newest first. */
         NotificationPage: {
             /** @description Items of this page. */
@@ -3985,6 +5474,14 @@ export interface components {
          * @enum {string}
          */
         Period: "monthly" | "yearly";
+        /** @description Which message to pin. */
+        PinRequest: {
+            /**
+             * Format: uuid
+             * @description Message id (a message of this lesson).
+             */
+            messageId: string;
+        };
         /**
          * @description Subscription plan tier. Course access: `free` courses are open to everyone, `pro` courses
          *     need `pro` or `team`, `team` courses need `team`.
@@ -4087,6 +5584,16 @@ export interface components {
         QuestionOrder: {
             /** @description Every question of the exam, in the wanted order. */
             questionIds: string[];
+        };
+        /**
+         * @description Where a question is.
+         * @enum {string}
+         */
+        QuestionStatus: "pending" | "approved" | "answered" | "hidden";
+        /** @description A question's new status. */
+        QuestionStatusChange: {
+            /** @description `approved`, `answered` or `hidden` (not `pending`). */
+            status: components["schemas"]["QuestionStatus"];
         };
         /** @description A lesson's quiz for the caller (without the answers). */
         Quiz: {
@@ -4238,6 +5745,11 @@ export interface components {
          * @enum {string}
          */
         Role: "teacher" | "content-editor" | "lab-operator" | "support" | "kubesec-admin";
+        /** @description A role change (owner only; the owner's own role cannot change). */
+        RoleChange: {
+            /** @description The new role. A co-teacher must have the realm role `teacher`. */
+            role: components["schemas"]["MemberRole"];
+        };
         /** @description Body of `PUT /admin/users/{id}/roles`. */
         SetRoles: {
             /** @description The roles the account has from now on, besides `student`. */
@@ -4249,6 +5761,26 @@ export interface components {
             locale: components["schemas"]["Locale"];
             /** @description Whether other users may see the profile. */
             profilePublic: boolean;
+        };
+        /** @description A stream key. Never cache, log or store it in the browser. */
+        StreamKey: {
+            /** @description Backup server address. */
+            backupServerUrl?: string | null;
+            /** @description Server address. */
+            serverUrl: string;
+            /** @description The key. */
+            streamKey: string;
+        };
+        /** @description Where the stream goes, without the key. */
+        StudioIngest: {
+            /** @description Backup server address. */
+            backupServerUrl?: string | null;
+            /** @description Whether the caller may read the key now. */
+            keyAvailable: boolean;
+            /** @description From when the assigned teacher may read the key: 30 minutes before the start (RFC 3339). */
+            keyAvailableFrom: string;
+            /** @description Server address for the streaming software, e.g. `rtmps://…`. */
+            serverUrl: string;
         };
         /** @description The caller's subscription. */
         Subscription: {
@@ -4271,6 +5803,11 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatus: "none" | "active" | "expired";
+        /**
+         * @description What an assignment points at.
+         * @enum {string}
+         */
+        TargetKind: "course" | "lesson";
         /** @description A thread in a list. */
         ThreadCard: {
             /** @description Author's display name; `null` if the profile is gone. */
@@ -4418,6 +5955,31 @@ export interface components {
             issuedAt: string;
             /** @description `false` when the certificate was revoked. */
             valid: boolean;
+        };
+        /** @description Where to send the administrator's browser. */
+        YoutubeAuthorization: {
+            /** @description Google's authorization address (with `state`; valid for 10 minutes). */
+            authorizeUrl: string;
+        };
+        /** @description What Google sent back to the callback page. */
+        YoutubeCallback: {
+            /** @description The authorization code. */
+            code: string;
+            /** @description The `state` from the authorization address. */
+            state: string;
+        };
+        /** @description The platform's YouTube channel. */
+        YoutubeChannel: {
+            /** @description The channel's id. */
+            channelId?: string | null;
+            /** @description The channel's title. */
+            channelTitle?: string | null;
+            /** @description Whether the server has `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET`. */
+            configured: boolean;
+            /** @description Whether a channel is connected (a refresh token is stored). */
+            connected: boolean;
+            /** @description When it was connected (RFC 3339). */
+            connectedAt?: string | null;
         };
     };
     responses: never;
@@ -6209,6 +7771,234 @@ export interface operations {
             };
             /** @description Not an administrator */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_live_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Numbers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLiveStats"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_youtube_channel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The channel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YoutubeChannel"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_youtube_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected (or was not connected) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_youtube_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YoutubeCallback"];
+            };
+        };
+        responses: {
+            /** @description Connected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YoutubeChannel"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator, or another administrator's state */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description YouTube is not configured on this server */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown or expired state, or Google refused the code */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Google is not reachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_youtube_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Where to send the browser */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YoutubeAuthorization"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description YouTube is not configured on this server */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8015,6 +9805,1193 @@ export interface operations {
             };
         };
     };
+    list_all_classes: {
+        parameters: {
+            query?: {
+                /** @description `true`: archived classes only; default `false`: active ones. */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Classes, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassCard"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    join_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinRequest"];
+            };
+        };
+        responses: {
+            /** @description Joined, or already a member */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No class has this code, or it expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The class is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many wrong codes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_class_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Join code, any case */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The class */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassPreview"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No class has this code, or it expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many wrong codes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The class */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassPatch"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_class_announcement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementDraft"];
+            };
+        };
+        responses: {
+            /** @description Posted */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The class is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Empty or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_class_announcement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Announcement id */
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or announcement */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    archive_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived (or was already) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_class_assignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Assignments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_class_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentDraft"];
+            };
+        };
+        responses: {
+            /** @description Assigned */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Already assigned, or the class is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown course or lesson, or a deadline in the past */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_class_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Assignment id */
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or assignment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_class_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Assignment id */
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentPatch"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or assignment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rotate_class_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeRotation"];
+            };
+        };
+        responses: {
+            /** @description The new code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinCode"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The class is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    class_feed: {
+        parameters: {
+            query?: {
+                /** @description Cursor from the previous page's `nextCursor`. */
+                cursor?: string;
+                /** @description Page size, 1–100 (default 20). */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedPage"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    class_gradebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The gradebook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_class_gradebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV: name, progress, then one column per assignment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    leave_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Left */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The owner cannot leave */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_class_members: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Members */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassMember"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_class_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Member's user id */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not allowed to remove this member */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The owner cannot be removed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_class_member_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Member's user id */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassMember"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The owner's role, or an archived class */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A co-teacher without the realm role teacher */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restore_class: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active again (or was already) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_comments: {
         parameters: {
             query: {
@@ -8774,6 +11751,14 @@ export interface operations {
                  *     `from`).
                  */
                 to?: string;
+                /** @description Only lessons of this class (members and administrators). */
+                classId?: string;
+                /** @description Only lessons of this course. */
+                courseId?: string;
+                /** @description Only lessons in this state. */
+                state?: components["schemas"]["LectureState"];
+                /** @description Only the caller's own lessons (teachers). */
+                mine?: boolean;
             };
             header?: never;
             path?: never;
@@ -8861,6 +11846,88 @@ export interface operations {
             };
             /** @description Invalid field, or a provider that this server does not have */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_live_attendance: {
+        parameters: {
+            query: {
+                /** @description Class id. */
+                classId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Attendance */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveAttendance"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of the class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    bbb_recording_ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description As sent by BigBlueButton */
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": string;
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Signature does not verify */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description BigBlueButton is not configured, or no such meeting */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9089,6 +12156,434 @@ export interface operations {
             };
         };
     };
+    list_live_chat: {
+        parameters: {
+            query?: {
+                /** @description Cursor from the previous page's `nextCursor`. */
+                cursor?: string;
+                /** @description Page size, 1–100 (default 20). */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPage"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The access rule does not let the caller in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_live_chat_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+                /** @description Message id */
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted (or was) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    mute_live_chat_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+                /** @description User to mute */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MuteRequest"];
+            };
+        };
+        responses: {
+            /** @description Muted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMute"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The teacher or a moderator cannot be muted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unmute_live_chat_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+                /** @description User to unmute */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unmuted (or was not muted) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    pin_live_chat_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinRequest"];
+            };
+        };
+        responses: {
+            /** @description Pinned */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unpin_live_chat_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unpinned (or nothing was pinned) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_live_chat_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ticket */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatTicket"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The access rule does not let the caller in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The chat is off, or the lesson was cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    open_live_chat_socket: {
+        parameters: {
+            query: {
+                /** @description The ticket from `POST /api/v1/live/{id}/chat/ticket`. */
+                ticket: string;
+            };
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Frames from the browser */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatClientMessage"];
+            };
+        };
+        responses: {
+            /** @description Switching protocols; frames from the server */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatServerMessage"];
+                };
+            };
+            /** @description Not a WebSocket request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     end_live_lesson: {
         parameters: {
             query?: never;
@@ -9187,6 +12682,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The access rule does not let the caller in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description No such lesson */
             404: {
                 headers: {
@@ -9207,6 +12711,121 @@ export interface operations {
             };
             /** @description The provider is not available */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_live_questions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Questions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatQuestion"][];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The access rule does not let the caller in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_live_question_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+                /** @description Question id */
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionStatusChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatQuestion"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a moderator of this lesson */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or question */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `pending` is not a target */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9275,6 +12894,102 @@ export interface operations {
             };
         };
     };
+    set_live_reminder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Set (or was set) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The access rule does not let the caller in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The lesson is not scheduled any more */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_live_reminder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed (or there was none) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     start_live_lesson: {
         parameters: {
             query?: never;
@@ -9333,6 +13048,201 @@ export interface operations {
                 };
             };
             /** @description The provider is not available; try again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reveal_live_stream_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamKey"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the assigned teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too early, ended, or a provider without a stream */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The provider is not available */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rotate_live_stream_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamKey"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the assigned teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too early, on air, ended, or a provider without a stream */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The provider is not available */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_live_studio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The studio */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveStudio"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not its teacher or an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The provider is not available */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9589,6 +13499,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyCertificate"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_my_classes: {
+        parameters: {
+            query?: {
+                /** @description `true`: archived classes only; default `false`: active ones. */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Classes, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassCard"][];
                 };
             };
             /** @description No or invalid token */
