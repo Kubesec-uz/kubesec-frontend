@@ -1,67 +1,112 @@
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
 import { ADMIN_URL, WEB_URL } from "./env.ts";
 import { moving, signIn, watchErrors } from "./helpers.ts";
 
 /**
- * With reduced motion every page is in its final state from the start: once it has loaded
- * nothing moves and nothing waits to come in, and after scrolling to the end and back it looks
- * exactly as it did, pixel for pixel. Parts that change by themselves are masked: clocks, the
- * terminal and the video.
+ * Every route, twice.
+ *
+ * Reduced motion: the page is in its final state from the start. Once it has loaded nothing
+ * moves and nothing waits to come in; after scrolling to the end and back it looks exactly as it
+ * did, pixel for pixel. Parts that change by themselves are masked: clocks, the terminal and the
+ * video.
+ *
+ * Motion on: nothing moves for longer than 5 s (WCAG 2.2.2: moving content that starts by itself
+ * needs a way to stop it if it runs longer), and in the end the page stands still. Excepted: the
+ * spinners and the skeleton band, which run only while something loads (the criterion's
+ * "essential" exception), the lab terminal's cursor, its text caret, and the landing hero's lab
+ * card bar: one 6 s fill, as the reference's timing table draws it, over by 8.2 s.
  */
 
 type Route = { path: string; status?: number; session?: boolean };
-const all = [
-  ...routes.web.map((r: Route) => ({ ...r, app: "web", base: WEB_URL })),
-  ...routes.admin.map((r: Route) => ({ ...r, app: "admin", base: ADMIN_URL })),
+type AppRoute = Route & { app: "web" | "admin"; base: string };
+const all: AppRoute[] = [
+  ...routes.web.map((r: Route) => ({ ...r, app: "web" as const, base: WEB_URL })),
+  ...routes.admin.map((r: Route) => ({ ...r, app: "admin" as const, base: ADMIN_URL })),
 ];
 
-const LIVE = ['[role="timer"]', ".xterm", "video"];
+/** Changing by themselves: clocks, the terminal (its box, which is there before xterm), videos. */
+const LIVE = ['[role="timer"]', "[data-terminal]", "video"];
+/** Moving while something loads, the terminal's caret, the hero's bar: not counted with motion on. */
+const EXEMPT = /^ks-(spin|shimmer)\b|xterm|hero-bar/;
+
+/** Opens the route (signed in when it needs it), hydrated, streamed and drawn. */
+async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" | "no-preference") {
+  const page = await browser.newPage({
+    baseURL: route.base,
+    viewport: { width: 1440, height: 900 },
+    reducedMotion,
+  });
+  if (route.session)
+    await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
+  const watch = watchErrors(page);
+  const response = await page.goto(route.path);
+  expect(response?.status()).toBe(route.status ?? 200);
+  // Hydrated (React's keys on the page's elements), fonts loaded, two frames drawn.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.body.querySelectorAll("*")].some((el) =>
+          Object.keys(el).some((key) => key.startsWith("__react")),
+        ),
+      ),
+    )
+    .toBe(true);
+  // Streamed parts have arrived (their skeletons are gone).
+  await expect(page.locator(".skeleton-group")).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  return { page, watch };
+}
+
+/** To the end and back, as a reader would, so that what waits below the window comes in. */
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+      scrollTo(0, y);
+      await frame();
+      await frame();
+    }
+    scrollTo(0, 0);
+    await frame();
+  });
+}
+
+/** Animations that run (or ran) longer than 5 s, by name and length. */
+function overFiveSeconds(page: Page) {
+  return page.evaluate((exempt) => {
+    const skip = new RegExp(exempt);
+    return document.getAnimations().flatMap((animation) => {
+      const effect = animation.effect as KeyframeEffect | null;
+      const target = effect?.target;
+      const name =
+        animation instanceof CSSAnimation
+          ? animation.animationName
+          : animation instanceof CSSTransition
+            ? `transition ${animation.transitionProperty}`
+            : animation.id || "animation";
+      const where =
+        target instanceof Element ? (target.closest(".xterm, .hero-bar")?.className ?? "") : "";
+      if (skip.test(`${name} ${where}`)) return [];
+      const length = Number(effect?.getComputedTiming().activeDuration ?? 0);
+      return length > 5000 ? [`${name} (${length} ms) on ${target?.nodeName.toLowerCase()}`] : [];
+    });
+  }, EXEMPT.source);
+}
 
 for (const route of all) {
-  test(`${route.app} ${route.path}`, async ({ browser }, testInfo) => {
-    const page = await browser.newPage({
-      baseURL: route.base,
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: "reduce",
-    });
-    if (route.session)
-      await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
-    const watch = watchErrors(page);
-    const response = await page.goto(route.path);
-    expect(response?.status()).toBe(route.status ?? 200);
-    // Hydrated (React's keys on the page's elements), fonts loaded, two frames drawn.
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          [...document.body.querySelectorAll("*")].some((el) =>
-            Object.keys(el).some((key) => key.startsWith("__react")),
-          ),
-        ),
-      )
-      .toBe(true);
-    // Streamed parts have arrived (their skeletons are gone).
-    await expect(page.locator(".skeleton-group")).toHaveCount(0);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    });
+  test(`reduced: ${route.app} ${route.path}`, async ({ browser }, testInfo) => {
+    const { page, watch } = await open(browser, route, "reduce");
     expect(await moving(page), "moving once loaded").toEqual([]);
     const mask = LIVE.map((selector) => page.locator(selector));
     const first = await page.screenshot({ fullPage: true, mask });
 
-    // To the end and back, as a reader would: nothing was waiting below the window.
-    await page.evaluate(async () => {
-      const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
-      for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
-        scrollTo(0, y);
-        await frame();
-        await frame();
-      }
-      scrollTo(0, 0);
-      await frame();
-    });
+    // Nothing was waiting below the window.
+    await scrollThrough(page);
     expect(await moving(page), "moving after scrolling").toEqual([]);
     await expect(page.locator("[data-reveal]")).toHaveCount(0);
     const again = await page.screenshot({ fullPage: true, mask });
@@ -76,6 +121,22 @@ for (const route of all) {
       }
     }
     expect(await changedPixels(browser, first, again), "pixels changed by scrolling").toBe(0);
+    watch.expectNone();
+    await page.close();
+  });
+
+  test(`motion: ${route.app} ${route.path} stops within 5 s`, async ({ browser }) => {
+    const { page, watch } = await open(browser, route, "no-preference");
+    expect(await overFiveSeconds(page), "longer than 5 s once loaded").toEqual([]);
+    await scrollThrough(page);
+    expect(await overFiveSeconds(page), "longer than 5 s after scrolling").toEqual([]);
+    // In the end everything stands still (the landing's hero is the longest: about 13 s).
+    await expect
+      .poll(async () => (await moving(page)).filter((name) => !EXEMPT.test(name)), {
+        message: "still moving",
+        timeout: 20_000,
+      })
+      .toEqual([]);
     watch.expectNone();
     await page.close();
   });

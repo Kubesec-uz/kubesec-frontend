@@ -489,16 +489,24 @@
   }
 }
 
+/*
+ * Loops stop within 5 s (WCAG 2.2.2: moving content that starts by itself must not run longer
+ * without a way to stop it), each in its resting state. Spinners and the skeleton band run on:
+ * they only show while something loads (the criterion's "essential" exception).
+ */
+
+/* Floats 6px up and back once (5 s), then rests. */
 @utility motion-float {
-  animation: ks-float 5s ease-in-out var(--ks-delay, 0ms) infinite;
+  animation: ks-float 5s ease-in-out var(--ks-delay, 0ms) 1;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 }
 
+/* Three pulses (4.2 s), then still. */
 @utility motion-pulse {
-  animation: ks-pulse 1.4s var(--ease-standard) infinite;
+  animation: ks-pulse 1.4s var(--ease-standard) 3;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -514,8 +522,9 @@
   }
 }
 
+/* Five blinks (5 s), then the cursor stays on. */
 @utility motion-blink {
-  animation: ks-blink 1s steps(1) infinite;
+  animation: ks-blink 1s steps(1) 5;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -978,8 +987,9 @@
 }
 
 /*
- * The hero's background: the blue glow over a 48px grid that drifts one cell in 14 s. The grid is
- * its own layer, a cell larger than the section on the top and left, so only its transform moves.
+ * The hero's background: the blue glow over a 48px grid that drifts at the reference's speed (one
+ * cell in 14 s) for 5 s, and stays where it got to (about 17px). The grid is its own layer, a cell
+ * larger than the section on the top and left, so only its transform moves.
  */
 @utility hero-grid {
   position: relative;
@@ -1001,7 +1011,8 @@
     background-size:
       48px 48px,
       48px 48px;
-    animation: ks-grid 14s linear infinite;
+    /* 5 s of the 14 s cycle. */
+    animation: ks-grid 14s linear 0s 0.357 forwards;
   }
 
   &::after {

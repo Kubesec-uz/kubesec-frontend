@@ -56,7 +56,10 @@ export const Comment = span("text-subtle", "Comment");
 /** Success line in brand green (404 output). */
 export const Good = span("text-green", "Good");
 
-/** Blinking-block cursor ("_" on blue), on and off once a second. Decorative; still when reduced. */
+/**
+ * Blinking-block cursor ("_" on blue): on and off once a second for 5 s, then on (WCAG 2.2.2).
+ * Decorative; still when reduced.
+ */
 export function Cursor() {
   return (
     <span aria-hidden="true" className="bg-accent text-accent motion-blink">

@@ -939,7 +939,7 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
-  test("exam: in the last five minutes the timer pulses", async ({ page }) => {
+  test("exam: in the last five minutes the timer pulses three times", async ({ page }) => {
     const errors = watchErrors(page);
     await page.clock.install();
     await signIn(page, { to: `${COURSE}/exam` });
@@ -950,6 +950,8 @@ test.describe("with motion", () => {
     await page.clock.fastForward("25:30");
     await expect(timer).toContainText(/0[0-4]:\d\d/);
     expect(await runningAnimations(page)).toContain("ks-pulse");
+    // Three pulses (4.2 s, in real time: the fake clock drives only the countdown), then still.
+    await expect.poll(() => runningAnimations(page), { timeout: 8000 }).not.toContain("ks-pulse");
     errors.expectNone();
   });
 
@@ -967,7 +969,7 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
-  test("404: the terminal illustration floats, and keeps floating", async ({ page }) => {
+  test("404: the terminal illustration floats once, then rests", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/sahifa-topilmadi");
     const terminal = page.locator("main pre").last();
@@ -979,7 +981,9 @@ test.describe("with motion", () => {
           return `${name} ${animation.effect?.getComputedTiming().iterations}`;
         }),
       );
-    expect(await float()).toEqual(["ks-float Infinity"]);
+    // One 5 s cycle (WCAG 2.2.2: no motion past 5 s that cannot be stopped), then still.
+    expect(await float()).toEqual(["ks-float 1"]);
+    await expect.poll(() => moving(page), { timeout: 8000 }).toEqual([]);
     errors.expectNone();
   });
 

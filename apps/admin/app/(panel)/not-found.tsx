@@ -26,7 +26,7 @@ export default async function NotFound() {
           </Button>
         }
       />
-      {/* The illustration floats like the landing's cards; reduced motion: still. */}
+      {/* The illustration floats once, like the landing's cards; reduced motion: still. */}
       <TerminalOutput className="rounded-card border-line bg-code motion-float box-content border p-6">
         <Prompt>$</Prompt> kubectl get page /siz-qidirgan-sahifa{"\n"}
         <Warn>Error from server (NotFound):</Warn>

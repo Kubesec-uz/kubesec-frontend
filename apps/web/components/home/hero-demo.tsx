@@ -17,7 +17,9 @@ const STEPS = ["done", "done", "current", "todo", "todo", "todo", "todo", "todo"
  * commands, with three floating cards around it. Its motion is the reference's timing table
  * (design/index.html): the window rises at 0.9 s, the cards slide out at 1.6–1.9 s, the commands
  * are typed from 2.4 s to 7.7 s, the lab card turns "✓ Bajarildi" at 8 s and "+10" rises at 8.2 s.
- * Everything is CSS from the first paint; reduced motion shows the final state.
+ * Its loops stop within 5 s (WCAG 2.2.2), where the reference repeats them: each card floats once,
+ * the prompt blinks five times, the grid drifts for 5 s. Everything is CSS from the first paint;
+ * reduced motion shows the final state.
  */
 export function HeroDemo() {
   const t = useTranslations("home");

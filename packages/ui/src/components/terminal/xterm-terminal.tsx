@@ -104,8 +104,10 @@ export function XtermTerminal({
 
   // The padding sits on the outer box: FitAddon measures the host's full height and does not
   // subtract the host's own padding, so a padded host gets too many rows and overflows.
+  // data-terminal: the box, there before xterm (loaded on demand) draws into it (browser tests).
   return (
     <div
+      data-terminal=""
       role="region"
       aria-label={label}
       className={cn("bg-code h-full min-h-[240px] w-full p-4 font-mono", className)}

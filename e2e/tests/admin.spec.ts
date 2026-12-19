@@ -610,11 +610,12 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
-  test("unknown page: the terminal illustration floats", async ({ page }) => {
+  test("unknown page: the terminal illustration floats once, then rests", async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, "/live");
     await expect(page.locator("main pre")).toContainText("NotFound");
     await expect.poll(() => moving(page)).toEqual([expect.stringMatching(/^ks-float on pre\./)]);
+    await expect.poll(() => moving(page), { timeout: 8000 }).toEqual([]);
     errors.expectNone();
   });
 });

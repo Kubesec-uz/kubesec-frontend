@@ -26,7 +26,7 @@ export async function NotFoundView() {
             </Button>
           </div>
         </div>
-        {/* The illustration floats like the landing's cards; reduced motion: still. */}
+        {/* The illustration floats once, like the landing's cards; reduced motion: still. */}
         <TerminalOutput
           size="lg"
           className="rounded-card border-line bg-code motion-float box-content min-w-0 flex-[1_1_420px] border p-6"

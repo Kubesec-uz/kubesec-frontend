@@ -709,8 +709,8 @@ insides for a library does not touch the pages.
     fills;
   - checking: the conditions are ticked one by one;
   - failed: the card shakes gently once (4 px; reduced motion: it simply appears);
-  - the last five minutes: the minutes pill pulses;
-  - the header's dot pulses while connecting;
+  - the last five minutes: the minutes pill pulses (three times, as they begin);
+  - the header's dot pulses (three times) while connecting;
   - a lost connection: a layer fades in over the terminal with the board's "Qayta ulanmoqda…
     (n/5)" pill and its signal icon pulsing.
   - Each new state is a new card that rises in. The shared parts are `LabStateCard`,
@@ -860,13 +860,11 @@ insides for a library does not touch the pages.
   - Why no library: see "Library: none added". `startDragReorder` in `@kubesec/ui` is about 140
     lines. To reverse: drop `onDrag` from the two `RowMenu`s in `structure.tsx`.
 - **DECISION — 404 and error pages: the terminal floats** — The illustration of the NotFound
-  board is its terminal (`kubectl get page …`). It now floats as the landing's cards do: 6 px up
-  and back every 5 s, for as long as the page is open (`motion-float`). The same goes for the
-  error pages, which share the layout, and for the admin's 404 and error pages. No cursor or
-  extra prompt line was added: the board draws none, and a line would change the layout. Reduced
-  motion: it stands still. The loop has no pause button. WCAG 2.2.2 asks for one when something
-  moves for more than 5 s; the reference's floating cards and blinking prompt on the landing are
-  the same case, and the system's reduce-motion setting stops all of them. The sign-in theme's
+  board is its terminal (`kubectl get page …`). It floats as the landing's cards do: 6 px up
+  and back in 5 s, once, then it rests (`motion-float`; it looped until the follow-ups, see
+  "loops stop within 5 s"). The same goes for the error pages, which share the layout, and for
+  the admin's 404 and error pages. No cursor or extra prompt line was added: the board draws
+  none, and a line would change the layout. Reduced motion: it stands still. The sign-in theme's
   error page has no illustration (a heading, the message and a button in the card), so nothing
   loops there; like every sign-in page that shows a server error, its card does not move. To
   reverse: drop `motion-float` from the four terminals.
@@ -951,6 +949,34 @@ insides for a library does not touch the pages.
     entrance. `motion-shift` (the exam's next question) keeps its short fade, because there
     the content is replaced. At rest nothing changed: the pixel comparison of all 60 pages
     differs only in the random avatar initials of the test accounts.
+
+## Follow-ups after step 11
+
+- **DECISION — loops stop within 5 s (WCAG 2.2.2)** — Moving content that starts by itself and
+  runs longer than 5 s needs a way to stop it. Every loop now ends by itself within 5 s and
+  leaves its final state, so no pause button is needed:
+  - `motion-float` (the landing's cards, the 404 and error terminals): one 5 s float;
+  - `motion-blink` (the hero's typing prompt, `<Cursor>`): five blinks, then the cursor stays on;
+  - `motion-pulse` (exam and lab timers, the lab's connecting dot and reconnect signal): three
+    pulses, 4.2 s;
+  - the hero grid: 5 s of its 14 s drift, then it rests where it got to (about 17 px).
+
+  The reference repeats the cards, the prompt and the grid; here they stop. Excepted, as the
+  criterion allows: the spinner and the skeleton band, which move only while something loads
+  (they say "busy", the "essential" case), and the lab terminal's own cursor, which is its text
+  caret. The landing hero's lab-card bar fills once in 6 s (2.2 → 8.2 s), as the reference's
+  table draws it; it is kept and named as an exception in the test. Strictly, the hero's intro
+  as a whole (typing until 7.7 s, "+10" at 8.2–9.8 s) is moving content of about 10 s; the brief
+  asks about loops, so it is left as the reference has it. Shortening it to 5 s, or a pause
+  button, would cover the strict reading. The check: `e2e/tests/reduced.spec.ts` now also runs
+  every route with motion on (62 tests) and fails on any animation whose active time is over 5 s
+  (`getComputedTiming().activeDuration`) and on anything still moving after 20 s. To reverse:
+  set the iteration counts in `motion.css` back to `infinite` and the grid to `14s linear infinite`.
+
+- **Found while testing, fixed:**
+  - The reduced check on the lab page compared a screenshot taken before the terminal (xterm,
+    loaded on demand) had drawn with one taken after; the mask then covered different areas. The
+    terminal's box carries `data-terminal` from the first render, and the mask uses it.
 
 ## Later tasks
 
