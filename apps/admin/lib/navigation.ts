@@ -14,8 +14,9 @@ export const routes = {
   exams: "/exams",
   newExam: "/exams/new",
   exam: (id: string) => `/exams/${id}`,
-  /** AdminLive is a Phase 6 screen (design v2): the not-found page until then. */
+  /** AdminLive (design v2); `/live/youtube/callback` is where Google sends the admin back. */
   live: "/live",
+  youtubeCallback: "/live/youtube/callback",
   content: "/content",
   article: (id: string) => `/content?edit=${id}#editor`,
   payments: "/payments",

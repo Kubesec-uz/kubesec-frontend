@@ -657,5 +657,84 @@
       "done": "Bajarilgan",
       "failed": "Xato"
     }
+  },
+  "live": {
+    "title": "Jonli darslar",
+    "subtitle": "Efirlar, yozuvlar va video provayder sozlamalari",
+    "search": "Dars yoki sinf qidirish",
+    "filters": "Holat boʻyicha filtr",
+    "stats": {
+      "lessons": "BU OY JONLI DARSLAR",
+      "watch": "TOMOSHA DAQIQALARI",
+      "recordings": "SAQLANGAN YOZUVLAR",
+      "minutes": "{n} daq",
+      "recordingCount": "{n} ta yozuv"
+    },
+    "filter": {
+      "all": "Barchasi",
+      "live": "Efirda",
+      "scheduled": "Rejalashtirilgan",
+      "recordings": "Yozuvlar"
+    },
+    "columns": {
+      "lesson": "DARS",
+      "class": "SINF",
+      "date": "SANA",
+      "state": "HOLAT",
+      "viewers": "TOMOSHABINLAR",
+      "actions": "Amallar"
+    },
+    "state": {
+      "live": "EFIRDA",
+      "scheduled": "Rejalashtirilgan",
+      "ended": "Yozuv tayyorlanmoqda",
+      "recording_ready": "Yozuv tayyor",
+      "cancelled": "Bekor qilindi"
+    },
+    "end": "Tugatish",
+    "endTitle": "Efir tugatilsinmi?",
+    "endText": "Tomoshabinlar efirni boshqa koʻra olmaydi; yozuv tayyorlanadi.",
+    "cancel": "Bekor qilish",
+    "cancelTitle": "Dars bekor qilinsinmi?",
+    "cancelText": "Dars jadvaldan olinadi va eslatma qoʻygan talabalar xabar oladi.",
+    "empty": "Jonli dars topilmadi",
+    "schedule": {
+      "open": "Dars rejalashtirish",
+      "title": "Dars rejalashtirish",
+      "text": "Oʻqituvchi va efir xizmatini tanlang; dars jadvalda paydo boʻladi.",
+      "name": "Dars nomi",
+      "startsAt": "Boshlanish vaqti",
+      "zone": "Toshkent vaqti (UTC+5)",
+      "duration": "Davomiyligi (daqiqa)",
+      "teacher": "Oʻqituvchi",
+      "provider": "Efir xizmati",
+      "providers": {
+        "youtube": "YouTube",
+        "bbb": "BigBlueButton"
+      },
+      "submit": "Rejalashtirish"
+    },
+    "providers": {
+      "title": "Efir provayderi",
+      "bbbReady": "Ulangan",
+      "bbbText": "Oʻz serverimizdagi BigBlueButton: xonalar dars boshlanganda ochiladi.",
+      "none": "Hech bir efir xizmati sozlanmagan.",
+      "connected": "Kanal ulangan",
+      "notConnected": "Kanal ulanmagan",
+      "youtubeText": "YouTube kanalini ulang: efirlar shu kanalda ochiladi va yozuv oʻsha yerda saqlanadi.",
+      "connect": "YouTube kanalini ulash",
+      "disconnect": "Uzish",
+      "disconnectTitle": "YouTube kanali uzilsinmi?",
+      "disconnectText": "Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi.",
+      "failed": "Ulanishni boshlab boʻlmadi."
+    },
+    "youtube": {
+      "title": "YouTube kanalini ulash",
+      "subtitle": "Google ruxsatni tasdiqladi",
+      "denied": "Ruxsat berilmadi. Kanal ulanmadi.",
+      "incomplete": "Havola toʻliq emas yoki eskirgan.",
+      "back": "Jonli darslarga qaytish",
+      "connecting": "Kanal ulanmoqda…"
+    }
   }
 }

@@ -10,8 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * No admin 404 is designed: the site's NotFound copy and terminal in the admin page column
- * (also the "Jonli darslar" page until Phase 6).
+ * No admin 404 is designed: the site's NotFound copy and terminal in the admin page column.
  */
 export default async function NotFound() {
   const t = await getTranslations("notFound");
