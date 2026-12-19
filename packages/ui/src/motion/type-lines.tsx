@@ -20,8 +20,11 @@ export type TypeLinesProps = {
   start?: number;
   /** Typing speed for commands without `typeMs`. */
   charsPerSecond?: number;
-  /** End with a prompt and a blinking cursor (`at`: when the prompt appears). */
-  cursor?: boolean | { at: number };
+  /**
+   * End with a prompt and a blinking cursor (`at`: when the prompt appears; `blinks`: how many
+   * times it blinks, once a second, before it stays on; 5 by default).
+   */
+  cursor?: boolean | { at: number; blinks?: number };
   /** `mount`: plays from the first paint. `visible`: plays when scrolled into view. */
   play?: "mount" | "visible";
   className?: string;
@@ -72,6 +75,7 @@ export function TypeLines({
 
   const { timed, end } = schedule(lines, start, charsPerSecond);
   const cursorAt = typeof cursor === "object" ? cursor.at : end;
+  const blinks = typeof cursor === "object" ? cursor.blinks : undefined;
   return (
     <span ref={ref} className={cn("ks-type-lines", className)}>
       {timed.map(({ line, at, typeAt, typeMs }, i) => {
@@ -110,7 +114,7 @@ export function TypeLines({
           <span
             aria-hidden="true"
             className="bg-accent text-accent motion-blink"
-            style={{ animationDelay: ms(cursorAt + 100) }}
+            style={{ animationDelay: ms(cursorAt + 100), animationIterationCount: blinks }}
           >
             _
           </span>

@@ -400,7 +400,7 @@ layout, colours or text. Measurements before and after: [motion/README.md](motio
   animations from the first paint (no hydration gate). Content below the window is hidden only by
   `<Reveal>`, after hydration and only while it is still off screen, so nothing that was seen
   disappears and nothing flashes. The 1.2 s entrance limit holds everywhere except the landing
-  hero, which follows its reference table (terminal from 0.9 s, typing until 8 s).
+  hero, which follows its reference's sequence (in 4.5 s since "the landing hero in 4.5 s").
 - **Reduced motion:** every animation has its reduced variant next to it in
   `packages/ui/src/motion.css`: the final state, or a fade of at most 120 ms for overlays.
   Loops (float, blink, pulse, shimmer) stop; spinners turn slowly; the typing terminal shows its
@@ -954,20 +954,20 @@ insides for a library does not touch the pages.
 - **DECISION — loops stop within 5 s (WCAG 2.2.2)** — Moving content that starts by itself and
   runs longer than 5 s needs a way to stop it. Every loop now ends by itself within 5 s and
   leaves its final state, so no pause button is needed:
-  - `motion-float` (the landing's cards, the 404 and error terminals): one 5 s float;
-  - `motion-blink` (the hero's typing prompt, `<Cursor>`): five blinks, then the cursor stays on;
+  - `motion-float` (the landing's cards, the 404 and error terminals): one 5 s float (the
+    landing's cards: 2.6 s, see "the landing hero in 4.5 s");
+  - `motion-blink` (the hero's typing prompt, `<Cursor>`): five blinks, then the cursor stays on
+    (the hero's prompt: one);
   - `motion-pulse` (exam and lab timers, the lab's connecting dot and reconnect signal): three
     pulses, 4.2 s;
-  - the hero grid: 5 s of its 14 s drift, then it rests where it got to (about 17 px).
+  - the hero grid: 5 s of its 14 s drift, then it rests where it got to (now 4.5 s, about 15 px).
 
   The reference repeats the cards, the prompt and the grid; here they stop. Excepted, as the
   criterion allows: the spinner and the skeleton band, which move only while something loads
   (they say "busy", the "essential" case), and the lab terminal's own cursor, which is its text
-  caret. The landing hero's lab-card bar fills once in 6 s (2.2 → 8.2 s), as the reference's
-  table draws it; it is kept and named as an exception in the test. Strictly, the hero's intro
-  as a whole (typing until 7.7 s, "+10" at 8.2–9.8 s) is moving content of about 10 s; the brief
-  asks about loops, so it is left as the reference has it. Shortening it to 5 s, or a pause
-  button, would cover the strict reading. The check: `e2e/tests/reduced.spec.ts` now also runs
+  caret. The landing hero's intro (about 10 s, with a 6 s lab-card bar that the test excepted)
+  was left as the reference has it at first; it is now 4.5 s and the exception is gone (next
+  section). The check: `e2e/tests/reduced.spec.ts` now also runs
   every route with motion on (62 tests) and fails on any animation whose active time is over 5 s
   (`getComputedTiming().activeDuration`) and on anything still moving after 20 s. To reverse:
   set the iteration counts in `motion.css` back to `infinite` and the grid to `14s linear infinite`.
@@ -1027,6 +1027,35 @@ insides for a library does not touch the pages.
   - The reduced check on the lab page compared a screenshot taken before the terminal (xterm,
     loaded on demand) had drawn with one taken after; the mask then covered different areas. The
     terminal's box carries `data-terminal` from the first render, and the mask uses it.
+
+## The landing hero in 4.5 s (follow-up)
+
+- **DECISION — the landing hero in 4.5 s** — WCAG 2.2.2 counts the hero as one moving thing. Its
+  intro ran about 10 s (the reference's timing table) and its prompt blinked until 13 s, so it
+  needed a pause button or to be shorter. It keeps the reference's sequence in 4.5 s, loops
+  included, so no pause button is needed. Times in seconds, then the reference's:
+
+  | Piece                                                        | Now                 | Reference               |
+  | ------------------------------------------------------------ | ------------------- | ----------------------- |
+  | Pill, headline, text, buttons, checks rise                   | 0–0.9 (0.1 s apart) | 0–1.25                  |
+  | Window rises                                                 | 0.4–1.2             | 0.9–1.9                 |
+  | Cards slide out                                              | 0.8–1.6             | 1.6–2.7                 |
+  | Three commands typed (about 80 characters a second), outputs | 1.1–3.5             | 2.4–7.9                 |
+  | Lab card bar                                                 | 1.45–3.45 (2 s)     | 2.2–8.2 (6 s)           |
+  | "Tekshirilmoqda…" → "✓ Bajarildi"                            | 3.3–3.7             | 7.9–8.3                 |
+  | "+10" rises and fades                                        | 3.5–4.5             | 8.2–9.8                 |
+  | Cards float once (2.6 s each)                                | 1.5–4.4             | from 2.5, 5 s, repeated |
+  | Prompt blinks once                                           | 3.5–4.5             | from 8, repeated        |
+  | Grid drifts                                                  | 0–4.5               | repeated                |
+
+  Things overlap where they did not: the typing starts while the window is still rising, the
+  cards float while the commands are typed. Reduced motion is unchanged (the final state). The
+  check: a "with motion" browser test measures every animation in the hero section, the grid's
+  pseudo-element included, from the first one's start to the last one's end: 4,500 ms over 143
+  animations (it was 13,000 ms). The reduced check's exception for the lab-card bar is removed.
+  The review video `docs/motion/landing-hero.webm` is recorded again. To reverse: restore the
+  times in `motion.css` ("The landing hero"), `hero-demo.tsx` and the hero of
+  `app/(public)/page.tsx` from commit 7334e88.
 
 ## Later tasks
 

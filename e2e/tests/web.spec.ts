@@ -735,6 +735,31 @@ test("route change: a thin bar runs at the top while the next page loads", async
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
+  test("landing: the hero's whole sequence, loops included, is over within 4.5 s", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    // WCAG 2.2.2 counts the hero as one moving thing: from its first animation's start to its
+    // last one's end, the grid behind it included (a pseudo-element of the section).
+    const hero = page.locator("main > section").first();
+    const timing = await hero.evaluate((section) => {
+      const now = Number(document.timeline.currentTime);
+      const spans = section.getAnimations({ subtree: true }).map((animation) => {
+        const start = animation.startTime === null ? now : Number(animation.startTime);
+        const { delay = 0, endTime = Infinity } = animation.effect?.getComputedTiming() ?? {};
+        return { from: start + delay, to: start + Number(endTime) };
+      });
+      return {
+        count: spans.length,
+        length: Math.max(...spans.map((s) => s.to)) - Math.min(...spans.map((s) => s.from)),
+      };
+    });
+    expect(timing.count).toBeGreaterThan(100); // the typed characters alone are over 100
+    expect(timing.length).toBeLessThanOrEqual(4500);
+    errors.expectNone();
+  });
+
   test("landing: sections rise in as they scroll into view; the board's scores count up", async ({
     page,
   }) => {

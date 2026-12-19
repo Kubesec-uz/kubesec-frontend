@@ -15,8 +15,7 @@ import { moving, signIn, watchErrors } from "./helpers.ts";
  * Motion on: nothing moves for longer than 5 s (WCAG 2.2.2: moving content that starts by itself
  * needs a way to stop it if it runs longer), and in the end the page stands still. Excepted: the
  * spinners and the skeleton band, which run only while something loads (the criterion's
- * "essential" exception), the lab terminal's cursor, its text caret, and the landing hero's lab
- * card bar: one 6 s fill, as the reference's timing table draws it, over by 8.2 s.
+ * "essential" exception), and the lab terminal's cursor, its text caret.
  */
 
 type Route = { path: string; status?: number; session?: boolean };
@@ -28,8 +27,8 @@ const all: AppRoute[] = [
 
 /** Changing by themselves: clocks, the terminal (its box, which is there before xterm), videos. */
 const LIVE = ['[role="timer"]', "[data-terminal]", "video"];
-/** Moving while something loads, the terminal's caret, the hero's bar: not counted with motion on. */
-const EXEMPT = /^ks-(spin|shimmer)\b|xterm|hero-bar/;
+/** Moving while something loads, or the terminal's caret: not counted with motion on. */
+const EXEMPT = /^ks-(spin|shimmer)\b|xterm/;
 
 /** Opens the route (signed in when it needs it), hydrated, streamed and drawn. */
 async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" | "no-preference") {
@@ -89,8 +88,7 @@ function overFiveSeconds(page: Page) {
           : animation instanceof CSSTransition
             ? `transition ${animation.transitionProperty}`
             : animation.id || "animation";
-      const where =
-        target instanceof Element ? (target.closest(".xterm, .hero-bar")?.className ?? "") : "";
+      const where = target instanceof Element && target.closest(".xterm") ? "xterm" : "";
       if (skip.test(`${name} ${where}`)) return [];
       const length = Number(effect?.getComputedTiming().activeDuration ?? 0);
       return length > 5000 ? [`${name} (${length} ms) on ${target?.nodeName.toLowerCase()}`] : [];
@@ -130,7 +128,7 @@ for (const route of all) {
     expect(await overFiveSeconds(page), "longer than 5 s once loaded").toEqual([]);
     await scrollThrough(page);
     expect(await overFiveSeconds(page), "longer than 5 s after scrolling").toEqual([]);
-    // In the end everything stands still (the landing's hero is the longest: about 13 s).
+    // In the end everything stands still.
     await expect
       .poll(async () => (await moving(page)).filter((name) => !EXEMPT.test(name)), {
         message: "still moving",

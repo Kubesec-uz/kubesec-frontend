@@ -89,13 +89,13 @@ export default async function HomePage() {
         <div className="max-w-narrow mx-auto box-content flex flex-col items-center gap-[22px] px-6 pt-[72px] text-center">
           <span
             className="hero-up rounded-pill border-line-accent bg-overlay-hero-pill text-13 text-accent-hover border px-3.5 py-[7px] font-mono"
-            style={heroTiming("0s", { dur: "0.5s" })}
+            style={heroTiming("0s", { dur: "0.4s" })}
           >
             {t("pill")}
           </span>
           <h1
             className="hero-up font-heading text-72 text-fg m-0 max-w-[960px] leading-[1.02] font-bold tracking-tight"
-            style={heroTiming("0.15s")}
+            style={heroTiming("0.1s")}
           >
             {t("titleLine1")}
             <br />
@@ -103,13 +103,13 @@ export default async function HomePage() {
           </h1>
           <p
             className="hero-up text-20 text-muted m-0 max-w-[640px] leading-[1.6]"
-            style={heroTiming("0.35s")}
+            style={heroTiming("0.2s")}
           >
             {t("lead")}
           </p>
           <div
             className="hero-up mt-1.5 flex flex-wrap justify-center gap-3.5"
-            style={heroTiming("0.5s")}
+            style={heroTiming("0.3s")}
           >
             <Button asChild size="xl" className="shadow-cta-glow">
               <Link href={routes.register}>{t("start")}</Link>
@@ -120,7 +120,7 @@ export default async function HomePage() {
           </div>
           <ul
             className="hero-up text-14 text-muted m-0 flex list-none flex-wrap justify-center gap-[22px] p-0"
-            style={heroTiming("0.65s")}
+            style={heroTiming("0.4s")}
           >
             {checks.map((check) => (
               <li key={check} className="flex items-center gap-[7px]">

@@ -12,14 +12,17 @@ export const heroTiming = (delay: string, more: { dur?: string; from?: string } 
 
 const STEPS = ["done", "done", "current", "todo", "todo", "todo", "todo", "todo"] as const;
 
+/** One float of a card: from 1.5–1.8 s, over by 4.4 s (the reference's is 5 s, repeated). */
+const FLOAT = "2.6s";
+
 /**
  * The landing hero's product window: a lab task next to a terminal that types the task's
- * commands, with three floating cards around it. Its motion is the reference's timing table
- * (design/index.html): the window rises at 0.9 s, the cards slide out at 1.6–1.9 s, the commands
- * are typed from 2.4 s to 7.7 s, the lab card turns "✓ Bajarildi" at 8 s and "+10" rises at 8.2 s.
- * Its loops stop within 5 s (WCAG 2.2.2), where the reference repeats them: each card floats once,
- * the prompt blinks five times, the grid drifts for 5 s. Everything is CSS from the first paint;
- * reduced motion shows the final state.
+ * commands, with three floating cards around it. Its motion is the reference's sequence
+ * (design/index.html) in 4.5 s instead of about 10 s, loops included, so that it is over within
+ * WCAG 2.2.2's 5 s: the window rises at 0.4 s, the cards slide out at 0.8–1 s and float once,
+ * the commands are typed from 1.1 s to 3.15 s, the lab card turns "✓ Bajarildi" at 3.4 s, "+10"
+ * rises at 3.5 s and the prompt blinks once until 4.5 s (all times in `motion.css`, "The landing
+ * hero"). Everything is CSS from the first paint; reduced motion shows the final state.
  */
 export function HeroDemo() {
   const t = useTranslations("home");
@@ -73,9 +76,9 @@ export function HeroDemo() {
             <TerminalOutput size="xs" className="min-h-[336px] px-5 py-[18px]">
               <TypeLines
                 prompt={<Prompt>student@lab:~$</Prompt>}
-                cursor={{ at: 7900 }}
+                cursor={{ at: 3400, blinks: 1 }}
                 lines={[
-                  { command: "kubectl get ns team-a --show-labels", at: 2400, typeMs: 1000 },
+                  { command: "kubectl get ns team-a --show-labels", at: 1100, typeMs: 450 },
                   {
                     output: (
                       <>
@@ -85,9 +88,9 @@ export function HeroDemo() {
                         {"\n"}
                       </>
                     ),
-                    at: 3500,
+                    at: 1650,
                   },
-                  { command: "kubectl apply -f privileged.yaml -n team-a", at: 4300, typeMs: 1100 },
+                  { command: "kubectl apply -f privileged.yaml -n team-a", at: 1900, typeMs: 450 },
                   {
                     output: (
                       <Warn>
@@ -95,10 +98,10 @@ export function HeroDemo() {
                         {'violates PodSecurity "baseline:latest": privileged'}
                       </Warn>
                     ),
-                    at: 5500,
+                    at: 2450,
                   },
-                  { command: "kubectl apply -f pod-fixed.yaml -n team-a", at: 6400, typeMs: 1100 },
-                  { output: <Ok>pod/debug created</Ok>, at: 7600 },
+                  { command: "kubectl apply -f pod-fixed.yaml -n team-a", at: 2700, typeMs: 450 },
+                  { output: <Ok>pod/debug created</Ok>, at: 3250 },
                 ]}
               />
             </TerminalOutput>
@@ -108,22 +111,22 @@ export function HeroDemo() {
 
       <FloatCard
         className="top-[250px] left-[-150px]"
-        style={heroTiming("1.6s", { from: "140px" })}
-        floatAt="2.5s"
+        style={heroTiming("0.8s", { from: "140px" })}
+        floatAt="1.5s"
       >
         <span className="text-12 tracking-8 text-subtle">{t("demo.lab.label")}</span>
         <span className="text-15 text-fg font-semibold">{t("demo.lab.name")}</span>
         <span className="grid">
           <span
             className="hero-fade-out text-14 text-warning col-start-1 row-start-1 flex items-center gap-2"
-            style={heroTiming("7.9s")}
+            style={heroTiming("3.3s")}
           >
             <span className="bg-warning size-2 rounded-full" />
             {t("demo.lab.checking")}
           </span>
           <span
             className="hero-fade-in text-14 text-green-light col-start-1 row-start-1 flex items-center gap-2 font-semibold"
-            style={heroTiming("8s")}
+            style={heroTiming("3.4s")}
           >
             {t("demo.lab.done")}
           </span>
@@ -135,8 +138,8 @@ export function HeroDemo() {
 
       <FloatCard
         className="top-[-46px] right-[-150px]"
-        style={heroTiming("1.75s", { from: "-140px" })}
-        floatAt="3.1s"
+        style={heroTiming("0.9s", { from: "-140px" })}
+        floatAt="1.65s"
       >
         <span className="text-12 tracking-8 text-subtle">{t("demo.kube.label")}</span>
         <span className="font-heading text-30 text-fg relative font-bold">
@@ -150,8 +153,8 @@ export function HeroDemo() {
 
       <FloatCard
         className="right-[-150px] bottom-[60px]"
-        style={heroTiming("1.9s", { from: "-140px" })}
-        floatAt="3.6s"
+        style={heroTiming("1s", { from: "-140px" })}
+        floatAt="1.8s"
       >
         <span className="flex items-center gap-2.5">
           <span className="bg-warning-soft text-18 text-warning flex size-9 items-center justify-center rounded-[10px]">
@@ -179,7 +182,7 @@ function FloatCard({
 }: {
   className: string;
   style: CSSProperties;
-  /** When its slow floating starts. */
+  /** When its one float starts (it lasts FLOAT). */
   floatAt: string;
   children: ReactNode;
 }) {
@@ -191,7 +194,7 @@ function FloatCard({
     >
       <div
         className="motion-float rounded-card border-line-strong bg-overlay-hero-card shadow-hero-card flex min-w-[244px] flex-col gap-2 border px-4 py-3.5"
-        style={{ "--ks-delay": floatAt } as CSSProperties}
+        style={{ "--ks-delay": floatAt, "--ks-float": FLOAT } as CSSProperties}
       >
         {children}
       </div>

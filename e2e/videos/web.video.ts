@@ -9,9 +9,8 @@ const LAB = `${COURSE}/lab/pod-security-03`;
 
 test("landing hero, then the sections as they scroll in", async ({ page }) => {
   await page.goto("/");
-  // The hero's sequence: the entrance, then the terminal demo (the last line at 7.6 s, the
-  // floating cards after it).
-  await pause(page, 9500);
+  // The hero's sequence: the entrance, the terminal demo and the cards, all over at 4.5 s.
+  await pause(page, 5500);
   await scrollDown(page, { every: 160 });
   await pause(page, 1500);
   await keep(page, "landing-hero");
