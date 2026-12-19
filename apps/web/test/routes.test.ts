@@ -3,9 +3,29 @@ import { isProtected, learnItemHref, loginHref, routes } from "../lib/routes";
 
 describe("routes", () => {
   it("asks for a sign-in on cabinet screens only", () => {
-    for (const path of ["/learn", "/learn/kurs/dars", "/settings/payments", "/checkout/1", "/ctf"])
+    for (const path of [
+      "/learn",
+      "/learn/kurs/dars",
+      "/settings/payments",
+      "/checkout/1",
+      "/ctf",
+      "/classes",
+      "/classes/1",
+      "/join/ABCD2345",
+      "/live/1/studio",
+    ])
       expect(isProtected(path)).toBe(true);
-    for (const path of ["/", "/courses", "/learners", "/login", "/verify/KS-1", "/pricing"])
+    for (const path of [
+      "/",
+      "/courses",
+      "/learners",
+      "/login",
+      "/verify/KS-1",
+      "/pricing",
+      "/live",
+      "/live/1",
+      "/joined",
+    ])
       expect(isProtected(path)).toBe(false);
   });
 

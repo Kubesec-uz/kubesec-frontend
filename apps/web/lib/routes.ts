@@ -19,9 +19,16 @@ export const routes = {
   /** Public check of a certificate; the PDF's QR code opens it. */
   verifyCertificate: (code: string) => `/verify/${encodeURIComponent(code)}`,
   learn: "/learn",
-  /** Phase 6 screens (design v2): the not-found page until then. */
   classes: "/classes",
+  /** A class; `tab` opens one of its tabs (`?tab=`). */
+  classPage: (id: string, tab?: string) => `/classes/${id}${tab ? `?tab=${tab}` : ""}`,
+  /** The invite link's page. */
+  join: (code: string) => `/join/${encodeURIComponent(code)}`,
   live: "/live",
+  liveLesson: (id: string) => `/live/${id}`,
+  studio: (id: string) => `/live/${id}/studio`,
+  /** The teacher's gradebook as a file (a route handler streams the API's CSV). */
+  gradebookCsv: (id: string) => `/classes/${id}/gradebook.csv`,
   play: "/play",
   playServers: "/play/servers",
   ctf: "/ctf",
@@ -55,11 +62,18 @@ const PROTECTED = [
   routes.play,
   routes.ctf,
   routes.profile,
+  routes.classes,
   routes.settings,
   routes.notifications,
   routes.checkout,
 ];
 
+/** The invite page needs an account (joining does), and so does the teacher's studio. */
+const PROTECTED_PATTERNS = [/^\/join(\/|$)/, /^\/live\/[^/]+\/studio(\/|$)/];
+
 export function isProtected(pathname: string): boolean {
-  return PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  return (
+    PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ||
+    PROTECTED_PATTERNS.some((pattern) => pattern.test(pathname))
+  );
 }
