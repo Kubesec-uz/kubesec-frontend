@@ -506,7 +506,11 @@
     "seeAll": "HAMMASINI KOʻRISH ›",
     "activityTitle": "FAOLLIK — OXIRGI 3 OY",
     "activityAlt": "Oxirgi 3 oydagi faollik; ketma-ket kunlar: {streak}",
-    "weekdays": { "du": "Du", "cho": "Cho", "ju": "Ju" },
+    "weekdays": {
+      "du": "Du",
+      "cho": "Cho",
+      "ju": "Ju"
+    },
     "streak": "{n, plural, =0 {Ketma-ket kun yoʻq} other {# kun ketma-ket}}",
     "less": "Kam",
     "more": "Koʻp",
@@ -981,5 +985,379 @@
       "refunded": "Qaytarilgan"
     },
     "table": "Toʻlovlar roʻyxati"
+  },
+  "classes": {
+    "title": "Sinfxonalarim",
+    "subtitle": "Oʻqituvchilaringiz bergan topshiriqlar, jonli darslar va eʼlonlar",
+    "liveNow": "JONLI",
+    "viewers": "{n} tomoshabin",
+    "enter": "Kirish →",
+    "listLabel": "Sinflar roʻyxati",
+    "tabsLabel": "Sinflar",
+    "tabs": {
+      "active": "Faol ({n})",
+      "archive": "Arxiv ({n})",
+      "feed": "Lenta",
+      "assignments": "Topshiriqlar",
+      "live": "Jonli darslar",
+      "progress": "Baholarim",
+      "members": "Aʼzolar"
+    },
+    "empty": {
+      "active": "Hozircha sinfingiz yoʻq",
+      "activeText": "Oʻqituvchingiz bergan kod bilan qoʻshiling yoki oʻz sinfingizni yarating.",
+      "archive": "Arxiv boʻsh"
+    },
+    "join": {
+      "title": "Sinfga qoʻshilish",
+      "hint": "Oʻqituvchingiz bergan kodni kiriting",
+      "label": "Sinf kodi",
+      "placeholder": "ABCD2345",
+      "submit": "Qoʻshilish"
+    },
+    "create": {
+      "open": "Oʻqituvchi rejimi: sinf yaratish",
+      "title": "Yangi sinf",
+      "text": "Siz sinfning oʻqituvchisi boʻlasiz; talabalar kod yoki havola bilan qoʻshiladi.",
+      "name": "Sinf nomi",
+      "subject": "Fan",
+      "group": "Guruh",
+      "description": "Tavsif",
+      "cancel": "Bekor qilish",
+      "submit": "Yaratish"
+    },
+    "card": {
+      "teacher": "OʻQITUVCHI",
+      "students": "{n} talaba",
+      "progress": "{n}% bajarildi",
+      "archived": "Arxivlangan: {date}",
+      "due": "Muddat: {title} · {date}"
+    },
+    "status": {
+      "done": "Bajarildi",
+      "late": "Kechikdi",
+      "pending": "Kutilmoqda",
+      "overdue": "Muddat oʻtdi"
+    },
+    "kind": {
+      "course": "Kurs",
+      "video": "Video",
+      "text": "Matn",
+      "lab": "Lab",
+      "quiz": "Test",
+      "lesson": "Dars"
+    },
+    "assignments": {
+      "empty": "Hozircha topshiriq yoʻq.",
+      "due": "Muddat: {date}",
+      "noDue": "Muddatsiz",
+      "late": "kechikib topshirish mumkin",
+      "done": "{n} ta bajargan",
+      "open": "Ochish"
+    },
+    "lesson": {
+      "minutes": "{n} daqiqa",
+      "live": "JONLI",
+      "join": "Efirga qoʻshilish",
+      "watch": "Yozuvni koʻrish",
+      "open": "Ochish",
+      "empty": "Hozircha jonli dars yoʻq.",
+      "scheduled": "Rejalashtirilgan",
+      "ended": "Yozuv tayyorlanmoqda",
+      "recording_ready": "Yozuv tayyor",
+      "cancelled": "Bekor qilindi"
+    },
+    "feed": {
+      "empty": "Lenta hozircha boʻsh.",
+      "assignment": "Yangi topshiriq",
+      "assignmentText": "«{title}». Muddat: {date}."
+    },
+    "gradebook": {
+      "title": "Baholar jurnali",
+      "student": "Talaba",
+      "progress": "Progress",
+      "export": "CSV eksport",
+      "search": "Talaba qidirish",
+      "filters": "Filtr",
+      "filter": {
+        "all": "Barchasi",
+        "late": "Kechikkanlar",
+        "missing": "Topshirmaganlar"
+      }
+    },
+    "assign": {
+      "title": "Topshiriq berish",
+      "kind": "Turi",
+      "lesson": "Dars",
+      "course": "Kurs",
+      "pickLesson": "Dars tanlang",
+      "due": "Muddat",
+      "allowLate": "Kechikib topshirishga ruxsat",
+      "submit": "Topshiriqni yuborish",
+      "sent": "Topshiriq yuborildi"
+    },
+    "announce": {
+      "title": "Eʼlon yozish",
+      "label": "Eʼlon matni",
+      "placeholder": "Sinfga savol yoki izoh yozing…",
+      "submit": "Eʼlon qilish"
+    },
+    "invite": {
+      "title": "Talabalarni taklif qilish",
+      "code": "Sinf kodi",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "link": "Taklif havolasi",
+      "expires": "Kod {date} gacha amal qiladi",
+      "none": "Kod yoʻq: yangisini yarating.",
+      "rotate": "Kodni yangilash",
+      "failed": "Kodni yangilab boʻlmadi."
+    },
+    "roster": {
+      "title": "Aʼzolar ({n})",
+      "name": "Ism",
+      "role": "Rol",
+      "student": "Talaba",
+      "teacher": "Oʻqituvchi",
+      "owner": "Egasi",
+      "joined": "Qoʻshilgan",
+      "actions": "Amallar",
+      "remove": "Chiqarish",
+      "failed": "Amal bajarilmadi.",
+      "removeTitle": "{name} sinfdan chiqarilsinmi?",
+      "removeText": "Talaba sinfni koʻrmaydi; natijalari saqlanadi.",
+      "cancel": "Bekor qilish"
+    },
+    "menu": {
+      "archive": "Sinfni arxivlash",
+      "restore": "Arxivdan qaytarish",
+      "leave": "Sinfdan chiqish",
+      "failed": "Amal bajarilmadi."
+    },
+    "header": {
+      "breadcrumb": "Sahifa yoʻli",
+      "classes": "Sinfxonalarim",
+      "teacher": "OʻQITUVCHI",
+      "students": "{n} talaba",
+      "archived": "Arxivlangan",
+      "code": "Sinf kodi"
+    },
+    "invitePage": {
+      "title": "Sinfga taklif",
+      "eyebrow": "SINFGA TAKLIF",
+      "students": "{n} talaba",
+      "already": "Siz bu sinfning aʼzosisiz.",
+      "open": "Sinfni ochish",
+      "join": "Qoʻshilish"
+    },
+    "side": "Sinf maʼlumoti",
+    "joinLive": "Efirga qoʻshilish",
+    "deadlines": "Yaqin muddatlar",
+    "noDeadlines": "Yaqin muddat yoʻq.",
+    "dueOn": "Muddat: {date}",
+    "noDue": "Muddatsiz",
+    "plan": "Dars rejasi",
+    "planCount": "{n} ta jonli maʼruza",
+    "now": "HOZIR",
+    "progress": {
+      "title": "Baholarim",
+      "mine": "UMUMIY PROGRESS"
+    },
+    "teacherPanel": "Oʻqituvchi paneli",
+    "stats": {
+      "students": "TALABALAR",
+      "average": "OʻRTACHA PROGRESS",
+      "submitted": "TOPSHIRILGAN ISHLAR",
+      "attendance": "JONLI DARSLARGA QATNASHISH"
+    },
+    "nextLive": "Kelgusi jonli dars",
+    "minutes": "{n} daqiqa",
+    "openStudio": "Efir studiyasini ochish",
+    "openLesson": "Darsni ochish",
+    "noNextLive": "Rejalashtirilgan dars yoʻq.",
+    "scheduleLive": "Jonli dars rejalashtirish"
+  },
+  "live": {
+    "title": "Jonli darslar",
+    "subtitle": "Maʼruzalar jadvali, hozirgi efir va dars yozuvlari",
+    "pageLabel": "Jonli dars",
+    "nowLive": "HOZIR EFIRDA",
+    "viewers": "{n} tomoshabin",
+    "watch": "Tomosha qilish",
+    "tabsLabel": "Jonli darslar",
+    "tabs": {
+      "upcoming": "Kelgusi darslar",
+      "recordings": "Yozuvlar"
+    },
+    "zone": "Vaqtlar Toshkent vaqti boʻyicha (UTC+5)",
+    "day": {
+      "today": "BUGUN",
+      "tomorrow": "ERTAGA"
+    },
+    "minutes": "{n} daqiqa",
+    "classOnly": "Faqat sinf uchun",
+    "noUpcoming": "Kelgusi jonli darslar hozircha yoʻq",
+    "noRecordings": "Yozuvlar hozircha yoʻq",
+    "schedule": {
+      "heading": "Jonli dars rejalashtirish",
+      "title": "Dars nomi",
+      "startsAt": "Boshlanish vaqti",
+      "zone": "Toshkent vaqti (UTC+5)",
+      "duration": "Davomiyligi (daqiqa)",
+      "provider": "Efir xizmati",
+      "class": "Sinf",
+      "noClass": "Sinfsiz (hamma uchun ochiq)",
+      "submit": "Rejalashtirish",
+      "done": "Dars rejalashtirildi",
+      "providers": {
+        "youtube": "YouTube",
+        "bbb": "BigBlueButton"
+      }
+    },
+    "reminder": {
+      "on": "Eslatma qoʻyildi",
+      "off": "Eslatma qoʻyish",
+      "signIn": "Eslatma uchun kiring",
+      "failed": "Eslatmani saqlab boʻlmadi."
+    },
+    "room": {
+      "live": "JONLI",
+      "viewers": "{n} tomoshabin",
+      "startedAt": "boshlandi {time}",
+      "recording": "Dars yozib olinmoqda. Efir tugagach yozuv shu sahifada va sinfxonada paydo boʻladi.",
+      "startsIn": "Dars boshlanishiga",
+      "scheduledAt": "Boshlanish vaqti: {time} (Toshkent)",
+      "waiting": "Oʻqituvchi efirni boshlashini kutyapmiz…",
+      "waitingText": "Signal kelishi bilan efir oʻzi boshlanadi.",
+      "ended": "Dars yakunlandi",
+      "preparing": "Yozuv tayyorlanmoqda — taxminan {n} daqiqa.",
+      "homework": "Uy vazifasiga oʻtish",
+      "cancelled": "Dars bekor qilindi",
+      "toSchedule": "Jadvalga qaytish",
+      "bbb": "Dars BigBlueButton xonasida oʻtadi.",
+      "joinRoom": "Darsga qoʻshilish",
+      "failed": "Efirga ulanib boʻlmadi. Qayta urinib koʻring.",
+      "reconnecting": "Qayta ulanmoqda…",
+      "recordingReady": "Dars yozuvi tayyor",
+      "watchRecording": "Yozuvni koʻrish",
+      "classOnly": "Bu dars faqat sinf aʼzolari uchun",
+      "classOnlyText": "Sinfga kod bilan qoʻshiling — dars shundan keyin ochiladi.",
+      "joinClass": "Sinfga qoʻshilish",
+      "signInOnly": "Bu darsni koʻrish uchun kiring",
+      "signInOnlyText": "Hisobingiz bilan kirgach, dars ochiladi.",
+      "signIn": "Kirish"
+    },
+    "chat": {
+      "title": "Chat va savollar",
+      "tabChat": "Chat",
+      "tabQuestions": "Savollar ({n})",
+      "pinned": "Qadalgan",
+      "empty": "Hozircha xabar yoʻq.",
+      "noQuestions": "Hozircha savol yoʻq.",
+      "vote": "Savolni qoʻllab-quvvatlash ({n})",
+      "pending": "Kutilmoqda",
+      "answered": "Javob berildi",
+      "teacher": "Oʻqituvchi",
+      "pin": "Qadash",
+      "delete": "Oʻchirish",
+      "messageLabel": "Xabar",
+      "messagePlaceholder": "Xabar yozing…",
+      "questionLabel": "Savol",
+      "questionPlaceholder": "Savolingizni yozing…",
+      "send": "Yuborish",
+      "ask": "Savol",
+      "questionHint": "Savollar oʻqituvchi tasdiqlagach koʻrinadi",
+      "asked": "Savol yuborildi. Oʻqituvchi tasdiqlagach hammaga koʻrinadi.",
+      "muted": "Siz vaqtincha jim qilindingiz.",
+      "offline": "Chat ulanmoqda…",
+      "signInToWrite": "Yozish uchun hisobingizga kiring.",
+      "signIn": "Kirish",
+      "dismiss": "Yopish",
+      "error": {
+        "rate_limited": "Juda tez yozyapsiz — {n} soniya kuting.",
+        "muted": "Siz jim qilingansiz.",
+        "invalid_text": "Matn boʻsh yoki juda uzun.",
+        "not_allowed": "Bu amalga ruxsat yoʻq.",
+        "not_found": "Topilmadi.",
+        "bad_message": "Xabarni yuborib boʻlmadi."
+      }
+    }
+  },
+  "studio": {
+    "title": "Efir studiyasi",
+    "side": "Efir sozlamalari va statistika",
+    "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
+    "status": {
+      "live": "EFIRDA",
+      "over": "TUGAGAN",
+      "waitingSignal": "SIGNAL KUTILMOQDA",
+      "scheduled": "REJALASHTIRILGAN"
+    },
+    "signalOn": "Efir ketmoqda",
+    "signalWaiting": "OBSʼda «Start Streaming» bosilgach, oqim shu yerda koʻrinadi",
+    "over": "Efir tugagan",
+    "start": "Efirni boshlash",
+    "end": "Efirni tugatish",
+    "viewAsStudent": "Talaba koʻrinishi",
+    "cancel": "Bekor qilish",
+    "endTitle": "Efir tugatilsinmi?",
+    "endText": "Talabalar efirni boshqa koʻra olmaydi; yozuv tayyorlanadi.",
+    "unapproved": "Tasdiqlanmagan savollar",
+    "noPending": "Tasdiqlanishi kerak savol yoʻq.",
+    "approve": "Tasdiqlash",
+    "hide": "Yashirish",
+    "stats": {
+      "title": "Efir statistikasi",
+      "viewers": "TOMOSHABINLAR",
+      "peak": "ENG KOʻP",
+      "duration": "DAVOMIYLIK",
+      "questions": "SAVOLLAR"
+    },
+    "ingest": {
+      "title": "Ulanish sozlamalari (OBS Studio)",
+      "server": "Server (RTMPS)",
+      "key": "Oqim kaliti",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "show": "Kalitni koʻrsatish",
+      "hide": "Kalitni yashirish",
+      "rotate": "Kalitni yangilash",
+      "notYet": "Kalit efirdan 30 daqiqa oldin ochiladi.",
+      "failed": "Kalitni olib boʻlmadi.",
+      "warning": "Oqim kalitini hech kimga bermang — kalitga ega odam sizning nomingizdan efirga chiqa oladi.",
+      "rotateTitle": "Kalit yangilansinmi?",
+      "rotateText": "Eski kalit ishlamay qoladi; OBSʼda yangisini joylashtirishingiz kerak.",
+      "cancel": "Bekor qilish",
+      "steps": {
+        "title": "Qanday boshlash kerak",
+        "one": "OBS Studioʻni oching",
+        "oneText": "Sozlamalar → Oqim → Xizmat: «Maxsus»",
+        "two": "Server va oqim kalitini joylashtiring",
+        "twoText": "Yuqoridagi «Nusxalash» tugmalaridan foydalaning",
+        "three": "Sahnaga ekran va kamerani qoʻshing",
+        "threeText": "Slaydlar yoki terminal oynasini koʻrsatish uchun",
+        "four": "«Start Streaming» ni bosing, soʻng shu yerda «Efirni boshlash»",
+        "fourText": "Talabalar efirni faqat shundan keyin koʻradi"
+      }
+    },
+    "bbb": {
+      "title": "BigBlueButton xonasi",
+      "text": "Bu dars BigBlueButtonʼda oʻtadi: kalit kerak emas, xonaga moderator sifatida qoʻshilasiz.",
+      "join": "Moderator sifatida qoʻshilish",
+      "failed": "Xonaga qoʻshilib boʻlmadi."
+    },
+    "settings": {
+      "title": "Efir sozlamalari",
+      "record": "Yozib olish",
+      "recordText": "Yozuv kursga avtomatik qoʻshiladi",
+      "chat": "Chat",
+      "moderate": "Savollarni moderatsiya qilish",
+      "moderateText": "Savollar siz tasdiqlagach koʻrinadi",
+      "access": "Kim koʻra oladi",
+      "accessClass": "Faqat sinf aʼzolari",
+      "accessSignedIn": "Kirgan foydalanuvchilar",
+      "accessPublic": "Hamma",
+      "failed": "Sozlamani saqlab boʻlmadi."
+    }
   }
 }
