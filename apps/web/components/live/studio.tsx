@@ -35,7 +35,9 @@ import { routes } from "@/lib/routes";
 export function Studio({
   studio,
   questions,
+  serverNow,
 }: {
+  serverNow: number;
   studio: Schemas["LiveStudio"];
   questions: Schemas["ChatQuestion"][];
 }) {
@@ -47,7 +49,7 @@ export function Studio({
     history: [],
     enabled: lesson.state === "live" || lesson.state === "scheduled",
   });
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);

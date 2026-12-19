@@ -76,8 +76,8 @@ export function Roster({
   ];
 
   return (
-    <section aria-labelledby="roster-title" className="flex min-w-0 flex-col gap-3.5">
-      <h2 id="roster-title" className="font-heading text-20 text-fg m-0 font-bold">
+    <section className="flex min-w-0 flex-col gap-3.5">
+      <h2 className="font-heading text-20 text-fg m-0 font-bold">
         {t("title", { n: members.length })}
       </h2>
       <DataTable

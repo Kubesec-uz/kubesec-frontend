@@ -4,6 +4,7 @@ import { getSessionUser } from "@/auth";
 import { LiveHeader } from "@/components/live-header";
 import { LiveRoom } from "@/components/live/live-room";
 import { load, loadOptional } from "@/lib/api";
+import { serverTime } from "@/lib/live";
 
 type Params = Promise<{ id: string }>;
 
@@ -39,6 +40,7 @@ export default async function LiveLessonPage({ params }: { params: Params }) {
         className="mx-auto box-content max-w-[1360px] px-6 pt-4 pb-16"
       >
         <LiveRoom
+          serverNow={serverTime()}
           lesson={lesson}
           history={[...(history?.items ?? [])].sort(
             (a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt),

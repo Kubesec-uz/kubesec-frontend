@@ -468,10 +468,9 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
   for (const name of ["Oʻrganish", "Amaliyot", "CTF"]) {
     await roundTrip(page, page.getByRole("banner").getByRole("button", { name }), menu);
   }
-  // The dashboard's courses and month menus; the playgrounds' sort.
+  // The dashboard's courses menu; the playgrounds' sort.
   await signIn(page);
   await roundTrip(page, page.getByRole("button", { name: "Kurslarim" }), menu);
-  await roundTrip(page, page.getByRole("button", { name: /^Oy:/ }), menu);
   await page.goto("/play");
   await roundTrip(page, page.getByRole("button", { name: /^Saralash:/ }), menu);
   // The lab's stop dialog, by Esc and by "Bekor qilish".

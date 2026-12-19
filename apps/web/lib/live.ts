@@ -87,3 +87,6 @@ export function recordingEmbed(url: string | null | undefined): string | null {
 
 /** The lesson being on air now, or the one that starts first; `null` when there is none. */
 export const onAir = (lessons: Lesson[]) => lessons.find(({ state }) => state === "live") ?? null;
+
+/** The server's clock for a page that ticks on: its first render must match on both sides. */
+export const serverTime = () => Date.now();

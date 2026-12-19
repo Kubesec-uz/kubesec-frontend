@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { Studio } from "@/components/live/studio";
 import { loadOptional } from "@/lib/api";
+import { serverTime } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +40,7 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
         </section>
       </div>
       <main className="max-w-page mx-auto box-content px-6 pt-2 pb-16">
-        <Studio studio={studio} questions={questions ?? []} />
+        <Studio studio={studio} questions={questions ?? []} serverNow={serverTime()} />
       </main>
     </>
   );

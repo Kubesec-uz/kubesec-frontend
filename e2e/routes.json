@@ -304,11 +304,6 @@
     },
     {
       "path": "/live",
-      "session": true,
-      "status": 404
-    },
-    {
-      "path": "/live",
       "design": "AdminLive",
       "session": true
     }

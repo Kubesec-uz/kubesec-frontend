@@ -14,8 +14,9 @@ import type { ChatMessage } from "@/lib/chat";
 import { phaseOf, recordingEmbed, secondsUntil, formatTime, type Phase } from "@/lib/live";
 import { loginHref, routes } from "@/lib/routes";
 
-const useNow = (every = 1000) => {
-  const [now, setNow] = useState(() => Date.now());
+/** Ticks every second from `start`, the server's clock: the first render is the same on both sides. */
+const useNow = (start: number, every = 1000) => {
+  const [now, setNow] = useState(start);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), every);
     return () => clearInterval(timer);
@@ -29,14 +30,16 @@ export function LiveRoom({
   history,
   signedIn,
   join,
+  serverNow,
 }: {
   lesson: Schemas["LiveLesson"];
+  serverNow: number;
   history: ChatMessage[];
   signedIn: boolean;
   join: Schemas["LiveJoin"] | null;
 }) {
   const t = useTranslations("live.room");
-  const now = useNow();
+  const now = useNow(serverNow);
   const { viewer } = lesson;
   const { chat, post, vote, dismissError } = useLiveChat({
     lessonId: lesson.id,

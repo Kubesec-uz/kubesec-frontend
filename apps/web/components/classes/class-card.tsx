@@ -15,7 +15,7 @@ export function ClassCard({ item }: { item: Schemas["ClassCard"] }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {item.subject ? <p className="text-12 text-subtle m-0">{item.subject}</p> : null}
-            <h3 className="font-heading text-18 text-fg m-0 font-bold">{item.name}</h3>
+            <h2 className="font-heading text-18 text-fg m-0 font-bold">{item.name}</h2>
           </div>
           {teacher ? (
             <Badge tone="blue" variant="soft" size="sm">

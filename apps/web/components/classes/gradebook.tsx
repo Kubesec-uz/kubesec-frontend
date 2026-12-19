@@ -60,11 +60,9 @@ export function Gradebook({
   ];
 
   return (
-    <section aria-labelledby="gradebook-title" className="flex min-w-0 flex-col gap-3.5">
+    <section className="flex min-w-0 flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="gradebook-title" className="font-heading text-20 text-fg m-0 font-bold">
-          {t("title")}
-        </h2>
+        <h2 className="font-heading text-20 text-fg m-0 font-bold">{t("title")}</h2>
         <Button asChild variant="outline" size="compact">
           <a href={routes.gradebookCsv(classId)} download>
             {t("export")}

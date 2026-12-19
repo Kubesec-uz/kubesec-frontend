@@ -599,6 +599,9 @@ test("courses: the sidebar marks the current section, also on unknown pages", as
   const live = page.getByRole("link", { name: "Jonli darslar" });
   await click(page, live);
   await expect(page).toHaveURL(/\/live$/);
+  await expect(page.locator("h1")).toHaveText("Jonli darslar");
+  await expect(live).toHaveAttribute("aria-current", "page");
+  await page.goto("/live/yoq");
   await expect(page.locator("h1")).toContainText("topilmadi");
   await expect(live).toHaveAttribute("aria-current", "page");
   // Reduced motion: the illustration stands still.
@@ -779,7 +782,7 @@ test.describe("with motion", () => {
 
   test("unknown page: the terminal illustration floats once, then rests", async ({ page }) => {
     const errors = watchErrors(page);
-    await open(page, "/live");
+    await open(page, "/live/yoq");
     await expect(page.locator("main pre")).toContainText("NotFound");
     await expect.poll(() => moving(page)).toEqual([expect.stringMatching(/^ks-float on pre\./)]);
     await expect.poll(() => moving(page), { timeout: 8000 }).toEqual([]);
