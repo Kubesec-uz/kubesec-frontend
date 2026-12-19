@@ -17,7 +17,7 @@ import { MembersList } from "@/components/classes/members-list";
 import { Roster } from "@/components/classes/roster";
 import { load, loadOptional } from "@/lib/api";
 import { mergeFeed, upcomingDeadlines } from "@/lib/classroom";
-import { catalogCourses } from "@/lib/courses";
+import { allCatalogCourses } from "@/lib/courses";
 import { formatTime } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
@@ -53,14 +53,12 @@ export default async function ClassPage({
 
 async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
   const path = { params: { path: { id } } };
-  const [t, detail, assignments, lessons, courses] = await Promise.all([
+  const [t, detail, assignments, lessons] = await Promise.all([
     getTranslations("classes"),
     load((api) => api.GET("/api/v1/classes/{id}", path)),
     load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
     load((api) => api.GET("/api/v1/live", { params: { query: { classId: id } } })),
-    catalogCourses(),
   ]);
-  const slugs = Object.fromEntries(courses.map((course) => [course.id, course.slug]));
   const [feed, members] = await Promise.all([
     tab === "feed"
       ? load((api) =>
@@ -120,9 +118,7 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
               )}
             />
           ) : null}
-          {tab === "assignments" ? (
-            <AssignmentList assignments={assignments} slugs={slugs} />
-          ) : null}
+          {tab === "assignments" ? <AssignmentList assignments={assignments} /> : null}
           {tab === "live" ? <LessonList lessons={plan} /> : null}
           {tab === "progress" ? (
             <section aria-labelledby="progress-title" className="flex flex-col gap-3.5">
@@ -130,7 +126,7 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
                 {t("progress.title")}
               </h2>
               <StatTile label={t("progress.mine")} value={`${detail.myProgressPercent ?? 0}%`} />
-              <AssignmentList assignments={assignments} slugs={slugs} />
+              <AssignmentList assignments={assignments} />
             </section>
           ) : null}
           {tab === "members" && members ? <MembersList members={members} /> : null}
@@ -200,7 +196,7 @@ async function TeacherClass({ id }: { id: string }) {
       load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
       load((api) => api.GET("/api/v1/classes/{id}/members", path)),
       load((api) => api.GET("/api/v1/live", { params: { query: { classId: id } } })),
-      catalogCourses(),
+      allCatalogCourses(),
       loadOptional((api) =>
         api.GET("/api/v1/live/attendance", { params: { query: { classId: id } } }),
       ),
@@ -211,7 +207,6 @@ async function TeacherClass({ id }: { id: string }) {
   const next = lessons
     .filter(({ state }) => state === "scheduled" || state === "live")
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
-  const slugs = Object.fromEntries(courses.map((course) => [course.id, course.slug]));
 
   return (
     <>
@@ -241,7 +236,7 @@ async function TeacherClass({ id }: { id: string }) {
               <h2 id="assignments-title" className="font-heading text-20 text-fg m-0 font-bold">
                 {t("tabs.assignments")}
               </h2>
-              <AssignmentList assignments={assignments} slugs={slugs} teacher />
+              <AssignmentList assignments={assignments} teacher />
             </section>
             <Roster classId={id} members={members} canChangeRoles={isOwner} />
           </div>

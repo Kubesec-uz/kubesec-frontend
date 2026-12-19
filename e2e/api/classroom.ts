@@ -1,5 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
-import { COURSE_TITLE, lessons } from "./course.ts";
+import { COURSE, COURSE_TITLE, lessons } from "./course.ts";
 import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } from "./http.ts";
 
 /**
@@ -51,6 +51,7 @@ const target = (
   kind: "course" | "lesson",
   title: string,
   lessonKind: string | null,
+  lessonSlug: string | null = null,
 ): Schemas["AssignmentTarget"] => ({
   id: id(0xa200 + title.length),
   kind,
@@ -58,6 +59,8 @@ const target = (
   lessonKind,
   courseId: id(0x102),
   courseTitle: COURSE_TITLE,
+  courseSlug: COURSE,
+  lessonSlug: kind === "lesson" ? lessonSlug : null,
 });
 
 const task = (
@@ -93,8 +96,8 @@ const stateOf = perUser(() => ({
     },
   ] as Schemas["Announcement"][],
   tasks: [
-    task(1, target("lesson", "nmap bilan tarmoqni tahlil qilish", "lab"), 3, "pending"),
-    task(2, target("lesson", "OWASP Top 10: A01–A03", "video"), 6, "pending"),
+    task(1, target("lesson", "nmap bilan tarmoqni tahlil qilish", "lab", "nmap-lab"), 3, "pending"),
+    task(2, target("lesson", "OWASP Top 10: A01–A03", "video", "owasp-top-10"), 6, "pending"),
     task(3, target("course", COURSE_TITLE, null), 12, "done"),
   ],
   members: [
@@ -275,7 +278,7 @@ export function classroom(routes: ReturnType<typeof router>) {
       mine(call).tasks.length + 1,
       draft.kind === "course"
         ? target("course", COURSE_TITLE, null)
-        : target("lesson", lesson?.title ?? "Dars", lesson?.kind ?? null),
+        : target("lesson", lesson?.title ?? "Dars", lesson?.kind ?? null, lesson?.slug ?? null),
       null,
       "pending",
     );

@@ -3202,6 +3202,8 @@ export interface components {
              * @description The course (for a lesson: its course).
              */
             courseId: string;
+            /** @description The course's slug, for links (`/learn/<courseSlug>`); `null` if the course was deleted. */
+            courseSlug?: string | null;
             /** @description For a lesson: the course title. */
             courseTitle?: string | null;
             /**
@@ -3213,6 +3215,11 @@ export interface components {
             kind: components["schemas"]["TargetKind"];
             /** @description For a lesson: `video`, `text`, `lab` or `quiz`. */
             lessonKind?: string | null;
+            /**
+             * @description For a lesson: its slug (`/learn/<courseSlug>/<lessonSlug>`); `null` for a course, or if the
+             *     lesson was deleted.
+             */
+            lessonSlug?: string | null;
             /** @description Title of the course or lesson; `null` if it was deleted. */
             title?: string | null;
         };

@@ -1,6 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { describe, expect, it } from "vitest";
 import {
+  assignmentHref,
   filterGradebook,
   initials,
   mergeFeed,
@@ -123,5 +124,27 @@ describe("form dates", () => {
     );
     expect(tashkentTime("")).toBeNull();
     expect(tashkentTime("20.12.2026")).toBeNull();
+  });
+});
+
+describe("assignment links", () => {
+  const lesson = {
+    kind: "lesson",
+    courseSlug: "pss",
+    lessonSlug: "intro",
+    lessonKind: "video",
+  } as const;
+
+  it("open the lesson, a lab on its own screen, or the course", () => {
+    expect(assignmentHref(lesson)).toBe("/learn/pss/intro");
+    expect(assignmentHref({ ...lesson, lessonKind: "lab" })).toBe("/learn/pss/lab/intro");
+    expect(
+      assignmentHref({ kind: "course", courseSlug: "pss", lessonSlug: null, lessonKind: null }),
+    ).toBe("/learn/pss");
+  });
+
+  it("are missing when the course or the lesson is gone", () => {
+    expect(assignmentHref({ ...lesson, courseSlug: null })).toBeNull();
+    expect(assignmentHref({ ...lesson, lessonSlug: null })).toBeNull();
   });
 });

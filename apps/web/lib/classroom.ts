@@ -1,4 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
+import { learnItemHref, routes } from "./routes";
 
 export type AssignmentStatus = Schemas["AssignmentStatus"];
 export type AssignmentTarget = Schemas["AssignmentTarget"];
@@ -110,3 +111,19 @@ export const initials = (name: string | null | undefined) =>
 /** `datetime-local` has no zone: the learner means Tashkent time (UTC+5). */
 export const tashkentTime = (value: string): string | null =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? `${value}:00+05:00` : null;
+
+/**
+ * Where a student opens an assignment: the lesson itself (labs on their own screen), or the
+ * course. `null` when the course or lesson is gone.
+ */
+export function assignmentHref(
+  target: Pick<AssignmentTarget, "kind" | "courseSlug" | "lessonSlug" | "lessonKind">,
+): string | null {
+  if (!target.courseSlug) return null;
+  if (target.kind === "course") return `${routes.learn}/${target.courseSlug}`;
+  if (!target.lessonSlug) return null;
+  return learnItemHref(target.courseSlug, {
+    slug: target.lessonSlug,
+    kind: target.lessonKind ?? "",
+  });
+}

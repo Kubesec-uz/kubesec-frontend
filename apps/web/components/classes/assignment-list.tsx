@@ -4,18 +4,14 @@ import { Button, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { KindBadge, StatusBadge } from "@/components/classes/status-badge";
-import { routes } from "@/lib/routes";
-
-export type Slugs = Record<string, string>;
+import { assignmentHref } from "@/lib/classroom";
 
 /** Assignments with their deadlines; a student's list shows his own status. */
 export function AssignmentList({
   assignments,
-  slugs,
   teacher = false,
 }: {
   assignments: Schemas["Assignment"][];
-  slugs: Slugs;
   teacher?: boolean;
 }) {
   const t = useTranslations("classes.assignments");
@@ -24,7 +20,7 @@ export function AssignmentList({
     <ul className="m-0 flex list-none flex-col gap-3 p-0">
       {assignments.map((assignment) => {
         const { target } = assignment;
-        const slug = slugs[target.courseId];
+        const href = assignmentHref(target);
         return (
           <Card
             key={assignment.id}
@@ -55,9 +51,9 @@ export function AssignmentList({
               ) : assignment.myStatus ? (
                 <StatusBadge status={assignment.myStatus} />
               ) : null}
-              {slug && !teacher ? (
+              {href && !teacher ? (
                 <Button asChild variant="outline" size="sm">
-                  <Link href={`${routes.courses}/${slug}`}>{t("open")}</Link>
+                  <Link href={href}>{t("open")}</Link>
                 </Button>
               ) : null}
             </li>

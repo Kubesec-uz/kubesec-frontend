@@ -1141,6 +1141,11 @@ The product owner's answers of 2026-12-20 to the step 12 report.
   rendering a BigBlueButton lesson: the button asks for a single-use link (60 s) and opens it at
   once. A link that could not be used comes back as `/live/[id]?join=expired|denied|ended|unavailable`,
   shown under the button until the next try.
+- **Assignment links from the API.** `AssignmentTarget` now has `courseSlug` and `lessonSlug`. A
+  student's "Ochish" opens the lesson itself (labs on their own screen, `learnItemHref`), or
+  `/learn/<course>` for a course (`assignmentHref` in `lib/classroom.ts`, unit tested). The
+  catalog lookup of the first hundred courses is gone. The teacher's assignment form still needs a
+  list of courses to pick from: `allCatalogCourses()` reads every page of `GET /courses`.
 
 ## Later tasks
 
