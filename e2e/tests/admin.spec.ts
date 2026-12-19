@@ -665,6 +665,23 @@ test.describe("live lessons", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Dars nomi").fill("Yangi admin darsi");
     await dialog.getByLabel("Boshlanish vaqti").fill("2027-02-01T18:00");
+    // Teachers come from the teacher role, a page at a time: not the blocked one, not learners.
+    const teachers = dialog.getByRole("radiogroup", { name: "Oʻqituvchi" });
+    await expect(teachers.getByRole("radio")).toHaveCount(3);
+    await expect(teachers.getByText("Taklif yuborilgan")).toHaveCount(1);
+    // A teacher is required: without one the form is not sent.
+    await click(page, dialog.getByRole("button", { name: "Rejalashtirish" }));
+    await expect(dialog).toBeVisible();
+    const search = dialog.getByRole("searchbox", { name: "Ism yoki email boʻyicha qidirish" });
+    await search.fill("namuna3");
+    await expect(teachers.getByRole("radio")).toHaveCount(1);
+    await click(page, teachers.getByRole("radio", { name: /namuna3@example\.test/ }));
+    await search.fill("yoq");
+    await expect(
+      dialog.getByRole("status").filter({ hasText: "oʻqituvchi topilmadi" }),
+    ).toBeVisible();
+    // The chosen teacher stays while another search shows nobody.
+    await expect(teachers.getByRole("radio", { checked: true })).toHaveCount(1);
     await click(page, dialog.getByRole("button", { name: "Rejalashtirish" }));
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(row(page)).toHaveCount(before + 1);

@@ -35,24 +35,22 @@ export default function LivePage(props: { searchParams: Search }) {
 async function Live({ searchParams }: { searchParams: Search }) {
   const { filter: rawFilter, q = "" } = await searchParams;
   const filter = parseLiveFilter(rawFilter);
-  const [lessons, stats, providers, channel, users, t] = await Promise.all([
+  const [lessons, stats, providers, channel, t] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/live", { params: { query: {} } })),
     load((api) => api.GET("/api/v1/admin/live/stats")),
     load((api) => api.GET("/api/v1/admin/live/providers")),
     loadOptional((api) => api.GET("/api/v1/admin/live/youtube")),
-    loadOptional((api) => api.GET("/api/v1/admin/users", { params: { query: { limit: 100 } } })),
     getTranslations("live"),
   ]);
   const rows = filterLessons(lessons, filter, q);
   const available = providers.filter(({ available: on }) => on).map(({ provider }) => provider);
-  const teachers = (users?.items ?? []).map(({ id, displayName }) => ({ id, name: displayName }));
 
   return (
     <>
       <AdminPageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        actions={<ScheduleDialog providers={available} teachers={teachers} />}
+        actions={<ScheduleDialog providers={available} />}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
         <StatTile label={t("stats.lessons")} value={formatNumber(stats.monthLessons)} />

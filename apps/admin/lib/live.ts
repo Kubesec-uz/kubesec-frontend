@@ -12,6 +12,20 @@ export const liveTone = {
   cancelled: "muted",
 } as const satisfies Record<Schemas["LectureState"], string>;
 
+type Teacher = Schemas["AdminTeacher"];
+
+/** The picker's options: the chosen teacher stays first while a search shows other people. */
+export function teacherOptions(chosen: Teacher | null, found: Teacher[]): Teacher[] {
+  if (!chosen || found.some(({ id }) => id === chosen.id)) return found;
+  return [chosen, ...found];
+}
+
+/** The next page after the shown ones; nobody is listed twice. */
+export function appendTeachers(shown: Teacher[], next: Teacher[]): Teacher[] {
+  const ids = new Set(shown.map(({ id }) => id));
+  return [...shown, ...next.filter(({ id }) => !ids.has(id))];
+}
+
 /** Reads `?filter=`; anything else is "all". */
 export const parseLiveFilter = (value: string | undefined): LiveFilter =>
   LIVE_FILTERS.find((filter) => filter === value) ?? "all";

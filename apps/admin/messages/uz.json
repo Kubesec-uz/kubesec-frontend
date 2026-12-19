@@ -707,6 +707,12 @@
       "zone": "Toshkent vaqti (UTC+5)",
       "duration": "Davomiyligi (daqiqa)",
       "teacher": "Oʻqituvchi",
+      "teacherSearch": "Ism yoki email boʻyicha qidirish",
+      "teacherLoading": "Yuklanmoqda…",
+      "teacherNone": "Bu nomli oʻqituvchi topilmadi",
+      "teacherFailed": "Oʻqituvchilar roʻyxatini olib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "teacherMore": "Yana koʻrsatish",
+      "invited": "Taklif yuborilgan",
       "provider": "Efir xizmati",
       "providers": {
         "youtube": "YouTube",

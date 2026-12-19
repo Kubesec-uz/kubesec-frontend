@@ -2,11 +2,12 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { change } from "@/lib/api";
+import { change, submit } from "@/lib/api";
 import { text } from "@/lib/form";
 import { fromTashkent } from "@/lib/time";
 
 const byId = (id: string) => ({ params: { path: { id } } });
+const TEACHER_PAGE = 20;
 
 /** "Dars rejalashtirish": a lesson for a teacher on one of the available providers. */
 export async function scheduleLive(form: FormData): Promise<ActionResult> {
@@ -32,6 +33,15 @@ export async function scheduleLive(form: FormData): Promise<ActionResult> {
       },
     }),
   );
+}
+
+/** One page of teachers for the schedule form: name or e-mail contains `q`; nothing changes. */
+export async function findTeachers(
+  q: string,
+  cursor?: string,
+): Promise<ActionResult<Schemas["Page_AdminTeacher"]>> {
+  const query = { q: q.trim() || undefined, cursor, limit: TEACHER_PAGE };
+  return submit((api) => api.GET("/api/v1/admin/teachers", { params: { query } }));
 }
 
 export async function cancelLive(id: string): Promise<ActionResult> {

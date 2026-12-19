@@ -664,6 +664,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accounts with the teacher role that are not blocked, newest first: who can be given a live
+         *     lesson. The role is read from Keycloak on every call.
+         */
+        get: operations["list_teachers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/threads/{id}/hide": {
         parameters: {
             query?: never;
@@ -2937,6 +2957,20 @@ export interface components {
             security: components["schemas"]["Toggle"][];
             /** @description Support address (`KUBESEC_SUPPORT_EMAIL`), if set. */
             supportEmail?: string | null;
+        };
+        /** @description An account with the teacher role. */
+        AdminTeacher: {
+            /** @description Display name. */
+            displayName: string;
+            /** @description E-mail from the last token seen. */
+            email?: string | null;
+            /**
+             * Format: uuid
+             * @description Keycloak user id.
+             */
+            id: string;
+            /** @description `active`, or `invited` when the person has not signed in yet. Blocked accounts are left out. */
+            status: components["schemas"]["AccountStatus"];
         };
         /** @description A text. */
         AdminTextContent: {
@@ -5240,6 +5274,25 @@ export interface components {
                 userId: string;
                 /** @description Buyer's display name; `null` without a profile. */
                 userName?: string | null;
+            }[];
+            /** @description Cursor for the next page; `null` on the last page. */
+            nextCursor?: string | null;
+        };
+        /** @description One page of results. */
+        Page_AdminTeacher: {
+            /** @description Items of this page. */
+            items: {
+                /** @description Display name. */
+                displayName: string;
+                /** @description E-mail from the last token seen. */
+                email?: string | null;
+                /**
+                 * Format: uuid
+                 * @description Keycloak user id.
+                 */
+                id: string;
+                /** @description `active`, or `invited` when the person has not signed in yet. Blocked accounts are left out. */
+                status: components["schemas"]["AccountStatus"];
             }[];
             /** @description Cursor for the next page; `null` on the last page. */
             nextCursor?: string | null;
@@ -8853,6 +8906,69 @@ export interface operations {
             };
             /** @description Not an administrator */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_teachers: {
+        parameters: {
+            query?: {
+                /** @description Text in name or e-mail (1–100 characters). */
+                q?: string;
+                /** @description Cursor from the previous page. */
+                cursor?: string;
+                /** @description Page size, 1–100 (default 20). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of teachers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminTeacher"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid search or cursor */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Keycloak is not configured or does not answer */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

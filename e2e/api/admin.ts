@@ -10,6 +10,7 @@ const user = (
   n: number,
   plan: Schemas["Plan"],
   status: Schemas["AccountStatus"],
+  roles: Schemas["Role"][] = [],
 ): Schemas["AdminUserDetail"] => ({
   id: id(0x7000 + n),
   displayName: `${name} ${n}`,
@@ -21,7 +22,7 @@ const user = (
     enabled: status !== "blocked",
     emailVerified: status !== "invited",
     twoFactor: false,
-    roles: [],
+    roles,
     sessions: [
       { clients: ["kubesec-web"], ipAddress: "192.0.2.1", lastAccessAt: AT, startedAt: AT },
     ],
@@ -122,11 +123,11 @@ const article = (
 const stateOf = perUser(() => ({
   next: 0x8000,
   users: [
-    user(1, "pro", "active"),
+    user(1, "pro", "active", ["teacher"]),
     user(2, "free", "active"),
-    user(3, "team", "active"),
-    user(4, "free", "blocked"),
-    user(5, "pro", "invited"),
+    user(3, "team", "active", ["teacher", "content-editor"]),
+    user(4, "free", "blocked", ["teacher"]),
+    user(5, "pro", "invited", ["teacher"]),
   ],
   courses: [
     course(
@@ -307,6 +308,25 @@ export function admin(routes: ReturnType<typeof router>) {
     return { id: created.id, inviteSent: true };
   });
   routes.get("/api/v1/admin/users/{id}", userOf);
+  // Like core-api: holders of the teacher role who are not blocked, searched and paged.
+  routes.get("/api/v1/admin/teachers", (call) => {
+    const q = call.query.get("q")?.toLowerCase();
+    const limit = Number(call.query.get("limit") ?? 20);
+    const from = Number(call.query.get("cursor") ?? 0);
+    const teachers = admins(call)
+      .users.filter(
+        (item) =>
+          item.status !== "blocked" &&
+          item.identity?.roles.includes("teacher") &&
+          (!q || `${item.displayName} ${item.email}`.toLowerCase().includes(q)),
+      )
+      .map(({ id, displayName, email, status }) => ({ id, displayName, email, status }));
+    const next = from + limit;
+    return {
+      items: teachers.slice(from, next),
+      nextCursor: next < teachers.length ? String(next) : null,
+    };
+  });
   routes.post("/api/v1/admin/users/{id}/block", (call) => {
     const { reason } = call.body as Schemas["Reason"];
     Object.assign(userOf(call), { status: "blocked", blockedAt: AT, blockedReason: reason });

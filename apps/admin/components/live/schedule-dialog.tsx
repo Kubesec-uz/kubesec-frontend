@@ -17,15 +17,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ActionForm } from "@/components/forms/action-form";
 import { scheduleLive } from "@/lib/actions/live";
+import { TeacherPicker } from "./teacher-picker";
 
-/** "Dars rejalashtirish": title, time (Tashkent), length, teacher and provider. */
-export function ScheduleDialog({
-  providers,
-  teachers,
-}: {
-  providers: Schemas["LiveProviderKind"][];
-  teachers: { id: string; name: string }[];
-}) {
+/** "Dars rejalashtirish": title, time (Tashkent), length, provider and teacher. */
+export function ScheduleDialog({ providers }: { providers: Schemas["LiveProviderKind"][] }) {
   const t = useTranslations("live.schedule");
   const [open, setOpen] = useState(false);
   return (
@@ -62,25 +57,17 @@ export function ScheduleDialog({
                     defaultValue={90}
                   />
                 </Field>
-                <Field label={t("teacher")}>
-                  <Select name="teacherId" required>
-                    {teachers.map((teacher) => (
-                      <option key={teacher.id} value={teacher.id}>
-                        {teacher.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label={t("provider")}>
-                  <Select name="provider" required>
-                    {providers.map((provider) => (
-                      <option key={provider} value={provider}>
-                        {t(`providers.${provider}`)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
               </div>
+              <Field label={t("provider")}>
+                <Select name="provider" required>
+                  {providers.map((provider) => (
+                    <option key={provider} value={provider}>
+                      {t(`providers.${provider}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <TeacherPicker />
               <DialogFooter>
                 <Button type="submit" size="md" loading={pending}>
                   {t("submit")}
