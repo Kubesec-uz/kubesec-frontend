@@ -1020,6 +1020,10 @@ insides for a library does not touch the pages.
   `video-player.tsx`.
 
 - **Found while testing, fixed:**
+  - A dialog opened from a menu item gave the focus back to the menu's button only now and then
+    (the step-11 test failed 8 times in 10). The dialog kept the menu item, which leaves with its
+    menu's exit animation; which of the two focus returns won was a race. The dialog now keeps
+    the menu's button (Radix labels the menu with it) from the start: 10 of 10 in both apps.
   - The reduced check on the lab page compared a screenshot taken before the terminal (xterm,
     loaded on demand) had drawn with one taken after; the mask then covered different areas. The
     terminal's box carries `data-terminal` from the first render, and the mask uses it.

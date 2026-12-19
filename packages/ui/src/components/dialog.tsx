@@ -38,7 +38,8 @@ export function DialogContent({
   const close = useRef<HTMLButtonElement>(null);
   const drag = useSheetDrag(() => close.current?.click(), dismissible);
   // What had the focus when it opened. Radix gives the focus back to the trigger only; a dialog
-  // opened by state (a link that asks first, a menu item) gives it back here instead.
+  // opened by state (a link that asks first, a menu item) gives it back here instead. A menu item
+  // goes with its menu, so for one the menu's button is kept (the menu is labelled by it).
   const before = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Portal>
@@ -50,8 +51,9 @@ export function DialogContent({
         }}
         onOpenAutoFocus={(event) => {
           const active = document.activeElement;
-          before.current =
-            active instanceof HTMLElement && active !== document.body ? active : null;
+          const menuButton = active?.closest('[role="menu"]')?.getAttribute("aria-labelledby");
+          const from = menuButton ? document.getElementById(menuButton) : active;
+          before.current = from instanceof HTMLElement && from !== document.body ? from : null;
           onOpenAutoFocus?.(event);
         }}
         onCloseAutoFocus={(event) => {
