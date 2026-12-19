@@ -281,6 +281,81 @@ test("forms: leaving with unsaved changes asks first; a save says so in place", 
   errors.expectNone();
 });
 
+/**
+ * The browser's Back (-1) or Forward (+1) button, as page.goBack does it, without waiting for the
+ * step: a step the page holds never comes.
+ */
+async function historyButton(page: Page, delta: -1 | 1) {
+  const cdp = await page.context().newCDPSession(page);
+  const { currentIndex, entries } = await cdp.send("Page.getNavigationHistory");
+  const entry = entries[currentIndex + delta];
+  if (!entry) throw new Error(`no history entry ${delta} from here`);
+  await cdp.send("Page.navigateToHistoryEntry", { entryId: entry.id });
+  await cdp.detach();
+}
+
+test("forms: Back, Forward and closing the tab ask first too when something is unsaved", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, "/courses");
+  await click(page, page.getByRole("link", { name: "Pod Security Standards" }));
+  await expect(page).toHaveURL(COURSE);
+  const name = page.getByRole("textbox", { name: "Nomi", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Saqlanmagan oʻzgarishlar" });
+  const edit = async (text: string) => {
+    await click(page, name);
+    await page.keyboard.press("End");
+    await page.keyboard.type(text);
+  };
+
+  // Back: the editor stays, with what was typed; staying is the default.
+  await edit(" 2");
+  await historyButton(page, -1);
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(COURSE);
+  await expect(dialog.getByRole("button", { name: "Bekor qilish" })).toBeFocused();
+  // A click, not Esc: the browser lets a page hold Back again only after an action on it, and
+  // Esc does not count as one (HTML, activation-triggering input events).
+  await click(page, dialog.getByRole("button", { name: "Bekor qilish" }));
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(COURSE);
+  await expect(name).toHaveValue("Pod Security Standards 2");
+  // Back again, and leave: the list it came from.
+  await historyButton(page, -1);
+  await click(page, dialog.getByRole("button", { name: "Saqlamasdan chiqish" }));
+  await expect(page).toHaveURL("/courses");
+  await expect(page.locator("h1")).toHaveText("Kurslar");
+
+  // Forward: to the editor (nothing typed there yet, so no question), on to the users, back to
+  // the editor; something typed, then Forward asks.
+  await page.goForward({ waitUntil: "commit" });
+  await expect(page).toHaveURL(COURSE);
+  await click(page, page.getByRole("link", { name: "Foydalanuvchilar" }));
+  await expect(page).toHaveURL("/users");
+  await page.goBack({ waitUntil: "commit" });
+  await expect(page).toHaveURL(COURSE);
+  await edit("!");
+  await historyButton(page, 1);
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(COURSE);
+  await click(page, dialog.getByRole("button", { name: "Saqlamasdan chiqish" }));
+  await expect(page).toHaveURL("/users");
+
+  // Closing the tab: the browser's own question; dismissed, the tab stays.
+  await page.goBack({ waitUntil: "commit" });
+  await expect(page).toHaveURL(COURSE);
+  await edit("?");
+  const asked = page.waitForEvent("dialog");
+  await page.close({ runBeforeUnload: true });
+  const question = await asked;
+  expect(question.type()).toBe("beforeunload");
+  await question.dismiss();
+  expect(page.isClosed()).toBe(false);
+  await expect(name).toHaveValue(/\?$/);
+  errors.expectNone();
+});
+
 test("tables: a row lights up under the pointer and while its menu is open; the header stays", async ({
   page,
 }) => {

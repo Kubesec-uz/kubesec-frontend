@@ -829,9 +829,8 @@ insides for a library does not touch the pages.
   the app opens the dialog. "Bekor qilish" (the default, with the focus) keeps the page and what
   was typed, and the focus goes back to the link. "Saqlamasdan chiqish" goes on. Closing or
   reloading the tab gets the browser's own question. The text is new: the board names the modal
-  but does not draw it. The browser's Back button is not covered: the App Router has no way to
-  hold a navigation that has already begun. To reverse: drop `<UnsavedGuard>` from
-  `action-form.tsx`.
+  but does not draw it. Back and Forward ask too since the follow-ups (see "Back and Forward ask
+  first" below). To reverse: drop `<UnsavedGuard>` from `action-form.tsx`.
 - **Focus after a dialog opened without a trigger.** Radix gives the focus back to the dialog's
   trigger only. A dialog opened from state (the unsaved-changes question, a dialog opened from a
   menu item) now gives it back to what had it when it opened, if that is still on the page
@@ -972,6 +971,31 @@ insides for a library does not touch the pages.
   every route with motion on (62 tests) and fails on any animation whose active time is over 5 s
   (`getComputedTiming().activeDuration`) and on anything still moving after 20 s. To reverse:
   set the iteration counts in `motion.css` back to `infinite` and the grid to `14s linear infinite`.
+
+- **DECISION — Back and Forward ask first, through the Navigation API** — `<UnsavedGuard>` holds
+  Back and Forward too. Measured first, in Chromium 160 under Playwright:
+  - popstate cannot do it: it comes after the step, and listeners on one target run in the order
+    they were added (`bubble,capture` for a bubble listener added before a capture one). Next's
+    router listens on `window` from the first render, so it showed the other page and unmounted
+    the form before the guard's listener ran;
+  - the Navigation API's `navigate` event comes before the step, and for a step within the
+    document it is `cancelable`; holding it keeps the page and its URL.
+
+  So on a `traverse` that may be cancelled, the guard holds it and asks. "Saqlamasdan chiqish"
+  takes the step with `navigation.traverseTo(key)`: after a held Forward, Chromium ignored
+  `history.go(1)` (no event, no step; measured). The browser decides when a page may hold a
+  step (HTML Standard, "inner navigate event firing algorithm": top-level, same document, and
+  for the browser's own buttons only with history-action activation, which a hold uses up). So
+  a second Back with nothing done on the page in between leaves; Esc does not count as an action
+  (activation-triggering input events exclude it), a click or typing does. Back to another
+  document (here: the sign-in page) and closing the tab get the browser's question
+  (`beforeunload`). Support (MDN browser-compat-data): the Navigation API is in Chrome and Edge
+  102+, Firefox 147+, Safari 26.2+; MDN's overview page still says cancelling a traverse is "not
+  yet implemented", so only Chromium is known to hold it. Where it is not held, Back leaves as
+  before. Test: "forms: Back, Forward and closing the tab ask first too when something is
+  unsaved" presses the buttons through CDP's `Page.navigateToHistoryEntry` (what `page.goBack`
+  uses), because `goBack` waits for a step that never comes. To reverse: drop `onNavigate` from
+  `unsaved-guard.tsx`.
 
 - **Found while testing, fixed:**
   - The reduced check on the lab page compared a screenshot taken before the terminal (xterm,
