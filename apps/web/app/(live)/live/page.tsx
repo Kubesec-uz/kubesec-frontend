@@ -35,7 +35,7 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
   const [classes, providers] = user
     ? await Promise.all([
         loadOptional((api) =>
-          api.GET("/api/v1/classes", { params: { query: { archived: false } } }),
+          api.GET("/api/v1/me/classes", { params: { query: { archived: false } } }),
         ),
         loadOptional((api) => api.GET("/api/v1/live/providers")),
       ])

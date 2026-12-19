@@ -22,8 +22,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Sear
   const archive = (await searchParams).tab === "archive";
   const [t, active, archived, live] = await Promise.all([
     getTranslations("classes"),
-    load((api) => api.GET("/api/v1/classes", { params: { query: { archived: false } } })),
-    load((api) => api.GET("/api/v1/classes", { params: { query: { archived: true } } })),
+    load((api) => api.GET("/api/v1/me/classes", { params: { query: { archived: false } } })),
+    load((api) => api.GET("/api/v1/me/classes", { params: { query: { archived: true } } })),
     loadOptional((api) => api.GET("/api/v1/live", { params: { query: { state: "live" } } })),
   ]);
   const shown = archive ? archived : active;

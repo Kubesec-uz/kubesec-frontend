@@ -173,18 +173,20 @@ export function classroom(routes: ReturnType<typeof router>) {
     return found;
   };
 
-  get("/api/v1/classes", (call) => {
+  // Like core-api: the caller's own classes; every class only for administrators.
+  get("/api/v1/me/classes", (call) => {
     const archived = call.query.get("archived") === "true";
     const next = mine(call).tasks.find(({ myStatus }) => myStatus === "pending");
     return all(call)
       .filter((d) => Boolean(d.archivedAt) === archived)
       .map((d) => card(d, d.role === "student" ? next : undefined));
   });
-  get("/api/v1/me/classes", (call) =>
-    all(call)
-      .filter((d) => !d.archivedAt)
-      .map((d) => card(d, undefined)),
-  );
+  get("/api/v1/classes", (call) => {
+    if (!signedIn(call).startsWith("admin")) throw new Fail(403, "forbidden");
+    return all(call)
+      .filter((d) => Boolean(d.archivedAt) === (call.query.get("archived") === "true"))
+      .map((d) => card(d, undefined));
+  });
   post("/api/v1/classes", (call) => {
     const body = call.body as Schemas["ClassDraft"];
     if (!body.name) throw new Fail(422, "validation");
