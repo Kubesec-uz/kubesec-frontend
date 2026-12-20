@@ -82,15 +82,12 @@ Some screens have no API yet. With `NEXT_PUBLIC_USE_MOCKS=true` they show the de
 without it they say that they are not available. The value is built into the bundle, so restart
 `dev` or build again after a change.
 
-| App   | What                                                                | Waits for               |
-| ----- | ------------------------------------------------------------------- | ----------------------- |
-| web   | The terminal of a lab, with "Qayta boshlash" and "Labni to'xtatish" | Lab orchestrator        |
-| web   | The exam's terminal                                                 | Lab orchestrator        |
-| web   | `/play` and `/play/servers`                                         | Lab orchestrator        |
-| web   | CTF: the active competition and the flag and competition counters   | CTF API                 |
-| web   | The AI assistant card on the dashboard                              | AI assistant            |
-| web   | The contact form on `/about`                                        | Contact API             |
-| admin | `/labs`, and the lab pools on the overview                          | `GET /admin/labs` (501) |
+| App | What                                                              | Waits for               |
+| --- | ----------------------------------------------------------------- | ----------------------- |
+| web | The exam's terminal                                               | An exam environment API |
+| web | CTF: the active competition and the flag and competition counters | CTF API                 |
+| web | The AI assistant card on the dashboard                            | AI assistant            |
+| web | The contact form on `/about`                                      | Contact API             |
 
 Not built at all, with and without sample data: `/classes` and `/live` in web and `/live` in admin
 (not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM". The API
@@ -138,7 +135,7 @@ pnpm build                                                    # after code chang
 pnpm e2e
 ```
 
-It has five projects:
+It has these projects (and `routes` and `billing-off`):
 
 - **a11y:** every route at 1440px and 390px. It checks the HTTP status, runs axe (no violations),
   checks for horizontal overflow, and checks for console errors.
@@ -149,6 +146,12 @@ It has five projects:
 - **segmented:** the segmented tab control at 1440px and 390px: the `/dev/states` demo with short
   and long labels, and every route that uses it. It measures the label fit, padding, gap, focus
   ring and hit area, and attaches a screenshot of each control to the report.
+- **labs:** the lab page and the playgrounds in every session state (start, queue, provisioning,
+  terminal, checking, failed, passed, error, end), the terminal's close codes, the limits, each
+  state at 1440px and 390px with axe and overflow checks, and the 5-second motion check. The
+  fixture API moves sessions on timers; `POST /e2e/labs?user=<name>` moves a user's live session
+  the rest of the way (`e2e/api/labs.ts`), and the tests play the terminal gateway's socket
+  (`fakeTerminal` in `e2e/tests/helpers.ts`).
 
 Run one project with `pnpm e2e --project=web`. The lesson's playback check runs only when the
 test stream exists and the web build has `NEXT_PUBLIC_LESSON_HLS_URL`.

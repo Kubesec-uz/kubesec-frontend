@@ -169,9 +169,13 @@ test("a user with an unconfirmed e-mail cannot start a lab; after confirming, th
 
   // Now the lab opens, without signing in again.
   await page.goto(lab);
-  // "Bajardim" reports the lab; a stack built with NEXT_PUBLIC_USE_MOCKS=true shows the sample
-  // shell, whose "Tekshirish" reports it once the checks pass (motion step 5g).
-  await expect(page.getByRole("button", { name: /^(Bajardim|Tekshirish)$/ })).toBeVisible();
+  // The lab can start (its template is published: the dev stack imports the seed labs as
+  // published), or says it is not ready (a stack without KUBESEC_DEV_AUTOPUBLISH_LABS).
+  await expect(
+    page
+      .getByRole("button", { name: "Labni boshlash" })
+      .or(page.getByText("Bu lab hali tayyor emas")),
+  ).toBeVisible();
 });
 
 test("staff sign in with a one-time code; a learner is not asked for one", async ({ browser }) => {
