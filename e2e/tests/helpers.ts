@@ -276,6 +276,12 @@ export async function fakeTerminal(page: Page, { prompt = "student@lab:~$ " } = 
   const received: ({ type: string; cols?: number; rows?: number } | string)[] = [];
   await page.routeWebSocket(/\/terminal\/v1\/sessions\//, (ws) => {
     sockets.push(ws);
+    if (sockets.slice(0, -1).some((other) => other.url() === ws.url())) {
+      // The gateway's tickets work once (4401 on reuse); a page that opens a ticket's address
+      // twice has kept an old one.
+      ws.close({ code: 4401 });
+      return;
+    }
     ws.send(JSON.stringify({ type: "ready", idleTimeoutSeconds: 900, readOnly: false }));
     ws.send(Buffer.from(prompt));
     ws.onMessage((message) => {
@@ -292,6 +298,8 @@ export async function fakeTerminal(page: Page, { prompt = "student@lab:~$ " } = 
   });
   return {
     connections: () => sockets.length,
+    /** Each connection's address; every ticket in them is new. */
+    urls: () => sockets.map((ws) => ws.url()),
     received,
     input: () => received.filter((item) => typeof item === "string").join(""),
     send: (message: object) => sockets.at(-1)?.send(JSON.stringify(message)),

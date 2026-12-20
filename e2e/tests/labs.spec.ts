@@ -222,6 +222,10 @@ test("lab: the terminal reconnects after a drop and says why it closed otherwise
   // Another tab took the terminal (4409).
   terminal.close(4409);
   await expect(page.getByText("Terminal boshqa oynada ochildi.")).toBeVisible();
+  // Three connections, each on a ticket of its own: the manual reconnect never reopened the
+  // closed connection's address (a used ticket, refused with 4401 and retried).
+  expect(terminal.connections()).toBe(3);
+  expect(new Set(terminal.urls()).size).toBe(3);
   errors.expectNone();
 });
 

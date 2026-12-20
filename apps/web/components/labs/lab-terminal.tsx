@@ -45,6 +45,7 @@ export function LabTerminal({
   const [closedWith, setClosedWith] = useState<number | null>(null);
   const [closing, setClosing] = useState<{ reason: string; inSeconds: number } | null>(null);
   const attempts = useRef(0);
+  const keys = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const report = useEffectEvent((next: TerminalState) => onState?.(next));
@@ -56,7 +57,8 @@ export function LabTerminal({
       setState("closed");
       return;
     }
-    setConnection((current) => ({ key: (current?.key ?? 0) + 1, url: ticket.data.url }));
+    keys.current += 1;
+    setConnection({ key: keys.current, url: ticket.data.url });
   };
   const accept = useEffectEvent(take);
   const open = () => void labTerminalTicket(sessionId).then(take);
@@ -77,6 +79,9 @@ export function LabTerminal({
     setAttempt(0);
     setClosedWith(null);
     setClosing(null);
+    // The closed connection's ticket is used up. Kept, it would mount the terminal again on its
+    // address at once (the gateway answers 4401, and that retry raced the new ticket).
+    setConnection(null);
     setState("connecting");
     open();
   };
