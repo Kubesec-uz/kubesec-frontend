@@ -7,7 +7,7 @@ import { cache } from "react";
 import { getAccessToken } from "@/auth";
 import { FORBIDDEN } from "@/lib/admin";
 import { routes } from "@/lib/navigation";
-import { uuidParam } from "@/lib/params";
+import { templateParam, uuidParam } from "@/lib/params";
 
 export const { api, load, loadOptional, submit } = createApi({
   getAccessToken,
@@ -48,3 +48,13 @@ export async function loadAllCourses(): Promise<Schemas["AdminCourse"][]> {
   } while (cursor);
   return courses;
 }
+
+/** A lab template version (the newest when `version` is absent), for the editor and its title. */
+export const loadLabTemplate = cache((raw: string, version?: number) => {
+  const id = templateParam(raw);
+  return load((client) =>
+    client.GET("/api/v1/admin/labs/templates/{id}", {
+      params: { path: { id }, query: version ? { version } : {} },
+    }),
+  );
+});

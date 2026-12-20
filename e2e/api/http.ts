@@ -41,6 +41,8 @@ type Route = { method: string; pattern: RegExp; run: (call: Call) => unknown };
 /** Path parameters core-api parses as UUIDs (OpenAPI `format: uuid`): `id`, `qid`, `*_id`. */
 const UUID_PARAM = /^(id|qid|\w+_id)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Paths whose `{id}` is a name, not a UUID: lab templates (`pss-fix-privileged`). */
+const NAMED_ID = /^\/api\/v1\/admin\/labs\/templates\//;
 
 /** Routes whose paths, methods and answers are checked against the API's OpenAPI document. */
 export function router() {
@@ -65,7 +67,8 @@ export function router() {
           ([k, v]) => [k, decodeURIComponent(v)] as const,
         );
         // As core-api (axum's Path rejection, platform::http): 400 "bad-request", never a 404.
-        const bad = params.find(([k, v]) => UUID_PARAM.test(k) && !UUID.test(v));
+        const named = NAMED_ID.test(pathname);
+        const bad = params.find(([k, v]) => !named && UUID_PARAM.test(k) && !UUID.test(v));
         if (bad) {
           const detail = `Cannot parse \`${bad[0]}\` with value \`${bad[1]}\`: UUID parsing failed`;
           return {

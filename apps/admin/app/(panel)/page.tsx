@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Panel, PanelRow } from "@/components/panel";
 import { Loading, OverviewSkeleton } from "@/components/skeletons";
-import { load } from "@/lib/api";
-import { labPools, poolTone } from "@/lib/mock/labs";
-import { mocksEnabled } from "@/lib/mocks";
+import { load, loadOptional } from "@/lib/api";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { eventTone } from "@/lib/tones";
 
@@ -21,7 +19,8 @@ const CHART = 180;
 
 /**
  * AdminOverview.dc.html — /. Not shown, because the API has no such data: the month-on-month
- * change under the numbers and the report download. The lab clusters are sample data.
+ * change under the numbers and the report download. The lab clusters come from `GET /admin/labs`
+ * (left out when that answers nothing).
  */
 export default function OverviewPage() {
   const t = useTranslations("overview");
@@ -36,18 +35,23 @@ export default function OverviewPage() {
 }
 
 async function Overview() {
-  const [overview, t, tp] = await Promise.all([
+  const [overview, labs, t, tp] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/overview")),
+    loadOptional((api) => api.GET("/api/v1/admin/labs")),
     getTranslations("overview"),
     getTranslations("pools"),
   ]);
+  const liveLabs =
+    overview.labSessions ??
+    labs?.sessionsByState.reduce((sum, { count }) => sum + count, 0) ??
+    null;
   const tiles = [
     { key: "users", value: formatNumber(overview.users) },
     { key: "subscriptions", value: formatNumber(overview.activeSubscriptions) },
     { key: "revenue", value: formatSum(overview.revenueTiyin30d) },
     {
       key: "labSessions",
-      value: overview.labSessions == null ? "—" : formatNumber(overview.labSessions),
+      value: liveLabs == null ? "—" : formatNumber(liveLabs),
     },
   ] as const;
   const months = overview.signupsByMonth;
@@ -82,16 +86,18 @@ async function Overview() {
             <span>{months.at(-1)?.month}</span>
           </span>
         </Panel>
-        {mocksEnabled ? (
+        {labs?.pools.length ? (
           <Panel
             id="clusters"
             title={t("clusters")}
             className="box-content min-w-0 flex-[1_1_300px]"
           >
-            {labPools.map((pool) => (
+            {labs.pools.map((pool) => (
               <PanelRow key={pool.name}>
                 <span className="font-mono">{pool.name}</span>
-                <Badge tone={poolTone[pool.status]}>{tp(pool.status)}</Badge>
+                <Badge tone={pool.healthy ? "green" : "danger"}>
+                  {tp(pool.healthy ? "healthy" : "unhealthy")}
+                </Badge>
               </PanelRow>
             ))}
           </Panel>
