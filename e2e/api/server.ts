@@ -10,6 +10,8 @@ import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
 import { forum } from "./forum.ts";
 import { Fail, readBody, router } from "./http.ts";
+import { control, labEvents, labs } from "./labs.ts";
+import { labsAdmin } from "./labs-admin.ts";
 import { checkoutCalls, learner } from "./learner.ts";
 import { live } from "./live.ts";
 import { oidc, subjectOf } from "./oidc.ts";
@@ -25,6 +27,8 @@ forum(routes);
 admin(routes);
 classroom(routes);
 live(routes);
+labs(routes);
+labsAdmin(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -43,6 +47,14 @@ createServer(async (request, response) => {
   // For the tests: how often a user's session called checkout (not an API route).
   if (url.pathname === "/e2e/checkouts")
     return send(200, { calls: checkoutCalls.get(url.searchParams.get("user") ?? "") ?? 0 });
+
+  // For the tests: moves a user's lab session as the lab services would (not an API route).
+  if (url.pathname === "/e2e/labs" && request.method === "POST") {
+    const text = await readBody(request);
+    return send(200, control(url.searchParams.get("user") ?? "", text ? JSON.parse(text) : {}));
+  }
+  const bearer = request.headers.authorization?.replace(/^Bearer /, "");
+  if (labEvents(request, response, url.pathname, bearer ? subjectOf(bearer) : null)) return;
 
   try {
     const route = routes.find(request.method ?? "GET", url.pathname);
