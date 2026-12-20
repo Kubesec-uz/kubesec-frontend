@@ -177,7 +177,10 @@ pnpm --filter @kubesec/e2e stack
 - a user with an unconfirmed e-mail cannot start a lab, and can after following the link;
 - staff are asked for a one-time code, a learner is not;
 - the public sign-in hostname has no administration console, and no client accepts the password
-  grant.
+  grant;
+- the labs (on the stack's fake driver): each seed lab starts from its lesson, its terminal goes
+  through terminal-gateway, a used terminal ticket is refused (4401) and so is another site's page,
+  and a check run explains each check (a wrong answer included).
 
 The tests read the development password and the one-time-code secret from `../kubesec-deploy/.env`
 (`KUBESEC_DEPLOY_ENV` names another file) and create new accounts in that stack.
