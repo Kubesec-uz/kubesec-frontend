@@ -1222,6 +1222,89 @@ gradient pill shrank to a circle or let the label overflow.
   failed on padding and gap at both widths, and found a 606px-wide page at 390. The auth theme is
   not served in the fixture suite; its `gradient` style is checked through the demo.
 
+## Community and CTF: gaps found and closed (follow-up, 2026-12-20)
+
+The Community board (`Community.dc.html`), the CTF tabs (`Leaderboard.dc.html`), the running pages
+and core-api's OpenAPI were compared. The community page used no sample data; the CTF screen
+shows its samples (active competition, flag and competition counters) only with
+`NEXT_PUBLIC_USE_MOCKS`, so not in production.
+
+**Gaps found**
+
+1. Forum threads were plain text: no thread page, so `GET /threads/{id}` and the replies
+   (`GET`/`POST /comments?target=thread:{id}`) had no screen.
+2. No way to ask: `POST /threads` had no screen.
+3. The moderation routes `POST /admin/threads/{id}/hide` and `/admin/comments/{id}/hide` had no
+   screen; core-api admitted administrators only.
+4. The forum ignored `nextCursor` (50 threads, then nothing) and the `tag` filter.
+5. An empty forum drew an empty bordered list under its empty state.
+6. Any one failing API (events, threads, leaderboard) took the whole page to `error.tsx`.
+7. The tabs were not in the address: a link, a reload or "back" always opened "Tadbirlar".
+8. Every event's "Roʻyxatdan oʻtish" led to /register, also for signed-in users (there is no
+   event sign-up API).
+9. "Telegram guruh" linked to `#`.
+10. Comments on articles and docs: a failed load showed nothing, no paging after 100, no
+    moderation.
+11. A forum-reply notification had no `link`, and the notifications page ignored `link` for every
+    kind.
+12. Not buildable without a new API: CTF competitions and "Mening bayroqlarim" (Phase 3
+    ctf-service; the tabs say "not available"), the community CTF table's "Yechilgan" and the
+    board's BAYROQLAR/LABLAR columns, and event sign-up.
+
+**What was built**
+
+- **Moderation (core-api D-115).** The two hide routes admit the `teacher` realm role as well as
+  administrators; the audit row names the teacher. The web shows "Yashirish" to the same roles
+  (`lib/moderation.ts`); core-api checks the role on every call.
+  - It asks first (a danger dialog). Hiding a thread returns to the forum with a toast; hiding a
+    comment removes it in place.
+  - There is no unhide route; the dialog says an administrator restores it.
+- **Thread page** `/community/threads/{id}` (public; replying needs a sign-in). The boards have no
+  screen for it, so it is built from the article page's parts:
+  - back link, tag (opens the forum filtered by it), title, author and date;
+  - the body as plain text (core-api: never HTML), line breaks kept;
+  - replies in the article's comment panel.
+
+  An id that is not a UUID, a hidden thread or an unknown one is the 404 page.
+
+- **"Savol berish"** (signed-in): a dialog with title, tag and text, limits from D-43, checked
+  before the API. Each wrong field gets its own message. The form is sent from `onSubmit`,
+  because React 19 clears a `<form action>` after every action, and a 10 000-character question
+  must survive a wrong tag. The comment form does the same and clears itself only on success.
+  Signed-out visitors get "Savol berish uchun kiring".
+- **Forum list.**
+  - Each row's title links to the thread and covers the row; the tag is a link of its own (the
+    filter).
+  - The filter is shown as "#tag tegi boʻyicha savollar" with "Barcha savollar". A tag core-api
+    would refuse is ignored.
+  - 20 threads a page, with "Keyingi sahifa →" (`?cursor=`) and "← Birinchi sahifa".
+- **Tabs in the address**: `?tab=forum|ctf` (events has none), through `history.replaceState`, so
+  switching costs no request. The forum's tag and page are kept.
+- **Error and empty states per tab.** Each API loads on its own (`loadOptional`). One that fails
+  shows "Nimadir notoʻgʻri ketdi" and "Qayta yuklash" in its tab; the others still work.
+- **Events**: "Roʻyxatdan oʻtish" only for signed-out visitors (it means an account; there is no
+  event sign-up).
+- **Telegram**: `contact.telegramGroupUrl` is `null` until the real address is known, and the
+  button is hidden. To reverse: set the URL in `lib/content/contact.ts`.
+- **Comments everywhere** (articles, docs, thread replies):
+  - "Hali izoh yoʻq." when there are none;
+  - an error line with "Qayta yuklash" when the load fails;
+  - 50 at a time with `?after=`;
+  - "Yashirish" for moderators.
+- **Notifications**: a notification with a `link` (core-api only writes app paths; `//` is
+  refused) opens it. Its title's link covers the row. core-api now links a forum reply to its
+  thread.
+
+**Fixture API** (`e2e/api/forum.ts`): per-user forum state. It has 25 threads (a second page),
+replies by thread, create, and hide with the role check. Names that start with "teacher" have the
+teacher role. The tag `xato` answers 503, for the error state.
+
+**Tests**: six browser tests in `web.spec.ts` ("community forum"), plus the tab address in
+"profile, CTF and community tabs". The forum and a thread (signed out and in) are in
+`routes.json`, so the a11y and reduced-motion suites cover them. Mutations caught: moderation
+hidden for teachers, a `<form action>` new-question form, notification links ignored, tabs not in
+the address, and the forum error state replaced by "no threads".
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

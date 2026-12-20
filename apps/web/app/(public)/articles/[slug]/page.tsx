@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cache } from "react";
 import { ShareLinks } from "@/components/articles/share-links";
-import { Comments } from "@/components/comments";
+import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
 import { routes } from "@/lib/routes";
@@ -22,8 +22,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /** ArticleDetail.dc.html */
-export default async function ArticlePage({ params }: Params) {
-  const article = await getArticle((await params).slug);
+export default async function ArticlePage({
+  params,
+  searchParams,
+}: Params & { searchParams: CommentsSearch }) {
+  const [article, cursor] = await Promise.all([
+    getArticle((await params).slug),
+    commentsCursor(searchParams),
+  ]);
   const t = await getTranslations("articleDetail");
   const tc = await getTranslations("common");
 
@@ -96,6 +102,7 @@ export default async function ArticlePage({ params }: Params) {
               path={`${routes.articles}/${article.slug}`}
               placeholder={t("commentPlaceholder")}
               tone="base"
+              cursor={cursor}
             />
           </section>
         </article>

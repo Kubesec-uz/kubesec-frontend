@@ -12,6 +12,8 @@ export const routes = {
   checkout: "/checkout",
   about: "/about",
   community: "/community",
+  /** A forum thread (public; replying needs a sign-in). */
+  thread: (id: string) => `/community/threads/${id}`,
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",
@@ -47,6 +49,22 @@ export function learnItemHref(course: string, item: { slug: string; kind: string
 }
 
 export const docHref = (group: string, slug: string) => `${routes.docs}/${group}/${slug}`;
+
+export const COMMUNITY_TABS = ["events", "forum", "ctf"] as const;
+export type CommunityTab = (typeof COMMUNITY_TABS)[number];
+
+/**
+ * The community page on a tab (events, the first, has no `tab`). The forum takes a tag filter and
+ * the cursor of a later page.
+ */
+export function communityHref(tab: CommunityTab, forum: { tag?: string; cursor?: string } = {}) {
+  const query = new URLSearchParams();
+  if (tab !== "events") query.set("tab", tab);
+  if (tab === "forum" && forum.tag) query.set("tag", forum.tag);
+  if (tab === "forum" && forum.cursor) query.set("cursor", forum.cursor);
+  const search = query.toString();
+  return search ? `${routes.community}?${search}` : routes.community;
+}
 
 export const examHref = (course: string) => `${routes.learn}/${course}/exam`;
 export const examResultHref = (course: string, attempt: string) =>

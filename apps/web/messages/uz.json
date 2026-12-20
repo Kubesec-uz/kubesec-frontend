@@ -379,7 +379,42 @@
     },
     "noEvents": "Yaqin kunlarda tadbir yoʻq",
     "noThreads": "Hali savollar yoʻq",
-    "noBoard": "Reyting hali boʻsh"
+    "noBoard": "Reyting hali boʻsh",
+    "newThread": "Savol berish",
+    "newThreadTitle": "Yangi savol",
+    "newThreadText": "Savolingizni hamma koʻradi. Bir soatda beshtagacha savol berish mumkin.",
+    "fields": {
+      "title": "Sarlavha",
+      "tag": "Teg",
+      "tagHint": "Bitta teg: lotin harflari, raqamlar va «-», masalan cks yoki network-policy",
+      "body": "Savolingiz"
+    },
+    "post": "Joylash",
+    "cancel": "Bekor qilish",
+    "signInToAsk": "Savol berish uchun kiring",
+    "threadsLabel": "Forum savollari",
+    "tagged": "#{tag} tegi boʻyicha savollar",
+    "allThreads": "Barcha savollar",
+    "noTagged": "Bu teg boʻyicha savol yoʻq",
+    "nextPage": "Keyingi sahifa →",
+    "firstPage": "← Birinchi sahifa",
+    "loadError": {
+      "title": "Nimadir notoʻgʻri ketdi",
+      "events": "Tadbirlarni yuklab boʻlmadi. Bir ozdan keyin qayta urinib koʻring.",
+      "forum": "Savollarni yuklab boʻlmadi. Bir ozdan keyin qayta urinib koʻring.",
+      "ctf": "Reytingni yuklab boʻlmadi. Bir ozdan keyin qayta urinib koʻring."
+    },
+    "reload": "Qayta yuklash",
+    "thread": {
+      "back": "← Forum",
+      "meta": "{author} · {date}",
+      "replyPlaceholder": "Javobingizni yozing…"
+    },
+    "fieldErrors": {
+      "title": "Sarlavha 5 tadan 200 tagacha belgi boʻlsin.",
+      "tag": "Teg 2 tadan 30 tagacha belgi: lotin harflari, raqamlar va «-».",
+      "body": "Savol matnini yozing (10 000 belgigacha)."
+    }
   },
   "auth": {
     "panelTitle": "Klasteringiz xavfsizligi sizdan boshlanadi.",
@@ -947,7 +982,35 @@
     "label": "Izohingiz",
     "send": "Yuborish",
     "signIn": "Izoh yozish uchun kiring",
-    "empty": "Hali izoh yoʻq."
+    "empty": "Hali izoh yoʻq.",
+    "loadError": "Izohlarni yuklab boʻlmadi. Bir ozdan keyin qayta urinib koʻring.",
+    "reload": "Qayta yuklash",
+    "next": "Keyingi izohlar →",
+    "first": "← Boshidan"
+  },
+  "replies": {
+    "title": "Javoblar",
+    "titleCount": "Javoblar ({n})",
+    "label": "Javobingiz",
+    "send": "Javob berish",
+    "signIn": "Javob yozish uchun kiring",
+    "empty": "Hali javob yoʻq.",
+    "loadError": "Javoblarni yuklab boʻlmadi. Bir ozdan keyin qayta urinib koʻring.",
+    "reload": "Qayta yuklash",
+    "next": "Keyingi javoblar →",
+    "first": "← Boshidan"
+  },
+  "moderation": {
+    "hide": "Yashirish",
+    "hideThread": "Mavzuni yashirish",
+    "hideComment": "{author} izohini yashirish",
+    "threadTitle": "Mavzu yashirilsinmi?",
+    "threadText": "Mavzu va uning javoblari forumdan yoʻqoladi. Qaytarish uchun administratorga murojaat qiling.",
+    "commentTitle": "Izoh yashirilsinmi?",
+    "commentText": "Izoh sahifadan yoʻqoladi. Qaytarish uchun administratorga murojaat qiling.",
+    "cancel": "Bekor qilish",
+    "threadHidden": "Mavzu yashirildi",
+    "commentHidden": "Izoh yashirildi"
   },
   "quiz": {
     "passMark": "Oʻtish bali: {value}%",

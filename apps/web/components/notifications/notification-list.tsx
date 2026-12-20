@@ -3,8 +3,9 @@
 import type { Schemas } from "@kubesec/api-client";
 import { formatDate } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { Button, NotificationItem, toast } from "@kubesec/ui";
+import { Button, cn, NotificationItem, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import {
   useActionState,
   useOptimistic,
@@ -30,8 +31,13 @@ const TONE: Record<
   live_starting: "green",
 };
 
+/** A notification's `link` when it is a path of this app (never another site's address). */
+const pathOf = (link?: string | null) =>
+  link?.startsWith("/") && !link.startsWith("//") ? link : null;
+
 /**
- * The list and "Hammasini o'qilgan deb belgilash". The unread ones (new since the last visit)
+ * The list and "Hammasini o'qilgan deb belgilash". A notification with a `link` (a class, a live
+ * lesson, the forum thread of a reply) opens it: its title's link covers the row. The unread ones (new since the last visit)
  * slide in one after another with the page. Marking is optimistic: the rows turn read at once
  * (the dots fade); if the API says no, they turn back and an error toast offers a retry.
  */
@@ -81,25 +87,39 @@ export function NotificationList({
         className="border-line-strong bg-surface overflow-hidden rounded-xl border"
       >
         <ul className="m-0 list-none p-0">
-          {items.map((item) => (
-            <NotificationItem
-              key={item.id}
-              title={item.title}
-              description={item.body}
-              date={formatDate(item.createdAt)}
-              dateTone={TONE[item.kind]}
-              unread={!item.read && !allRead}
-              unreadLabel={tc("unread")}
-              className={order.has(item.id) ? "motion-shift-enter" : undefined}
-              style={
-                order.has(item.id)
-                  ? ({
-                      "--ks-delay": `calc(${Math.min(order.get(item.id)!, 11)} * var(--stagger))`,
-                    } as CSSProperties)
-                  : undefined
-              }
-            />
-          ))}
+          {items.map((item) => {
+            const href = pathOf(item.link);
+            return (
+              <NotificationItem
+                key={item.id}
+                title={
+                  href ? (
+                    <Link
+                      href={href}
+                      className="text-fg hover:text-accent-hover focus-visible:outline-accent rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
+                  )
+                }
+                description={item.body}
+                date={formatDate(item.createdAt)}
+                dateTone={TONE[item.kind]}
+                unread={!item.read && !allRead}
+                unreadLabel={tc("unread")}
+                className={cn(href && "relative", order.has(item.id) && "motion-shift-enter")}
+                style={
+                  order.has(item.id)
+                    ? ({
+                        "--ks-delay": `calc(${Math.min(order.get(item.id)!, 11)} * var(--stagger))`,
+                      } as CSSProperties)
+                    : undefined
+                }
+              />
+            );
+          })}
         </ul>
       </section>
     </>

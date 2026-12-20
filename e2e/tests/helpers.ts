@@ -73,8 +73,8 @@ export async function signInAs(page: Page, user: string) {
 /**
  * Signs a new learner (or admin) in through the fixture's identity server. The fixture API keeps
  * its state per user, so every test has its own. `role` is the name before the dot: the fixture
- * gives the admin role to names that start with "admin", and an unconfirmed e-mail to names that
- * start with "yangi". `lands`: the address that opens afterwards, when it is not `to`.
+ * gives the admin role to names that start with "admin", the teacher role to names that start with
+ * "teacher", and an unconfirmed e-mail to names that start with "yangi". `lands`: the address that opens afterwards, when it is not `to`.
  */
 export async function signIn(page: Page, { app = "web", to = "/learn", ...more }: SignIn = {}) {
   const { role = app === "admin" ? "admin" : "aziza", lands = to } = more;

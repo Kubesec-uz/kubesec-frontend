@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Comments } from "@/components/comments";
+import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { DocBlocks } from "@/components/doc-blocks";
 import { PageGlow } from "@/components/page-glow";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
@@ -29,10 +29,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /** Docs.dc.html: sidebar, article, "on this page". */
-export default async function DocPage({ params }: Params) {
-  const [page, groups] = await Promise.all([
+export default async function DocPage({
+  params,
+  searchParams,
+}: Params & { searchParams: CommentsSearch }) {
+  const [page, groups, cursor] = await Promise.all([
     pageOf(params),
     load((api) => api.GET("/api/v1/docs")),
+    commentsCursor(searchParams),
   ]);
   const t = await getTranslations("docs");
   const tc = await getTranslations("common");
@@ -89,6 +93,7 @@ export default async function DocPage({ params }: Params) {
               path={docHref(page.group, page.slug)}
               placeholder={t("commentPlaceholder")}
               tone="card"
+              cursor={cursor}
             />
           </section>
         </main>

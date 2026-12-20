@@ -38,6 +38,16 @@
       "design": "Community"
     },
     {
+      "path": "/community?tab=forum"
+    },
+    {
+      "path": "/community/threads/00000000-0000-7000-8000-000000000311"
+    },
+    {
+      "path": "/community/threads/00000000-0000-7000-8000-000000000312",
+      "session": true
+    },
+    {
       "path": "/login?error=OAuthCallbackError"
     },
     {

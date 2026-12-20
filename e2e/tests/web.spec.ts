@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CLASS_CO, CLASS_NEW, CLASS_STUDENT, CLASS_TEACHER, JOIN_CODE } from "../api/classroom.ts";
 import { LESSON } from "../api/live.ts";
 import { HAS_HLS } from "./env.ts";
@@ -623,7 +623,178 @@ test("profile, CTF and community tabs", async ({ page }) => {
   await click(page, page.getByRole("tab", { name: "Forum" }));
   await expect(selected).toHaveText("Forum");
   await expect(page.getByRole("tabpanel")).toContainText("NetworkPolicy");
+  // The open tab is in the address: a reload opens it again.
+  await expect(page).toHaveURL(/\/community\?tab=forum$/);
+  await page.reload();
+  await expect(selected).toHaveText("Forum");
   errors.expectNone();
+});
+
+test.describe("community forum", () => {
+  const THREAD = "NetworkPolicy ishlamayapti: CNI qoʻllab-quvvatlaydimi?";
+  const rows = (page: Page) =>
+    page.getByRole("list", { name: "Forum savollari" }).getByRole("listitem");
+
+  test("a learner opens a thread from the list and replies; no hide controls", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/community?tab=forum" });
+    await click(page, page.getByRole("link", { name: THREAD }));
+    await expect(page).toHaveURL(/\/community\/threads\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(THREAD);
+    // The body is plain text, its line breaks kept.
+    await expect(page.locator("article")).toContainText("Ikkinchi qator.");
+    await expect(page.getByRole("heading", { name: "Javoblar (1)" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
+
+    await page.getByRole("textbox", { name: "Javobingiz" }).fill("Calico bilan ishladi, rahmat!");
+    await click(page, page.getByRole("button", { name: "Javob berish" }));
+    await expect(page.locator("main li", { hasText: "Calico bilan ishladi" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
+    // A success clears the form.
+    await expect(page.getByRole("textbox", { name: "Javobingiz" })).toHaveValue("");
+
+    await click(page, page.getByRole("link", { name: "← Forum" }));
+    await expect(page).toHaveURL(/\/community\?tab=forum$/);
+    await expect(rows(page).filter({ hasText: THREAD })).toContainText("2 javob");
+    errors.expectNone();
+  });
+
+  test("signed out: the tag filter, the second page and a link to sign in", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/community?tab=forum");
+    await expect(page.getByRole("link", { name: "Savol berish uchun kiring" })).toBeVisible();
+    await expect(rows(page)).toHaveCount(20);
+    await click(page, page.getByRole("link", { name: "Keyingi sahifa →" }));
+    await expect(page).toHaveURL(/tab=forum&cursor=20$/);
+    await expect(rows(page)).toHaveCount(5);
+    await click(page, page.getByRole("link", { name: "← Birinchi sahifa" }));
+    await expect(rows(page)).toHaveCount(20);
+
+    await click(page, page.getByRole("link", { name: "#cks" }));
+    await expect(page).toHaveURL(/tab=forum&tag=cks$/);
+    await expect(page.getByText("#cks tegi boʻyicha savollar")).toBeVisible();
+    await expect(rows(page)).toHaveCount(1);
+    await click(page, page.getByRole("link", { name: "Barcha savollar" }));
+    await expect(page).toHaveURL(/\/community\?tab=forum$/);
+    await expect(rows(page)).toHaveCount(20);
+
+    // Events: signed-out visitors are offered an account.
+    await click(page, page.getByRole("tab", { name: "Tadbirlar" }));
+    await expect(page).toHaveURL(/\/community$/);
+    await expect(page.getByRole("link", { name: "Roʻyxatdan oʻtish" }).first()).toBeVisible();
+    // The Telegram group's address is not known yet: no link to "#".
+    await expect(page.getByRole("link", { name: "Telegram guruh" })).toHaveCount(0);
+    errors.expectNone();
+  });
+
+  test("a new question: a wrong tag is explained and the text kept, then it opens", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/community?tab=forum" });
+    // Signed in: events have no sign-up of their own yet, so there is no button.
+    await click(page, page.getByRole("button", { name: "Savol berish" }));
+    const dialog = page.getByRole("dialog", { name: "Yangi savol" });
+    await dialog
+      .getByRole("textbox", { name: "Sarlavha" })
+      .fill("Helm chart imzosi qanday tekshiriladi?");
+    await dialog.getByRole("textbox", { name: "Teg" }).fill("helm chart");
+    await dialog
+      .getByRole("textbox", { name: "Savolingiz" })
+      .fill("cosign bilan\nimzolangan chart");
+    await click(page, dialog.getByRole("button", { name: "Joylash" }));
+    await expect(dialog.getByText("Teg 2 tadan 30 tagacha belgi")).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Savolingiz" })).toHaveValue(
+      "cosign bilan\nimzolangan chart",
+    );
+
+    await dialog.getByRole("textbox", { name: "Teg" }).fill("#Helm");
+    await click(page, dialog.getByRole("button", { name: "Joylash" }));
+    await expect(page).toHaveURL(/\/community\/threads\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Helm chart imzosi qanday tekshiriladi?",
+    );
+    await expect(page.getByRole("link", { name: "#helm" })).toBeVisible();
+    await expect(page.getByText("Hali javob yoʻq.")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a teacher hides a reply, an article comment and the thread", async ({ page }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { role: "teacher", to: "/community?tab=forum" });
+    await click(page, page.getByRole("link", { name: "CKS imtihoniga tayyorgarlik tajribasi" }));
+    await expect(page.getByRole("heading", { name: "Javoblar (3)" })).toBeVisible();
+    const hides = page.getByRole("button", { name: "[FOYDALANUVCHI] izohini yashirish" });
+    await expect(hides).toHaveCount(3);
+    await click(page, hides.first());
+    const confirm = page.getByRole("dialog", { name: "Izoh yashirilsinmi?" });
+    await click(page, confirm.getByRole("button", { name: "Yashirish" }));
+    await expect(confirm).toBeHidden();
+    await expect(page.getByRole("region", { name: /Bildirishnomalar/ })).toContainText(
+      "Izoh yashirildi",
+    );
+    await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
+    await expect(hides).toHaveCount(2);
+
+    await click(page, page.getByRole("button", { name: "Mavzuni yashirish" }));
+    const thread = page.getByRole("dialog", { name: "Mavzu yashirilsinmi?" });
+    await click(page, thread.getByRole("button", { name: "Yashirish" }));
+    await expect(page).toHaveURL(/\/community\?tab=forum$/);
+    await expect(page.getByRole("region", { name: /Bildirishnomalar/ })).toContainText(
+      "Mavzu yashirildi",
+    );
+    await expect(rows(page).filter({ hasText: "CKS imtihoniga" })).toHaveCount(0);
+
+    await page.goto("/articles/klasterdagi-5-ta-xato-sozlama");
+    const comment = page.locator("main li", { hasText: "[Izoh matni]" });
+    await expect(comment).toBeVisible();
+    await click(page, comment.getByRole("button", { name: /izohini yashirish/ }));
+    await click(
+      page,
+      page
+        .getByRole("dialog", { name: "Izoh yashirilsinmi?" })
+        .getByRole("button", { name: "Yashirish" }),
+    );
+    await expect(comment).toHaveCount(0);
+    await expect(page.getByText("Hali izoh yoʻq.")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("an API that does not answer: the forum tab says so, the other tabs still work", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto("/community?tab=forum&tag=xato");
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.getByText("Nimadir notoʻgʻri ketdi")).toBeVisible();
+    await expect(panel.getByText("Savollarni yuklab boʻlmadi.", { exact: false })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Qayta yuklash" })).toHaveAttribute(
+      "href",
+      "/community?tab=forum&tag=xato",
+    );
+    await click(page, page.getByRole("tab", { name: "Tadbirlar" }));
+    await expect(page.getByRole("tabpanel")).toContainText("Online CTF: Cluster Escape");
+    errors.expectNone();
+  });
+
+  test("a forum-reply notification opens its thread; a missing thread is a 404", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/notifications" });
+    await click(page, page.getByRole("link", { name: "Forumda javob" }));
+    await expect(page).toHaveURL(/\/community\/threads\/00000000-0000-7000-8000-000000000311$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(THREAD);
+
+    for (const path of [
+      "/community/threads/not-a-uuid",
+      "/community/threads/00000000-0000-7000-8000-0000000003ff",
+    ]) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+    }
+    errors.expectNone();
+  });
 });
 
 test.describe("clipboard", () => {

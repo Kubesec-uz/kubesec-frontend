@@ -31,14 +31,6 @@ const stateOf = perUser((email) => ({
   quizAttempts: 0,
   quizBest: null as number | null,
   exam: { answers: new Map<string, string>(), startedAt: 0, submittedAt: 0 },
-  comments: [
-    {
-      id: id(0x601),
-      authorName: "[FOYDALANUVCHI]",
-      createdAt: "2026-12-02T09:00:00Z",
-      text: "[Izoh matni]",
-    },
-  ] as Schemas["Comment"][],
   notifications: (
     [
       ["certificate_issued", "Sertifikat tayyor", "RBAC va ServiceAccount", false],
@@ -52,6 +44,8 @@ const stateOf = perUser((email) => ({
     title,
     body,
     read,
+    // core-api links a reply to its thread (notifications::domain::Message::link).
+    link: kind === "forum_reply" ? `/community/threads/${id(0x311)}` : null,
     createdAt: `2026-12-0${4 - i}T09:00:00Z`,
   })),
   me: {
@@ -475,19 +469,6 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     const items = ranked.slice(0, Number(query.get("limit") ?? 50));
     return { items, me: own ? { kube: own.kube, rank: own.rank } : null, nextCursor: null };
   });
-  get("/api/v1/comments", ({ user }) => page(user ? stateOf(user).comments : []));
-  post("/api/v1/comments", (call) => {
-    const { text } = call.body as Schemas["NewComment"];
-    const created = {
-      id: id(0x650),
-      authorName: "Aziza Namuna",
-      createdAt: new Date().toISOString(),
-      text,
-    };
-    mine(call).comments.push(created);
-    return created;
-  });
-
   get("/api/v1/me/notifications", (call) => {
     const { notifications } = mine(call);
     return {

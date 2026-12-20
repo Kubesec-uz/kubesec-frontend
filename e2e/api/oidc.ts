@@ -5,7 +5,8 @@ import { readBody } from "./http.ts";
 /**
  * The part of Keycloak the apps use: authorization code with PKCE, refresh and logout. There is
  * no password page: whoever is named in `login_hint`, or else in the cookie `e2e_user` of this
- * server, is signed in at once. Names that start with "admin" have the kubesec-admin role.
+ * server, is signed in at once. Names that start with "admin" have the kubesec-admin role, names
+ * that start with "teacher" the teacher role.
  */
 export const USER_COOKIE = "e2e_user";
 
@@ -42,11 +43,18 @@ function tokens(issuer: string, { user, client, nonce }: Grant) {
       ...common,
       aud: "kubesec-api",
       email_verified: !user.startsWith("yangi"),
-      realm_access: { roles: user.startsWith("admin") ? ["kubesec-admin"] : ["student"] },
+      realm_access: { roles: rolesOf(user) },
     }),
     refresh_token: `${client} ${user}`,
     id_token: sign({ ...common, aud: client, name, email: user, ...(nonce ? { nonce } : {}) }),
   };
+}
+
+/** The realm roles of a fixture user, by the start of its name. */
+export function rolesOf(user: string): string[] {
+  if (user.startsWith("admin")) return ["kubesec-admin"];
+  if (user.startsWith("teacher")) return ["teacher"];
+  return ["student"];
 }
 
 /** The `sub` of an access token this issuer signed. */

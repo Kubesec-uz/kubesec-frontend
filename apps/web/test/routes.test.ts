@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isProtected, learnItemHref, loginHref, routes } from "../lib/routes";
+import { communityHref, isProtected, learnItemHref, loginHref, routes } from "../lib/routes";
 
 describe("routes", () => {
   it("asks for a sign-in on cabinet screens only", () => {
@@ -25,8 +25,20 @@ describe("routes", () => {
       "/live",
       "/live/1",
       "/joined",
+      "/community",
+      "/community/threads/1",
     ])
       expect(isProtected(path)).toBe(false);
+  });
+
+  it("gives every community tab, forum filter and forum page an address", () => {
+    expect(communityHref("events")).toBe("/community");
+    expect(communityHref("ctf", { tag: "cks" })).toBe("/community?tab=ctf");
+    expect(communityHref("forum")).toBe("/community?tab=forum");
+    expect(communityHref("forum", { tag: "supply-chain", cursor: "a b" })).toBe(
+      "/community?tab=forum&tag=supply-chain&cursor=a+b",
+    );
+    expect(routes.thread("1")).toBe("/community/threads/1");
   });
 
   it("keeps the way back, query included", () => {

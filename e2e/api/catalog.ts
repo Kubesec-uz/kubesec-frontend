@@ -345,20 +345,6 @@ const events: Schemas["CommunityEvent"][] = [
   },
 ];
 
-const thread = (n: number, title: string, tag: string): Schemas["ThreadCard"] => ({
-  id: id(0x310 + n),
-  title,
-  tag,
-  authorName: "[FOYDALANUVCHI]",
-  createdAt: "2026-12-01T09:00:00Z",
-  replies: n,
-});
-const threads = [
-  thread(1, "NetworkPolicy ishlamayapti: CNI qoʻllab-quvvatlaydimi?", "networkpolicy"),
-  thread(2, "Trivy natijalarini GitLab CIʼda qanday bloklash mumkin?", "supply-chain"),
-  thread(3, "CKS imtihoniga tayyorgarlik tajribasi", "cks"),
-];
-
 /** The board's other learners. */
 export const board = [900, 750, 600, 450].map((kube, i) => ({
   userId: id(0x401 + i),
@@ -408,7 +394,6 @@ export function catalog({ get }: ReturnType<typeof router>) {
   });
   get("/api/v1/plans", () => plans);
   get("/api/v1/events", () => events);
-  get("/api/v1/threads", () => page(threads));
   get("/api/v1/certificates/verify/{code}", ({ params }) => {
     if (params.code !== "KS-E2E1-TEST") throw notFound();
     return {

@@ -83,7 +83,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hides a comment. */
+        /** Hides a comment on a thread, an article or a docs page (teachers and administrators). */
         post: operations["hide_comment"];
         delete?: never;
         options?: never;
@@ -694,7 +694,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hides a forum thread. */
+        /** Hides a forum thread (teachers and administrators). */
         post: operations["hide_thread"];
         delete?: never;
         options?: never;
@@ -6444,7 +6444,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not an administrator */
+            /** @description Neither a teacher nor an administrator */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8998,7 +8998,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not an administrator */
+            /** @description Neither a teacher nor an administrator */
             403: {
                 headers: {
                     [name: string]: unknown;
