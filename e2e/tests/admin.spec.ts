@@ -92,7 +92,9 @@ test("users: create with a role, a refused e-mail, roles and the lesson override
   await click(page, page.locator("label", { hasText: "Lab operatori" }));
   await click(page, page.locator("label", { hasText: "Moderator" }));
   await click(page, button(page, "Rollarni saqlash"));
-  await page.waitForLoadState("networkidle");
+  // Saved: said so, and the boxes keep what was chosen.
+  await expect(page.getByRole("status").filter({ hasText: "Saqlandi" })).toBeVisible();
+  await expect(role("Moderator (forum va izohlarni yashiradi)")).toBeChecked();
   await page.reload();
   await expect(role("Lab operatori")).toBeChecked();
   await expect(role("Moderator (forum va izohlarni yashiradi)")).toBeChecked();

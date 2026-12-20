@@ -73,10 +73,14 @@ export function UserActions({ user }: { user: Schemas["AdminUserDetail"] }) {
   );
 }
 
+/**
+ * Not keyed by `roles`: a save revalidates the page with the roles just saved, and a new key would
+ * mount a new form, which loses its "Saqlandi" (found on the running stack, follow-up 12e).
+ */
 export function RolesForm({ id, roles }: { id: string; roles: Schemas["Role"][] }) {
   const t = useTranslations("user");
   return (
-    <ActionForm key={roles.join()} save={(form) => setRoles(id, rolesOf(form))}>
+    <ActionForm save={(form) => setRoles(id, rolesOf(form))}>
       {(pending) => (
         <>
           <RoleFields selected={roles} />
