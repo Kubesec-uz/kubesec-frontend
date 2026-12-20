@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
+import { expect, test, type Page } from "@playwright/test";
+import { WEB } from "./env.ts";
+import { register, signInStaff } from "./people.ts";
 
 /**
  * Classrooms and live lessons against the running stack (the fake live provider:
@@ -11,48 +12,11 @@ import { DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
  */
 
 const COURSE = "namuna-kurs-1";
-const PASSWORD = () => `Sinov-${randomUUID()}`;
 /** Names of this run: the seeded teacher keeps the classes and lessons of earlier runs. */
 const RUN = randomUUID().slice(0, 6);
 const CLASS = `Sinov sinfi ${RUN}`;
 const LIVE_CLASS = `Efir sinfi ${RUN}`;
 const LESSON = `Efir sinovi ${RUN}`;
-
-/** Registers a new learner through the identity server's page and lands on the dashboard. */
-async function register(browser: Browser, name: string) {
-  const context = await browser.newContext({ baseURL: WEB });
-  const page = await context.newPage();
-  const email = `${name.toLowerCase()}.${randomUUID().slice(0, 8)}@kubesec.example`;
-  await page.goto(WEB);
-  await page.getByRole("banner").getByRole("link", { name: "Roʻyxatdan oʻtish" }).click();
-  await page.getByLabel("Ism familiya").fill(`${name} Sinov`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Parol", { exact: true }).fill(PASSWORD());
-  await page.getByRole("button", { name: "Roʻyxatdan oʻtish" }).click();
-  await page.waitForURL(`${WEB}/learn`);
-  return { context, page, email };
-}
-
-/**
- * Signs in the seeded teacher (realm role `teacher`, which creating a class and scheduling a lesson
- * need; a registered learner does not have it). Staff sign in with a one-time code.
- */
-async function signInTeacher(browser: Browser) {
-  const context = await browser.newContext({ baseURL: WEB });
-  const page = await context.newPage();
-  await page.goto(`${WEB}/login`);
-  await expect(page.getByRole("heading", { name: "Qaytganingizdan xursandmiz" })).toBeVisible();
-  await page.getByLabel("Email").fill("teacher@kubesec.example");
-  await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
-  await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Bir martalik kodni kiriting" })).toBeVisible();
-  const code = await freshStaffCode();
-  await page.getByLabel("Kod raqami").first().click();
-  await page.keyboard.type(code);
-  await page.getByRole("button", { name: "Tasdiqlash" }).click();
-  await page.waitForURL((url) => url.origin === WEB && !url.pathname.startsWith("/login"));
-  return { context, page };
-}
 
 /** The class page's join code, read from the teacher's page. */
 async function codeOf(page: Page) {
@@ -64,7 +28,7 @@ async function codeOf(page: Page) {
 test("a class: the teacher creates it, a student joins by code, the teacher assigns a lesson, the student completes it, the teacher sees the progress", async ({
   browser,
 }) => {
-  const teacher = await signInTeacher(browser);
+  const teacher = await signInStaff(browser, "teacher@kubesec.example");
   const student = await register(browser, "Talaba");
 
   // The teacher creates a class.
@@ -119,7 +83,7 @@ test("a class: the teacher creates it, a student joins by code, the teacher assi
 test("a live lesson on the fake provider: scheduled by the teacher, joined by a student, chat works, then it ends", async ({
   browser,
 }) => {
-  const teacher = await signInTeacher(browser);
+  const teacher = await signInStaff(browser, "teacher@kubesec.example");
   const student = await register(browser, "Talaba");
 
   // A class so that both are in it, and a lesson that starts in a few minutes.

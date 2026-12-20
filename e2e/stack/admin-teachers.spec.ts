@@ -1,5 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { ADMIN, DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
+import { expect, test } from "@playwright/test";
+import { ADMIN } from "./env.ts";
+import { signInStaff } from "./people.ts";
 
 /**
  * The admin's live lesson form against the running stack. Its teacher list is core-api's own copy
@@ -8,34 +9,6 @@ import { ADMIN, DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
  * administrator finds them in the form.
  */
 
-/** Staff sign in with a password and a one-time code, on the sign-in page `start` leads to. */
-async function staffSignIn(
-  browser: Browser,
-  email: string,
-  start: (page: Page) => Promise<void>,
-  home: string,
-) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await start(page);
-  await expect(page.getByRole("heading", { name: "Qaytganingizdan xursandmiz" })).toBeVisible();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
-  await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Bir martalik kodni kiriting" })).toBeVisible();
-  const code = await freshStaffCode();
-  await page.getByLabel("Kod raqami").first().click();
-  await page.keyboard.type(code);
-  await page.getByRole("button", { name: "Tasdiqlash" }).click();
-  await page.waitForURL(
-    (url) =>
-      url.origin === home &&
-      !url.pathname.startsWith("/login") &&
-      !url.pathname.startsWith("/signin"),
-  );
-  return { context, page };
-}
-
 test("the admin's schedule form finds the seeded teacher once the teacher has signed in, and no learner", async ({
   browser,
 }) => {
@@ -43,26 +16,11 @@ test("the admin's schedule form finds the seeded teacher once the teacher has si
   test.setTimeout(150_000);
 
   // The teacher signs in to web; the dashboard's calls to core-api store the role from the token.
-  const teacher = await staffSignIn(
-    browser,
-    "teacher@kubesec.example",
-    async (page) => {
-      await page.goto(`${WEB}/login`);
-    },
-    WEB,
-  );
+  const teacher = await signInStaff(browser, "teacher@kubesec.example");
   await expect(teacher.page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await teacher.context.close();
 
-  const admin = await staffSignIn(
-    browser,
-    "admin@kubesec.example",
-    async (page) => {
-      await page.goto(ADMIN);
-      await page.getByRole("button", { name: "Kirish", exact: true }).click();
-    },
-    ADMIN,
-  );
+  const admin = await signInStaff(browser, "admin@kubesec.example", "admin");
   const page = admin.page;
   await page.goto(`${ADMIN}/live`);
   await page.getByRole("button", { name: "Dars rejalashtirish" }).click();

@@ -1343,6 +1343,32 @@ Tests (`web.spec.ts`, "community forum", 8):
 Mutations caught (4 of 4): teachers forum-wide as before, a teacher on every lesson without asking
 core-api, own hidden comments not marked, and a hidden thread that keeps its reply form.
 
+**Running stack** (kubesec-deploy on Podman, `e2e/stack/community.spec.ts`, 3 tests):
+
+- a learner asks with a tag, another replies, and the asker's notification opens the thread;
+- the seeded moderator (`moderator@kubesec.example`, new in kubesec-deploy) hides the reply. Its
+  author sees it marked, the asker does not. The moderator then hides the question: its author
+  gets the note and no reply form, and anyone else gets a 404;
+- a teacher hides a comment on the lesson their new class has, and sees no "Yashirish" on the
+  course's quiz;
+- the admin app gives a new learner "Moderator". The person's next sign-in asks them to set up a
+  one-time code, because the role holds `staff`.
+
+The run found one product bug, in the admin app. After "Rollarni saqlash" nothing said the roles
+were saved. The save revalidates the page, and the form was keyed by the roles it showed, so it was
+mounted afresh and lost its "Saqlandi". The key is gone. The fixture admin test now expects
+"Saqlandi" and still-ticked boxes; it failed before the fix. The other failures of the first runs
+were in the new test itself:
+
+- the toast text is also in the toast region's live announcement;
+- the course select's `<label>` wraps the select, so its label text includes the chosen option;
+- the quiz page has a second button that matches "Yuborish";
+- the stack keeps classes from earlier runs, so the negative check moved to the quiz, which no
+  stack test assigns.
+
+The stack specs share `e2e/stack/people.ts` (register a learner, sign a seeded staff login in to
+web or admin).
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
