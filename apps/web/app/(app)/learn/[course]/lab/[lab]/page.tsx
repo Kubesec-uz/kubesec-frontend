@@ -6,16 +6,13 @@ import Link from "next/link";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { ConfirmEmail } from "@/components/auth/confirm-email";
-import { LabScreen } from "@/components/learn/lab-screen";
+import { LabWorkspace } from "@/components/labs/lab-workspace";
 import { load } from "@/lib/api";
-import { slugParam } from "@/lib/params";
 import { getLearnCourse } from "@/lib/course";
-import { labShell } from "@/lib/mock/shell";
-import { mocksEnabled } from "@/lib/mocks";
+import { slugParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ course: string; lab: string }>;
-type Search = Promise<{ labSeconds?: string }>;
 
 /** `null`: the learner has not confirmed their e-mail yet, and labs need that. */
 const getLab = cache(async (slug: string, lab: string) => {
@@ -28,7 +25,11 @@ const getLab = cache(async (slug: string, lab: string) => {
         params: { path: { slug: course.slug, lab_slug: labSlug } },
       }),
     );
-    return { course, lab: content };
+    // The lab of the lesson, when its template has a published version (with the live session).
+    const cards = await load((api) =>
+      api.GET("/api/v1/lessons/{id}/labs", { params: { path: { id: content.lessonId } } }),
+    );
+    return { course, lab: content, card: cards[0] ?? null };
   } catch (error) {
     if (isApiError(error) && error.code === "email-unverified") return null;
     throw error;
@@ -43,33 +44,42 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: t("title.lab") };
 }
 
-/** Lab.dc.html — /learn/[course]/lab/[lab] */
-export default async function LabPage({
-  params,
-  searchParams,
-}: {
-  params: Params;
-  searchParams: Search;
-}) {
+/** Lab.dc.html and LabStates.dc.html — /learn/[course]/lab/[lab] */
+export default async function LabPage({ params }: { params: Params }) {
   const { course: courseSlug, lab: labSlug } = await params;
-  const found = await getLab(courseSlug, labSlug);
+  const [found, user, t] = await Promise.all([
+    getLab(courseSlug, labSlug),
+    getSessionUser(),
+    getTranslations("lab"),
+  ]);
   if (!found) return <EmailNeeded course={courseSlug} />;
-  const { course, lab } = found;
-  const item = course.modules.flatMap(({ items }) => items).find(({ id }) => id === lab.lessonId);
+  const { lab, card } = found;
+  const courseHref = `${routes.learn}/${lab.courseSlug}`;
   return (
-    <LabScreen
-      lab={lab}
-      state={item?.done ? "done" : item?.pending ? "pending" : "open"}
-      shell={mocksEnabled ? labShell : undefined}
-      // The sample session's time left, shortened for tests and recordings (mocks only).
-      seconds={mocksEnabled ? sampleSeconds((await searchParams).labSeconds) : undefined}
+    <LabWorkspace
+      key={card?.session?.id ?? "new"}
+      lab={{
+        templateId: card?.templateId ?? lab.template ?? "",
+        lessonId: lab.lessonId,
+        name: card?.templateId ?? lab.slug,
+        title: card?.title ?? lab.title,
+        description: card?.description ?? lab.description,
+        kind: card?.kind ?? "k8s",
+        ttlMinutes: card?.ttlMinutes ?? 0,
+        tasks: card?.tasks ?? [],
+        maxPoints: card?.maxPoints ?? 0,
+        passPoints: card?.passPoints ?? 0,
+        hints: card?.session?.hints ?? (lab.hint ? [lab.hint] : []),
+        passed: card?.passed ?? false,
+      }}
+      initial={card?.session ?? null}
+      ready={Boolean(card)}
+      crumbs={[{ label: lab.courseCode, href: courseHref }, { label: lab.name }]}
+      back={{ href: courseHref, label: t("backToCourse") }}
+      files={lab.files}
+      email={user?.email}
     />
   );
-}
-
-function sampleSeconds(value: string | undefined): number | undefined {
-  const seconds = Number(value);
-  return Number.isInteger(seconds) && seconds > 0 ? seconds : undefined;
 }
 
 /** Labs start only for a confirmed e-mail: the notice with the "send again" button. */

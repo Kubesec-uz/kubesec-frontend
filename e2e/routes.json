@@ -229,6 +229,19 @@
       "session": true
     },
     {
+      "path": "/labs/sessions",
+      "session": true
+    },
+    {
+      "path": "/labs/templates/new",
+      "design": "AdminLabTemplateNew",
+      "session": true
+    },
+    {
+      "path": "/labs/templates/pss-fix-privileged",
+      "session": true
+    },
+    {
       "path": "/exams/00000000-0000-7000-8000-000000007701",
       "design": "AdminExams",
       "session": true

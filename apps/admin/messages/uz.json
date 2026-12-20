@@ -57,6 +57,7 @@
   },
   "pools": {
     "healthy": "Sogʻlom",
+    "unhealthy": "Nosoz",
     "high": "Yuklama yuqori"
   },
   "users": {
@@ -225,27 +226,97 @@
     "subtitle": "Lab shablonlari va klaster pullari",
     "add": "+ Yangi lab shabloni",
     "usage": "{pool} yuklamasi",
+    "pool": {
+      "capacity": "{used}/{total} muhit · {version}",
+      "capacityPlain": "{used}/{total} muhit",
+      "none": "Lab pullari hali ulanmagan",
+      "kind": {
+        "k8s": "Kubernetes",
+        "linux": "Linux VM"
+      }
+    },
+    "byState": "Sessiyalar holati",
+    "noLive": "Hozir faol sessiya yoʻq",
+    "state": {
+      "queued": "Navbatda",
+      "provisioning": "Tayyorlanmoqda",
+      "ready": "Faol",
+      "checking": "Tekshirilmoqda",
+      "passed": "Bajarildi",
+      "failed": "Bajarilmadi",
+      "expired": "Muddati tugadi",
+      "stopped": "Toʻxtatildi",
+      "error": "Xato"
+    },
+    "purpose": {
+      "lesson": "Dars",
+      "playground": "Maydon",
+      "test_run": "Sinov"
+    },
     "templates": "Lab shablonlari",
+    "noTemplates": "Hali lab shabloni yoʻq",
     "columns": {
       "template": "LAB SHABLONI",
       "course": "KURS",
       "manifest": "MANIFEST",
       "avgTime": "OʻRTACHA VAQT",
       "success": "MUVAFFAQIYAT",
-      "status": "HOLAT"
+      "status": "HOLAT",
+      "user": "FOYDALANUVCHI",
+      "purpose": "MAQSAD",
+      "state": "HOLAT",
+      "pool": "PUL",
+      "expires": "TUGASH VAQTI",
+      "actions": "Amallar"
     },
+    "minutes": "{n} daq",
+    "percent": "{n}%",
     "status": {
-      "active": "Faol",
+      "published": "Faol",
       "testing": "Test qilinmoqda",
+      "draft": "Qoralama",
       "disabled": "Oʻchirilgan"
     },
     "sessions": "Faol sessiyalar",
+    "allSessions": "Barcha sessiyalar →",
+    "sessionsTitle": "Lab sessiyalari",
+    "sessionsSubtitle": "Oxirgi 200 ta sessiya, eng yangisi birinchi",
+    "noSessions": "Hali sessiya yoʻq",
+    "sessionLabel": "{user} · {title}",
+    "until": "{time} gacha",
     "stop": "Toʻxtatish",
     "stopFor": "Toʻxtatish: {session}",
     "stopTitle": "Sessiyani toʻxtatasizmi?",
-    "stopText": "Foydalanuvchining lab klasteri oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi.",
+    "stopText": "Foydalanuvchining lab muhiti oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi.",
     "cancel": "Bekor qilish",
-    "confirmStop": "Ha, toʻxtatish"
+    "confirmStop": "Ha, toʻxtatish",
+    "stopped": "Sessiya toʻxtatildi",
+    "killSwitch": {
+      "title": "Yangi sessiyalar",
+      "open": "Ochiq",
+      "paused": "Toʻxtatilgan",
+      "openText": "Talabalar yangi lab va maydonlarni boshlay oladi.",
+      "pausedText": "Hech kim yangi sessiya boshlay olmaydi. Ishlayotgan sessiyalar muddati tugaguncha davom etadi.",
+      "pause": "Yangi sessiyalarni toʻxtatish",
+      "resume": "Yangi sessiyalarni ochish",
+      "confirmTitle": "Yangi sessiyalarni toʻxtatasizmi?",
+      "confirmText": "Hech kim yangi lab boshlay olmaydi va navbatdagi sessiyalar bekor qilinadi. Ishlayotgan sessiyalar muddati tugaguncha davom etadi.",
+      "confirm": "Ha, toʻxtatish",
+      "done": "Saqlandi"
+    },
+    "limits": {
+      "title": "Cheklovlar",
+      "text": "Boʻsh qoldirilmaydi; har biri kamida 1. Konfiguratsiyadagi standart qiymatlarni almashtiradi.",
+      "save": "Cheklovlarni saqlash",
+      "fields": {
+        "maxActivePerUser": "Foydalanuvchiga faol sessiyalar",
+        "dailyMinutesPerUser": "Kunlik lab daqiqalari (foydalanuvchiga)",
+        "checkRunsPerMinute": "Daqiqasiga tekshiruvlar (sessiyaga)",
+        "maxQueue": "Navbat uzunligi",
+        "terminalIdleSeconds": "Terminal faolsizlik vaqti (soniya)",
+        "terminalsPerUser": "Foydalanuvchiga ochiq terminallar"
+      }
+    }
   },
   "exams": {
     "title": "Imtihonlar",
@@ -443,10 +514,6 @@
     "notFound": "Soʻralgan maʼlumot topilmadi.",
     "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
     "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
-  },
-  "unavailable": {
-    "title": "Bu boʻlim hali tayyor emas",
-    "text": "Boʻlim server qismi tayyor boʻlgach ochiladi."
   },
   "form": {
     "saving": "Saqlanmoqda…",
@@ -742,6 +809,61 @@
       "incomplete": "Havola toʻliq emas yoki eskirgan.",
       "back": "Jonli darslarga qaytish",
       "connecting": "Kanal ulanmoqda…"
+    }
+  },
+  "labTemplate": {
+    "newTitle": "Yangi lab shabloni",
+    "title": "Lab shabloni",
+    "breadcrumbNew": "Lablar va klasterlar / Shablonlar / Yangi",
+    "breadcrumb": "Lablar va klasterlar / Shablonlar / {id}",
+    "back": "← Lablar va klasterlar",
+    "source": "Shablon (YAML)",
+    "sourceHint": "Format: lab-template.schema.json. Saqlash yangi versiya yaratadi; nashr qilingan versiya oʻzgarmaydi.",
+    "validate": "Tekshirish",
+    "validating": "Tekshirilmoqda…",
+    "valid": "✓ YAML toʻgʻri · {n} ta obyekt",
+    "invalid": "{n} ta xato topildi",
+    "errorsTitle": "Xatolar",
+    "lineColumn": "{line}-qator, {column}-ustun",
+    "line": "{line}-qator",
+    "noLine": "Butun shablon",
+    "goTo": "{line}-qatorga oʻtish",
+    "create": "Shablonni saqlash",
+    "save": "Yangi versiya sifatida saqlash",
+    "cancel": "Bekor qilish",
+    "version": "Shablon versiyasi: v{n} · oʻzgartirish yangi versiya yaratadi",
+    "versions": "Versiyalar",
+    "versionName": "v{n}",
+    "current": "koʻrilmoqda",
+    "openVersion": "v{n} versiyasini ochish",
+    "statusTitle": "Nashr",
+    "statusText": {
+      "draft": "Qoralama: talabalarga koʻrinmaydi. Sinovga oʻtkazing yoki nashr qiling.",
+      "testing": "Sinovda: faqat administratorlar sinab koʻradi.",
+      "published": "Nashr qilingan: yangi sessiyalar shu versiyada boshlanadi.",
+      "disabled": "Oʻchirilgan: bu versiyada yangi sessiya boshlanmaydi."
+    },
+    "moves": {
+      "testing": "Sinovga oʻtkazish",
+      "published": "Nashr qilish",
+      "draft": "Qoralamaga qaytarish",
+      "disabled": "Oʻchirib qoʻyish"
+    },
+    "publishTitle": "Bu versiyani nashr qilasizmi?",
+    "publishText": "Oldingi nashr qilingan versiya oʻchiriladi. Ishlayotgan sessiyalar oʻz versiyasida qoladi.",
+    "publishConfirm": "Ha, nashr qilish",
+    "disableTitle": "Bu versiyani oʻchirib qoʻyasizmi?",
+    "disableText": "Bu versiyada yangi sessiya boshlanmaydi. Ishlayotgan sessiyalar muddati tugaguncha davom etadi.",
+    "disableConfirm": "Ha, oʻchirib qoʻyish",
+    "changed": "Holat oʻzgartirildi",
+    "test": {
+      "title": "Sinov",
+      "text": "Saqlashdan oldin shablonni sinab koʻring: muhit yaratiladi va tekshiruvlar bajariladi.",
+      "start": "Sinov sessiyasini boshlash",
+      "started": "Sinov sessiyasi boshlandi",
+      "last": "Oxirgi sinov: {state} · {time}",
+      "none": "Hali sinov oʻtkazilmagan",
+      "session": "Sessiya: {id}"
     }
   }
 }

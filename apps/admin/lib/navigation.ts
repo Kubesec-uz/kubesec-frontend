@@ -11,6 +11,10 @@ export const routes = {
   newLesson: (course: string, module: string) => `/courses/${course}/lessons/new?module=${module}`,
   lesson: (course: string, lesson: string) => `/courses/${course}/lessons/${lesson}`,
   labs: "/labs",
+  labSessions: "/labs/sessions",
+  newLabTemplate: "/labs/templates/new",
+  labTemplate: (id: string, version?: number) =>
+    `/labs/templates/${id}${version ? `?version=${version}` : ""}`,
   exams: "/exams",
   newExam: "/exams/new",
   exam: (id: string) => `/exams/${id}`,

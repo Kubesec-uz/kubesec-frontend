@@ -1,4 +1,5 @@
-import { Button, Card, SegmentedControl, SegmentedControlItem, TabLink } from "@kubesec/ui";
+import type { Schemas } from "@kubesec/api-client";
+import { Button, Card, TabLink } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -6,18 +7,24 @@ import { LearnerHeader } from "@/components/app/learner-header";
 import { getLearner } from "@/lib/learner";
 import { playCtf } from "@/lib/mock/play";
 import { routes } from "@/lib/routes";
-
-/** Where the start buttons lead until environments can be started: the courses' labs. */
-export const playLabHref = routes.courses;
+import { ClusterStart, PlayStartButton } from "./play-start";
 
 /**
  * Playgrounds.dc.html above the tab strip: greeting, the three start cards and the
  * "LAB MUHITLARI / SERVERLARIM" strip (routes /play and /play/servers).
  */
-export async function PlayHero({ active }: { active: "labs" | "servers" }) {
+export async function PlayHero({
+  active,
+  playgrounds,
+}: {
+  active: "labs" | "servers";
+  playgrounds: Schemas["PlaygroundCard"][];
+}) {
   const [learner, t] = await Promise.all([getLearner(), getTranslations("play")]);
-  const sizes = t.raw("cluster.sizes") as string[];
   const block = "w-full py-[11px] text-14";
+  // The board's cluster sizes are the Kubernetes playgrounds; its server is the first Linux one.
+  const clusters = playgrounds.filter((item) => item.kind === "k8s");
+  const server = playgrounds.find((item) => item.kind === "linux") ?? null;
 
   return (
     <>
@@ -34,35 +41,25 @@ export async function PlayHero({ active }: { active: "labs" | "servers" }) {
             <p className="text-16 text-muted m-0">{t("subtitle")}</p>
           </div>
           <div className="flex flex-wrap gap-[18px]">
-            <StartCard
-              title={t("cluster.title")}
-              meta={t("cluster.meta")}
-              action={
-                <Button asChild className={block}>
-                  <Link href={playLabHref}>{t("cluster.launch")}</Link>
-                </Button>
-              }
-            >
-              <SegmentedControl
-                variant="accent"
-                aria-label={t("cluster.sizeLabel")}
-                defaultValue="0"
+            <StartCard title={t("cluster.title")} meta={t("cluster.meta")}>
+              <ClusterStart
+                clusters={clusters}
+                label={t("cluster.launch")}
+                sizeLabel={t("cluster.sizeLabel")}
+                className={block}
               >
-                {sizes.map((size, i) => (
-                  <SegmentedControlItem key={size} value={String(i)}>
-                    {size}
-                  </SegmentedControlItem>
-                ))}
-              </SegmentedControl>
-              <Lead title={t("cluster.ready")} text={t("cluster.text")} />
+                <Lead title={t("cluster.ready")} text={t("cluster.text")} />
+              </ClusterStart>
             </StartCard>
             <StartCard
               title={t("server.title")}
               meta={t("server.meta")}
               action={
-                <Button asChild variant="outline" className={`${block} font-normal`}>
-                  <Link href={playLabHref}>{t("server.create")}</Link>
-                </Button>
+                <PlayStartButton
+                  templateId={server?.templateId ?? null}
+                  label={t("server.create")}
+                  className={`${block} font-normal`}
+                />
               }
             >
               <span
@@ -132,7 +129,7 @@ function StartCard({
 }: {
   title: string;
   meta: string;
-  action: ReactNode;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -143,7 +140,7 @@ function StartCard({
           <span className="text-12 text-subtle">{meta}</span>
         </div>
         <div className="flex flex-1 flex-col gap-3.5 p-[18px]">{children}</div>
-        <div className="px-[18px] pb-[18px]">{action}</div>
+        {action ? <div className="px-[18px] pb-[18px]">{action}</div> : null}
       </section>
     </Card>
   );

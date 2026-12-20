@@ -21,6 +21,8 @@ export type ActionResult<T = unknown> =
       error: ErrorKey;
       /** The API's explanation (English), for staff screens. */
       detail?: string;
+      /** The API's problem code (`email-unverified`…), for screens that tell codes apart. */
+      code?: string;
       /** Invalid fields as the API names them. */
       fields?: string[];
     };
@@ -41,12 +43,26 @@ const KEYS: Record<string, ErrorKey> = {
   unreachable: "unavailable",
 };
 
+/** A code the table does not know falls back on its HTTP status. */
+const STATUSES: Record<number, ErrorKey> = {
+  400: "validation",
+  402: "planRequired",
+  403: "forbidden",
+  404: "notFound",
+  409: "conflict",
+  422: "validation",
+  429: "rateLimited",
+  501: "unavailable",
+  503: "unavailable",
+};
+
 /** Turns an API error into a form error. Anything else is a bug and is thrown on. */
 export function actionFailure(error: unknown): ActionFailure {
   if (!isApiError(error)) throw error;
   return {
     ok: false,
-    error: KEYS[error.code] ?? "internal",
+    error: KEYS[error.code] ?? STATUSES[error.status] ?? "internal",
+    code: error.code,
     detail: error.problem?.detail ?? undefined,
     fields: error.problem?.errors?.map((field) => field.field),
   };

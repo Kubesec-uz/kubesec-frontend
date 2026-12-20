@@ -1,0 +1,152 @@
+"use client";
+
+import type { Schemas } from "@kubesec/api-client";
+import type { ActionResult } from "@kubesec/api-client/result";
+import { Button, LabReconnecting } from "@kubesec/ui";
+import { XtermTerminal } from "@kubesec/ui/terminal";
+import { useTranslations } from "next-intl";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { labTerminalTicket } from "@/lib/actions/labs";
+import { CLOSE, labSocket, RECONNECTABLE } from "@/lib/lab-terminal";
+
+/** Connections tried in a row after the gateway or the network dropped one. */
+export const RETRIES = 5;
+
+export type TerminalState = "connecting" | "open" | "reconnecting" | "closed";
+
+type ClosedText = "idle" | "replaced" | "ended" | "forbidden" | "noSession" | "failed";
+
+const CLOSED_TEXT: Partial<Record<number, ClosedText>> = {
+  [CLOSE.idle]: "idle",
+  [CLOSE.replaced]: "replaced",
+  [CLOSE.ended]: "ended",
+  [CLOSE.forbidden]: "forbidden",
+  [CLOSE.noSession]: "noSession",
+};
+
+/**
+ * The session's terminal on the gateway (D-124). Every connection takes a fresh single-use ticket
+ * from core-api (through a Server Action, so the access token stays on the server). A connection
+ * the gateway or the network dropped is tried again up to five times; idle (4408), replaced by
+ * another tab (4409) and the others say why and offer to connect again.
+ */
+export function LabTerminal({
+  sessionId,
+  onState,
+}: {
+  sessionId: string;
+  /** For the header's indicator. */
+  onState?: (state: TerminalState) => void;
+}) {
+  const t = useTranslations("lab");
+  const [connection, setConnection] = useState<{ key: number; url: string } | null>(null);
+  const [state, setState] = useState<TerminalState>("connecting");
+  const [attempt, setAttempt] = useState(0);
+  const [closedWith, setClosedWith] = useState<number | null>(null);
+  const [closing, setClosing] = useState<{ reason: string; inSeconds: number } | null>(null);
+  const attempts = useRef(0);
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const report = useEffectEvent((next: TerminalState) => onState?.(next));
+  useEffect(() => report(state), [state]);
+
+  const take = (ticket: ActionResult<Schemas["TerminalTicket"]>) => {
+    if (!ticket.ok) {
+      setClosedWith(ticket.error === "conflict" ? CLOSE.ended : CLOSE.error);
+      setState("closed");
+      return;
+    }
+    setConnection((current) => ({ key: (current?.key ?? 0) + 1, url: ticket.data.url }));
+  };
+  const accept = useEffectEvent(take);
+  const open = () => void labTerminalTicket(sessionId).then(take);
+
+  useEffect(() => {
+    let mounted = true;
+    void labTerminalTicket(sessionId).then((ticket) => {
+      if (mounted) accept(ticket);
+    });
+    return () => {
+      mounted = false;
+      clearTimeout(retry.current);
+    };
+  }, [sessionId]);
+
+  const reconnect = () => {
+    attempts.current = 0;
+    setAttempt(0);
+    setClosedWith(null);
+    setClosing(null);
+    setState("connecting");
+    open();
+  };
+
+  const onClose = (code: number) => {
+    setClosing(null);
+    if (RECONNECTABLE.includes(code) && attempts.current < RETRIES) {
+      attempts.current += 1;
+      setAttempt(attempts.current);
+      setState("reconnecting");
+      retry.current = setTimeout(open, Math.min(attempts.current, 3) * 1000);
+      return;
+    }
+    setClosedWith(code);
+    setState("closed");
+  };
+
+  const closedText =
+    closedWith === null ? null : t(`term.closed.${CLOSED_TEXT[closedWith] ?? ("failed" as const)}`);
+
+  return (
+    <div className="relative h-full">
+      {connection && state !== "closed" ? (
+        <div className="absolute inset-2">
+          <XtermTerminal
+            key={connection.key}
+            label={t("terminal")}
+            lineHeight={1.4}
+            connect={() =>
+              labSocket(connection.url, {
+                onReady: () => {
+                  attempts.current = 0;
+                  setAttempt(0);
+                  setState("open");
+                },
+                onClosing: ({ reason, inSeconds }) => setClosing({ reason, inSeconds }),
+                onClose,
+              })
+            }
+          />
+        </div>
+      ) : null}
+      {closing && state === "open" ? (
+        <p
+          role="status"
+          className="bg-warning-soft text-14 text-warning-light rounded-input absolute inset-x-4 bottom-4 z-10 m-0 px-3 py-2"
+        >
+          {t(
+            `term.closing.${closing.reason === "idle" || closing.reason === "session_ended" ? closing.reason : "shutdown"}`,
+            {
+              n: closing.inSeconds,
+            },
+          )}
+        </p>
+      ) : null}
+      {state === "reconnecting" ? (
+        <LabReconnecting>{t("term.reconnecting", { n: attempt, total: RETRIES })}</LabReconnecting>
+      ) : null}
+      {state === "closed" ? (
+        <div className="bg-code absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p role="status" className="text-15 text-body m-0">
+            {closedText}
+          </p>
+          {closedWith !== CLOSE.ended && closedWith !== CLOSE.noSession ? (
+            <Button size="compact" className="px-[19px] font-semibold" onClick={reconnect}>
+              {t("term.reconnect")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

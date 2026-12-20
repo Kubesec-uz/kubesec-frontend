@@ -1,55 +1,57 @@
 "use client";
 
-import {
-  Button,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from "@kubesec/ui";
+import type { Schemas } from "@kubesec/api-client";
+import { formatDateTime } from "@kubesec/api-client/format";
+import { Badge } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { ActionButton } from "@/components/forms/action-button";
 import { PanelRow } from "@/components/panel";
+import { stopLabSession } from "@/lib/actions/labs";
 import { outlineButton } from "@/lib/buttons";
+import { sessionStateTone } from "@/lib/tones";
 
-/** "Faol sessiyalar" rows. "To'xtatish" asks first, then removes the session (mock). */
-export function SessionList({ sessions }: { sessions: { id: string; label: string }[] }) {
+type Session = Schemas["AdminSessionItem"];
+
+/** "{user} · {title}", the name a session goes by in lists and in its stop button. */
+export function useSessionLabel() {
   const t = useTranslations("labs");
-  const [rows, setRows] = useState(sessions);
-  return rows.map((session) => (
-    <PanelRow key={session.id}>
-      <span>{session.label}</span>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button {...outlineButton} aria-label={t("stopFor", { session: session.label })}>
-            {t("stop")}
-          </Button>
-        </DialogTrigger>
-        <DialogContent dismissible={false}>
-          <DialogTitle>{t("stopTitle")}</DialogTitle>
-          <DialogDescription>{t("stopText")}</DialogDescription>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" size="md">
-                {t("cancel")}
-              </Button>
-            </DialogClose>
-            <DialogClose asChild>
-              <Button
-                variant="danger-solid"
-                size="md"
-                shape="rounded"
-                onClick={() => setRows((current) => current.filter((s) => s.id !== session.id))}
-              >
-                {t("confirmStop")}
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+  return (session: Session) => t("sessionLabel", { user: session.userName, title: session.title });
+}
+
+/** "Toʻxtatish" for one session: asks first, then stops it (reason `admin`). */
+export function StopSession({ session }: { session: Session }) {
+  const t = useTranslations("labs");
+  const label = useSessionLabel()(session);
+  return (
+    <ActionButton
+      {...outlineButton}
+      aria-label={t("stopFor", { session: label })}
+      run={() => stopLabSession(session.id)}
+      confirm={{ title: t("stopTitle"), text: t("stopText"), action: t("confirmStop") }}
+      doneLabel={t("stopped")}
+    >
+      {t("stop")}
+    </ActionButton>
+  );
+}
+
+/** "Faol sessiyalar" of AdminLabs.dc.html: who, which lab, its state and when it ends. */
+export function SessionList({ sessions }: { sessions: Session[] }) {
+  const t = useTranslations("labs");
+  const label = useSessionLabel();
+  return sessions.map((session) => (
+    <PanelRow key={session.id} className="flex-wrap">
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="text-fg wrap-anywhere">{label(session)}</span>
+        <span className="text-13 text-muted flex flex-wrap items-center gap-2">
+          <Badge tone={sessionStateTone[session.state]}>{t(`state.${session.state}`)}</Badge>
+          {t(`purpose.${session.purpose}`)}
+          {session.expiresAt
+            ? ` · ${t("until", { time: formatDateTime(session.expiresAt) })}`
+            : null}
+        </span>
+      </span>
+      <StopSession session={session} />
     </PanelRow>
   ));
 }

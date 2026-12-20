@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { createRequire } from "node:module";
+import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { LESSON } from "../api/live.ts";
 import { API_URL } from "./env.ts";
 
@@ -263,4 +264,82 @@ export async function fakeChat(
     if (closeFirst && first) setTimeout(() => ws.close({ code: 1001 }), 400);
   });
   return { connections: () => connections, received, server };
+}
+
+/**
+ * The lab gateway's terminal socket, played by the test (D-124): `ready`, a prompt as binary
+ * frames, input echoed back, `pong` for `ping`. `received` keeps what the page sent (text frames
+ * parsed, binary frames as text); `close` closes the newest connection with a gateway close code.
+ */
+export async function fakeTerminal(page: Page, { prompt = "student@lab:~$ " } = {}) {
+  const sockets: WebSocketRoute[] = [];
+  const received: ({ type: string; cols?: number; rows?: number } | string)[] = [];
+  await page.routeWebSocket(/\/terminal\/v1\/sessions\//, (ws) => {
+    sockets.push(ws);
+    ws.send(JSON.stringify({ type: "ready", idleTimeoutSeconds: 900, readOnly: false }));
+    ws.send(Buffer.from(prompt));
+    ws.onMessage((message) => {
+      if (typeof message === "string") {
+        const control = JSON.parse(message) as { type: string };
+        received.push(control);
+        if (control.type === "ping") ws.send(JSON.stringify({ type: "pong" }));
+        return;
+      }
+      received.push(message.toString("utf8"));
+      // The shell echoes; Enter starts a new line and a prompt.
+      ws.send(Buffer.from(message.toString("utf8").replace(/\r/g, `\r\n${prompt}`)));
+    });
+  });
+  return {
+    connections: () => sockets.length,
+    received,
+    input: () => received.filter((item) => typeof item === "string").join(""),
+    send: (message: object) => sockets.at(-1)?.send(JSON.stringify(message)),
+    close: (code: number) => sockets.at(-1)?.close({ code }),
+  };
+}
+
+/** Moves the user's live lab session as the lab services would (fixture API, `/e2e/labs`). */
+export async function labControl(page: Page, user: string, body: Record<string, unknown>) {
+  const answer = await page.request.post(`${API_URL}/e2e/labs?user=${encodeURIComponent(user)}`, {
+    data: body,
+  });
+  expect(answer.ok()).toBe(true);
+}
+
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+
+/** The a11y project's checks on the page as it is: no sideways overflow, no axe violations. */
+export async function expectAccessible(page: Page, width: number) {
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth, "horizontal overflow").toBeLessThanOrEqual(width);
+  await page.addScriptTag({ path: axePath });
+  const violations = await page.evaluate(async () => {
+    // @ts-expect-error axe is injected above
+    const result = await window.axe.run(document, { resultTypes: ["violations"] });
+    return (
+      result.violations as { id: string; impact: string; nodes: { target: string[] }[] }[]
+    ).map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  });
+  expect(violations).toEqual([]);
+}
+
+/** Animations that run (or ran) longer than 5 s; spinners, the skeleton and xterm's caret aside. */
+export function longerThanFiveSeconds(page: Page) {
+  return page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      const effect = animation.effect as KeyframeEffect | null;
+      const target = effect?.target;
+      const name =
+        animation instanceof CSSAnimation
+          ? animation.animationName
+          : animation instanceof CSSTransition
+            ? `transition ${animation.transitionProperty}`
+            : animation.id || "animation";
+      const inXterm = target instanceof Element && target.closest(".xterm");
+      if (/^ks-(spin|shimmer)\b/.test(name) || inXterm) return [];
+      const length = Number(effect?.getComputedTiming().activeDuration ?? 0);
+      return length > 5000 ? [`${name} (${length} ms) on ${target?.nodeName.toLowerCase()}`] : [];
+    }),
+  );
 }

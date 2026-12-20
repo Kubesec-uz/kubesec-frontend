@@ -5,6 +5,8 @@ import { API_URL, HAS_HLS } from "./env.ts";
 import {
   click,
   fakeChat,
+  fakeTerminal,
+  labControl,
   moving,
   roundTrip,
   runningAnimations,
@@ -309,138 +311,16 @@ test("lesson: the last lesson finishes the course: a celebration, then the certi
   errors.expectNone();
 });
 
-test("lab: terminal, hint, the stop dialog and reporting it as done", async ({ page }) => {
-  const errors = watchErrors(page);
-  await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
-
-  const terminal = page.getByRole("region", { name: "Lab terminali" });
-  const rows = terminal.locator(".xterm-rows");
-  // The (mock) socket takes input once it is open, i.e. after the opening transcript is shown.
-  await expect(rows).toContainText("restricted:latest");
-  await click(page, terminal);
-  await page.keyboard.type("kubectl get pods");
-  await page.keyboard.press("Enter");
-  await expect(rows).toContainText("kubectl get pods");
-
-  const hint = page.getByRole("button", { name: "Maslahat" });
-  await click(page, hint);
-  await expect(hint).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#lab-hint")).toBeVisible();
-
-  await click(page, page.getByRole("button", { name: "Labni toʻxtatish" }));
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Labni toʻxtatasizmi?");
-  await click(page, dialog.getByRole("button", { name: "Bekor qilish" }));
-  await expect(dialog).toHaveCount(0);
-
-  // The sample session checks the steps; the design's transcript has run them all.
-  await click(page, page.getByRole("button", { name: "Tekshirish" }));
-  await expect(page.getByText("✓ Barcha tekshiruvlar oʻtdi. Lab yakunlandi.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Tekshirish" })).toHaveCount(0);
-  errors.expectNone();
-});
-
-test("lab session: a new environment, a failed check, a passed one, a lost connection", async ({
-  page,
-}) => {
-  const errors = watchErrors(page);
-  await signIn(page, { to: `${COURSE}/lab/pod-security-03?labSeconds=1800` });
-  const terminal = page.getByRole("region", { name: "Lab terminali" });
-  const status = page.getByRole("banner").getByRole("status");
-  await expect(status).toHaveText("klaster tayyor");
-
-  // "Qayta boshlash": the steps of a new environment, then an empty shell.
-  await click(page, page.getByRole("button", { name: "Qayta boshlash" }));
-  const provisioning = page.getByRole("region", { name: "Muhit tayyorlanmoqda…" });
-  await expect(provisioning).toBeVisible();
-  await expect(status).toHaveText("ulanmoqda…");
-  await expect(provisioning.getByRole("progressbar")).toBeVisible();
-  await expect(provisioning).toBeHidden();
-  await expect(status).toHaveText("klaster tayyor");
-  const rows = terminal.locator(".xterm-rows");
-  await expect(rows).toContainText("student@lab:~$");
-  await expect(rows).not.toContainText("restricted:latest");
-
-  // Nothing has run yet: the check says which steps failed, with the hint.
-  await click(page, page.getByRole("button", { name: "Tekshirish" }));
-  await expect(page.getByRole("region", { name: "Shartlar tekshirilmoqda…" })).toBeVisible();
-  const failed = page.getByRole("region", { name: "0 / 3 shart bajarildi" });
-  await expect(failed).toBeVisible();
-  await expect(failed).toContainText("Maslahat: Namespace labelʼi");
-  await click(page, failed.getByRole("button", { name: "Maslahatlar" }));
-  await expect(page.locator("#lab-hint")).toBeFocused();
-
-  // Run the three commands, check again: done, and reported.
-  await click(page, terminal);
-  for (const command of [
-    "kubectl get ns team-a --show-labels",
-    "kubectl label ns team-a pod-security.kubernetes.io/enforce=restricted",
-    "kubectl apply -f privileged-pod.yaml -n team-a",
-  ]) {
-    await page.keyboard.type(command);
-    await page.keyboard.press("Enter");
-  }
-  await expect(rows).toContainText("restricted:latest");
-  await click(page, failed.getByRole("button", { name: "Qayta tekshirish" }));
-  await expect(page.getByText("✓ Barcha tekshiruvlar oʻtdi. Lab yakunlandi.")).toBeVisible();
-
-  // The network drops: the terminal says it is reconnecting, and comes back with it.
-  await page.context().setOffline(true);
-  await expect(page.getByText("Qayta ulanmoqda… (1/5)")).toBeVisible();
-  await expect(status).toHaveText("ulanmoqda…");
-  await page.context().setOffline(false);
-  await expect(page.getByText(/Qayta ulanmoqda/)).toHaveCount(0);
-  await expect(status).toHaveText("klaster tayyor");
-  errors.expectNone();
-});
-
-test("lab session: the last five minutes warn, and extending the session ends the warning", async ({
-  page,
-}) => {
-  const errors = watchErrors(page);
-  await signIn(page, { to: `${COURSE}/lab/pod-security-03?labSeconds=302` });
-  const warning = page.getByRole("region", { name: "Sessiya tugayapti" });
-  await expect(warning).toBeVisible();
-  await expect(warning).toContainText("5 daqiqa qoldi");
-  const toasts = page.getByRole("region", { name: /Bildirishnomalar/ });
-  await expect(toasts).toContainText("Sessiya tugayapti");
-  await click(page, warning.getByRole("button", { name: "Uzaytirish (+15 daq)" }));
-  await expect(warning).toBeHidden();
-  // The toast goes with the warning.
-  await expect(toasts.getByText("Sessiya tugayapti")).toHaveCount(0);
-  errors.expectNone();
-});
-
-test("lab session: when time is up the environment is gone, and a new one can start", async ({
-  page,
-}) => {
-  const errors = watchErrors(page);
-  await signIn(page, { to: `${COURSE}/lab/pod-security-03?labSeconds=2` });
-  const ended = page.getByRole("region", { name: "Sessiya yakunlandi" });
-  await expect(ended).toBeVisible();
-  await expect(ended).toContainText("Natija: bajarilmagan.");
-  await expect(page.getByRole("banner").getByRole("status")).toHaveText("sessiya tugadi");
-  // The "ending soon" toast of the last seconds went with the session.
-  await expect(
-    page.getByRole("region", { name: /Bildirishnomalar/ }).getByText("Sessiya tugayapti"),
-  ).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Tekshirish" })).toBeDisabled();
-  await click(page, ended.getByRole("button", { name: "Qayta boshlash" }));
-  await expect(page.getByRole("region", { name: "Muhit tayyorlanmoqda…" })).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Lab terminali" }).locator(".xterm-rows"),
-  ).toContainText("student@lab:~$");
-  errors.expectNone();
-});
-
 test("overlays: focus moves in, Esc closes them, focus returns to the trigger", async ({
   page,
 }) => {
   const errors = watchErrors(page);
+  await fakeTerminal(page);
   await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
+  await click(page, page.getByRole("button", { name: "Labni boshlash" }));
 
   // A dangerous dialog: focus starts on "Bekor qilish"; a click beside it does not close it.
-  const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+  const stop = page.getByRole("banner").getByRole("button", { name: "Labni toʻxtatish" });
   await click(page, stop);
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Bekor qilish" })).toBeFocused();
@@ -463,6 +343,7 @@ test("overlays: focus moves in, Esc closes them, focus returns to the trigger", 
 
 test("overlays: every menu and dialog gives the focus back when it closes", async ({ page }) => {
   const errors = watchErrors(page);
+  await fakeTerminal(page);
   const menu = page.getByRole("menu");
   const dialog = page.getByRole("dialog");
 
@@ -476,9 +357,10 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
   await roundTrip(page, page.getByRole("button", { name: "Kurslarim" }), menu);
   await page.goto("/play");
   await roundTrip(page, page.getByRole("button", { name: /^Saralash:/ }), menu);
-  // The lab's stop dialog, by Esc and by "Bekor qilish".
+  // The lab's stop dialog, by Esc and by "Bekor qilish" (a session is live).
   await page.goto(`${COURSE}/lab/pod-security-03`);
-  const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+  await click(page, page.getByRole("button", { name: "Labni boshlash" }));
+  const stop = page.getByRole("banner").getByRole("button", { name: "Labni toʻxtatish" });
   await roundTrip(page, stop, dialog);
   await roundTrip(page, stop, dialog, {
     close: () => click(page, dialog.getByRole("button", { name: "Bekor qilish" })),
@@ -571,15 +453,16 @@ test("leaderboard: another period ranks everyone again; the learner's own place 
   errors.expectNone();
 });
 
-test("playgrounds: category, search, sort, pages and cluster size", async ({ page }) => {
+test("playgrounds: category, search, sort and the cluster choice", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: "/play" });
-  const names = page.locator("main ul li .font-bold");
+  const names = page.locator("main ul li .text-16");
   const all = await names.count();
-  expect(all).toBeGreaterThan(0);
+  expect(all).toBe(3);
 
   await click(page, page.getByText("Xavfsizlik", { exact: true }));
-  await expect.poll(() => names.count()).toBeLessThan(all);
+  await expect(names).toHaveCount(1);
+  await expect(names).toContainText("Falco runtime");
   await click(page, page.getByText("Xavfsizlik", { exact: true }));
 
   const search = page.getByRole("searchbox", { name: "Muhit qidirish" });
@@ -592,19 +475,16 @@ test("playgrounds: category, search, sort, pages and cluster size", async ({ pag
   await click(page, page.getByRole("button", { name: /Saralash/ }));
   await click(page, page.getByRole("menuitemradio", { name: "A–Z" }));
   await expect(page.getByRole("button", { name: /Saralash/ })).toContainText("A–Z");
+  await expect(names.first()).toContainText("Falco runtime");
 
-  await click(page, page.getByRole("button", { name: "2-sahifa" }));
-  await expect(page.getByRole("button", { name: "2-sahifa" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-
-  const three = page.getByRole("radio", { name: "3 node" });
-  await click(page, three);
-  await expect(three).toHaveAttribute("aria-checked", "true");
+  // The cluster card's choice is the Kubernetes playgrounds.
+  const falco = page.getByRole("radio", { name: "Falco runtime" });
+  await click(page, falco);
+  await expect(falco).toHaveAttribute("aria-checked", "true");
 
   await click(page, page.getByRole("link", { name: "SERVERLARIM" }));
   await expect(page).toHaveURL(/\/play\/servers$/);
+  await expect(page.getByText("Sizda hali server yoki klaster yoʻq.")).toBeVisible();
   errors.expectNone();
 });
 
@@ -1399,33 +1279,31 @@ test.describe("with motion", () => {
     errors.expectNone();
   });
 
-  test("lab: steps spin and fill, the dot pulses while connecting, a failed check shakes", async ({
+  test("lab: a step under way spins, the last minutes pulse, a failed check shakes", async ({
     page,
   }) => {
     const errors = watchErrors(page);
-    await signIn(page, { to: `${COURSE}/lab/pod-security-03?labSeconds=302` });
-    // The last five minutes: the pill with the minutes pulses.
-    await expect(page.getByRole("region", { name: "Sessiya tugayapti" })).toBeVisible();
-    expect(await runningAnimations(page)).toContain("ks-pulse");
-    await click(page, page.getByRole("button", { name: "Uzaytirish (+15 daq)" }));
-    // Its toast, over the header's buttons, leaves with the warning.
-    await expect(
-      page.getByRole("region", { name: /Bildirishnomalar/ }).getByText("Sessiya tugayapti"),
-    ).toHaveCount(0);
-
-    await click(page, page.getByRole("button", { name: "Qayta boshlash" }));
+    await fakeTerminal(page);
+    const user = await signIn(page, { role: "band", to: `${COURSE}/lab/pod-security-03` });
+    await click(page, page.getByRole("button", { name: "Labni boshlash" }));
+    await expect(page.getByRole("region", { name: "Navbatda: 2-oʻrin" })).toBeVisible();
+    await labControl(page, user, { set: "provisioning", hold: true });
     const provisioning = page.getByRole("region", { name: "Muhit tayyorlanmoqda…" });
     await expect(provisioning).toBeVisible();
-    const now = await runningAnimations(page);
-    expect(now).toContain("ks-spin"); // the step under way
-    expect(now).toContain("ks-pulse"); // the header's dot: connecting
+    expect(await runningAnimations(page)).toContain("ks-spin"); // the step under way
+    await labControl(page, user, { set: "provisioning" });
     await expect(provisioning).toBeHidden();
+
+    // The last minutes: the pill with the minutes pulses.
+    await labControl(page, user, { expiresIn: 240 });
+    await expect(page.getByRole("region", { name: "Sessiya tugayapti" })).toBeVisible();
+    expect(await runningAnimations(page)).toContain("ks-pulse");
 
     // CSS at a tenth of its speed, so the one shake is still running when looked at.
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Animation.enable");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
-    await click(page, page.getByRole("button", { name: "Tekshirish" }));
+    await click(page, page.getByRole("button", { name: "Tekshirish", exact: true }));
     await expect(page.getByRole("region", { name: "0 / 3 shart bajarildi" })).toBeVisible();
     expect(await runningAnimations(page)).toContain("ks-shake");
     errors.expectNone();
@@ -1564,8 +1442,10 @@ test.describe("390px", () => {
 
   test("a dialog is a bottom sheet with full-width buttons", async ({ page }) => {
     const errors = watchErrors(page);
+    await fakeTerminal(page);
     await signIn(page, { to: `${COURSE}/lab/pod-security-03` });
-    const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
+    await click(page, page.getByRole("button", { name: "Labni boshlash" }));
+    const stop = page.getByRole("banner").getByRole("button", { name: "Labni toʻxtatish" });
     await click(page, stop);
     const sheet = await page.getByRole("dialog").boundingBox();
     expect(sheet!.y + sheet!.height).toBeCloseTo(844, 0);

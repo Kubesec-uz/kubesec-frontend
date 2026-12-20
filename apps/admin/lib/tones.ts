@@ -55,3 +55,22 @@ export const levelTone = (level: number) =>
 
 export const LEVELS = ["1", "2", "3"] as const;
 export const levelKey = (level: number) => LEVELS[Math.min(3, Math.max(1, level)) - 1] ?? "1";
+
+/** Lab template versions (AdminLabs.dc.html: Faol green, Test qilinmoqda amber, Oʻchirilgan grey). */
+export const templateStatusTone = {
+  published: "green",
+  testing: "warning",
+  draft: "blue",
+  disabled: "muted",
+} as const satisfies Record<Schemas["TemplateStatus"], string>;
+export const sessionStateTone = {
+  queued: "muted",
+  provisioning: "blue",
+  ready: "green",
+  checking: "blue",
+  passed: "green",
+  failed: "warning",
+  expired: "muted",
+  stopped: "muted",
+  error: "danger",
+} as const satisfies Record<Schemas["SessionState"], string>;

@@ -1412,6 +1412,192 @@ stack without payments.
   test expects 2, and `billing-off.spec.ts` expects 0 after walking the learner's pages, with no
   link to `/checkout` on any of them. Run against the billing-on server, it fails.
 
+## Step 13: labs (W4, 2026-12-20)
+
+The lab screens on the step 13 contract (backend D-119 to D-128): the lesson's lab, the
+playgrounds, and the admin's labs and template editor. Entries are numbered D-W4.n.
+
+### D-W4.1 — The lab page follows the session; "Bajardim" is gone
+
+DECISION (2026-12-20, step 13 W4) — `/learn/[course]/lab/[lab]` loads the lesson's content (files,
+hint) and `GET /lessons/{id}/labs`; the card's tasks and checks replace the content's steps with
+commands. Without a published template the terminal's place says "Bu lab hali tayyor emas". The
+"report as done" button is removed: a lab lesson is verified only by a passed session (D-119,
+closing D-22 for labs). The state comes from the session: start card, queue with position and
+ETA, provisioning steps (`session.provisioning`), terminal (usable states), checking, failed with
+each check's message, passed, error with its code and a retry, and the end (stopped, expired,
+paused, admin) with "Qayta boshlash". Inputs of `answer` checks are part of their task and go with
+the run (`CheckRequest.answers`, trimmed, empty ones left out).
+— Why: the brief grades outcomes, never commands; the board's states map one to one onto
+`SessionState`. — Reverse: `components/labs/lab-workspace.tsx` and `lab-parts.tsx`.
+
+### D-W4.2 — Session events reach the browser through a route handler of the web server
+
+DECISION (2026-12-20, step 13 W4) — `GET /labs/sessions/{id}/events` (web) asks core-api's
+stream with the access token and passes it on unbuffered (`cache-control: no-transform`, so the
+server's compression does not hold it back; `x-accel-buffering: no`); the browser's disconnect
+aborts the upstream request. It sits outside `/api/`, so the proxy keeps the token fresh when
+EventSource reconnects. The page listens to every event kind and renders the newest session as
+it is (D-123); a stream that failed for good (an error status) is opened again after 3 s. A check
+run arrives from the action and from the stream in either order: the one that got further wins.
+— Why: EventSource sends no headers and the token never reaches the browser. Sources (read
+2026-12-20): the HTML standard's server-sent events
+(https://html.spec.whatwg.org/multipage/server-sent-events.html): an `event:` field dispatches an
+event of that type (not `message`), a non-200 status or another content type fails the
+connection for good (`CLOSED`, no reconnect), a network error reconnects with `Last-Event-ID`;
+the `compression` middleware never compresses a response with `Cache-Control: no-transform` and
+does not suit SSE otherwise (https://github.com/expressjs/compression); Next.js gzips with
+`next start` and its standalone server (https://nextjs.org/docs/app/api-reference/config/next-config-js/compress).
+The labs browser tests receive every event live through the standalone server.
+— Reverse: `app/labs/sessions/[id]/events/route.ts`, `lib/lab-session.ts`.
+
+### D-W4.3 — The terminal: a ticket per connection, an adapter over WebSocket
+
+DECISION (2026-12-20, step 13 W4) — Every connection takes a fresh ticket (Server Action
+`labTerminalTicket`). `lib/lab-terminal.ts` turns the gateway's socket into the terminal
+component's socket: binary frames decoded as one UTF-8 stream, keystrokes sent as bytes, JSON
+control messages; the size (clamped to 10–500 × 5–200) and input wait for `ready`; `ping` every
+25 s. `XtermTerminal` tells the socket its size (`resize?`, new in `@kubesec/ui/terminal`). Close
+codes: 4401, 1001 and 1006 reconnect by themselves up to five times (1, 2, 3 s apart, "Qayta
+ulanmoqda… (n/5)"); 4408 idle, 4409 replaced, 4403 and 1011 say why and offer "Qayta ulanish";
+4410 and 4404 say the session ended (its end shows through the events). `closing` shows a notice.
+A reconnect starts a new xterm (the old scrollback is not kept).
+— Why: D-124; a reload or a second tab always works (4409), so the old tab must not fight back.
+— Reverse: `RECONNECTABLE` and `RETRIES` in `lib/lab-terminal.ts`, `components/labs/lab-terminal.tsx`.
+
+### D-W4.4 — A passed lab: the D-127 text, a stop button, no extension
+
+DECISION (2026-12-20, step 13 W4) — The passed card says "Lab bajarildi — 10 daqiqadan soʻng
+yopiladi" (the contract's words in the app's Uzbek spelling, `ʻ` as `scripts/normalize-uz.mjs`
+requires), the points, a link back, and "Labni toʻxtatish". The last-minutes card (from
+`expiresAt`, the last 5 minutes) is not shown for a passed session, so no extension is offered;
+other sessions get "Uzaytirish (+N daq)" while `extendsLeft > 0`. Each `expiring` event also
+raises a toast. A `simulated` session shows a notice above the tasks.
+— Why: D-127 and D-125. — Reverse: `LabStatusCards` in `components/labs/lab-parts.tsx`.
+
+### D-W4.5 — Action errors keep the API's code and fall back on the status
+
+DECISION (2026-12-20, step 13 W4) — `actionFailure` (api-client) maps codes it does not know by
+the HTTP status (402, 403, 404, 409, 422, 429, 501, 503; 502 stays "internal" as before) and
+keeps `code`. The lab actions show their own message per error (live session elsewhere, minutes
+used up, paused or full queue, plan); `email-unverified` on start shows the confirm-email notice
+in the terminal's place, as the page does when the lab's content answers 403.
+— Why: the lab routes answer with codes the table did not have ("conflict" for every 409 would
+hide the reason); the status is what the contract documents per route.
+— Reverse: remove `STATUSES` in `packages/api-client/src/result.ts`.
+
+### D-W4.6 — Fixture labs: timers, a control route and a fake terminal
+
+DECISION (2026-12-20, step 13 W4) — `e2e/api/labs.ts` plays core-api, the orchestrator and the
+checker: provisioning one step every 300 ms, checks one every 250 ms (the answer check passes
+with `ERR-7Q2KD`, the others once the test says the environment is fixed), the event stream with
+`id`/`event`/`data` and a keep-alive, extend, stop, tickets. `POST /e2e/labs?user=` moves a
+user's live session (queue position, held provisioning, error, expiry, `expiresIn`, `solved`,
+`simulated`). Names: "band…" queue, "tugagan…" used their minutes (429), "yangi…" unconfirmed
+(403), "pro…" have Pro. The tests play the gateway with `page.routeWebSocket` (`fakeTerminal`).
+— Why: every state must be reachable without timing luck; no server needed for the socket: a
+routed WebSocket does not connect to any server unless `connectToServer()` is called, and the
+route sends and receives strings or Buffers (https://playwright.dev/docs/api/class-websocketroute,
+read 2026-12-20).
+— Reverse: the control route is test-only and outside the API's paths.
+
+### D-W4.7 — Steps still to come are `text-subtle`, not `text-disabled`
+
+DECISION (2026-12-20, step 13 W4) — `LabConditions` draws "todo" items in `text-subtle`. axe
+found `text-disabled` below 4.5:1 on the card once a held provisioning was tested at both widths.
+— Why: WCAG 1.4.3; the step is information, not a disabled control. — Reverse: one class.
+
+### D-W4.8 — The exam's terminal stays a sample
+
+DECISION (2026-12-20, step 13 W4) — The exam screen keeps its sample shell (`lib/mock/shell.ts`,
+only `examShell` now): the contract has no exam environment. The lab sample shell, the sample
+session (`lib/mock/lab-session.ts`) and the old lab components are deleted; `/dev/states` draws
+the lab states from sample sessions with the real components.
+— Why: no API to connect it to. — Reverse: when exams get labs, give them a `LabWorkspace`.
+
+### D-W4.20 — /play on real playgrounds
+
+DECISION (2026-12-20, step 13 W4) — `/play` lists `GET /labs/playgrounds`: the type filter is the
+playgrounds' categories (their kind's name when they have none), search and sort as before
+("Yangilari" keeps the API's order: playgrounds carry no date), 12 to a page. A card is a button
+that starts its playground and opens its session; Pro playgrounds carry a "Pro" mark, and the
+API's refusal is said above the list. The hero's cluster card offers the Kubernetes playgrounds
+as its choice (the board's "1 node / 3 node / HA" are such templates) and starts the chosen one;
+the server card starts the first Linux playground. The CTF card keeps its sample (CTF API).
+— Why: the board's start cards need templates to start; sizes are templates in the contract.
+— Reverse: `components/play/play-hero.tsx`, `play-start.tsx`.
+
+### D-W4.21 — A playground session has its own address, `/play/sessions/[id]`
+
+DECISION (2026-12-20, step 13 W4) — The contract names `/play` and `/play/servers`; a started
+playground needs a screen, so `/play/sessions/[id]` shows any session of the caller with the
+lab's screen (`LabWorkspace`, without a lesson): breadcrumb "Amaliyot / title", back to
+"Serverlarim". The id must be a UUID (else 404) and another user's session is 404, as the API.
+Restarting an ended playground opens the new session's address.
+— Why: a reload or a link from "Serverlarim" must find the session again.
+— Reverse: one page file.
+
+### D-W4.22 — "Serverlarim" are the learner's playground sessions
+
+DECISION (2026-12-20, step 13 W4) — `/play/servers` reads `GET /me/labs/sessions` and keeps
+`purpose: playground`: the live ones, then the latest 10 that ended, each with its kind, state,
+its end or expiry time, and "Ochish". Without any, an empty state links to `/play`.
+— Why: the contract's meaning of the route ("the learner's playground sessions").
+— Reverse: `app/(app)/play/servers/page.tsx`.
+
+### D-W4.10 — Admin labs: /labs keeps the AdminLabs board, the full session list is /labs/sessions
+
+DECISION (2026-12-20, step 13 W4) — `/labs` shows the board's pools (capacity bar; "Yuklama yuqori"
+from 70 % of capacity, "Nosoz" when unhealthy), the templates table (title links to the editor,
+"MANIFEST" is `id · vN`, median minutes and pass rate or "—"), "Faol sessiyalar" with a stop button
+per session (confirm dialog, reason `admin`), plus what the brief adds: sessions by state, the kill
+switch (pausing asks first; opening again does not) and the limits form (all six numbers, at least
+1, `paused` kept). `GET /admin/labs/sessions` (newest first, 200) is its own page, `/labs/sessions`,
+with stop for live sessions. The overview home shows the pools from `GET /admin/labs` (left out when
+it answers nothing) and fills "FAOL LAB SESSIYALARI" from the sum of `sessionsByState` while
+`/admin/overview` sends `labSessions: null`.
+— Why: one page with both lists would show two stop buttons for the same session; the board draws
+only live sessions. 70 % is the board's amber bar (72 %), not a measured threshold.
+— Reverse: move the table onto `/labs` with a tab, change `HIGH` in `labs/page.tsx`.
+
+### D-W4.11 — The template editor is a YAML editor with line-anchored errors
+
+DECISION (2026-12-20, step 13 W4) — `/labs/templates/new` and `/labs/templates/[id]` edit the YAML
+itself (line numbers in a gutter, error lines in red), not the board's structured form. "Tekshirish"
+calls `POST …/templates/validate`; each error shows "N-qator, M-ustun", its message and JSON
+pointer, and clicking it selects that line. Saving validates first and saves only valid YAML
+(create → `/labs/templates/<id>`; save → the next version, a draft), because the save's 422 is a
+plain problem without the line list. A new template starts from a small valid `k8s` lab (the shape
+of `netpol-default-deny`). The id parameter is checked against the schema's id rule and `?version=`
+must be a positive whole number, else the not-found page. Answers that come back after the text
+changed are dropped.
+— Why: D-120 makes the YAML the stored format and the schema strict; a form would duplicate the
+schema and hide fields the form does not know. The board's fields are all in the YAML.
+— Reverse: a form can generate the YAML and keep this editor as its "advanced" tab.
+
+### D-W4.12 — Status moves and test runs follow the contract
+
+DECISION (2026-12-20, step 13 W4) — The page offers only the moves of the contract (draft →
+testing | published, testing → published | draft, published → disabled, disabled → published);
+publishing and disabling ask first (publishing replaces the published version). "Sinov sessiyasini
+boshlash" starts a test run of the shown version (disabled versions cannot), shows the session's
+state, id and time ("Oxirgi sinov"), and the API's refusal (409 live session, 503 paused) as the
+form error.
+— Why: the contract's rules; asking first where the change reaches learners.
+— Reverse: `MOVES` in `components/labs/template-status.tsx`.
+
+### D-W4.13 — Fixture: admin lab settings and templates per administrator
+
+DECISION (2026-12-20, step 13 W4) — In `e2e/api/labs-admin.ts` each administrator has a copy of the
+templates (YAML sources made from the lab fixture's templates, one `testing` template) and of the
+settings; that admin's test runs obey its kill switch. Sessions are the lab fixture's, shared, so
+tests look for their own learner's session (started through the fixture API with a token whose
+`sub` names a new learner). The validator reports the cases the tests need with line, column and
+path (missing fields, a bad id, a `kind` that is not `k8s`/`linux`, tabs). The fixture router lets
+template ids (names, not UUIDs) through its UUID rule for path ids.
+— Why: browser tests run in parallel; a global kill switch would make other tests' starts answer 503.
+— Reverse: point the handlers at `labSettings` in `e2e/api/labs.ts`.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

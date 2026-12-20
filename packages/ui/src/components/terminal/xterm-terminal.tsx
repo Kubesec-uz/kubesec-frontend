@@ -28,8 +28,8 @@ const THEME = {
 };
 
 /**
- * Interactive terminal (xterm.js). `connect` returns the socket; today that is
- * `createMockShellSocket(...)`, later a real `new WebSocket(url)` to the lab gateway.
+ * Interactive terminal (xterm.js). `connect` returns the socket: the lab gateway's (an adapter
+ * over `WebSocket` in the web app) or `createMockShellSocket(...)` for the design gallery.
  * Loaded on the client only, since xterm.js needs the DOM.
  */
 export function XtermTerminal({
@@ -84,11 +84,14 @@ export function XtermTerminal({
       const onMessage = (e: { data: string }) => term.write(e.data);
       socket.addEventListener("message", onMessage);
       const input = term.onData((data) => socket.send(data));
+      socket.resize?.(term.cols, term.rows);
+      const resized = term.onResize(({ cols, rows }) => socket.resize?.(cols, rows));
       const resize = new ResizeObserver(() => fit.fit());
       resize.observe(host.current);
 
       cleanup = () => {
         resize.disconnect();
+        resized.dispose();
         input.dispose();
         socket.removeEventListener("message", onMessage as never);
         socket.close();

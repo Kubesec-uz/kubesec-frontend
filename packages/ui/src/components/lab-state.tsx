@@ -83,7 +83,7 @@ export function LabConditions({
           key={i}
           className={cn(
             "text-14 flex items-start gap-2.5",
-            state === "todo" ? "text-disabled" : "text-body",
+            state === "todo" ? "text-subtle" : "text-body",
           )}
         >
           <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">

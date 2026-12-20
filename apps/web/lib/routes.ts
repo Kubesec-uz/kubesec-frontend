@@ -35,6 +35,10 @@ export const routes = {
   gradebookCsv: (id: string) => `/classes/${id}/gradebook.csv`,
   play: "/play",
   playServers: "/play/servers",
+  /** A playground session's screen (the same screen as a lesson's lab). */
+  playSession: (id: string) => `/play/sessions/${id}`,
+  /** A lab session's event stream: a route handler adds the access token (D-123). */
+  labEvents: (id: string) => `/labs/sessions/${id}/events`,
   ctf: "/ctf",
   ctfCompetitions: "/ctf/competitions",
   profile: "/profile",

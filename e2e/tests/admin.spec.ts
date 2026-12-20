@@ -1,4 +1,8 @@
+import { createRequire } from "node:module";
+import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Schemas } from "@kubesec/api-client";
+import { API_URL } from "./env";
 import { click, drag, moving, roundTrip, signIn, watchErrors } from "./helpers";
 
 /**
@@ -428,6 +432,7 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
     back: button(page, "Amallar: 3. Pod Security Admission"),
   });
   // A lab session's stop dialog; a payment's refund dialog.
+  await startLearnerLab();
   await page.goto("/labs");
   await roundTrip(page, page.getByRole("button", { name: /^Toʻxtatish:/ }).first(), dialog);
   await page.goto("/payments");
@@ -470,30 +475,236 @@ test("lessons: a quiz keeps its right answer when options and questions change",
   errors.expectNone();
 });
 
-test("labs: stop-session dialog cancels and confirms (sample data)", async ({ page }) => {
+// ---- Labs (step 13) -----------------------------------------------------------------------------
+
+/**
+ * A learner starts a playground through the fixture API, as the web app would: the fixture reads
+ * the caller from the token's `sub` only. Lab sessions are shared by all tests, so each test looks
+ * for its own learner's.
+ */
+async function startLearnerLab(templateId = "k8s-playground") {
+  const user = `aziza.${randomUUID().slice(0, 8)}@example.test`;
+  const token = `e2e.${Buffer.from(JSON.stringify({ sub: user })).toString("base64url")}.e2e`;
+  const answer = await fetch(`${API_URL}/api/v1/labs/sessions`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ templateId }),
+  });
+  expect(answer.status).toBe(200);
+  const session = (await answer.json()) as Schemas["LabSession"];
+  return { user, session, label: `${user} · ${session.title}` };
+}
+
+test("labs: pools, templates, sessions by state, the kill switch and the limits", async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await open(page, "/labs");
-  const stops = page.getByRole("button", { name: /^Toʻxtatish:/ });
-  const before = await stops.count();
-  expect(before).toBeGreaterThan(0);
+  const main = page.getByRole("main");
+  await expect(main.getByText("lab-k8s-01")).toBeVisible();
+  await expect(main.getByRole("progressbar", { name: "lab-vm-01 yuklamasi" })).toBeVisible();
+  const templates = page.getByRole("table", { name: "Lab shablonlari" });
+  await expect(templates.getByRole("row", { name: /Privileged podni tuzating/ })).toContainText(
+    "Faol",
+  );
+  await expect(templates.getByRole("row", { name: /NetworkPolicy default-deny/ })).toContainText(
+    "Test qilinmoqda",
+  );
 
-  await click(page, stops.first());
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await click(page, page.getByRole("button", { name: "Bekor qilish" }));
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(stops).toHaveCount(before);
-  // Focus is back on the button that opened it; Esc closes it the same way.
-  await expect(stops.first()).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(stops.first()).toBeFocused();
+  // The kill switch asks first; then the page says so and offers to open again.
+  const killSwitch = page.getByRole("region", { name: "Yangi sessiyalar" });
+  await expect(killSwitch).toContainText("Ochiq");
+  await click(page, button(page, "Yangi sessiyalarni toʻxtatish"));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Yangi sessiyalarni toʻxtatasizmi?");
+  await click(page, dialog.getByRole("button", { name: "Ha, toʻxtatish" }));
+  await expect(killSwitch).toContainText("Toʻxtatilgan");
+  await click(page, button(page, "Yangi sessiyalarni ochish"));
+  await expect(killSwitch).toContainText("Ochiq");
 
-  await click(page, stops.first());
-  await click(page, page.getByRole("button", { name: "Ha, toʻxtatish" }));
-  await expect(stops).toHaveCount(before - 1);
+  // The limits: the browser holds back a zero; a valid number is saved and stays.
+  const limits = page.getByRole("region", { name: "Cheklovlar" });
+  const queue = limits.getByLabel("Navbat uzunligi");
+  await expect(queue).toHaveValue("20");
+  await queue.fill("0");
+  await click(page, limits.getByRole("button", { name: "Cheklovlarni saqlash" }));
+  await expect(limits.getByText("Saqlandi")).toHaveCount(0);
+  await queue.fill("25");
+  await click(page, limits.getByRole("button", { name: "Cheklovlarni saqlash" }));
+  await expect(limits.getByText("Saqlandi")).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "Cheklovlar" }).getByLabel("Navbat uzunligi"),
+  ).toHaveValue("25");
   errors.expectNone();
+});
+
+test("labs: an administrator stops a learner's session, asked first", async ({ page }) => {
+  const errors = watchErrors(page);
+  const { label } = await startLearnerLab();
+  await open(page, "/labs");
+  const stop = page.getByRole("button", { name: `Toʻxtatish: ${label}` });
+  await expect(stop).toBeVisible();
+  const byState = page.getByRole("region", { name: "Sessiyalar holati" });
+  await expect(byState.getByText(/Tayyorlanmoqda|Faol/).first()).toBeVisible();
+
+  await click(page, stop);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Sessiyani toʻxtatasizmi?");
+  await click(page, dialog.getByRole("button", { name: "Bekor qilish" }));
+  await expect(dialog).toHaveCount(0);
+  await expect(stop).toBeFocused();
+  await click(page, stop);
+  await click(page, dialog.getByRole("button", { name: "Ha, toʻxtatish" }));
+  await expect(stop).toHaveCount(0);
+
+  // Every session, newest first: this one stays, stopped, with nothing left to stop.
+  await click(page, page.getByRole("link", { name: "Barcha sessiyalar →" }));
+  await expect(page).toHaveURL("/labs/sessions");
+  const session = page.getByRole("row", {
+    name: new RegExp(label.split(" · ")[0]!.replace(/\./g, "\\.")),
+  });
+  await expect(session).toContainText("Toʻxtatildi");
+  await expect(session.getByRole("button")).toHaveCount(0);
+  errors.expectNone();
+});
+
+test("lab templates: a new template, an error at its line, save, publish, a test run and a new version", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, "/labs");
+  await click(page, page.getByRole("link", { name: "+ Yangi lab shabloni" }));
+  await expect(page).toHaveURL("/labs/templates/new");
+  const editor = page.getByRole("textbox", { name: "Shablon (YAML)" });
+  const starter = await editor.inputValue();
+  expect(starter).toContain("kind: k8s");
+
+  // A wrong kind: the error names its line and column and takes the cursor there.
+  await editor.fill(starter.replace("kind: k8s", "kind: windows"));
+  await click(page, button(page, "Tekshirish"));
+  await expect(page.getByText("1 ta xato topildi")).toBeVisible();
+  const errorList = page.getByRole("list", { name: "Xatolar" });
+  await expect(errorList).toContainText('"windows" is not one of');
+  await expect(errorList).toContainText("/kind");
+  await click(page, errorList.getByRole("button", { name: "5-qator, 7-ustun" }));
+  await expect(editor).toBeFocused();
+  expect(
+    await editor.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ),
+  ).toBe("kind: windows");
+  // Saving checks first and saves nothing invalid.
+  await click(page, button(page, "Shablonni saqlash"));
+  await expect(button(page, "Tekshirish")).toBeEnabled();
+  await expect(page.getByText("1 ta xato topildi")).toBeVisible();
+  await expect(page).toHaveURL("/labs/templates/new");
+
+  await editor.fill(starter.replace("id: yangi-lab", "id: sinov-lab"));
+  await click(page, button(page, "Tekshirish"));
+  await expect(page.getByText("✓ YAML toʻgʻri · 1 ta obyekt")).toBeVisible();
+  await click(page, button(page, "Shablonni saqlash"));
+  await expect(page).toHaveURL("/labs/templates/sinov-lab");
+  await expect(page.getByText("v1 · Qoralama")).toBeVisible();
+
+  // Publishing asks first.
+  await click(page, button(page, "Nashr qilish"));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Bu versiyani nashr qilasizmi?");
+  await click(page, dialog.getByRole("button", { name: "Ha, nashr qilish" }));
+  await expect(page.getByText("v1 · Faol")).toBeVisible();
+
+  // A test run for this administrator.
+  const test = page.getByRole("region", { name: "Sinov" });
+  await expect(test).toContainText("Hali sinov oʻtkazilmagan");
+  await click(page, test.getByRole("button", { name: "Sinov sessiyasini boshlash" }));
+  await expect(test.getByText("Sinov sessiyasi boshlandi")).toBeVisible();
+  await expect(test).toContainText("Oxirgi sinov: Tayyorlanmoqda");
+  // One live session per person, test runs too: a second one is refused.
+  await click(page, test.getByRole("button", { name: "Sinov sessiyasini boshlash" }));
+  await expect(test.getByRole("alert")).toBeVisible();
+
+  // Saving again makes version 2, a draft; version 1 stays published and opens from the list.
+  await page
+    .getByRole("textbox", { name: "Shablon (YAML)" })
+    .fill(
+      starter
+        .replace("id: yangi-lab", "id: sinov-lab")
+        .replace('title: "Yangi lab"', 'title: "Sinov lab"'),
+    );
+  await click(page, button(page, "Yangi versiya sifatida saqlash"));
+  await expect(page.getByText("v2 · Qoralama")).toBeVisible();
+  const versions = page.getByRole("region", { name: "Versiyalar" });
+  await click(page, versions.getByRole("link", { name: "v1 versiyasini ochish" }));
+  await expect(page).toHaveURL("/labs/templates/sinov-lab?version=1");
+  await expect(page.getByText("v1 · Faol")).toBeVisible();
+  errors.expectNone();
+});
+
+test("lab templates: status moves follow the contract, a published version is replaced", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, "/labs/templates/netpol-default-deny");
+  await expect(page.getByText("v1 · Test qilinmoqda")).toBeVisible();
+  await click(page, button(page, "Qoralamaga qaytarish"));
+  await expect(page.getByText("v1 · Qoralama")).toBeVisible();
+  await click(page, button(page, "Nashr qilish"));
+  await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, nashr qilish" }));
+  await expect(page.getByText("v1 · Faol")).toBeVisible();
+  // From published only "disabled" is allowed.
+  await expect(button(page, "Qoralamaga qaytarish")).toHaveCount(0);
+  await click(page, button(page, "Oʻchirib qoʻyish"));
+  await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, oʻchirib qoʻyish" }));
+  await expect(page.getByText("v1 · Oʻchirilgan")).toBeVisible();
+  await expect(button(page, "Sinov sessiyasini boshlash")).toBeDisabled();
+
+  // The seed lab: its older version was replaced when version 2 was published.
+  await page.goto("/labs/templates/pss-fix-privileged");
+  await expect(page.getByText("v2 · Faol")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Versiyalar" })).toContainText("Oʻchirilgan");
+  errors.expectNone();
+});
+
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+
+test.describe("labs at 1440 and 390", () => {
+  for (const path of [
+    "/labs",
+    "/labs/sessions",
+    "/labs/templates/new",
+    "/labs/templates/pss-fix-privileged",
+  ]) {
+    test(`${path}: no axe violations, nothing sticks out sideways`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await startLearnerLab();
+      await open(page, "/");
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect((await page.goto(path))?.status()).toBe(200);
+        await page.evaluate(() => document.fonts.ready);
+        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(scrollWidth, `horizontal overflow at ${width}`).toBeLessThanOrEqual(width);
+        await page.addScriptTag({ path: axePath });
+        const violations = await page.evaluate(async () => {
+          // @ts-expect-error axe is injected above
+          const result = await window.axe.run(document, { resultTypes: ["violations"] });
+          return (result.violations as { id: string; nodes: { target: string[] }[] }[]).map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+          );
+        });
+        expect(violations, `axe at ${width}`).toEqual([]);
+      }
+      errors.expectNone();
+    });
+  }
+
+  test("a template id that cannot exist is the not-found page", async ({ page }) => {
+    await open(page, "/");
+    expect((await page.goto("/labs/templates/Not_A_Template"))?.status()).toBe(404);
+    expect((await page.goto("/labs/templates/pss-fix-privileged?version=abc"))?.status()).toBe(404);
+    expect((await page.goto("/labs/templates/no-such-template"))?.status()).toBe(404);
+  });
 });
 
 test("content: write, schedule and publish an article", async ({ page }) => {
