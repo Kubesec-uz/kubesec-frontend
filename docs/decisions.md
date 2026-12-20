@@ -1369,6 +1369,36 @@ were in the new test itself:
 The stack specs share `e2e/stack/people.ts` (register a learner, sign a seeded staff login in to
 web or admin).
 
+## Step 13 bug fixes: the studio route and route parameters (2026-12-20)
+
+Found on the owner's local stack: `/live/studio` crashed.
+
+- **`/live/studio` is a page now.** It was a link target with no route of its own, so it reached
+  `/live/[id]` with `id = "studio"`; core-api answered 400 and `generateMetadata` threw. The new
+  page sends a guest to sign in (the proxy protects `/live/studio`), shows a learner a "403" view
+  in the 404 board's layout ("Bu sahifaga ruxsatingiz yoʻq", a link to "Jonli darslar"), and sends
+  a teacher or administrator to the studio of their lesson on air, else their next scheduled one.
+  With none, an empty state links to scheduling. `canHostLive` (`lib/roles.ts`) is the teacher
+  realm role or `AUTH_ADMIN_ROLE`. The only link to a studio is the class page's, to
+  `/live/{id}/studio`; the boards have no other. `forbidden()` is not used: in Next 16.5 it still
+  needs `experimental.authInterrupts`.
+- **Every `[id]`, `[slug]` and code parameter is checked before the API is called,** in the page
+  and in `generateMetadata` (`lib/params.ts`: `uuidParam`, `slugParam` with catalog's slug rule,
+  `codeParam`). A value that cannot name anything is the not-found page, never a 500. Query
+  parameters used as ids (`?attempt=`, the admin's `?course=`) get the same check; the CSV and
+  export file routes answer 404.
+- **Broken percent escapes** (`/courses/%E0%A4%A`) made Next itself answer 500 before any app code.
+  Both proxies now rewrite such paths to the not-found page (`isDecodable`). Admin rewrites to
+  `/not-found`, which its catch-all turns into the panel's not-found page.
+- **Fixture API.** Like core-api, it answers 400 "bad-request" to an `id`, `qid` or `*_id` path
+  parameter that is not a UUID, so a missing check fails the browser suite as it failed on the
+  stack.
+- **Tests** (`e2e/tests/routes.spec.ts`, project `routes`): the studio as teacher, learner and
+  guest; `/live/not-a-uuid`; bad parameters per route; and a walk over every navigation link,
+  menus included, as guest, learner, teacher, moderator and administrator in web and as
+  administrator in admin, failing on any 5xx or error screen. Six of its tests failed on the old
+  build.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

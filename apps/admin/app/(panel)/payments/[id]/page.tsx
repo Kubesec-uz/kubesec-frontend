@@ -7,6 +7,7 @@ import { Facts } from "@/components/facts";
 import { Panel } from "@/components/panel";
 import { RefundButton } from "@/components/payments/refund-button";
 import { load } from "@/lib/api";
+import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { orderTone, refundTone } from "@/lib/tones";
@@ -22,7 +23,7 @@ const when = (value: string | null | undefined) => (value ? formatDateTime(value
 
 /** /payments/[id] — not designed: the order, the provider's transactions and the refunds. */
 export default async function PaymentPage({ params }: Props) {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const [detail, t, tp] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/payments/{id}", { params: { path: { id } } })),
     getTranslations("payment"),

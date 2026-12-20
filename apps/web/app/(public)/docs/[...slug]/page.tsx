@@ -9,6 +9,7 @@ import { DocBlocks } from "@/components/doc-blocks";
 import { PageGlow } from "@/components/page-glow";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { load } from "@/lib/api";
+import { slugParam } from "@/lib/params";
 import { docHref } from "@/lib/routes";
 
 type Params = { params: Promise<{ slug: string[] }> };
@@ -20,7 +21,7 @@ const getPage = cache((group: string, slug: string) =>
 async function pageOf(params: Params["params"]) {
   const [group, slug, ...rest] = (await params).slug;
   if (!group || !slug || rest.length > 0) notFound();
-  return getPage(group, slug);
+  return getPage(slugParam(group), slugParam(slug));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

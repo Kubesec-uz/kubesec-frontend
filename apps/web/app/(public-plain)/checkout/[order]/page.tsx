@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the provider's call to the API makes an order paid, so this page just shows its status.
  */
 export default async function OrderPage({ params }: { params: Promise<{ order: string }> }) {
-  const { order: id } = await params;
+  const id = uuidParam((await params).order);
   const t = await getTranslations("checkout");
   const orders = await load((api) => api.GET("/api/v1/me/orders"));
   const order = orders.find((item) => item.id === id);

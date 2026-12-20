@@ -5,6 +5,7 @@ import { LearnerHeader } from "@/components/app/learner-header";
 import { Studio } from "@/components/live/studio";
 import { loadOptional } from "@/lib/api";
 import { serverTime } from "@/lib/live";
+import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** LiveStudio.dc.html — /live/[id]/studio, only for the lesson's teacher (others see the lesson). */
 export default async function StudioPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const path = { params: { path: { id } } };
   const studio = await loadOptional((api) => api.GET("/api/v1/live/{id}/studio", path));
   if (!studio) redirect(routes.liveLesson(id));

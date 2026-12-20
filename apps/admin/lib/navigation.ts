@@ -27,6 +27,19 @@ export const routes = {
   settings: "/settings",
 } as const;
 
+/**
+ * Whether the path's percent escapes decode. Next.js answers a broken one ("/users/%E0%A4%A") in a
+ * dynamic segment with a 500 before any page runs, so the proxy shows the not-found page instead.
+ */
+export function isDecodable(pathname: string): boolean {
+  try {
+    decodeURIComponent(pathname);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The sign-in page with the way back. */
 export const signInHref = (callbackUrl: string) =>
   callbackUrl === "/"

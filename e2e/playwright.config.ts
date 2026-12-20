@@ -28,6 +28,7 @@ export default defineConfig({
     { name: "a11y", testMatch: /a11y\.spec\.ts/ },
     { name: "reduced", testMatch: /reduced\.spec\.ts/ },
     { name: "segmented", testMatch: /segmented\.spec\.ts/ },
+    { name: "routes", testMatch: /routes\.spec\.ts/, use: { baseURL: WEB_URL } },
   ],
   webServer: servers.map((server) => ({
     ...server,

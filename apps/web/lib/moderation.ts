@@ -1,11 +1,7 @@
 import "server-only";
 import type { SessionUser } from "@kubesec/auth";
 import { loadOptional } from "@/lib/api";
-
-/** The realm role that hides any thread, reply or comment (backend D-117). */
-const MODERATOR_ROLE = "moderator";
-/** The realm role of teachers: they hide comments on their classes' lessons only (D-117). */
-const TEACHER_ROLE = "teacher";
+import { adminRole, MODERATOR_ROLE, TEACHER_ROLE } from "@/lib/roles";
 
 /**
  * Whether the signed-in user sees "Yashirish" on forum threads and replies and on article and
@@ -14,7 +10,7 @@ const TEACHER_ROLE = "teacher";
  */
 export function canModerate(user: Pick<SessionUser, "roles"> | null): boolean {
   if (!user) return false;
-  const admin = process.env.AUTH_ADMIN_ROLE || "kubesec-admin";
+  const admin = adminRole();
   return user.roles.some((role) => role === MODERATOR_ROLE || role === admin);
 }
 

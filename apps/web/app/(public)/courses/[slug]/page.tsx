@@ -9,6 +9,7 @@ import { getSessionUser } from "@/auth";
 import { EnrollButton } from "@/components/courses/enroll-button";
 import { StartBar } from "@/components/courses/start-bar";
 import { load, loadOptional } from "@/lib/api";
+import { slugParam } from "@/lib/params";
 import { enroll } from "@/lib/actions/learning";
 import { routes } from "@/lib/routes";
 
@@ -28,9 +29,10 @@ async function canEnrol(course: Schemas["CourseDetail"]) {
   return PLAN_RANK[subscription?.plan ?? "free"] >= PLAN_RANK[course.plan];
 }
 
-const getCourse = cache((slug: string) =>
-  load((api) => api.GET("/api/v1/courses/{slug}", { params: { path: { slug } } })),
-);
+const getCourse = cache((raw: string) => {
+  const slug = slugParam(raw);
+  return load((api) => api.GET("/api/v1/courses/{slug}", { params: { path: { slug } } }));
+});
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: (await getCourse((await params).slug)).title };

@@ -16,6 +16,7 @@ import { LessonList } from "@/components/classes/lesson-row";
 import { MembersList } from "@/components/classes/members-list";
 import { Roster } from "@/components/classes/roster";
 import { load, loadOptional } from "@/lib/api";
+import { uuidParam } from "@/lib/params";
 import { mergeFeed, upcomingDeadlines } from "@/lib/classroom";
 import { allCatalogCourses } from "@/lib/courses";
 import { formatTime } from "@/lib/live";
@@ -28,7 +29,7 @@ const TABS = ["feed", "assignments", "live", "progress", "members"] as const;
 type Tab = (typeof TABS)[number];
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const detail = await load((api) => api.GET("/api/v1/classes/{id}", { params: { path: { id } } }));
   return { title: detail.name };
 }
@@ -41,7 +42,7 @@ export default async function ClassPage({
   params: Params;
   searchParams: Search;
 }) {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const { tab } = await searchParams;
   const detail = await load((api) => api.GET("/api/v1/classes/{id}", { params: { path: { id } } }));
   return detail.role === "student" ? (

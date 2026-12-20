@@ -7,6 +7,7 @@ import { cache } from "react";
 import { getAccessToken } from "@/auth";
 import { FORBIDDEN } from "@/lib/admin";
 import { routes } from "@/lib/navigation";
+import { uuidParam } from "@/lib/params";
 
 export const { api, load, loadOptional, submit } = createApi({
   getAccessToken,
@@ -25,13 +26,15 @@ export async function change<R extends ApiResult>(
 }
 
 /** One course with its modules; asked for once per page, also when the title needs it too. */
-export const loadCourse = cache((id: string) =>
-  load((client) => client.GET("/api/v1/admin/courses/{id}", { params: { path: { id } } })),
-);
+export const loadCourse = cache((raw: string) => {
+  const id = uuidParam(raw);
+  return load((client) => client.GET("/api/v1/admin/courses/{id}", { params: { path: { id } } }));
+});
 
-export const loadExam = cache((id: string) =>
-  load((client) => client.GET("/api/v1/admin/exams/{id}", { params: { path: { id } } })),
-);
+export const loadExam = cache((raw: string) => {
+  const id = uuidParam(raw);
+  return load((client) => client.GET("/api/v1/admin/exams/{id}", { params: { path: { id } } }));
+});
 
 /** Every course, for a select; the list is paged, so this asks until the last page. */
 export async function loadAllCourses(): Promise<Schemas["AdminCourse"][]> {

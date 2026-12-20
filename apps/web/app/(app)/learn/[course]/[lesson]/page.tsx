@@ -15,6 +15,7 @@ import { QuizLesson } from "@/components/learn/quiz-lesson";
 import { completeLesson } from "@/lib/actions/learning";
 import { getLearner } from "@/lib/learner";
 import { load, loadOptional } from "@/lib/api";
+import { slugParam } from "@/lib/params";
 import { getLearnCourse } from "@/lib/course";
 import { examHref, learnItemHref, routes } from "@/lib/routes";
 
@@ -23,9 +24,10 @@ type Params = Promise<{ course: string; lesson: string }>;
 const getLesson = cache(async (slug: string, lesson: string) => {
   // First the course: a learner who is not enrolled is sent to its page.
   const course = await getLearnCourse(slug);
+  const lessonSlug = slugParam(lesson);
   const view = await load((api) =>
     api.GET("/api/v1/me/learning/courses/{slug}/lessons/{lesson_slug}", {
-      params: { path: { slug, lesson_slug: lesson } },
+      params: { path: { slug: course.slug, lesson_slug: lessonSlug } },
     }),
   );
   return { course, view };

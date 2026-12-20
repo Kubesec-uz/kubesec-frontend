@@ -2,7 +2,6 @@ import { formatDate } from "@kubesec/api-client/format";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
@@ -10,18 +9,17 @@ import { HideButton } from "@/components/community/hide-button";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
 import { canModerate } from "@/lib/moderation";
+import { uuidParam } from "@/lib/params";
 import { communityHref, routes } from "@/lib/routes";
 
 type Params = { params: Promise<{ id: string }> };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * A thread; an id that is not one (core-api answers 400) is a missing page, as is a hidden thread,
  * except for its author, who gets it marked hidden (backend D-117).
  */
-const getThread = cache((id: string) => {
-  if (!UUID.test(id)) notFound();
+const getThread = cache((raw: string) => {
+  const id = uuidParam(raw);
   return load((api) => api.GET("/api/v1/threads/{id}", { params: { path: { id } } }));
 });
 

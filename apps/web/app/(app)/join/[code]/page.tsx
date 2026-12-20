@@ -6,6 +6,7 @@ import { LearnerHeader } from "@/components/app/learner-header";
 import { JoinInvite } from "@/components/classes/join-invite";
 import { load } from "@/lib/api";
 import { normalizeCode } from "@/lib/classroom";
+import { codeParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ code: string }>;
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The invite link's page: who is asking, a preview of the class and the join button. */
 export default async function JoinPage({ params }: { params: Params }) {
-  const code = normalizeCode(decodeURIComponent((await params).code));
+  const code = normalizeCode(codeParam((await params).code));
   const [t, preview] = await Promise.all([
     getTranslations("classes.invitePage"),
     load((api) => api.GET("/api/v1/classes/join/{code}", { params: { path: { code } } })),

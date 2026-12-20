@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { codeParam } from "@/lib/params";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("certificates.check");
@@ -19,7 +20,7 @@ export default async function VerifyCertificatePage({
 }: {
   params: Promise<{ code: string }>;
 }) {
-  const { code } = await params;
+  const code = codeParam((await params).code);
   const t = await getTranslations("certificates.check");
   const certificate = await load((api) =>
     api.GET("/api/v1/certificates/verify/{code}", { params: { path: { code } } }),

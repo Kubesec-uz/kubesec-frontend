@@ -6,6 +6,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { load } from "@/lib/api";
+import { slugParam, uuidParam } from "@/lib/params";
 import { examHref, routes } from "@/lib/routes";
 
 type Props = {
@@ -20,10 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** ExamResult.dc.html — /learn/[course]/exam/result?attempt=… */
 export default async function ExamResultPage({ params, searchParams }: Props) {
-  const [{ course }, { attempt }] = await Promise.all([params, searchParams]);
+  const [{ course: raw }, { attempt }] = await Promise.all([params, searchParams]);
+  const course = slugParam(raw);
   if (!attempt) redirect(examHref(course));
+  const id = uuidParam(attempt);
   const [result, t] = await Promise.all([
-    load((api) => api.GET("/api/v1/attempts/{id}/result", { params: { path: { id: attempt } } })),
+    load((api) => api.GET("/api/v1/attempts/{id}/result", { params: { path: { id } } })),
     getTranslations("examResult"),
   ]);
   const { passed } = result;

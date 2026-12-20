@@ -1,4 +1,5 @@
 import { getAccessToken } from "@/auth";
+import { isUuid } from "@/lib/params";
 
 /**
  * The gradebook as a CSV file. The browser cannot send the access token (it stays on the
@@ -6,6 +7,7 @@ import { getAccessToken } from "@/auth";
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!isUuid(id)) return new Response(null, { status: 404 });
   const token = await getAccessToken();
   if (!token) return new Response(null, { status: 401 });
   const base = process.env.KUBESEC_API_URL || "http://127.0.0.1:8080";

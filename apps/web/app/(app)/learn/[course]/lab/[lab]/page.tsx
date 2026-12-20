@@ -8,6 +8,7 @@ import { getSessionUser } from "@/auth";
 import { ConfirmEmail } from "@/components/auth/confirm-email";
 import { LabScreen } from "@/components/learn/lab-screen";
 import { load } from "@/lib/api";
+import { slugParam } from "@/lib/params";
 import { getLearnCourse } from "@/lib/course";
 import { labShell } from "@/lib/mock/shell";
 import { mocksEnabled } from "@/lib/mocks";
@@ -20,10 +21,11 @@ type Search = Promise<{ labSeconds?: string }>;
 const getLab = cache(async (slug: string, lab: string) => {
   // First the course: a learner who is not enrolled is sent to its page.
   const course = await getLearnCourse(slug);
+  const labSlug = slugParam(lab);
   try {
     const content = await load((api) =>
       api.GET("/api/v1/courses/{slug}/labs/{lab_slug}", {
-        params: { path: { slug, lab_slug: lab } },
+        params: { path: { slug: course.slug, lab_slug: labSlug } },
       }),
     );
     return { course, lab: content };

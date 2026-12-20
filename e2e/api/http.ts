@@ -38,6 +38,10 @@ type Method = "get" | "post" | "put" | "patch" | "delete";
 
 type Route = { method: string; pattern: RegExp; run: (call: Call) => unknown };
 
+/** Path parameters core-api parses as UUIDs (OpenAPI `format: uuid`): `id`, `qid`, `*_id`. */
+const UUID_PARAM = /^(id|qid|\w+_id)$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Routes whose paths, methods and answers are checked against the API's OpenAPI document. */
 export function router() {
   const routes: Route[] = [];
@@ -57,11 +61,21 @@ export function router() {
       for (const route of routes) {
         const match = route.method === method ? route.pattern.exec(pathname) : null;
         if (!match) continue;
-        const params = Object.entries(match.groups ?? {});
-        return {
-          run: route.run,
-          params: Object.fromEntries(params.map(([k, v]) => [k, decodeURIComponent(v)])),
-        };
+        const params = Object.entries(match.groups ?? {}).map(
+          ([k, v]) => [k, decodeURIComponent(v)] as const,
+        );
+        // As core-api (axum's Path rejection, platform::http): 400 "bad-request", never a 404.
+        const bad = params.find(([k, v]) => UUID_PARAM.test(k) && !UUID.test(v));
+        if (bad) {
+          const detail = `Cannot parse \`${bad[0]}\` with value \`${bad[1]}\`: UUID parsing failed`;
+          return {
+            run: () => {
+              throw new Fail(400, "bad-request", detail);
+            },
+            params: {},
+          };
+        }
+        return { run: route.run, params: Object.fromEntries(params) };
       }
       return null;
     },

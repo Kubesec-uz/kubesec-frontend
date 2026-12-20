@@ -8,6 +8,7 @@ import { Panel, PanelRow } from "@/components/panel";
 import { PaymentsTable } from "@/components/payments/payments-table";
 import { CompleteLessonForm, RolesForm, UserActions } from "@/components/users/user-actions";
 import { load, loadAllCourses, loadCourse } from "@/lib/api";
+import { isUuid, uuidParam } from "@/lib/params";
 import { outlineButton } from "@/lib/buttons";
 import { routes } from "@/lib/navigation";
 import { planTone, userStatusTone } from "@/lib/tones";
@@ -17,9 +18,10 @@ type Props = {
   searchParams: Promise<{ invite?: string; course?: string }>;
 };
 
-const getUser = cache((id: string) =>
-  load((api) => api.GET("/api/v1/admin/users/{id}", { params: { path: { id } } })),
-);
+const getUser = cache((raw: string) => {
+  const id = uuidParam(raw);
+  return load((api) => api.GET("/api/v1/admin/users/{id}", { params: { path: { id } } }));
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await getUser((await params).id)).displayName };
@@ -27,12 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** /users/[id] — not designed: built from the admin panels and tables. */
 export default async function UserPage({ params, searchParams }: Props) {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const { invite, course: courseId } = await searchParams;
   const [user, courses, course, t, tu] = await Promise.all([
     getUser(id),
     loadAllCourses(),
-    courseId ? loadCourse(courseId) : null,
+    // A course id that cannot be one is ignored: the user's page still opens.
+    courseId && isUuid(courseId) ? loadCourse(courseId) : null,
     getTranslations("user"),
     getTranslations("users"),
   ]);

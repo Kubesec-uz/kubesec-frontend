@@ -28,6 +28,8 @@ export const routes = {
   join: (code: string) => `/join/${encodeURIComponent(code)}`,
   live: "/live",
   liveLesson: (id: string) => `/live/${id}`,
+  /** The teacher's way into the studio: the lesson on air, else the next one. */
+  liveStudio: "/live/studio",
   studio: (id: string) => `/live/${id}/studio`,
   /** The teacher's gradebook as a file (a route handler streams the API's CSV). */
   gradebookCsv: (id: string) => `/classes/${id}/gradebook.csv`,
@@ -87,7 +89,24 @@ const PROTECTED = [
 ];
 
 /** The invite page needs an account (joining does), and so does the teacher's studio. */
-const PROTECTED_PATTERNS = [/^\/join(\/|$)/, /^\/live\/[^/]+\/studio(\/|$)/];
+const PROTECTED_PATTERNS = [
+  /^\/join(\/|$)/,
+  /^\/live\/studio(\/|$)/,
+  /^\/live\/[^/]+\/studio(\/|$)/,
+];
+
+/**
+ * Whether the path's percent escapes decode. Next.js answers a broken one ("/join/%E0%A4%A") in a
+ * dynamic segment with a 500 before any page runs, so the proxy shows the not-found page instead.
+ */
+export function isDecodable(pathname: string): boolean {
+  try {
+    decodeURIComponent(pathname);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function isProtected(pathname: string): boolean {
   return (

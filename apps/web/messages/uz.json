@@ -105,6 +105,11 @@
     "home": "Bosh sahifaga qaytish",
     "courses": "Kurslar"
   },
+  "noAccess": {
+    "code": "403",
+    "title": "Bu sahifaga ruxsatingiz yoʻq",
+    "home": "Bosh sahifaga qaytish"
+  },
   "pricing": {
     "eyebrow": "// narxlar",
     "title": "Oʻzingizga mos tarifni tanlang",
@@ -1359,6 +1364,11 @@
     "title": "Efir studiyasi",
     "side": "Efir sozlamalari va statistika",
     "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
+    "learnersOnly": "Efir studiyasi jonli dars oʻtkazadigan oʻqituvchilar uchun. Darslarni jadvaldan tomosha qilishingiz mumkin.",
+    "toSchedule": "Jonli darslar",
+    "none": "Efirda yoki rejalashtirilgan darsingiz yoʻq",
+    "noneText": "Darsni rejalashtiring: studiya oʻsha dars uchun ochiladi.",
+    "schedule": "Jonli dars rejalashtirish",
     "status": {
       "live": "EFIRDA",
       "over": "TUGAGAN",

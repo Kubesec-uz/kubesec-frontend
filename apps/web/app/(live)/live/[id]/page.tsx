@@ -5,12 +5,13 @@ import { LiveHeader } from "@/components/live-header";
 import { LiveRoom } from "@/components/live/live-room";
 import { load, loadOptional } from "@/lib/api";
 import { parseJoinError, serverTime } from "@/lib/live";
+import { uuidParam } from "@/lib/params";
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ join?: string | string[] }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const lesson = await load((api) => api.GET("/api/v1/live/{id}", { params: { path: { id } } }));
   return { title: lesson.title };
 }
@@ -23,7 +24,8 @@ export default async function LiveLessonPage({
   params: Params;
   searchParams: Search;
 }) {
-  const [{ id }, { join: joinError }] = await Promise.all([params, searchParams]);
+  const [{ id: raw }, { join: joinError }] = await Promise.all([params, searchParams]);
+  const id = uuidParam(raw);
   const path = { params: { path: { id } } };
   const [t, lesson, user] = await Promise.all([
     getTranslations("live"),

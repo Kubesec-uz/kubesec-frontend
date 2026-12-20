@@ -8,13 +8,15 @@ import { ShareLinks } from "@/components/articles/share-links";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { slugParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 type Params = { params: Promise<{ slug: string }> };
 
-const getArticle = cache((slug: string) =>
-  load((api) => api.GET("/api/v1/articles/{slug}", { params: { path: { slug } } })),
-);
+const getArticle = cache((raw: string) => {
+  const slug = slugParam(raw);
+  return load((api) => api.GET("/api/v1/articles/{slug}", { params: { path: { slug } } }));
+});
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = await getArticle((await params).slug);
