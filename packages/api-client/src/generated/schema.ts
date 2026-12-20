@@ -342,10 +342,169 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lab pools, templates and sessions belong to the lab orchestrator (out of scope): 501. */
-        get: operations["labs"];
+        /** Pools, capacity, live sessions, templates and the limits in effect. */
+        get: operations["lab_overview"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sessions, newest first (at most 200). */
+        get: operations["lab_sessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/sessions/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops a live session (reason `admin`). */
+        post: operations["admin_stop_lab_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The limits and the kill switch in effect. */
+        get: operations["lab_settings"];
+        /** Replaces the limits and the kill switch. Pausing stops the queued sessions; running ones go on. */
+        put: operations["update_lab_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/template-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The template format as JSON Schema (`api/lab-template.schema.json`), for the editor. */
+        get: operations["lab_template_schema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every template (its newest version). */
+        get: operations["list_lab_templates"];
+        put?: never;
+        /** Creates a template (version 1, draft) from YAML whose `id` is new. */
+        post: operations["create_lab_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/templates/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validates YAML without saving: every error with its line and column. */
+        post: operations["validate_lab_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A template version with its history. */
+        get: operations["lab_template"];
+        /** Saves YAML as the template's next version (draft). */
+        put: operations["save_lab_template"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/templates/{id}/versions/{version}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a version's status. Publishing a version unpublishes the template's previous one. */
+        put: operations["set_lab_template_status"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/labs/templates/{id}/versions/{version}/test-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starts a test run of a version for the calling administrator (purpose `test_run`: it never
+         *     counts). The board's "Sinov sessiyasini boshlash".
+         */
+        post: operations["lab_test_run"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1520,6 +1679,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labs/playgrounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The playgrounds the caller may start (published playground templates). */
+        get: operations["lab_playgrounds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starts a session: `provisioning` at once (or from the warm pool), `queued` when every pool is
+         *     full. Needs a confirmed e-mail address.
+         */
+        post: operations["start_lab_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A session of the caller (administrators: any). */
+        get: operations["lab_session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The session's check runs, newest first. */
+        get: operations["lab_check_history"];
+        put?: never;
+        /**
+         * Runs every check of the session (state `ready` or `failed`). Results arrive as events and in
+         *     the run; a pass verifies the lesson (`lesson.completed`, `verified: true`).
+         */
+        post: operations["run_lab_checks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The session's events (Server-Sent Events; `crate::events` has the wire format). The body
+         *     schema is one event's `data`.
+         */
+        get: operations["lab_session_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds the template's `extend_minutes` to the expiry (up to `max_extends` times and the caller's
+         *     daily minutes).
+         */
+        post: operations["extend_lab_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stops the session and removes its environment (a queued one leaves the queue). Stopping an
+         *     ended session answers it unchanged.
+         */
+        post: operations["stop_lab_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs/sessions/{id}/terminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A single-use ticket for the terminal socket (60 s; `crate::terminal` has the protocol).
+         *     Administrators get a read-only ticket for any session.
+         */
+        post: operations["lab_terminal_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leaderboard": {
         parameters: {
             query?: never;
@@ -1532,6 +1846,23 @@ export interface paths {
          *     their own place).
          */
         get: operations["leaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{id}/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The labs of a lesson (a lab lesson has one; the list leaves room for more). */
+        get: operations["lesson_labs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2154,6 +2485,23 @@ export interface paths {
          *     link; opening it confirms the address. At most one message per minute.
          */
         post: operations["send_email_verification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/labs/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's sessions, newest first (at most 50). */
+        get: operations["my_lab_sessions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2976,6 +3324,35 @@ export interface components {
             /** @description Questions in order. */
             questions: components["schemas"]["QuestionDraft"][];
         };
+        /** @description A session in the admin list. */
+        AdminSessionItem: {
+            /** @description When it expires (RFC 3339). */
+            expiresAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Session id.
+             */
+            id: string;
+            /** @description Pool it runs on. */
+            pool?: string | null;
+            /** @description What it is for. */
+            purpose: components["schemas"]["SessionPurpose"];
+            /** @description When it became ready (RFC 3339). */
+            readyAt?: string | null;
+            /** @description State. */
+            state: components["schemas"]["SessionState"];
+            /** @description Template id and title. */
+            templateId: string;
+            /** @description Template title. */
+            title: string;
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            userId: string;
+            /** @description User's display name. */
+            userName: string;
+        };
         /** @description Read-only platform settings (Phase 1: from configuration, D-44). */
         AdminSettings: {
             /** @description Integrations the server has settings for. */
@@ -3000,6 +3377,27 @@ export interface components {
             id: string;
             /** @description `active`, or `invited` when the person has not signed in yet. Blocked accounts are left out. */
             status: components["schemas"]["AccountStatus"];
+        };
+        /** @description One version of a template, for the editor. */
+        AdminTemplate: {
+            /** @description When saved (RFC 3339). */
+            createdAt: string;
+            /** @description Template id. */
+            id: string;
+            lastTestRun?: components["schemas"]["LabSession"] | null;
+            /** @description When published (RFC 3339). */
+            publishedAt?: string | null;
+            /** @description The YAML as saved. */
+            source: string;
+            /** @description Status. */
+            status: components["schemas"]["TemplateStatus"];
+            /**
+             * Format: int32
+             * @description Version.
+             */
+            version: number;
+            /** @description Every version: number and status, newest first. */
+            versions: components["schemas"]["TemplateVersion"][];
         };
         /** @description A text. */
         AdminTextContent: {
@@ -3641,6 +4039,83 @@ export interface components {
             /** @description The socket address with the ticket, `wss://…/api/v1/live/{id}/chat/ws?ticket=…`. */
             url: string;
         };
+        /** @description The learner's request to run the checks. */
+        CheckRequest: {
+            /**
+             * @description Values for `answer` checks, by check id (each 1–500 characters). Unanswered `answer` checks
+             *     fail with a message asking for the value.
+             */
+            answers?: {
+                [key: string]: string;
+            };
+        };
+        /** @description What the lab-checker returns for one check. Stored in `labs.check_runs.results`. */
+        CheckResult: {
+            /** @description Check id. */
+            checkId: string;
+            /**
+             * Format: int32
+             * @description How long it took.
+             */
+            durationMs: number;
+            /**
+             * Format: int32
+             * @description The check's points.
+             */
+            maxPoints: number;
+            /** @description For the learner (Uzbek): what is wrong, never the solution; empty when passed. */
+            message: string;
+            /**
+             * Format: int32
+             * @description Points earned: the check's points when passed, else 0.
+             */
+            points: number;
+            /** @description Result. */
+            status: components["schemas"]["CheckStatus"];
+        };
+        /** @description One run of all checks of a session (the learner pressed "Tekshirish"). */
+        CheckRun: {
+            /** @description When it finished (RFC 3339). */
+            finishedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Id (UUIDv7).
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Sum of all checks' points.
+             */
+            maxPoints: number;
+            /** @description Whether this run reached the template's `pass_points`. */
+            passed: boolean;
+            /**
+             * Format: int32
+             * @description Points of this run.
+             */
+            points: number;
+            /** @description When it was requested (RFC 3339). */
+            requestedAt: string;
+            /** @description Results so far, in the template's check order. */
+            results: components["schemas"]["CheckResult"][];
+            /**
+             * Format: uuid
+             * @description Session.
+             */
+            sessionId: string;
+            /** @description State. */
+            state: components["schemas"]["CheckRunState"];
+        };
+        /**
+         * @description Where a check run is.
+         * @enum {string}
+         */
+        CheckRunState: "queued" | "running" | "done" | "error";
+        /**
+         * @description The result of one check.
+         * @enum {string}
+         */
+        CheckStatus: "pending" | "passed" | "failed" | "error";
         /** @description Body of `POST /checkout`. */
         CheckoutRequest: {
             /** @description Billing period. */
@@ -4167,6 +4642,11 @@ export interface components {
             /** @description Title. */
             title: string;
         };
+        /**
+         * @description Why a session ended.
+         * @enum {string}
+         */
+        EndReason: "expired" | "stopped" | "admin" | "paused" | "error";
         /** @description Body of `POST /enrollments`. */
         EnrollRequest: {
             /** @description Course slug. */
@@ -4181,6 +4661,11 @@ export interface components {
             /** @description When the learner enrolled (RFC 3339). */
             startedAt: string;
         };
+        /**
+         * @description What a lab runs in.
+         * @enum {string}
+         */
+        EnvironmentKind: "k8s" | "linux";
         /**
          * @description Kind of a community event.
          * @enum {string}
@@ -4480,6 +4965,44 @@ export interface components {
             /** @description The code, any case; spaces and dashes are ignored. */
             code: string;
         };
+        /** @description A lab of a lesson, before or with a session. */
+        LabCard: {
+            /** @description Description (Uzbek). */
+            description: string;
+            /** @description Environment kind. */
+            kind: components["schemas"]["EnvironmentKind"];
+            /**
+             * Format: int32
+             * @description Sum of the checks' points.
+             */
+            maxPoints: number;
+            /**
+             * Format: int32
+             * @description Points needed to pass.
+             */
+            passPoints: number;
+            /** @description The lesson is verified by a passed session of this lab. */
+            passed: boolean;
+            /** @description Lowest plan that may start it. */
+            plan: components["schemas"]["Plan"];
+            session?: components["schemas"]["LabSession"] | null;
+            /** @description Tasks with their checks (statuses `pending`). */
+            tasks: components["schemas"]["SessionTask"][];
+            /** @description Template id (start a session with it). */
+            templateId: string;
+            /**
+             * Format: int32
+             * @description Published version.
+             */
+            templateVersion: number;
+            /** @description Title (Uzbek). */
+            title: string;
+            /**
+             * Format: int32
+             * @description Minutes a session lasts before extensions.
+             */
+            ttlMinutes: number;
+        };
         /** @description Content of a lab lesson. */
         LabContent: {
             /** @description Course code for the breadcrumb. */
@@ -4508,6 +5031,24 @@ export interface components {
             /** @description Task title. */
             title: string;
         };
+        /** @description One event of the stream. */
+        LabEvent: {
+            checkRun?: components["schemas"]["CheckRun"] | null;
+            /** @description Why it was sent. */
+            kind: components["schemas"]["LabEventKind"];
+            /**
+             * Format: int32
+             * @description `expiring`: minutes left.
+             */
+            minutesLeft?: number | null;
+            /** @description The whole session after the change. */
+            session: components["schemas"]["LabSession"];
+        };
+        /**
+         * @description Why an event was sent.
+         * @enum {string}
+         */
+        LabEventKind: "snapshot" | "state" | "queue" | "provisioning" | "check_progress" | "check_done" | "extended" | "expiring" | "ended";
         /** @description A file shown in the lab editor. */
         LabFile: {
             /** @description File content. */
@@ -4515,12 +5056,153 @@ export interface components {
             /** @description File name. */
             name: string;
         };
+        /**
+         * @description A lab session as its learner (and administrators) see it. Seeds, setup, expected values and the
+         *     driver's handle are never in it.
+         */
+        LabSession: {
+            /** @description Description shown above the tasks (Uzbek). */
+            description: string;
+            endReason?: components["schemas"]["EndReason"] | null;
+            /** @description When it ended (RFC 3339). */
+            endedAt?: string | null;
+            /** @description `error`: a code for support (`LAB-…`), never internals. */
+            errorCode?: string | null;
+            /** @description When the environment will be removed unless extended (RFC 3339). */
+            expiresAt?: string | null;
+            /**
+             * Format: int32
+             * @description Minutes one extension adds.
+             */
+            extendMinutes: number;
+            /**
+             * Format: int32
+             * @description Extensions left.
+             */
+            extendsLeft: number;
+            /** @description Hints (Uzbek). */
+            hints: string[];
+            /**
+             * Format: uuid
+             * @description Id (UUIDv7).
+             */
+            id: string;
+            /** @description Environment kind. */
+            kind: components["schemas"]["EnvironmentKind"];
+            lastCheck?: components["schemas"]["CheckRun"] | null;
+            /**
+             * Format: uuid
+             * @description The lab lesson it counts for (`purpose: lesson`).
+             */
+            lessonId?: string | null;
+            /**
+             * Format: int32
+             * @description Sum of all checks' points.
+             */
+            maxPoints: number;
+            /**
+             * Format: int32
+             * @description Points needed to pass.
+             */
+            passPoints: number;
+            /** @description Whether a check run passed (`passed`, or ended after passing). */
+            passed: boolean;
+            /**
+             * Format: int32
+             * @description Points of the best check run.
+             */
+            points: number;
+            /** @description `provisioning` (and `error` after it): the steps, in order. */
+            provisioning: components["schemas"]["ProvisioningStep"][];
+            /** @description What it is for. */
+            purpose: components["schemas"]["SessionPurpose"];
+            /**
+             * Format: int32
+             * @description `queued`: estimated minutes until it starts, when known.
+             */
+            queueEtaMinutes?: number | null;
+            /**
+             * Format: int32
+             * @description `queued`: 1-based place in the queue.
+             */
+            queuePosition?: number | null;
+            /** @description When it was requested (RFC 3339). */
+            queuedAt: string;
+            /** @description When it became ready (RFC 3339). */
+            readyAt?: string | null;
+            /**
+             * @description Runs on the fake driver (no real environment: development, or a `linux` lab on a machine
+             *     without virtualisation). The page says so; checks pass only as the fake is scripted.
+             */
+            simulated: boolean;
+            /** @description State. */
+            state: components["schemas"]["SessionState"];
+            /** @description Tasks with the status of their checks. */
+            tasks: components["schemas"]["SessionTask"][];
+            /** @description Template id. */
+            templateId: string;
+            /**
+             * Format: int32
+             * @description Template version it runs.
+             */
+            templateVersion: number;
+            /** @description Title (Uzbek). */
+            title: string;
+        };
+        /** @description Limits and the kill switch, as in effect (stored overrides, else the configured defaults). */
+        LabSettings: {
+            /**
+             * Format: int32
+             * @description Check runs per session per minute.
+             */
+            checkRunsPerMinute: number;
+            /**
+             * Format: int32
+             * @description Lab minutes per user per UTC day (ready to end).
+             */
+            dailyMinutesPerUser: number;
+            /**
+             * Format: int32
+             * @description Live sessions per user.
+             */
+            maxActivePerUser: number;
+            /**
+             * Format: int32
+             * @description Queued sessions at most (further starts answer 503).
+             */
+            maxQueue: number;
+            /** @description Kill switch: no new sessions start (queued ones are stopped); running ones go on. */
+            paused: boolean;
+            /**
+             * Format: int32
+             * @description Terminal: seconds without input before it closes.
+             */
+            terminalIdleSeconds: number;
+            /**
+             * Format: int32
+             * @description Terminal: open sockets per user.
+             */
+            terminalsPerUser: number;
+        };
         /** @description One step of a lab. */
         LabStep: {
             /** @description The command that does it. */
             command: string;
             /** @description What to do. */
             text: string;
+        };
+        /** @description The admin overview (`GET /api/v1/admin/labs`, the AdminLabs board). */
+        LabsOverview: {
+            /** @description Live sessions, oldest first (at most 100). */
+            activeSessions: components["schemas"]["AdminSessionItem"][];
+            /** @description Pools. */
+            pools: components["schemas"]["PoolView"][];
+            /** @description Live sessions by state. */
+            sessionsByState: components["schemas"]["StateCount"][];
+            /** @description Limits and the kill switch in effect. */
+            settings: components["schemas"]["LabSettings"];
+            /** @description Templates. */
+            templates: components["schemas"]["TemplateSummary"][];
         };
         /** @description The caller's place. */
         LeaderboardMe: {
@@ -5641,6 +6323,47 @@ export interface components {
             /** @description Billing period. */
             period: components["schemas"]["Period"];
         };
+        /** @description A playground on `/play`. */
+        PlaygroundCard: {
+            /** @description Filter group ("Kubernetes", "Xavfsizlik", …). */
+            category?: string | null;
+            /** @description Description. */
+            description: string;
+            /** @description Kind (`linux` ones are the board's "servers"). */
+            kind: components["schemas"]["EnvironmentKind"];
+            /** @description Lowest plan that may start it. */
+            plan: components["schemas"]["Plan"];
+            /** @description Template id. */
+            templateId: string;
+            /** @description Title. */
+            title: string;
+            /**
+             * Format: int32
+             * @description Minutes a session lasts before extensions.
+             */
+            ttlMinutes: number;
+        };
+        /** @description A pool (lab host or cluster) in the overview. */
+        PoolView: {
+            /**
+             * Format: int32
+             * @description Capacity.
+             */
+            capacity: number;
+            /**
+             * Format: int32
+             * @description Environments now (sessions and warm ones).
+             */
+            environments: number;
+            /** @description Healthy (reachable, creating environments). */
+            healthy: boolean;
+            /** @description Kind it serves. */
+            kind: components["schemas"]["EnvironmentKind"];
+            /** @description Name. */
+            name: string;
+            /** @description Kubernetes version or image family. */
+            version?: string | null;
+        };
         /**
          * @description A group of notifications the user can switch per channel (the settings page's switches).
          * @enum {string}
@@ -5698,6 +6421,19 @@ export interface components {
          * @enum {string}
          */
         Provider: "payme" | "click";
+        /** @description One provisioning step. */
+        ProvisioningStep: {
+            /** @description Which step. */
+            key: components["schemas"]["ProvisioningStepKey"];
+            /** @description Its progress. */
+            state: components["schemas"]["StepState"];
+        };
+        /**
+         * @description A provisioning step, in this order. `k8s`: environment = the virtual cluster, network = the
+         *     policies and quotas; `linux`: environment = the machine.
+         * @enum {string}
+         */
+        ProvisioningStepKey: "environment" | "network" | "setup" | "terminal";
         /** @description A question with its answer key, as an author writes it. */
         QuestionDraft: {
             /**
@@ -5882,6 +6618,52 @@ export interface components {
             /** @description The new role. A co-teacher must have the realm role `teacher`. */
             role: components["schemas"]["MemberRole"];
         };
+        /** @description A check as the learner sees it: never its expected values. */
+        SessionCheck: {
+            /** @description Check id. */
+            id: string;
+            /** @description Message of the latest run when it failed (Uzbek). */
+            message?: string | null;
+            /**
+             * Format: int32
+             * @description Points.
+             */
+            points: number;
+            /**
+             * @description For `answer` checks: the input's label. The browser shows an input and sends the value
+             *     with the next check run.
+             */
+            prompt?: string | null;
+            /** @description Result of the latest run; `pending` before the first. */
+            status: components["schemas"]["CheckStatus"];
+            /** @description Short name (Uzbek). */
+            title: string;
+        };
+        /**
+         * @description What a session is for.
+         * @enum {string}
+         */
+        SessionPurpose: "lesson" | "playground" | "test_run";
+        /**
+         * @description Where a session is.
+         *
+         *     ```text
+         *     queued → provisioning → ready ⇄ checking → passed | failed
+         *                                      failed → checking
+         *     every live state → stopped | expired;  queued, provisioning → error
+         *     ```
+         * @enum {string}
+         */
+        SessionState: "queued" | "provisioning" | "ready" | "checking" | "passed" | "failed" | "expired" | "stopped" | "error";
+        /** @description A task with its checks. */
+        SessionTask: {
+            /** @description Its checks. */
+            checks: components["schemas"]["SessionCheck"][];
+            /** @description Task id. */
+            id: string;
+            /** @description What to do (Uzbek). */
+            text: string;
+        };
         /** @description Body of `PUT /admin/users/{id}/roles`. */
         SetRoles: {
             /** @description The roles the account has from now on, besides `student`. */
@@ -5894,6 +6676,37 @@ export interface components {
             /** @description Whether other users may see the profile. */
             profilePublic: boolean;
         };
+        /** @description Starts a session. */
+        StartSession: {
+            /**
+             * Format: uuid
+             * @description The lab lesson it is for. Required unless the template is a playground; the lesson must
+             *     be a lab of a course the caller is enrolled in, and its `templateId` must be this one.
+             */
+            lessonId?: string | null;
+            /** @description Template id. Its published version starts. */
+            templateId: string;
+        };
+        /** @description A count of sessions in one state. */
+        StateCount: {
+            /**
+             * Format: int32
+             * @description Sessions.
+             */
+            count: number;
+            /** @description State. */
+            state: components["schemas"]["SessionState"];
+        };
+        /** @description A new status for a template version. */
+        StatusChange: {
+            /** @description `testing`, `published` or `disabled` (`draft` only for a version never published). */
+            status: components["schemas"]["TemplateStatus"];
+        };
+        /**
+         * @description Progress of one provisioning step.
+         * @enum {string}
+         */
+        StepState: "pending" | "active" | "done" | "failed";
         /** @description A stream key. Never cache, log or store it in the browser. */
         StreamKey: {
             /** @description Backup server address. */
@@ -5940,6 +6753,145 @@ export interface components {
          * @enum {string}
          */
         TargetKind: "course" | "lesson";
+        /** @description One error of a template, for the editor. */
+        TemplateError: {
+            /**
+             * Format: int32
+             * @description 1-based column, when known.
+             */
+            column?: number | null;
+            /**
+             * Format: int32
+             * @description 1-based line in the YAML, when known.
+             */
+            line?: number | null;
+            /** @description What is wrong (English, for authors). */
+            message: string;
+            /** @description JSON Pointer of the field (`/checks/2/expect`), when known. */
+            path?: string | null;
+        };
+        /** @description A template's YAML, to validate or save. Saving makes a new version (draft). */
+        TemplateSource: {
+            /**
+             * @description The YAML (at most 200 000 characters). Its `id` must match the path's; its `version` is
+             *     ignored and assigned.
+             */
+            source: string;
+        };
+        /**
+         * @description Where a template version is.
+         * @enum {string}
+         */
+        TemplateStatus: "draft" | "testing" | "published" | "disabled";
+        /** @description A template in the admin list (its newest version, and the published one's figures). */
+        TemplateSummary: {
+            /** @description Code of the course whose lab lessons use it (the board's "Kurs"), if any. */
+            courseCode?: string | null;
+            /** @description Template id (the board's "Manifest" column). */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["EnvironmentKind"];
+            /**
+             * Format: int32
+             * @description Median minutes from ready to pass over the last 30 days, when there were passes.
+             */
+            medianMinutes?: number | null;
+            /**
+             * Format: int32
+             * @description Percent of ended lesson sessions of the last 30 days that passed, when there were any.
+             */
+            passRate?: number | null;
+            /** @description A playground (no tasks). */
+            playground: boolean;
+            /**
+             * Format: int32
+             * @description Published version, if any.
+             */
+            publishedVersion?: number | null;
+            /** @description Its status. */
+            status: components["schemas"]["TemplateStatus"];
+            /** @description Title. */
+            title: string;
+            /**
+             * Format: int32
+             * @description Newest version.
+             */
+            version: number;
+        };
+        /** @description The result of validating a template's YAML. */
+        TemplateValidation: {
+            /** @description Errors, by position. */
+            errors: components["schemas"]["TemplateError"][];
+            /**
+             * Format: int32
+             * @description When valid: the number of manifest objects in `setup` (the editor's "2 ta obyekt").
+             */
+            objects?: number | null;
+            /** @description No errors. */
+            valid: boolean;
+        };
+        /** @description A version in the history. */
+        TemplateVersion: {
+            /** @description When saved (RFC 3339). */
+            createdAt: string;
+            /** @description Status. */
+            status: components["schemas"]["TemplateStatus"];
+            /**
+             * Format: int32
+             * @description Version.
+             */
+            version: number;
+        };
+        /** @description A control message from the browser. */
+        TerminalClientMessage: {
+            /**
+             * Format: int32
+             * @description Columns, 10–500.
+             */
+            cols: number;
+            /**
+             * Format: int32
+             * @description Rows, 5–200.
+             */
+            rows: number;
+            /** @enum {string} */
+            type: "resize";
+        } | {
+            /** @enum {string} */
+            type: "ping";
+        };
+        /** @description A control message from the gateway. */
+        TerminalServerMessage: {
+            /**
+             * Format: int32
+             * @description Seconds without input before 4408.
+             */
+            idleTimeoutSeconds: number;
+            /** @description Input is ignored (an administrator's view). */
+            readOnly: boolean;
+            /** @enum {string} */
+            type: "ready";
+        } | {
+            /** @enum {string} */
+            type: "pong";
+        } | {
+            /**
+             * Format: int32
+             * @description Seconds until it closes.
+             */
+            inSeconds: number;
+            /** @description `idle`, `session_ended` or `shutdown`. */
+            reason: string;
+            /** @enum {string} */
+            type: "closing";
+        };
+        /** @description A terminal ticket: open `url` (WebSocket) within 60 s; it works once. */
+        TerminalTicket: {
+            /** @description When the ticket stops working (RFC 3339). */
+            expiresAt: string;
+            /** @description `wss://…/terminal/v1/sessions/{id}?ticket=…` (the ticket is inside). */
+            url: string;
+        };
         /** @description A thread in a list. */
         ThreadCard: {
             /** @description Author's display name; `null` if the profile is gone. */
@@ -7594,7 +8546,7 @@ export interface operations {
             };
         };
     };
-    labs: {
+    lab_overview: {
         parameters: {
             query?: never;
             header?: never;
@@ -7603,6 +8555,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabsOverview"];
+                };
+            };
             /** @description No or invalid token */
             401: {
                 headers: {
@@ -7621,8 +8582,608 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Lab orchestrator not built */
-            501: {
+        };
+    };
+    lab_sessions: {
+        parameters: {
+            query?: {
+                /** @description Only sessions in this state. */
+                state?: components["schemas"]["SessionState"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sessions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSessionItem"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_stop_lab_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such live session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSettings"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_lab_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabSettings"];
+            };
+        };
+        responses: {
+            /** @description Settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSettings"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A limit out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_template_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JSON Schema (draft-07) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_lab_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_lab_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateSource"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTemplate"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A template with this id exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid template (POST …/validate lists every error) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    validate_lab_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateSource"];
+            };
+        };
+        responses: {
+            /** @description Validation result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateValidation"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_template: {
+        parameters: {
+            query?: {
+                /** @description Version; the newest when absent. */
+                version?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Template id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Template */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTemplate"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such template or version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_lab_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Template id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateSource"];
+            };
+        };
+        responses: {
+            /** @description New version */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTemplate"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such template */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid template, or its id is not the path's */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_lab_template_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Template id */
+                id: string;
+                /** @description Version */
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Template version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTemplate"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such template version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not allowed from the current status */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_test_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Template id */
+                id: string;
+                /** @description Version */
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test session */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such template version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The administrator already has a live session */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description New sessions are paused, or the queue is full */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11767,6 +13328,485 @@ export interface operations {
             };
         };
     };
+    lab_playgrounds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Playgrounds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaygroundCard"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_lab_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSession"];
+            };
+        };
+        responses: {
+            /** @description Session created (state `provisioning` or `queued`) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's plan does not include the template or the course */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's e-mail is not confirmed (`email-unverified`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published template or lab lesson, or not enrolled */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller already has a live session (GET /me/labs/sessions?live=true) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The lesson's lab is another template, or a lesson is missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's lab minutes for today are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description New sessions are paused, or the queue is full */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_check_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Check runs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckRun"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    run_lab_checks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Run queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckRun"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not `ready` or `failed` (a run is going on, passed, or ended), or a playground */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An answer for an unknown check, or longer than 500 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many runs this minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_session_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream: `event: <kind>`, `data: <LabEvent>` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["LabEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    extend_lab_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session with the new expiry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No extensions left, or the session is not usable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's lab minutes for today are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    stop_lab_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session (`stopped`, or as it ended) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lab_terminal_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ticket */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalTicket"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such session of the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The session is not usable (not ready yet, or ended) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many terminal tickets this minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     leaderboard: {
         parameters: {
             query?: {
@@ -11803,6 +13843,56 @@ export interface operations {
             };
             /** @description Invalid cursor or limit */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lesson_labs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Labs of the lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCard"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's plan does not include the course */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or not enrolled in its course */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13880,6 +15970,38 @@ export interface operations {
             };
             /** @description The identity provider is unavailable or not configured */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    my_lab_sessions: {
+        parameters: {
+            query?: {
+                /** @description Only live sessions (`queued` to `failed`). */
+                live?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sessions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSession"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
