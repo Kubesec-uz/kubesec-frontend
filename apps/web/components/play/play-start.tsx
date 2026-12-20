@@ -1,32 +1,15 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import type { ActionFailure } from "@kubesec/api-client/result";
 import { Button, SegmentedControl, SegmentedControlItem } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { startLab } from "@/lib/actions/labs";
+import { labActionError } from "@/lib/lab-errors";
 import { routes } from "@/lib/routes";
 
 type Playground = Schemas["PlaygroundCard"];
-
-const START_ERRORS = {
-  conflict: "errors.start.conflict",
-  rateLimited: "errors.start.rateLimited",
-  unavailable: "errors.start.unavailable",
-  planRequired: "errors.start.planRequired",
-  notFound: "errors.start.notFound",
-  forbidden: "errors.start.forbidden",
-} as const;
-type StartError = (typeof START_ERRORS)[keyof typeof START_ERRORS] | "errors.start.other";
-
-const startError = (failure: ActionFailure): StartError => {
-  const texts: Partial<Record<string, StartError>> = START_ERRORS;
-  return (
-    texts[failure.code === "email-unverified" ? "forbidden" : failure.error] ?? "errors.start.other"
-  );
-};
 
 /**
  * Starts a playground and opens its session's screen; the error, when there is one, is said
@@ -48,7 +31,7 @@ export function usePlayStart() {
         return;
       }
       setStarting(null);
-      setError({ templateId, text: t(startError(result)) });
+      setError({ templateId, text: t(labActionError("start", result)) });
     });
   };
   return { start, starting: pending ? starting : null, error };

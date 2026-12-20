@@ -144,10 +144,14 @@ test("lab: a failed provisioning shows its code, and a retry starts again", asyn
   const { user } = await openLab(page);
   await startLab(page);
   await expect(rows(page)).toContainText("student@lab:~$");
-  // The fixture fails the live session as a failed provisioning would.
-  await labControl(page, user, { set: "error" });
+  // The fixture fails the live session as a broken lab runtime would: the code's reason, then
+  // the code itself for support.
+  await labControl(page, user, { set: "error", errorCode: "LAB-RUNTIME" });
   const failed = page.getByRole("region", { name: "Muhitni yaratib boʻlmadi" });
-  await expect(failed).toContainText("Xato kodi: LAB-E1042. Bu sizning xatoyingiz emas.");
+  await expect(failed).toContainText(
+    "Lab serverlari hozir ishlamayapti, biz buni tuzatyapmiz. Birozdan soʻng qayta urinib " +
+      "koʻring. Xato kodi: LAB-RUNTIME. Bu sizning xatoyingiz emas.",
+  );
   await expect(failed.getByRole("link", { name: "Yordam" })).toBeVisible();
   await click(page, failed.getByRole("button", { name: "Qayta urinish" }));
   await expect(rows(page)).toContainText("student@lab:~$");
@@ -234,6 +238,16 @@ test("lab: a lesson whose lab is not published yet says so", async ({ page }) =>
   await signIn(page, { to: "/learn/pod-security-standards/lab/pod-security-01" });
   await expect(page.getByText("Bu lab hali tayyor emas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Labni boshlash" })).toHaveCount(0);
+  errors.expectNone();
+});
+
+test("lab: a full queue is explained by its own code", async ({ page }) => {
+  const errors = watchErrors(page);
+  await openLab(page, "navbat");
+  await startLab(page);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Navbat toʻla: hozir juda koʻp lab ishlayapti. Birozdan soʻng urinib koʻring.",
+  );
   errors.expectNone();
 });
 

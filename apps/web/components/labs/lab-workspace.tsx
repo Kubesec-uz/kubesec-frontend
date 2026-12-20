@@ -34,6 +34,7 @@ import {
   useNow,
   type LabSession,
 } from "@/lib/lab-session";
+import { labActionError, type LabAction } from "@/lib/lab-errors";
 import { routes } from "@/lib/routes";
 import { LabNotReady, LabStage, LabStatusCards, LabTasks, type LabInfo } from "./lab-parts";
 import { LabTerminal, type TerminalState } from "./lab-terminal";
@@ -42,37 +43,6 @@ const TERMINAL = "terminal";
 
 type Crumb = { label: string; href?: string };
 type Back = { href: string; label: string };
-
-/** The message of each action's errors; the others say `other`. */
-const ERRORS = {
-  start: {
-    conflict: "errors.start.conflict",
-    rateLimited: "errors.start.rateLimited",
-    unavailable: "errors.start.unavailable",
-    planRequired: "errors.start.planRequired",
-    notFound: "errors.start.notFound",
-    other: "errors.start.other",
-  },
-  check: {
-    conflict: "errors.check.conflict",
-    rateLimited: "errors.check.rateLimited",
-    validation: "errors.check.validation",
-    other: "errors.check.other",
-  },
-  extend: {
-    conflict: "errors.extend.conflict",
-    rateLimited: "errors.extend.rateLimited",
-    other: "errors.extend.other",
-  },
-  stop: { other: "errors.stop.other" },
-} as const;
-type Action = keyof typeof ERRORS;
-type ErrorText = { [A in Action]: (typeof ERRORS)[A][keyof (typeof ERRORS)[A]] }[Action];
-
-const errorText = (action: Action, failure: ActionFailure): ErrorText => {
-  const texts: Partial<Record<string, ErrorText>> = ERRORS[action];
-  return texts[failure.error] ?? ERRORS[action].other;
-};
 
 /**
  * Lab.dc.html and LabStates.dc.html: the tasks on the left, the terminal (and the lab's files)
@@ -125,7 +95,8 @@ export function LabWorkspace({
     if (expiring) announce(expiring.minutes);
   }, [expiring]);
 
-  const fail = (action: Action, failure: ActionFailure) => setError(t(errorText(action, failure)));
+  const fail = (action: LabAction, failure: ActionFailure) =>
+    setError(t(labActionError(action, failure)));
 
   const start = () =>
     startTransition(async () => {

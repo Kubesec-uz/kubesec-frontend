@@ -112,7 +112,7 @@ const STATES: Record<string, { session: Session; run?: Run; seconds?: number }> 
   },
   passed: { session: { ...BASE, state: "passed", passed: true, points: 100 } },
   "last 5 minutes": { session: BASE, seconds: 4 * 60 + 12 },
-  error: { session: { ...BASE, state: "error", errorCode: "LAB-E1042" } },
+  error: { session: { ...BASE, state: "error", errorCode: "LAB-RUNTIME" } },
   ended: { session: { ...BASE, state: "expired", endReason: "expired" } },
 };
 

@@ -5031,6 +5031,12 @@ export interface components {
             /** @description Task title. */
             title: string;
         };
+        /**
+         * @description Why a session's environment could not be made (`errorCode`, state `error`), or why a driver
+         *     call failed. A support code: never the learner's fault, never internals.
+         * @enum {string}
+         */
+        LabErrorCode: "LAB-RUNTIME" | "LAB-PROVISION" | "LAB-TIMEOUT" | "LAB-GONE" | "LAB-SETUP" | "LAB-SEED" | "LAB-TEMPLATE" | "LAB-DRIVER" | "LAB-STATUS" | "LAB-HANDLE" | "LAB-STATE" | "LAB-DB" | "LAB-EXEC" | "LAB-TERMINAL";
         /** @description One event of the stream. */
         LabEvent: {
             checkRun?: components["schemas"]["CheckRun"] | null;
@@ -5056,6 +5062,13 @@ export interface components {
             /** @description File name. */
             name: string;
         };
+        /**
+         * @description Why a lab request was refused: the problem's `code` (and the last segment of its `type`).
+         *     Codes that are not lab-specific keep their generic name: `email-unverified` (403),
+         *     `plan-required` (402), `not-found` (404), `validation` (422).
+         * @enum {string}
+         */
+        LabProblemCode: "lab-active-exists" | "lab-daily-limit" | "lab-queue-full" | "lab-paused" | "lab-template-unpublished" | "lab-lesson-required" | "lab-lesson-mismatch" | "lab-passed" | "lab-no-extensions" | "lab-not-usable" | "lab-no-checks" | "lab-check-running" | "lab-check-rate-limit" | "lab-terminal-rate-limit" | "lab-template-exists" | "lab-template-transition";
         /**
          * @description A lab session as its learner (and administrators) see it. Seeds, setup, expected values and the
          *     driver's handle are never in it.
@@ -8880,7 +8893,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description A template with this id exists */
+            /** @description A template with this id exists (`lab-template-exists`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9112,7 +9125,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not allowed from the current status */
+            /** @description Not allowed from the current status (`lab-template-transition`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9173,7 +9186,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The administrator already has a live session */
+            /** @description The administrator already has a live session (`lab-active-exists`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9182,7 +9195,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description New sessions are paused, or the queue is full */
+            /** @description New sessions are paused (`lab-paused`), or the queue is full (`lab-queue-full`) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -13406,7 +13419,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No such published template or lab lesson, or not enrolled */
+            /** @description No such template, lab lesson or enrollment (`not-found`), or the template has no published version (`lab-template-unpublished`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -13415,7 +13428,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The caller already has a live session (GET /me/labs/sessions?live=true) */
+            /** @description The caller already has a live session (`lab-active-exists`; GET /me/labs/sessions?live=true) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13424,7 +13437,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The lesson's lab is another template, or a lesson is missing */
+            /** @description The lesson's lab is another template (`lab-lesson-mismatch`), or a lesson is missing (`lab-lesson-required`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -13433,7 +13446,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The caller's lab minutes for today are used up */
+            /** @description The caller's lab minutes for today are used up (`lab-daily-limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -13442,7 +13455,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description New sessions are paused, or the queue is full */
+            /** @description New sessions are paused (`lab-paused`), or the queue is full (`lab-queue-full`) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -13578,7 +13591,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not `ready` or `failed` (a run is going on, passed, or ended), or a playground */
+            /** @description Not `ready` or `failed`: a run is going on (`lab-check-running`), the session passed (`lab-passed`) or is not usable (`lab-not-usable`); or a playground (`lab-no-checks`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13596,7 +13609,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Too many runs this minute */
+            /** @description Too many runs this minute (`lab-check-rate-limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -13687,7 +13700,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No extensions left, the session passed, or it is not usable */
+            /** @description No extensions left (`lab-no-extensions`), the session passed (`lab-passed`), or it is not usable (`lab-not-usable`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13696,7 +13709,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The caller's lab minutes for today are used up */
+            /** @description The caller's lab minutes for today are used up (`lab-daily-limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -13787,7 +13800,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The session is not usable (not ready yet, or ended) */
+            /** @description The session is not usable: not ready yet, or ended (`lab-not-usable`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13796,7 +13809,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Too many terminal tickets this minute */
+            /** @description Too many terminal tickets this minute (`lab-terminal-rate-limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;

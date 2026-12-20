@@ -1,7 +1,7 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import type { ActionResult } from "@kubesec/api-client/result";
+import type { ActionFailure, ActionResult } from "@kubesec/api-client/result";
 import { Button, LabReconnecting } from "@kubesec/ui";
 import { XtermTerminal } from "@kubesec/ui/terminal";
 import { useTranslations } from "next-intl";
@@ -14,7 +14,8 @@ export const RETRIES = 5;
 
 export type TerminalState = "connecting" | "open" | "reconnecting" | "closed";
 
-type ClosedText = "idle" | "replaced" | "ended" | "forbidden" | "noSession" | "failed";
+type ClosedText =
+  "idle" | "replaced" | "ended" | "forbidden" | "noSession" | "rateLimited" | "failed";
 
 const CLOSED_TEXT: Partial<Record<number, ClosedText>> = {
   [CLOSE.idle]: "idle",
@@ -22,6 +23,14 @@ const CLOSED_TEXT: Partial<Record<number, ClosedText>> = {
   [CLOSE.ended]: "ended",
   [CLOSE.forbidden]: "forbidden",
   [CLOSE.noSession]: "noSession",
+};
+
+/** Why core-api refused a ticket: its code (D-165), else its status. */
+const refusedText = (ticket: ActionFailure): ClosedText => {
+  if (ticket.code === "lab-terminal-rate-limit") return "rateLimited";
+  if (ticket.code === "lab-not-usable" || ticket.error === "conflict") return "ended";
+  if (ticket.error === "notFound") return "noSession";
+  return "failed";
 };
 
 /**
@@ -42,7 +51,7 @@ export function LabTerminal({
   const [connection, setConnection] = useState<{ key: number; url: string } | null>(null);
   const [state, setState] = useState<TerminalState>("connecting");
   const [attempt, setAttempt] = useState(0);
-  const [closedWith, setClosedWith] = useState<number | null>(null);
+  const [closed, setClosed] = useState<ClosedText | null>(null);
   const [closing, setClosing] = useState<{ reason: string; inSeconds: number } | null>(null);
   const attempts = useRef(0);
   const keys = useRef(0);
@@ -53,7 +62,7 @@ export function LabTerminal({
 
   const take = (ticket: ActionResult<Schemas["TerminalTicket"]>) => {
     if (!ticket.ok) {
-      setClosedWith(ticket.error === "conflict" ? CLOSE.ended : CLOSE.error);
+      setClosed(refusedText(ticket));
       setState("closed");
       return;
     }
@@ -77,7 +86,7 @@ export function LabTerminal({
   const reconnect = () => {
     attempts.current = 0;
     setAttempt(0);
-    setClosedWith(null);
+    setClosed(null);
     setClosing(null);
     // The closed connection's ticket is used up. Kept, it would mount the terminal again on its
     // address at once (the gateway answers 4401, and that retry raced the new ticket).
@@ -95,12 +104,11 @@ export function LabTerminal({
       retry.current = setTimeout(open, Math.min(attempts.current, 3) * 1000);
       return;
     }
-    setClosedWith(code);
+    setClosed(CLOSED_TEXT[code] ?? "failed");
     setState("closed");
   };
 
-  const closedText =
-    closedWith === null ? null : t(`term.closed.${CLOSED_TEXT[closedWith] ?? ("failed" as const)}`);
+  const closedText = closed === null ? null : t(`term.closed.${closed}`);
 
   return (
     <div className="relative h-full">
@@ -145,7 +153,7 @@ export function LabTerminal({
           <p role="status" className="text-15 text-body m-0">
             {closedText}
           </p>
-          {closedWith !== CLOSE.ended && closedWith !== CLOSE.noSession ? (
+          {closed !== "ended" && closed !== "noSession" ? (
             <Button size="compact" className="px-[19px] font-semibold" onClick={reconnect}>
               {t("term.reconnect")}
             </Button>

@@ -1598,6 +1598,23 @@ template ids (names, not UUIDs) through its UUID rule for path ids.
 — Why: browser tests run in parallel; a global kill switch would make other tests' starts answer 503.
 — Reverse: point the handlers at `labSettings` in `e2e/api/labs.ts`.
 
+### D-W4.23 — A lab refusal says its own reason (backend D-165)
+
+DECISION (2026-12-20, step 13 follow-up) — The lab screens show one Uzbek text per code the API
+sends. `apps/web/lib/lab-errors.ts` maps every refusal code (`LabProblemCode`, plus
+`email-unverified`) to `lab.errors.codes.*` and every session `errorCode` (`LabErrorCode`,
+`LAB-RUNTIME`…) to `lab.error.codes.*`; both tables are `satisfies Record<code, key>` over the
+generated schema, so a code core-api adds does not compile until it has a text. Lookup order: the
+code's text, then the action's text for the status (`errors.start.unavailable`…, D-W4.5), then
+the action's `other`. The error card says the code's reason, then "Xato kodi: … Bu sizning
+xatoyingiz emas."; an unknown code shows the code alone. The terminal names a refused ticket's
+reason (`lab-terminal-rate-limit`: "Terminalga juda koʻp ulanish…", with the reconnect button).
+The admin app's `FormError` looks up the five codes an administrator meets (template exists,
+status move, live session, queue full, paused) in `errors.codes`, then the status. The fixture
+API sends core-api's codes; a learner named "navbat…" finds the queue full.
+— Why: the owner's request; 503 meant "paused" or "queue full" and 409 meant four things.
+— Reverse: drop the code lookups; the status texts remain.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

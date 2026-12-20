@@ -750,7 +750,23 @@
       "title": "Muhitni yaratib boʻlmadi",
       "text": "Xato kodi: {code}. Bu sizning xatoyingiz emas.",
       "support": "Yordam",
-      "retry": "Qayta urinish"
+      "retry": "Qayta urinish",
+      "codes": {
+        "runtime": "Lab serverlari hozir ishlamayapti, biz buni tuzatyapmiz. Birozdan soʻng qayta urinib koʻring.",
+        "provision": "Lab serveri muhitni yarata olmadi.",
+        "timeout": "Muhit belgilangan vaqtda tayyor boʻlmadi.",
+        "gone": "Muhit tayyorlanayotganda oʻchib ketdi.",
+        "setup": "Lab vazifasini tayyorlash bosqichi bajarilmadi.",
+        "seed": "Lab uchun maʼlumotlarni tayyorlab boʻlmadi.",
+        "template": "Lab shablonini oʻqib boʻlmadi.",
+        "driver": "Bu turdagi lablar hozir ishga tushmaydi.",
+        "status": "Muhitning holatini bilib boʻlmadi.",
+        "handle": "Muhit haqidagi maʼlumotni saqlab boʻlmadi.",
+        "state": "Sessiya holatini oʻqib boʻlmadi.",
+        "db": "Maʼlumotlar bazasida xato yuz berdi.",
+        "exec": "Muhitda buyruqni bajarib boʻlmadi.",
+        "terminal": "Terminalni ulab boʻlmadi."
+      }
     },
     "term": {
       "reconnecting": "Qayta ulanmoqda… ({n}/{total})",
@@ -766,7 +782,8 @@
         "ended": "Sessiya tugadi, terminal yopildi.",
         "forbidden": "Bu terminalga ruxsatingiz yoʻq.",
         "noSession": "Sessiya topilmadi.",
-        "failed": "Terminalga ulanib boʻlmadi."
+        "failed": "Terminalga ulanib boʻlmadi.",
+        "rateLimited": "Terminalga juda koʻp ulanish. Bir daqiqadan soʻng qayta ulaning."
       }
     },
     "errors": {
@@ -776,8 +793,7 @@
         "unavailable": "Yangi lablar vaqtincha toʻxtatilgan yoki navbat toʻla. Birozdan soʻng urinib koʻring.",
         "planRequired": "Bu lab Pro tarifida ochiladi.",
         "notFound": "Lab topilmadi.",
-        "other": "Labni boshlab boʻlmadi. Qayta urinib koʻring.",
-        "forbidden": "Lablarni boshlash uchun emailingizni tasdiqlang."
+        "other": "Labni boshlab boʻlmadi. Qayta urinib koʻring."
       },
       "check": {
         "conflict": "Hozir tekshirib boʻlmaydi.",
@@ -793,7 +809,26 @@
       "stop": {
         "other": "Toʻxtatib boʻlmadi. Qayta urinib koʻring."
       },
-      "activeLink": "Faol sessiyalarim"
+      "activeLink": "Faol sessiyalarim",
+      "codes": {
+        "emailUnverified": "Lablarni boshlash uchun emailingizni tasdiqlang.",
+        "activeExists": "Sizda boshqa faol lab bor. Avval uni yakunlang.",
+        "dailyLimit": "Bugungi lab vaqtingiz tugadi. Ertaga davom eting.",
+        "queueFull": "Navbat toʻla: hozir juda koʻp lab ishlayapti. Birozdan soʻng urinib koʻring.",
+        "paused": "Yangi lablar vaqtincha toʻxtatilgan. Birozdan soʻng urinib koʻring.",
+        "templateUnpublished": "Bu lab hali eʼlon qilinmagan yoki olib tashlangan.",
+        "lessonRequired": "Bu lab dars ichida ochiladi. Uni dars sahifasidan boshlang.",
+        "lessonMismatch": "Bu lab ushbu darsga tegishli emas. Sahifani yangilang.",
+        "passed": "Lab bajarilgan: endi uni uzaytirib ham, qayta tekshirib ham boʻlmaydi.",
+        "noExtensions": "Uzaytirishlar tugadi: sessiyani boshqa uzaytirib boʻlmaydi.",
+        "notUsable": "Sessiya hali tayyor emas yoki tugagan.",
+        "noChecks": "Maydonda tekshiruvlar yoʻq.",
+        "checkRunning": "Tekshiruv allaqachon ketmoqda. Natijasini kuting.",
+        "checkRateLimit": "Juda tez-tez tekshiryapsiz. Bir daqiqadan soʻng urinib koʻring.",
+        "terminalRateLimit": "Terminalga juda koʻp ulanish. Bir daqiqadan soʻng urinib koʻring.",
+        "templateExists": "Bu identifikatorli shablon allaqachon bor.",
+        "templateTransition": "Bu versiyani hozirgi holatidan bu holatga oʻtkazib boʻlmaydi."
+      }
     }
   },
   "exam": {

@@ -513,7 +513,14 @@
     "forbidden": "Bu amal uchun ruxsatingiz yoʻq.",
     "notFound": "Soʻralgan maʼlumot topilmadi.",
     "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
-    "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
+    "internal": "Xatolik yuz berdi. Qayta urinib koʻring.",
+    "codes": {
+      "labTemplateExists": "Bu identifikatorli shablon allaqachon bor. Boshqa identifikator tanlang.",
+      "labTemplateTransition": "Bu versiyani hozirgi holatidan bu holatga oʻtkazib boʻlmaydi.",
+      "labActiveExists": "Sizda faol lab sessiyasi bor. Test uchun avval uni yakunlang.",
+      "labQueueFull": "Lab navbati toʻla. Birozdan soʻng urinib koʻring.",
+      "labPaused": "Yangi lab sessiyalari toʻxtatilgan. Test uchun avval ularni yoqing."
+    }
   },
   "form": {
     "saving": "Saqlanmoqda…",

@@ -16,6 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { labErrorText } from "@/lib/lab-errors";
 import type { CheckRun, LabSession } from "@/lib/lab-session";
 import { routes } from "@/lib/routes";
 
@@ -166,7 +167,8 @@ export function LabStage({
         </Layer>
       );
     }
-    case "error":
+    case "error": {
+      const reason = labErrorText(session.errorCode);
       return (
         <Layer>
           <LabStateCard
@@ -185,11 +187,13 @@ export function LabStage({
             }
           >
             <p className="text-14 text-muted m-0">
+              {reason ? `${t(reason)} ` : null}
               {t("error.text", { code: session.errorCode ?? "LAB" })}
             </p>
           </LabStateCard>
         </Layer>
       );
+    }
     case "expired":
     case "stopped":
       return (

@@ -9,11 +9,15 @@ import { Fail, id, notFound, signedIn, type Call, type router } from "./http.ts"
  * check runs and terminal tickets. Sessions move as the orchestrator and the checker would move
  * them, on timers; tests drive the rest with `POST /e2e/labs?user=…` (see `control`), so every
  * state is reachable. Names decide a few answers, as elsewhere in the fixture: "yangi…" has no
- * confirmed e-mail (403), "band…" waits in the queue, "tugagan…" has used up the day's minutes
- * (429), "pro…" has the pro plan.
+ * confirmed e-mail (403), "band…" waits in the queue, "navbat…" finds the queue full (503),
+ * "tugagan…" has used up the day's minutes (429), "pro…" has the pro plan. Refusals carry
+ * core-api's codes (backend D-165).
  */
 
 type Session = Schemas["LabSession"];
+
+/** A refusal with its lab code, as core-api answers it. */
+const refuse = (status: number, code: Schemas["LabProblemCode"]) => new Fail(status, code);
 type Run = Schemas["CheckRun"];
 type Kind = Schemas["EnvironmentKind"];
 
@@ -391,11 +395,12 @@ export function start(
   purpose: Schemas["SessionPurpose"],
 ): Session {
   if (purpose !== "test_run" && user.startsWith("yangi")) throw new Fail(403, "email-unverified");
-  if (labSettings.paused) throw new Fail(503, "labs-paused");
+  if (labSettings.paused) throw refuse(503, "lab-paused");
   if (purpose !== "test_run" && template.plan === "pro" && !user.startsWith("pro"))
     throw new Fail(402, "plan-required");
-  if (liveOf(user)) throw new Fail(409, "lab-session-live");
-  if (purpose !== "test_run" && user.startsWith("tugagan")) throw new Fail(429, "lab-minutes-used");
+  if (liveOf(user)) throw refuse(409, "lab-active-exists");
+  if (purpose !== "test_run" && user.startsWith("tugagan")) throw refuse(429, "lab-daily-limit");
+  if (user.startsWith("navbat")) throw refuse(503, "lab-queue-full");
   const entry: Entry = {
     user,
     template,
@@ -462,8 +467,9 @@ export function labs({ get, post }: ReturnType<typeof router>) {
     const body = call.body as Schemas["StartSession"];
     const template = templates.find((item) => item.id === body.templateId);
     if (!template) throw notFound();
+    if (!template.playground && !body.lessonId) throw refuse(422, "lab-lesson-required");
     if (!template.playground && body.lessonId !== LAB_LESSON)
-      throw new Fail(422, "unprocessable", "lessonId");
+      throw refuse(422, "lab-lesson-mismatch");
     return start(user, template, template.playground ? "playground" : "lesson");
   });
   get("/api/v1/me/labs/sessions", (call) => {
@@ -479,8 +485,10 @@ export function labs({ get, post }: ReturnType<typeof router>) {
   post("/api/v1/labs/sessions/{id}/checks", (call) => {
     const entry = mine(call);
     const { state } = entry.session;
-    if (state === "passed") throw new Fail(409, "lab-passed");
-    if (state !== "ready" && state !== "failed") throw new Fail(409, "conflict");
+    if (entry.session.purpose === "playground") throw refuse(409, "lab-no-checks");
+    if (state === "passed") throw refuse(409, "lab-passed");
+    if (state === "checking") throw refuse(409, "lab-check-running");
+    if (state !== "ready" && state !== "failed") throw refuse(409, "lab-not-usable");
     const answers = (call.body as Schemas["CheckRequest"] | undefined)?.answers ?? {};
     if (Object.values(answers).some((value) => value.length > 500))
       throw new Fail(422, "unprocessable");
@@ -489,9 +497,9 @@ export function labs({ get, post }: ReturnType<typeof router>) {
   post("/api/v1/labs/sessions/{id}/extend", (call) => {
     const entry = mine(call);
     const { session } = entry;
-    if (session.state === "passed") throw new Fail(409, "lab-passed");
-    if (!USABLE.includes(session.state) || session.extendsLeft === 0 || !session.expiresAt)
-      throw new Fail(409, "conflict");
+    if (session.state === "passed") throw refuse(409, "lab-passed");
+    if (!USABLE.includes(session.state) || !session.expiresAt) throw refuse(409, "lab-not-usable");
+    if (session.extendsLeft === 0) throw refuse(409, "lab-no-extensions");
     session.extendsLeft -= 1;
     session.expiresAt = new Date(
       Date.parse(session.expiresAt) + session.extendMinutes * MINUTE,
@@ -506,7 +514,7 @@ export function labs({ get, post }: ReturnType<typeof router>) {
   });
   post("/api/v1/labs/sessions/{id}/terminal", (call) => {
     const entry = mine(call);
-    if (!USABLE.includes(entry.session.state)) throw new Fail(409, "conflict");
+    if (!USABLE.includes(entry.session.state)) throw refuse(409, "lab-not-usable");
     return {
       url: `ws://127.0.0.1:4010/terminal/v1/sessions/${entry.session.id}?ticket=t${++tickets}`,
       expiresAt: new Date(Date.now() + MINUTE).toISOString(),
@@ -570,6 +578,8 @@ type Control = {
   simulated?: boolean;
   /** Seconds until the session expires; sends `expiring` with the minutes left. */
   expiresIn?: number;
+  /** With `set: "error"`: the session's `errorCode` (default `LAB-RUNTIME`; any text works). */
+  errorCode?: string;
 };
 
 /** `POST /e2e/labs?user=…`: moves the user's live session, as the lab services would. */
@@ -597,7 +607,7 @@ export function control(user: string, body: Control): Session | null {
   if (body.set === "error") {
     stopTimer(entry);
     session.state = "error";
-    session.errorCode = "LAB-E1042";
+    session.errorCode = body.errorCode ?? "LAB-RUNTIME";
     session.endReason = "error";
     session.endedAt = new Date().toISOString();
     session.provisioning = STEPS.map((key, i) => ({

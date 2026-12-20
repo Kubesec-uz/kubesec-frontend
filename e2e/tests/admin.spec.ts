@@ -620,9 +620,11 @@ test("lab templates: a new template, an error at its line, save, publish, a test
   await click(page, test.getByRole("button", { name: "Sinov sessiyasini boshlash" }));
   await expect(test.getByText("Sinov sessiyasi boshlandi")).toBeVisible();
   await expect(test).toContainText("Oxirgi sinov: Tayyorlanmoqda");
-  // One live session per person, test runs too: a second one is refused.
+  // One live session per person, test runs too: a second one is refused with its reason.
   await click(page, test.getByRole("button", { name: "Sinov sessiyasini boshlash" }));
-  await expect(test.getByRole("alert")).toBeVisible();
+  await expect(test.getByRole("alert")).toContainText(
+    "Sizda faol lab sessiyasi bor. Test uchun avval uni yakunlang.",
+  );
 
   // Saving again makes version 2, a draft; version 1 stays published and opens from the list.
   await page

@@ -365,7 +365,7 @@ export function labsAdmin({ get, post, put }: ReturnType<typeof router>) {
     invalid(source);
     const templateId = idOf(source);
     if (state.templates.some(({ id: tid }) => tid === templateId))
-      throw new Fail(409, "conflict", `template ${templateId} exists`);
+      throw new Fail(409, "lab-template-exists", `template ${templateId} exists`);
     const stored: Stored = {
       id: templateId,
       versions: [
@@ -408,7 +408,7 @@ export function labsAdmin({ get, post, put }: ReturnType<typeof router>) {
     const version = versionOf(stored, call.params.version);
     const { status } = call.body as Schemas["StatusChange"];
     if (!STATUS_MOVES[version.status].includes(status))
-      throw new Fail(409, "conflict", `${version.status} cannot become ${status}`);
+      throw new Fail(409, "lab-template-transition", `${version.status} cannot become ${status}`);
     if (status === "published")
       for (const other of stored.versions)
         if (other.status === "published") other.status = "disabled";
@@ -421,7 +421,7 @@ export function labsAdmin({ get, post, put }: ReturnType<typeof router>) {
     const stored = templateOf(call);
     const version = versionOf(stored, call.params.version);
     if (version.status === "disabled") throw new Fail(409, "conflict", "the version is disabled");
-    if (state.settings.paused) throw new Fail(503, "unavailable", "new sessions are paused");
+    if (state.settings.paused) throw new Fail(503, "lab-paused", "new sessions are paused");
     const session = start(caller, runnable(stored, version), "test_run");
     stored.lastTestRun = session.id;
     return session;
