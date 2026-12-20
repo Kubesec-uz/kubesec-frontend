@@ -1785,7 +1785,7 @@ export interface paths {
         put?: never;
         /**
          * Adds the template's `extend_minutes` to the expiry (up to `max_extends` times and the caller's
-         *     daily minutes).
+         *     daily minutes). A passed session cannot be extended (D-127).
          */
         post: operations["extend_lab_session"];
         delete?: never;
@@ -13687,7 +13687,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No extensions left, or the session is not usable */
+            /** @description No extensions left, the session passed, or it is not usable */
             409: {
                 headers: {
                     [name: string]: unknown;
