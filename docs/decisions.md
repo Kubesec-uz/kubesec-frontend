@@ -1440,7 +1440,15 @@ aborts the upstream request. It sits outside `/api/`, so the proxy keeps the tok
 EventSource reconnects. The page listens to every event kind and renders the newest session as
 it is (D-123); a stream that failed for good (an error status) is opened again after 3 s. A check
 run arrives from the action and from the stream in either order: the one that got further wins.
-— Why: EventSource sends no headers and the token never reaches the browser.
+— Why: EventSource sends no headers and the token never reaches the browser. Sources (read
+2026-12-20): the HTML standard's server-sent events
+(https://html.spec.whatwg.org/multipage/server-sent-events.html): an `event:` field dispatches an
+event of that type (not `message`), a non-200 status or another content type fails the
+connection for good (`CLOSED`, no reconnect), a network error reconnects with `Last-Event-ID`;
+the `compression` middleware never compresses a response with `Cache-Control: no-transform` and
+does not suit SSE otherwise (https://github.com/expressjs/compression); Next.js gzips with
+`next start` and its standalone server (https://nextjs.org/docs/app/api-reference/config/next-config-js/compress).
+The labs browser tests receive every event live through the standalone server.
 — Reverse: `app/labs/sessions/[id]/events/route.ts`, `lib/lab-session.ts`.
 
 ### D-W4.3 — The terminal: a ticket per connection, an adapter over WebSocket
@@ -1487,7 +1495,10 @@ with `ERR-7Q2KD`, the others once the test says the environment is fixed), the e
 user's live session (queue position, held provisioning, error, expiry, `expiresIn`, `solved`,
 `simulated`). Names: "band…" queue, "tugagan…" used their minutes (429), "yangi…" unconfirmed
 (403), "pro…" have Pro. The tests play the gateway with `page.routeWebSocket` (`fakeTerminal`).
-— Why: every state must be reachable without timing luck; no server needed for the socket.
+— Why: every state must be reachable without timing luck; no server needed for the socket: a
+routed WebSocket does not connect to any server unless `connectToServer()` is called, and the
+route sends and receives strings or Buffers (https://playwright.dev/docs/api/class-websocketroute,
+read 2026-12-20).
 — Reverse: the control route is test-only and outside the API's paths.
 
 ### D-W4.7 — Steps still to come are `text-subtle`, not `text-disabled`
