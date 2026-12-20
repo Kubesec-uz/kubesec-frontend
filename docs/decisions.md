@@ -1369,9 +1369,10 @@ were in the new test itself:
 The stack specs share `e2e/stack/people.ts` (register a learner, sign a seeded staff login in to
 web or admin).
 
-## Step 13 bug fixes: the studio route and route parameters (2026-12-20)
+## Step 13 bug fixes: the studio route, route parameters, billing off (2026-12-20)
 
-Found on the owner's local stack: `/live/studio` crashed.
+Found on the owner's local stack: `/live/studio` crashed, and core-api logged checkout calls on a
+stack without payments.
 
 - **`/live/studio` is a page now.** It was a link target with no route of its own, so it reached
   `/live/[id]` with `id = "studio"`; core-api answered 400 and `generateMetadata` threw. The new
@@ -1398,6 +1399,18 @@ Found on the owner's local stack: `/live/studio` crashed.
   menus included, as guest, learner, teacher, moderator and administrator in web and as
   administrator in admin, failing on any 5xx or error screen. Six of its tests failed on the old
   build.
+- **Billing is a switch, off by default** (core-api D-118). `KUBESEC_BILLING_ENABLED` is read on
+  the server at request time (`lib/billing.ts`); only `"true"` turns it on. Off: `/checkout` and
+  `/checkout/{order}` are 404 (page and metadata), `startCheckout` refuses before calling the API,
+  and the Pro card on the pricing page says "Bogʻlanish" and links to About, as Team does. Prices,
+  Settings' subscription and payment history stay: those API routes only read. The caller found
+  was `startCheckout`, used only by the checkout form.
+- **Billing tests.** The fixture suite starts the web build twice: port 3100 with billing on (the
+  checkout test), port 3102 without (project `billing-off`). Playwright starts web servers one
+  after another, each when the previous answers, so the second's copy of the static files cannot
+  race the first. The fixture API counts checkout calls per user (`/e2e/checkouts`). The checkout
+  test expects 2, and `billing-off.spec.ts` expects 0 after walking the learner's pages, with no
+  link to `/checkout` on any of them. Run against the billing-on server, it fails.
 
 ## Later tasks
 

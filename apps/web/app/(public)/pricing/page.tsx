@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { PageGlow } from "@/components/page-glow";
 import { loadOptional } from "@/lib/api";
+import { billingEnabled } from "@/lib/billing";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,6 +26,13 @@ export default async function PricingPage() {
   const tc = await getTranslations("common");
   const faq = t.raw("faq") as { q: string; a: string }[];
   const plans = await loadOptional((api) => api.GET("/api/v1/plans"));
+  // Without billing, Pro is sold by agreement, as Team is (backend D-118).
+  const selling = billingEnabled();
+  const cards = PLANS.map((plan) =>
+    plan.key === "pro" && !selling
+      ? { ...plan, href: routes.about, cta: t("plans.pro.ctaContact") }
+      : { ...plan, cta: t(`plans.${plan.key}.cta`) },
+  );
   /** The monthly price; a plan without one is sold by agreement. */
   const price = (code: (typeof PLANS)[number]["key"]) => {
     if (code === "free") return formatSum(0);
@@ -44,7 +52,7 @@ export default async function PricingPage() {
           <p className="text-18 text-muted m-0 max-w-[620px]">{t("lead")}</p>
         </header>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-5">
-          {PLANS.map(({ key, href, featured }) => (
+          {cards.map(({ key, href, cta, featured }) => (
             <PricingCard
               key={key}
               name={t(`plans.${key}.name`)}
@@ -60,7 +68,7 @@ export default async function PricingPage() {
                   variant={featured ? "gradient" : "outline"}
                   className={featured ? "text-15 py-[13px]" : "text-15 text-body-alt"}
                 >
-                  <Link href={href}>{t(`plans.${key}.cta`)}</Link>
+                  <Link href={href}>{cta}</Link>
                 </Button>
               }
             />

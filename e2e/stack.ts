@@ -1,4 +1,4 @@
-import { WEB_URL, ADMIN_URL, API_URL } from "./tests/env.ts";
+import { WEB_URL, ADMIN_URL, API_URL, WEB_NO_BILLING_URL } from "./tests/env.ts";
 
 /**
  * The servers the browser checks run against: the standalone output of both apps' last build and
@@ -37,7 +37,19 @@ export const servers = [
           name: "web",
           command: serve("web", WEB_URL),
           url: WEB_URL,
-          env: env(WEB_URL, "kubesec-web"),
+          env: { ...env(WEB_URL, "kubesec-web"), KUBESEC_BILLING_ENABLED: "true" },
+        },
+      ]),
+  // The same build without billing. Playwright starts the servers one by one, each once the one
+  // before answers, so this one's copy of the static files cannot race the first one's.
+  ...(process.env.WEB_NO_BILLING_URL
+    ? []
+    : [
+        {
+          name: "web-no-billing",
+          command: serve("web", WEB_NO_BILLING_URL),
+          url: WEB_NO_BILLING_URL,
+          env: env(WEB_NO_BILLING_URL, "kubesec-web"),
         },
       ]),
   ...(process.env.ADMIN_URL

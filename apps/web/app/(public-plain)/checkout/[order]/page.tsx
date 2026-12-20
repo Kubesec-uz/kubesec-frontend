@@ -6,10 +6,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { billingEnabled } from "@/lib/billing";
 import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (!billingEnabled()) notFound();
   const t = await getTranslations("checkout.result");
   return { title: t("title") };
 }
@@ -19,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the provider's call to the API makes an order paid, so this page just shows its status.
  */
 export default async function OrderPage({ params }: { params: Promise<{ order: string }> }) {
+  if (!billingEnabled()) notFound();
   const id = uuidParam((await params).order);
   const t = await getTranslations("checkout");
   const orders = await load((api) => api.GET("/api/v1/me/orders"));

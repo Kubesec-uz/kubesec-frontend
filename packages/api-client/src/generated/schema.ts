@@ -10023,6 +10023,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Billing is disabled in this deployment (`KUBESEC_BILLING_ENABLED`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Plan not on sale, invalid body or key reused for another purchase */
             422: {
                 headers: {

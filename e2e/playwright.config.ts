@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { servers } from "./stack.ts";
-import { ADMIN_URL, WEB_URL } from "./tests/env.ts";
+import { ADMIN_URL, WEB_NO_BILLING_URL, WEB_URL } from "./tests/env.ts";
 
 /**
  * Browser suite for both apps (real mouse clicks, axe, overflow). It builds nothing: it starts the
@@ -29,6 +29,11 @@ export default defineConfig({
     { name: "reduced", testMatch: /reduced\.spec\.ts/ },
     { name: "segmented", testMatch: /segmented\.spec\.ts/ },
     { name: "routes", testMatch: /routes\.spec\.ts/, use: { baseURL: WEB_URL } },
+    {
+      name: "billing-off",
+      testMatch: /billing-off\.spec\.ts/,
+      use: { baseURL: WEB_NO_BILLING_URL },
+    },
   ],
   webServer: servers.map((server) => ({
     ...server,

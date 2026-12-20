@@ -185,6 +185,9 @@ const busy = (email: string) => email.startsWith("band");
 /** Who got the "confirm your e-mail" message again; a second request is too soon. */
 const mailed = new Set<string>();
 
+/** Checkout calls per user, for the tests (GET /e2e/checkouts in server.ts). */
+export const checkoutCalls = new Map<string, number>();
+
 export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   const mine = (call: Parameters<typeof signedIn>[0]) => stateOf(signedIn(call));
 
@@ -519,7 +522,8 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     return { courseSlug, startedAt: new Date().toISOString() };
   });
   post("/api/v1/checkout", (call) => {
-    signedIn(call);
+    const user = signedIn(call);
+    checkoutCalls.set(user, (checkoutCalls.get(user) ?? 0) + 1);
     const { provider, period } = call.body as Schemas["CheckoutRequest"];
     if (period === "yearly") throw new Fail(503, "unavailable");
     return {

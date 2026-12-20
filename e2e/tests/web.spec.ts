@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CLASS_CO, CLASS_NEW, CLASS_STUDENT, CLASS_TEACHER, JOIN_CODE } from "../api/classroom.ts";
 import { LESSON } from "../api/live.ts";
-import { HAS_HLS } from "./env.ts";
+import { API_URL, HAS_HLS } from "./env.ts";
 import {
   click,
   fakeChat,
@@ -165,7 +165,7 @@ test("courses: level filter, search, empty state and reset", async ({ page }) =>
 
 test("checkout: period, payment method, a failed and a paid order", async ({ page }) => {
   const errors = watchErrors(page);
-  await signIn(page, { to: "/checkout" });
+  const user = await signIn(page, { to: "/checkout" });
   await expect(page.getByText("Pro · oylik")).toBeVisible();
 
   const yearly = page.getByRole("radio", { name: /Yillik/ });
@@ -185,6 +185,9 @@ test("checkout: period, payment method, a failed and a paid order", async ({ pag
   await click(page, page.getByRole("radio", { name: /Oylik/ }));
   await click(page, pay);
   await expect(page).toHaveURL(/\/checkout\/[0-9a-f-]{36}$/);
+  // The count billing-off.spec.ts expects to stay 0 (the refused yearly order counts too).
+  const calls = await page.request.get(`${API_URL}/e2e/checkouts?user=${encodeURIComponent(user)}`);
+  expect(await calls.json()).toEqual({ calls: 2 });
   errors.expectNone();
 });
 

@@ -36,6 +36,10 @@ export const AUTH_ADMIN = origin("auth-admin", setting("KUBESEC_ADMIN_PORT"));
 /** The mail catcher's API. By address, because only browsers know names under `.localhost`. */
 export const MAIL = { url: `http://127.0.0.1:${port}`, host: `mail.${domain}:${port}` };
 export const DEV_PASSWORD = setting("KUBESEC_DEV_PASSWORD");
+/** core-api through the proxy, by address as the mail catcher. */
+export const API = { url: `http://127.0.0.1:${port}`, host: `api.${domain}:${port}` };
+/** Billing is off unless the stack's .env says "true", as in its compose file (backend D-118). */
+export const BILLING = settings.get("KUBESEC_BILLING_ENABLED") === "true";
 
 /** The current one-time code of the staff development logins (RFC 6238: SHA-1, 6 digits, 30 s). */
 export function staffCode(at = Date.now()) {

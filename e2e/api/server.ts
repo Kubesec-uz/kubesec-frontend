@@ -10,7 +10,7 @@ import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
 import { forum } from "./forum.ts";
 import { Fail, readBody, router } from "./http.ts";
-import { learner } from "./learner.ts";
+import { checkoutCalls, learner } from "./learner.ts";
 import { live } from "./live.ts";
 import { oidc, subjectOf } from "./oidc.ts";
 
@@ -40,6 +40,9 @@ createServer(async (request, response) => {
     response.end(value === undefined ? undefined : JSON.stringify(value));
   };
   if (url.pathname === "/healthz") return send(200, { status: "ok" });
+  // For the tests: how often a user's session called checkout (not an API route).
+  if (url.pathname === "/e2e/checkouts")
+    return send(200, { calls: checkoutCalls.get(url.searchParams.get("user") ?? "") ?? 0 });
 
   try {
     const route = routes.find(request.method ?? "GET", url.pathname);
