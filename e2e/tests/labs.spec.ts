@@ -399,3 +399,41 @@ for (const width of [1440, 390]) {
     errors.expectNone();
   });
 }
+
+test("lab events: the web server's stream needs the session's owner", async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await openLab(page);
+  const stream = page.waitForRequest(/\/labs\/sessions\/[0-9a-f-]{36}\/events$/);
+  await startLab(page);
+  const id = /sessions\/([0-9a-f-]{36})\/events/.exec((await stream).url())?.[1] ?? "";
+  await expect(rows(page)).toContainText("student@lab:~$");
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  // The owner's stream starts with a snapshot of the session.
+  const own = await page.evaluate(async (path) => {
+    const controller = new AbortController();
+    const answer = await fetch(path, { signal: controller.signal });
+    const reader = answer.body!.getReader();
+    const { value } = await reader.read();
+    controller.abort();
+    return {
+      status: answer.status,
+      type: answer.headers.get("content-type"),
+      first: new TextDecoder().decode(value),
+    };
+  }, `/labs/sessions/${id}/events`);
+  expect(own.status).toBe(200);
+  expect(own.type).toContain("text/event-stream");
+  expect(own.first).toMatch(/^id: 1\nevent: snapshot\ndata: \{/);
+  expect(own.first).not.toContain("Bearer");
+
+  expect((await page.request.get("/labs/sessions/not-a-uuid/events")).status()).toBe(404);
+  // Signed out: 401; another learner: 404, as core-api answers.
+  const guest = await browser.newContext();
+  expect((await guest.request.get(`/labs/sessions/${id}/events`)).status()).toBe(401);
+  await guest.close();
+  const other = await browser.newPage();
+  await signIn(other);
+  expect((await other.request.get(`/labs/sessions/${id}/events`)).status()).toBe(404);
+  await other.close();
+  errors.expectNone();
+});
