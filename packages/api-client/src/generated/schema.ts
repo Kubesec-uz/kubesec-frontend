@@ -3378,7 +3378,8 @@ export interface components {
             action: string;
             /**
              * Format: uuid
-             * @description Administrator who acted.
+             * @description Administrator who acted; the nil UUID when core-api acted by itself (the first
+             *     administrator, D-116).
              */
             actorId: string;
             /** @description Time (RFC 3339). */
@@ -5349,7 +5350,8 @@ export interface components {
                 action: string;
                 /**
                  * Format: uuid
-                 * @description Administrator who acted.
+                 * @description Administrator who acted; the nil UUID when core-api acted by itself (the first
+                 *     administrator, D-116).
                  */
                 actorId: string;
                 /** @description Time (RFC 3339). */
