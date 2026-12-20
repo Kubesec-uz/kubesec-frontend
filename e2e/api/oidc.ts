@@ -54,6 +54,7 @@ function tokens(issuer: string, { user, client, nonce }: Grant) {
 export function rolesOf(user: string): string[] {
   if (user.startsWith("admin")) return ["kubesec-admin"];
   if (user.startsWith("teacher")) return ["teacher"];
+  if (user.startsWith("moderator")) return ["moderator"];
   return ["student"];
 }
 

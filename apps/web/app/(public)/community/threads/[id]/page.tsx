@@ -16,7 +16,10 @@ type Params = { params: Promise<{ id: string }> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A thread; an id that is not one (core-api answers 400) is a missing page, as a hidden thread. */
+/**
+ * A thread; an id that is not one (core-api answers 400) is a missing page, as is a hidden thread,
+ * except for its author, who gets it marked hidden (backend D-117).
+ */
 const getThread = cache((id: string) => {
   if (!UUID.test(id)) notFound();
   return load((api) => api.GET("/api/v1/threads/{id}", { params: { path: { id } } }));
@@ -35,11 +38,12 @@ export default async function ThreadPage({
   params,
   searchParams,
 }: Params & { searchParams: CommentsSearch }) {
-  const [thread, cursor, t, tc, user] = await Promise.all([
+  const [thread, cursor, t, tc, tm, user] = await Promise.all([
     getThread((await params).id),
     commentsCursor(searchParams),
     getTranslations("community"),
     getTranslations("common"),
+    getTranslations("moderation"),
     getSessionUser(),
   ]);
 
@@ -69,10 +73,18 @@ export default async function ThreadPage({
               date: formatDate(thread.createdAt),
             })}
           </p>
+          {thread.hidden ? (
+            <p
+              role="status"
+              className="border-line-warning bg-warning-soft text-14 text-body m-0 rounded-md border px-4 py-3"
+            >
+              {tm("ownHiddenThread")}
+            </p>
+          ) : null}
           <p className="text-16 text-body m-0 leading-[1.7] break-words whitespace-pre-line">
             {thread.body}
           </p>
-          {canModerate(user) ? <HideButton kind="thread" id={thread.id} /> : null}
+          {canModerate(user) && !thread.hidden ? <HideButton kind="thread" id={thread.id} /> : null}
         </article>
 
         <section
@@ -87,6 +99,7 @@ export default async function ThreadPage({
             tone="base"
             cursor={cursor}
             total={thread.replies}
+            closed={thread.hidden}
           />
         </section>
       </main>

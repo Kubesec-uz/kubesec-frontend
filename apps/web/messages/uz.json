@@ -616,7 +616,8 @@
     "completed": "✓ Dars tugatildi",
     "points": "+{n} KUBE",
     "pointsTotal": "Jami: <count>{n}</count> KUBE",
-    "noVideo": "Bu darsning videosi hali joylanmagan."
+    "noVideo": "Bu darsning videosi hali joylanmagan.",
+    "commentPlaceholder": "Dars boʻyicha savol yoki fikringizni yozing…"
   },
   "courseDone": {
     "badge": "KURS TUGATILDI",
@@ -1005,12 +1006,14 @@
     "hideThread": "Mavzuni yashirish",
     "hideComment": "{author} izohini yashirish",
     "threadTitle": "Mavzu yashirilsinmi?",
-    "threadText": "Mavzu va uning javoblari forumdan yoʻqoladi. Qaytarish uchun administratorga murojaat qiling.",
+    "threadText": "Mavzu forumdan yoʻqoladi, uni faqat muallifi koʻradi. Qaytarish uchun administratorga murojaat qiling.",
     "commentTitle": "Izoh yashirilsinmi?",
-    "commentText": "Izoh sahifadan yoʻqoladi. Qaytarish uchun administratorga murojaat qiling.",
+    "commentText": "Izoh sahifadan yoʻqoladi, uni faqat muallifi koʻradi. Qaytarish uchun administratorga murojaat qiling.",
     "cancel": "Bekor qilish",
     "threadHidden": "Mavzu yashirildi",
-    "commentHidden": "Izoh yashirildi"
+    "commentHidden": "Izoh yashirildi",
+    "ownHidden": "Moderator yashirgan · faqat siz koʻrasiz",
+    "ownHiddenThread": "Bu savolni moderator yashirdi. Uni faqat siz koʻrasiz, unga javob yozib boʻlmaydi."
   },
   "quiz": {
     "passMark": "Oʻtish bali: {value}%",

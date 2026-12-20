@@ -1253,8 +1253,8 @@ shows its samples (active competition, flag and competition counters) only with
 
 **What was built**
 
-- **Moderation (core-api D-115).** The two hide routes admit the `teacher` realm role as well as
-  administrators; the audit row names the teacher. The web shows "Yashirish" to the same roles
+- **Moderation (core-api D-115; corrected by D-117, see the next section).** The two hide routes
+  admit the `teacher` realm role as well as administrators; the audit row names the teacher. The web shows "Yashirish" to the same roles
   (`lib/moderation.ts`); core-api checks the role on every call.
   - It asks first (a danger dialog). Hiding a thread returns to the forum with a toast; hiding a
     comment removes it in place.
@@ -1304,6 +1304,44 @@ teacher role. The tag `xato` answers 503, for the error state.
 `routes.json`, so the a11y and reduced-motion suites cover them. Mutations caught: moderation
 hidden for teachers, a `<form action>` new-question form, notification links ignored, tabs not in
 the address, and the forum error state replaced by "no threads".
+
+## Moderation by role and class, lesson comments, hidden content for its author (follow-up, 2026-12-20)
+
+The owner corrected D-115: not every teacher moderates the whole forum (core-api D-117).
+
+- **Who sees "Yashirish".** Moderators (the new realm role `moderator`) and administrators
+  (`AUTH_ADMIN_ROLE`) see it on threads, replies, and article and docs comments, decided from the
+  session's roles (`canModerate` in `lib/moderation.ts`). Teachers see it only on lesson comments,
+  and only where core-api says yes: `canHideComments` asks
+  `GET /api/v1/admin/comments/rights?target=lesson:{id}`. The question is asked only for a teacher
+  on a lesson page that has comments. core-api checks every hide again.
+- **Lesson comments** (new, D-117). The lesson page shows the shared `Comments` block under the
+  previous/next links, at the text column's width (760 px). The Lesson board has no comments; the
+  place and the look come from the Docs board, whose comments follow its previous/next links.
+  Placeholder "Dars boʻyicha savol yoki fikringizni yozing…".
+- **The author sees what was hidden.** Their own hidden comment or reply stays in the list with a
+  warning badge, "Moderator yashirgan · faqat siz koʻrasiz", and without "Yashirish". Their hidden
+  question opens with a status note, "Bu savolni moderator yashirdi. Uni faqat siz koʻrasiz, unga
+  javob yozib boʻlmaydi.", and with no reply form. Counts are of visible replies. For everybody
+  else hidden content is gone, as before: a hidden thread is a 404. The confirm dialogs now say
+  that the author still sees it.
+- **Admin role editor.** The role checklist has a sixth entry, "Moderator (forum va izohlarni
+  yashiradi)".
+- **Fixture API.** Names that start with "moderator" get the role. The fixture teacher's class has
+  the course's first lesson, so its comments are the only ones a teacher may hide there. A signed-in
+  user has a hidden reply of their own (second thread) and a hidden question
+  (`…000000000320`). Every lesson has one seeded comment.
+
+Tests (`web.spec.ts`, "community forum", 8):
+
+- a moderator hides a reply, an article comment and the thread;
+- a teacher sees no "Yashirish" in the forum, on an article or on another lesson, and hides the
+  comment on their class's lesson;
+- the author's view of a hidden reply and a hidden question;
+- signed out: the hidden question is a 404 and the hidden reply is not listed.
+
+Mutations caught (4 of 4): teachers forum-wide as before, a teacher on every lesson without asking
+core-api, own hidden comments not marked, and a hidden thread that keeps its reply form.
 
 ## Later tasks
 

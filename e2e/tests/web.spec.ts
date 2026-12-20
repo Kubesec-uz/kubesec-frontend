@@ -632,6 +632,9 @@ test("profile, CTF and community tabs", async ({ page }) => {
 
 test.describe("community forum", () => {
   const THREAD = "NetworkPolicy ishlamayapti: CNI qoʻllab-quvvatlaydimi?";
+  /** The fixture's designed threads 1–3 (e2e/api/forum.ts) and the signed-in user's hidden one. */
+  const forumThread = (n: number) => `00000000-0000-7000-8000-00000000031${n}`;
+  const HIDDEN_THREAD = "00000000-0000-7000-8000-000000000320";
   const rows = (page: Page) =>
     page.getByRole("list", { name: "Forum savollari" }).getByRole("listitem");
 
@@ -684,6 +687,12 @@ test.describe("community forum", () => {
     await expect(page.getByRole("link", { name: "Roʻyxatdan oʻtish" }).first()).toBeVisible();
     // The Telegram group's address is not known yet: no link to "#".
     await expect(page.getByRole("link", { name: "Telegram guruh" })).toHaveCount(0);
+
+    // What a moderator hid is not for visitors.
+    expect((await page.goto("/community/threads/" + HIDDEN_THREAD))?.status()).toBe(404);
+    await page.goto("/community/threads/" + forumThread(2));
+    await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
+    await expect(page.locator("main li")).toHaveCount(2);
     errors.expectNone();
   });
 
@@ -719,9 +728,9 @@ test.describe("community forum", () => {
     errors.expectNone();
   });
 
-  test("a teacher hides a reply, an article comment and the thread", async ({ page }) => {
+  test("a moderator hides a reply, an article comment and the thread", async ({ page }) => {
     const errors = watchErrors(page);
-    await signIn(page, { role: "teacher", to: "/community?tab=forum" });
+    await signIn(page, { role: "moderator", to: "/community?tab=forum" });
     await click(page, page.getByRole("link", { name: "CKS imtihoniga tayyorgarlik tajribasi" }));
     await expect(page.getByRole("heading", { name: "Javoblar (3)" })).toBeVisible();
     const hides = page.getByRole("button", { name: "[FOYDALANUVCHI] izohini yashirish" });
@@ -757,6 +766,63 @@ test.describe("community forum", () => {
     );
     await expect(comment).toHaveCount(0);
     await expect(page.getByText("Hali izoh yoʻq.")).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("a teacher hides comments only on their class's lesson, not in the forum", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { role: "teacher", to: "/community/threads/" + forumThread(3) });
+    await expect(page.getByRole("heading", { name: "Javoblar (3)" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
+    await page.goto("/articles/klasterdagi-5-ta-xato-sozlama");
+    await expect(page.locator("main li", { hasText: "[Izoh matni]" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
+
+    // Another lesson of the course, which the teacher's class does not have.
+    await page.goto("/learn/pod-security-standards/konteynerdan-qochish-misollari");
+    await expect(page.locator("main li", { hasText: "[Dars haqida izoh]" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
+
+    await page.goto("/learn/pod-security-standards/pod-hujum-yuzasi");
+    const comment = page.locator("main li", { hasText: "[Dars haqida izoh]" });
+    await click(page, comment.getByRole("button", { name: /izohini yashirish/ }));
+    await click(
+      page,
+      page
+        .getByRole("dialog", { name: "Izoh yashirilsinmi?" })
+        .getByRole("button", { name: "Yashirish" }),
+    );
+    await expect(comment).toHaveCount(0);
+    await expect(page.getByText("Hali izoh yoʻq.")).toBeVisible();
+    // The lesson's own comment form still works for the teacher.
+    await page.getByRole("textbox", { name: "Izohingiz" }).fill("Bu dars sinfimiz uchun majburiy.");
+    await click(page, page.getByRole("button", { name: "Yuborish" }));
+    await expect(page.locator("main li", { hasText: "sinfimiz uchun majburiy" })).toBeVisible();
+    errors.expectNone();
+  });
+
+  test("the author still sees what a moderator hid, marked so; nobody else does", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await signIn(page, { to: "/community/threads/" + forumThread(2) });
+    const mine = page.locator("main li", { hasText: "[Yashirilgan javobim]" });
+    await expect(mine).toContainText("Moderator yashirgan · faqat siz koʻrasiz");
+    // The count is the visible replies, and there is no hide control on one's own hidden reply.
+    await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Javobingiz" })).toBeVisible();
+
+    await page.goto("/community/threads/" + HIDDEN_THREAD);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mening yashirilgan savolim");
+    await expect(page.getByRole("status")).toContainText("Bu savolni moderator yashirdi");
+    await expect(page.getByRole("textbox", { name: "Javobingiz" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Javob yozish uchun kiring" })).toHaveCount(0);
+
+    await page.goto("/community?tab=forum&tag=cks");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).not.toContainText("Mening yashirilgan savolim");
     errors.expectNone();
   });
 

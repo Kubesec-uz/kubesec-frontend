@@ -1,11 +1,12 @@
 import { formatDate } from "@kubesec/api-client/format";
+import { Badge } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { getSessionUser } from "@/auth";
 import { CommentForm } from "@/components/comment-form";
 import { HideButton } from "@/components/community/hide-button";
 import { loadOptional } from "@/lib/api";
-import { canModerate } from "@/lib/moderation";
+import { canHideComments } from "@/lib/moderation";
 import { loginHref } from "@/lib/routes";
 
 /** Comments a page shows at once; "Keyingi izohlar" opens the next ones (`?after=`). */
@@ -28,7 +29,9 @@ const pageHref = (path: string, cursor?: string) =>
 
 /**
  * The comments of a page, or the replies of a forum thread, and the form; signed-out visitors get
- * a link to sign in instead. Teachers and administrators also get "Yashirish" on each one.
+ * a link to sign in instead. Moderators and administrators get "Yashirish" on each one, teachers
+ * on the lessons of their classes (core-api decides, D-117). Authors also see their own comments
+ * that a moderator hid, marked so.
  */
 export async function Comments({
   target,
@@ -38,8 +41,9 @@ export async function Comments({
   kind = "comments",
   cursor,
   total,
+  closed = false,
 }: {
-  /** `article:{slug}`, `doc:{group}/{slug}` or `thread:{id}` */
+  /** `article:{slug}`, `doc:{group}/{slug}`, `thread:{id}` or `lesson:{id}` */
   target: string;
   path: string;
   placeholder: string;
@@ -49,10 +53,13 @@ export async function Comments({
   cursor?: string;
   /** How many there are in all, when the page knows (a thread's replies). */
   total?: number;
+  /** No new comments (a hidden thread, which only its author still sees). */
+  closed?: boolean;
 }) {
-  const [t, tc, user, comments] = await Promise.all([
+  const [t, tc, tm, user, comments] = await Promise.all([
     getTranslations(kind),
     getTranslations("common"),
+    getTranslations("moderation"),
     getSessionUser(),
     loadOptional((api) =>
       api.GET("/api/v1/comments", { params: { query: { target, limit: PAGE, cursor } } }),
@@ -60,8 +67,9 @@ export async function Comments({
   ]);
   const items = comments?.items ?? [];
   const next = comments?.nextCursor ?? undefined;
-  const count = total ?? (!cursor && !next ? items.length : 0);
-  const moderator = canModerate(user);
+  const visible = items.filter((comment) => !comment.hidden).length;
+  const count = total ?? (!cursor && !next ? visible : 0);
+  const moderator = items.length > 0 && (await canHideComments(user, target));
 
   return (
     <>
@@ -82,7 +90,7 @@ export async function Comments({
           {items.map((comment) => {
             const author = comment.authorName ?? tc("anonymous");
             return (
-              <li key={comment.id} className="flex gap-3">
+              <li key={comment.id} className="flex gap-3" data-hidden={comment.hidden || undefined}>
                 <span aria-hidden="true" className="bg-line size-9 flex-none rounded-full" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-14 text-fg flex flex-wrap items-center gap-x-2 font-semibold">
@@ -92,7 +100,11 @@ export async function Comments({
                         · {formatDate(comment.createdAt)}
                       </span>
                     </span>
-                    {moderator ? (
+                    {comment.hidden ? (
+                      <Badge variant="soft" tone="warning" size="sm" className="font-normal">
+                        {tm("ownHidden")}
+                      </Badge>
+                    ) : moderator ? (
                       <span className="ml-auto font-normal">
                         <HideButton kind="comment" id={comment.id} path={path} author={author} />
                       </span>
@@ -127,7 +139,7 @@ export async function Comments({
           ) : null}
         </nav>
       ) : null}
-      {user ? (
+      {closed ? null : user ? (
         <CommentForm
           target={target}
           path={path}

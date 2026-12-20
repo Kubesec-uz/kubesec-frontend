@@ -537,7 +537,8 @@
       "teacher": "Oʻqituvchi",
       "content-editor": "Kontent muharriri",
       "lab-operator": "Lab operatori",
-      "support": "Qoʻllab-quvvatlash"
+      "support": "Qoʻllab-quvvatlash",
+      "moderator": "Moderator (forum va izohlarni yashiradi)"
     },
     "create": "Yaratish va taklif yuborish"
   },

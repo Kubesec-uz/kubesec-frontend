@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { DocBlocks } from "@/components/doc-blocks";
+import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
 import { CourseComplete } from "@/components/learn/course-complete";
 import { NEXT_LESSON_ID } from "@/components/learn/ids";
@@ -39,13 +40,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * Lesson.dc.html — /learn/[course]/[lesson]: video lessons as designed (the poster shows the
  * module title), text and quiz lessons in the same frame. Labs have their own screen.
  * Below 961px the sidebar wraps under the player, so the video comes first (agreed).
+ * The lesson's comments follow the previous/next links, where the Docs board puts its comments
+ * (backend D-117: teachers of the lesson's classes may hide them).
  */
-export default async function LessonPage({ params }: { params: Params }) {
+export default async function LessonPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: CommentsSearch;
+}) {
   const { course: courseSlug, lesson: lessonSlug } = await params;
   const { course, view } = await getLesson(courseSlug, lessonSlug);
   const { lesson: item, module, previous, next } = view;
   if (item.kind === "lab") redirect(learnItemHref(course.slug, item));
-  const [learner, exam, quiz, t, tc] = await Promise.all([
+  const [learner, exam, quiz, t, tc, cursor] = await Promise.all([
     getLearner(),
     loadOptional((api) =>
       api.GET("/api/v1/courses/{slug}/exam", { params: { path: { slug: course.slug } } }),
@@ -55,6 +64,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       : null,
     getTranslations("lesson"),
     getTranslations("common"),
+    commentsCursor(searchParams),
   ]);
 
   return (
@@ -122,6 +132,18 @@ export default async function LessonPage({ params }: { params: Params }) {
               </Button>
             ) : null}
           </div>
+          <section
+            aria-labelledby="comments"
+            className="mx-auto flex w-full max-w-[760px] flex-col gap-3.5 pt-3"
+          >
+            <Comments
+              target={`lesson:${item.id}`}
+              path={learnItemHref(course.slug, item)}
+              placeholder={t("commentPlaceholder")}
+              tone="card"
+              cursor={cursor}
+            />
+          </section>
         </div>
       </main>
       <CourseComplete

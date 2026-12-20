@@ -74,6 +74,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/comments/rights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the caller may hide the comments on a target, so that pages show "hide" only where it
+         *     works. Any signed-in user may ask.
+         */
+        get: operations["comment_rights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/comments/{id}/hide": {
         parameters: {
             query?: never;
@@ -83,7 +103,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hides a comment on a thread, an article or a docs page (teachers and administrators). */
+        /**
+         * Hides a comment: a thread's reply or a comment on an article, docs page or lesson. Moderators
+         *     and administrators hide any; a teacher only those on a lesson assigned to a class they teach
+         *     (the lesson itself or its whole course; archived classes do not count).
+         */
         post: operations["hide_comment"];
         delete?: never;
         options?: never;
@@ -694,7 +718,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hides a forum thread (teachers and administrators). */
+        /** Hides a forum thread (moderators and administrators). */
         post: operations["hide_thread"];
         delete?: never;
         options?: never;
@@ -1315,12 +1339,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Comments on an article, docs page or thread, oldest first. An unknown target has none. */
+        /**
+         * Comments on an article, docs page, thread or lesson, oldest first. An unknown target has none.
+         *     Comments a moderator hid are left out, except the caller's own (`hidden`).
+         */
         get: operations["list_comments"];
         put?: never;
         /**
-         * Comments on a published article, a published docs page or a visible thread. At most 30 per
-         *     user and hour. A reply to someone else's thread notifies its author.
+         * Comments on a published article, a published docs page, a visible thread or a lesson of a
+         *     published course. At most 30 per user and hour. A reply to someone else's thread notifies its
+         *     author.
          */
         post: operations["create_comment"];
         delete?: never;
@@ -2386,7 +2414,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One thread. */
+        /** One thread. Its author also gets it after a moderator hid it (`hidden`). */
         get: operations["get_thread"];
         put?: never;
         post?: never;
@@ -3796,6 +3824,8 @@ export interface components {
             authorName?: string | null;
             /** @description Creation time (RFC 3339). */
             createdAt: string;
+            /** @description Hidden by a moderator: only its author still gets it, so the page can say so. */
+            hidden: boolean;
             /**
              * Format: uuid
              * @description Id.
@@ -3803,6 +3833,11 @@ export interface components {
             id: string;
             /** @description Text (plain text). */
             text: string;
+        };
+        /** @description What the caller may do with the comments on a target. */
+        CommentRights: {
+            /** @description Whether `POST /api/v1/admin/comments/{id}/hide` would accept the caller for them. */
+            hide: boolean;
         };
         /** @description A community event. */
         CommunityEvent: {
@@ -5091,7 +5126,7 @@ export interface components {
         };
         /** @description A new comment. */
         NewComment: {
-            /** @description `article:{slug}`, `doc:{group}/{slug}` or `thread:{id}`. */
+            /** @description `article:{slug}`, `doc:{group}/{slug}`, `thread:{id}` or `lesson:{id}`. */
             target: string;
             /** @description Text, 1–5 000 characters. */
             text: string;
@@ -5382,6 +5417,8 @@ export interface components {
                 authorName?: string | null;
                 /** @description Creation time (RFC 3339). */
                 createdAt: string;
+                /** @description Hidden by a moderator: only its author still gets it, so the page can say so. */
+                hidden: boolean;
                 /**
                  * Format: uuid
                  * @description Id.
@@ -5839,7 +5876,7 @@ export interface components {
          * @description Realm roles an admin can give. `student` is not here: every account has it.
          * @enum {string}
          */
-        Role: "teacher" | "content-editor" | "lab-operator" | "support" | "kubesec-admin";
+        Role: "teacher" | "content-editor" | "lab-operator" | "support" | "moderator" | "kubesec-admin";
         /** @description A role change (owner only; the owner's own role cannot change). */
         RoleChange: {
             /** @description The new role. A co-teacher must have the realm role `teacher`. */
@@ -5932,6 +5969,8 @@ export interface components {
             body: string;
             /** @description Creation time (RFC 3339). */
             createdAt: string;
+            /** @description Hidden by a moderator. Only its author still gets a hidden thread, and nobody can reply. */
+            hidden: boolean;
             /**
              * Format: uuid
              * @description Id.
@@ -6418,6 +6457,56 @@ export interface operations {
             };
         };
     };
+    comment_rights: {
+        parameters: {
+            query: {
+                /** @description `article:{slug}`, `doc:{group}/{slug}`, `thread:{id}` or `lesson:{id}`. */
+                target: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's rights */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentRights"];
+                };
+            };
+            /** @description Missing target */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid target */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     hide_comment: {
         parameters: {
             query?: never;
@@ -6446,7 +6535,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Neither a teacher nor an administrator */
+            /** @description Not allowed to hide this comment */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9000,7 +9089,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Neither a teacher nor an administrator */
+            /** @description Neither a moderator nor an administrator */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11144,7 +11233,7 @@ export interface operations {
     list_comments: {
         parameters: {
             query: {
-                /** @description `article:{slug}`, `doc:{group}/{slug}` or `thread:{id}`. */
+                /** @description `article:{slug}`, `doc:{group}/{slug}`, `thread:{id}` or `lesson:{id}`. */
                 target: string;
                 /** @description Cursor from the previous page. */
                 cursor?: string;
@@ -11168,6 +11257,15 @@ export interface operations {
             };
             /** @description Missing target */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11217,7 +11315,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No such article, page or thread */
+            /** @description No such article, page, thread or lesson */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14423,7 +14521,16 @@ export interface operations {
                     "application/json": components["schemas"]["ThreadDetail"];
                 };
             };
-            /** @description No such thread */
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such thread, or hidden and not the caller's */
             404: {
                 headers: {
                     [name: string]: unknown;

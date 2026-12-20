@@ -90,10 +90,12 @@ test("users: create with a role, a refused e-mail, roles and the lesson override
   const role = (name: string) => page.getByRole("checkbox", { name });
   await expect(role("Oʻqituvchi")).toBeChecked();
   await click(page, page.locator("label", { hasText: "Lab operatori" }));
+  await click(page, page.locator("label", { hasText: "Moderator" }));
   await click(page, button(page, "Rollarni saqlash"));
   await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(role("Lab operatori")).toBeChecked();
+  await expect(role("Moderator (forum va izohlarni yashiradi)")).toBeChecked();
 
   await page.getByRole("combobox", { name: "Kurs" }).selectOption({ index: 1 });
   await click(page, button(page, "Darslarni koʻrsatish"));

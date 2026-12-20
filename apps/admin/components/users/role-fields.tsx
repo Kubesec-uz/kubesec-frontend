@@ -11,6 +11,7 @@ export const ROLES = [
   "content-editor",
   "lab-operator",
   "support",
+  "moderator",
 ] as const satisfies Schemas["Role"][];
 
 export const rolesOf = (form: FormData) =>
