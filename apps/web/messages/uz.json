@@ -776,7 +776,8 @@
         "unavailable": "Yangi lablar vaqtincha toʻxtatilgan yoki navbat toʻla. Birozdan soʻng urinib koʻring.",
         "planRequired": "Bu lab Pro tarifida ochiladi.",
         "notFound": "Lab topilmadi.",
-        "other": "Labni boshlab boʻlmadi. Qayta urinib koʻring."
+        "other": "Labni boshlab boʻlmadi. Qayta urinib koʻring.",
+        "forbidden": "Lablarni boshlash uchun emailingizni tasdiqlang."
       },
       "check": {
         "conflict": "Hozir tekshirib boʻlmaydi.",
@@ -862,7 +863,6 @@
       "title": "Kubernetes klaster",
       "meta": "Lab muhiti",
       "sizeLabel": "Klaster hajmi",
-      "sizes": ["1 node", "3 node", "HA"],
       "ready": "Klasteringiz ishga tushishga tayyor",
       "text": "kubectl allaqachon sozlangan, hech narsa oʻrnatish shart emas.",
       "launch": "KLASTERNI ISHGA TUSHIRISH"
@@ -902,15 +902,13 @@
     "requestEnv": "+ YANGI MUHIT SOʻRASH",
     "start": "Boshlash",
     "pro": "Pro",
-    "startError": "{title}: {message}",
-    "noPlaygrounds": "Hozircha amaliyot muhitlari yoʻq.",
     "servers": {
       "live": "Faol",
       "past": "Oldingilari",
       "open": "Ochish",
-      "left": "{time} qoldi",
       "endedAt": "Tugadi: {date}",
-      "empty": "Sizda hali server yoki klaster yoʻq."
+      "empty": "Sizda hali server yoki klaster yoʻq.",
+      "until": "{date} gacha"
     },
     "states": {
       "queued": "Navbatda",

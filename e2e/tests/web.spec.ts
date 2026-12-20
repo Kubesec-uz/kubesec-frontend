@@ -453,15 +453,16 @@ test("leaderboard: another period ranks everyone again; the learner's own place 
   errors.expectNone();
 });
 
-test("playgrounds: category, search, sort, pages and cluster size", async ({ page }) => {
+test("playgrounds: category, search, sort and the cluster choice", async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page, { to: "/play" });
-  const names = page.locator("main ul li .font-bold");
+  const names = page.locator("main ul li .text-16");
   const all = await names.count();
-  expect(all).toBeGreaterThan(0);
+  expect(all).toBe(3);
 
   await click(page, page.getByText("Xavfsizlik", { exact: true }));
-  await expect.poll(() => names.count()).toBeLessThan(all);
+  await expect(names).toHaveCount(1);
+  await expect(names).toContainText("Falco runtime");
   await click(page, page.getByText("Xavfsizlik", { exact: true }));
 
   const search = page.getByRole("searchbox", { name: "Muhit qidirish" });
@@ -474,19 +475,16 @@ test("playgrounds: category, search, sort, pages and cluster size", async ({ pag
   await click(page, page.getByRole("button", { name: /Saralash/ }));
   await click(page, page.getByRole("menuitemradio", { name: "A–Z" }));
   await expect(page.getByRole("button", { name: /Saralash/ })).toContainText("A–Z");
+  await expect(names.first()).toContainText("Falco runtime");
 
-  await click(page, page.getByRole("button", { name: "2-sahifa" }));
-  await expect(page.getByRole("button", { name: "2-sahifa" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-
-  const three = page.getByRole("radio", { name: "3 node" });
-  await click(page, three);
-  await expect(three).toHaveAttribute("aria-checked", "true");
+  // The cluster card's choice is the Kubernetes playgrounds.
+  const falco = page.getByRole("radio", { name: "Falco runtime" });
+  await click(page, falco);
+  await expect(falco).toHaveAttribute("aria-checked", "true");
 
   await click(page, page.getByRole("link", { name: "SERVERLARIM" }));
   await expect(page).toHaveURL(/\/play\/servers$/);
+  await expect(page.getByText("Sizda hali server yoki klaster yoʻq.")).toBeVisible();
   errors.expectNone();
 });
 

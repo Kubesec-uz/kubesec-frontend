@@ -287,7 +287,10 @@ for (const width of [1440, 390]) {
     await expectAccessible(page, width);
 
     // "band" waits in the queue again; the fixture fails it there.
-    await click(page, page.getByRole("button", { name: "Qayta boshlash" }));
+    // The stop's answer may come after its event: the button waits for it.
+    const restart = page.getByRole("button", { name: "Qayta boshlash" });
+    await expect(restart).toBeEnabled();
+    await click(page, restart);
     await expect(page.getByRole("region", { name: "Navbatda: 2-oʻrin" })).toBeVisible();
     await labControl(page, user, { set: "error" });
     await expect(page.getByRole("region", { name: "Muhitni yaratib boʻlmadi" })).toBeVisible();
@@ -325,3 +328,74 @@ test.describe("motion on", () => {
     errors.expectNone();
   });
 });
+
+test("playgrounds: a card starts its playground; the servers list leads back to it", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await fakeTerminal(page);
+  await signIn(page, { to: "/play" });
+  await click(page, page.getByRole("button", { name: /Kubernetes 1 node/ }));
+  await expect(page).toHaveURL(/\/play\/sessions\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Kubernetes 1 node", level: 1 })).toBeVisible();
+  await expect(rows(page)).toContainText("student@lab:~$");
+  // A playground has no tasks and nothing to check.
+  await expect(page.getByRole("button", { name: "Tekshirish", exact: true })).toHaveCount(0);
+  const session = page.url();
+
+  await page.goto("/play/servers");
+  const live = page.getByRole("region", { name: "Faol" });
+  await expect(live).toContainText("Kubernetes 1 node");
+  await expect(live).toContainText("Faol");
+  await click(page, live.getByRole("link", { name: /Ochish/ }));
+  await expect(page).toHaveURL(session);
+
+  const stop = page.getByRole("banner").getByRole("button", { name: "Labni toʻxtatish" });
+  await click(page, stop);
+  await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, toʻxtatish" }));
+  await expect(page.getByRole("region", { name: "Sessiya yakunlandi" })).toBeVisible();
+  await page.goto("/play/servers");
+  await expect(page.getByRole("region", { name: "Oldingilari" })).toContainText("Toʻxtatilgan");
+  errors.expectNone();
+});
+
+test("playgrounds: the plan and the one live session are explained; the server card starts a VM", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await fakeTerminal(page);
+  await signIn(page, { to: "/play" });
+  await click(page, page.getByRole("button", { name: /Falco runtime/ }));
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Falco runtime: Bu lab Pro tarifida ochiladi.",
+  );
+
+  await click(page, page.getByRole("button", { name: "+ YANGI SERVER YARATISH" }));
+  await expect(page).toHaveURL(/\/play\/sessions\//);
+  await expect(page.getByRole("heading", { name: "Ubuntu server", level: 1 })).toBeVisible();
+  await expect(rows(page)).toContainText("student@lab:~$");
+
+  // One live session per user: another start is refused with the reason.
+  await page.goto("/play");
+  await click(page, page.getByRole("button", { name: "KLASTERNI ISHGA TUSHIRISH" }));
+  await expect(page.getByText("Sizda boshqa faol lab bor. Avval uni yakunlang.")).toBeVisible();
+  errors.expectNone();
+});
+
+for (const width of [1440, 390]) {
+  test(`playground session and servers @${width}: no overflow, no axe violations`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const errors = watchErrors(page);
+    await fakeTerminal(page);
+    await signIn(page, { to: "/play" });
+    await click(page, page.getByRole("button", { name: /Ubuntu server/ }));
+    await expect(rows(page)).toContainText("student@lab:~$");
+    await expectAccessible(page, width);
+    await page.goto("/play/servers");
+    await expect(page.getByRole("region", { name: "Faol" })).toBeVisible();
+    await expectAccessible(page, width);
+    errors.expectNone();
+  });
+}

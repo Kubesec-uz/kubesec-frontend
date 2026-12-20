@@ -1504,6 +1504,36 @@ session (`lib/mock/lab-session.ts`) and the old lab components are deleted; `/de
 the lab states from sample sessions with the real components.
 — Why: no API to connect it to. — Reverse: when exams get labs, give them a `LabWorkspace`.
 
+### D-W4.20 — /play on real playgrounds
+
+DECISION (2026-12-20, step 13 W4) — `/play` lists `GET /labs/playgrounds`: the type filter is the
+playgrounds' categories (their kind's name when they have none), search and sort as before
+("Yangilari" keeps the API's order: playgrounds carry no date), 12 to a page. A card is a button
+that starts its playground and opens its session; Pro playgrounds carry a "Pro" mark, and the
+API's refusal is said above the list. The hero's cluster card offers the Kubernetes playgrounds
+as its choice (the board's "1 node / 3 node / HA" are such templates) and starts the chosen one;
+the server card starts the first Linux playground. The CTF card keeps its sample (CTF API).
+— Why: the board's start cards need templates to start; sizes are templates in the contract.
+— Reverse: `components/play/play-hero.tsx`, `play-start.tsx`.
+
+### D-W4.21 — A playground session has its own address, `/play/sessions/[id]`
+
+DECISION (2026-12-20, step 13 W4) — The contract names `/play` and `/play/servers`; a started
+playground needs a screen, so `/play/sessions/[id]` shows any session of the caller with the
+lab's screen (`LabWorkspace`, without a lesson): breadcrumb "Amaliyot / title", back to
+"Serverlarim". The id must be a UUID (else 404) and another user's session is 404, as the API.
+Restarting an ended playground opens the new session's address.
+— Why: a reload or a link from "Serverlarim" must find the session again.
+— Reverse: one page file.
+
+### D-W4.22 — "Serverlarim" are the learner's playground sessions
+
+DECISION (2026-12-20, step 13 W4) — `/play/servers` reads `GET /me/labs/sessions` and keeps
+`purpose: playground`: the live ones, then the latest 10 that ended, each with its kind, state,
+its end or expiry time, and "Ochish". Without any, an empty state links to `/play`.
+— Why: the contract's meaning of the route ("the learner's playground sessions").
+— Reverse: `app/(app)/play/servers/page.tsx`.
+
 ### D-W4.10 — Admin labs: /labs keeps the AdminLabs board, the full session list is /labs/sessions
 
 DECISION (2026-12-20, step 13 W4) — `/labs` shows the board's pools (capacity bar; "Yuklama yuqori"

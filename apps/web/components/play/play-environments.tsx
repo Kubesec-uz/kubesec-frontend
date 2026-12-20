@@ -1,5 +1,6 @@
 "use client";
 
+import type { Schemas } from "@kubesec/api-client";
 import {
   CheckboxOption,
   cn,
@@ -16,54 +17,62 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
-import {
-  envTypes,
-  playEnvPageCount,
-  playEnvPageSize,
-  playEnvs,
-  type EnvTone,
-  type EnvType,
-} from "@/lib/mock/play";
 import { routes } from "@/lib/routes";
+import { usePlayStart } from "./play-start";
 
-const TONES: Record<EnvTone, string> = {
-  blue: "bg-accent-soft text-accent",
-  green: "bg-success-soft text-green-light",
-  warning: "bg-warning-soft text-warning",
-  muted: "bg-card text-body",
-  sky: "bg-accent-soft text-accent-hover",
-  danger: "bg-danger-soft text-danger",
+type Playground = Schemas["PlaygroundCard"];
+
+/** Cards per page (as the board). */
+const PAGE_SIZE = 12;
+
+/** The badge's colour by kind: Kubernetes blue, Linux green. */
+const TONES: Record<Schemas["EnvironmentKind"], string> = {
+  k8s: "bg-accent-soft text-accent",
+  linux: "bg-success-soft text-green-light",
 };
+
+/** The badge's letters: the first letters of the title's first two words. */
+const abbr = (title: string) =>
+  title
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0] ?? "")
+    .join("")
+    .toUpperCase();
+
+/** A playground's filter group: its category, else its kind's name. */
+const typeOf = (item: Playground) =>
+  item.category ?? (item.kind === "linux" ? "Linux" : "Kubernetes");
 
 const SORTS = ["popular", "newest", "az"] as const;
 type Sort = (typeof SORTS)[number];
 
 /**
- * "Barcha lab muhitlari": type filter, search, sort and pages. "Yangilari" keeps the design's
- * order until environments carry a date. The design shows three pages; only the first has
- * environments, so the other two show the empty state until the API provides them.
+ * "Barcha lab muhitlari": the playgrounds (`GET /labs/playgrounds`) with the type filter (their
+ * categories), search, sort and pages; a card starts its playground and opens the session.
+ * "Yangilari" keeps the API's order, as playgrounds carry no date.
  */
-export function PlayEnvironments({ labHref }: { labHref: string }) {
+export function PlayEnvironments({ playgrounds }: { playgrounds: Playground[] }) {
   const t = useTranslations("play");
   const tc = useTranslations("common");
-  const [types, setTypes] = useState<EnvType[]>([]);
+  const { start, starting, error } = usePlayStart();
+  const envTypes = [...new Set(playgrounds.map(typeOf))];
+  const [types, setTypes] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("popular");
   const [page, setPage] = useState(1);
 
   const needle = query.trim().toLocaleLowerCase("uz");
-  const filtered = playEnvs.filter(
+  const filtered = playgrounds.filter(
     (env) =>
-      (types.length === 0 || types.includes(env.type)) &&
-      (!needle || `${env.name} ${env.description}`.toLocaleLowerCase("uz").includes(needle)),
+      (types.length === 0 || types.includes(typeOf(env))) &&
+      (!needle || `${env.title} ${env.description}`.toLocaleLowerCase("uz").includes(needle)),
   );
   const sorted =
-    sort === "az" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name, "uz")) : filtered;
+    sort === "az" ? [...filtered].sort((a, b) => a.title.localeCompare(b.title, "uz")) : filtered;
   const narrowed = types.length > 0 || needle !== "";
-  const pageCount = narrowed
-    ? Math.max(1, Math.ceil(sorted.length / playEnvPageSize))
-    : playEnvPageCount;
-  const list = sorted.slice((page - 1) * playEnvPageSize, page * playEnvPageSize);
+  const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const list = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const clear = () => {
     setTypes([]);
@@ -72,7 +81,7 @@ export function PlayEnvironments({ labHref }: { labHref: string }) {
   };
   // A filter, sort or page change: cards that stay slide to their new places, new ones fade in.
   const results = useRef<HTMLDivElement>(null);
-  useFlip(results, [list.map((env) => env.abbr).join(" ")]);
+  useFlip(results, [list.map((env) => env.templateId).join(" ")]);
 
   return (
     <section
@@ -142,31 +151,46 @@ export function PlayEnvironments({ labHref }: { labHref: string }) {
           </Link>
         </aside>
         <div ref={results} className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
+          {error ? (
+            <p role="alert" className="text-14 text-danger m-0">
+              {playgrounds.find((env) => env.templateId === error.templateId)?.title}: {error.text}
+            </p>
+          ) : null}
           {list.length > 0 ? (
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-3.5 p-0">
               {list.map((env) => (
-                <li key={env.abbr} data-flip={env.abbr} className="flex">
-                  <Link
-                    href={labHref}
-                    className="border-line-strong bg-surface text-body-alt hover:border-line-stronger flex flex-1 items-center gap-3.5 rounded-lg border p-[18px]"
+                <li key={env.templateId} data-flip={env.templateId} className="flex">
+                  <button
+                    type="button"
+                    disabled={starting !== null}
+                    aria-busy={starting === env.templateId || undefined}
+                    onClick={() => start(env.templateId)}
+                    className="border-line-strong bg-surface text-body-alt hover:border-line-stronger flex flex-1 items-center gap-3.5 rounded-lg border p-[18px] text-left disabled:cursor-progress"
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
                         "text-12 flex size-10 flex-none items-center justify-center rounded-full font-mono font-bold",
-                        TONES[env.tone],
+                        TONES[env.kind],
                       )}
                     >
-                      {env.abbr}
+                      {abbr(env.title)}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                      <span className="text-16 text-fg font-bold">{env.name}</span>
+                      <span className="text-16 text-fg flex items-center gap-2 font-bold">
+                        {env.title}
+                        {env.plan !== "free" ? (
+                          <span className="text-11 bg-warning-soft text-warning rounded-sm px-1.5 py-0.5 font-mono font-semibold">
+                            {t("pro")}
+                          </span>
+                        ) : null}
+                      </span>
                       <span className="text-13 text-muted">{env.description}</span>
                     </span>
                     <span aria-hidden="true" className="text-body">
-                      →
+                      {starting === env.templateId ? "…" : "→"}
                     </span>
-                  </Link>
+                  </button>
                 </li>
               ))}
             </ul>
