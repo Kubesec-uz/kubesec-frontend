@@ -9,6 +9,8 @@ export type TerminalSocket = Pick<WebSocket, "readyState" | "send" | "close"> & 
   addEventListener(type: "open" | "close", listener: () => void): void;
   addEventListener(type: "message", listener: (event: { data: string }) => void): void;
   removeEventListener(type: string, listener: (...args: never[]) => void): void;
+  /** Told the terminal's size after it fits its box and whenever that changes (the lab gateway). */
+  resize?(cols: number, rows: number): void;
 };
 
 export type MockShellOptions = {

@@ -633,74 +633,166 @@
     "exam": "Yakuniy imtihonga oʻtish"
   },
   "lab": {
-    "ready": "klaster tayyor",
-    "restart": "Qayta boshlash",
-    "stop": "Labni toʻxtatish",
-    "stopTitle": "Labni toʻxtatasizmi?",
-    "stopText": "Klaster oʻchiriladi va saqlanmagan oʻzgarishlar yoʻqoladi. Progressingiz saqlanib qoladi.",
-    "cancel": "Bekor qilish",
-    "confirmStop": "Ha, toʻxtatish",
     "eyebrow": "// vazifa",
-    "verify": "Tekshirish",
-    "hint": "Maslahat",
-    "passed": "✓ Barcha tekshiruvlar oʻtdi. Lab yakunlandi.",
+    "exit": "Chiqish",
     "workspace": "Lab ish maydoni",
     "tabs": "Lab oynalari",
     "terminal": "Lab terminali",
-    "noTerminal": "Lab muhiti hali ulanmagan",
-    "noTerminalText": "Brauzerdagi klaster ustida ishlayapmiz. Hozircha vazifani oʻz klasteringizda bajarishingiz mumkin.",
-    "report": "Bajardim",
-    "reported": "Javobingiz qabul qilindi. Avtomatik tekshiruv ishga tushgach, lab hisobga olinadi.",
-    "done": "✓ Lab tasdiqlangan.",
-    "backToCourse": "Kursga qaytish →",
     "files": "Lab fayllari",
-    "exit": "Chiqish",
-    "connecting": "ulanmoqda…",
-    "sessionEnded": "sessiya tugadi",
-    "session": {
-      "marks": {
-        "done": "bajarildi",
-        "running": "jarayonda",
-        "todo": "kutilmoqda",
-        "failed": "bajarilmadi"
+    "backToCourse": "Kursga qaytish →",
+    "practice": "Amaliyot",
+    "status": {
+      "connecting": "ulanmoqda…",
+      "ready": "muhit tayyor",
+      "ended": "sessiya tugadi",
+      "left": "Qolgan vaqt: {time}"
+    },
+    "kinds": {
+      "k8s": "Kubernetes klaster",
+      "linux": "Linux server"
+    },
+    "start": {
+      "status": "Tayyor emas",
+      "title": "Muhitni ishga tushiring",
+      "text": "Sizga alohida muhit yaratiladi: {kind}, {minutes} daqiqa. Natija muhit holatidan tekshiriladi, yozilgan buyruqlardan emas.",
+      "action": "Labni boshlash"
+    },
+    "notReady": {
+      "title": "Bu lab hali tayyor emas",
+      "text": "Lab muhiti hali eʼlon qilinmagan. Keyinroq qaytib keling."
+    },
+    "verified": "✓ Lab tasdiqlangan.",
+    "simulated": "Simulyatsiya: bu sessiya haqiqiy muhitda ishlamayapti, tekshiruvlar namunaviy javob beradi.",
+    "tasks": "Vazifalar",
+    "score": "{points} / {max} ball · oʻtish uchun {pass}",
+    "points": "{n} ball",
+    "marks": {
+      "pending": "tekshirilmagan",
+      "running": "tekshirilmoqda",
+      "passed": "bajarildi",
+      "failed": "bajarilmadi",
+      "error": "tekshirib boʻlmadi"
+    },
+    "conditions": {
+      "done": "bajarildi",
+      "running": "jarayonda",
+      "todo": "kutilmoqda",
+      "failed": "bajarilmadi"
+    },
+    "verify": "Tekshirish",
+    "hint": "Maslahat",
+    "stop": "Labni toʻxtatish",
+    "stopTitle": "Labni toʻxtatasizmi?",
+    "stopText": "Muhit oʻchiriladi va undagi oʻzgarishlar yoʻqoladi. Tekshiruv natijalari saqlanib qoladi.",
+    "cancel": "Bekor qilish",
+    "confirmStop": "Ha, toʻxtatish",
+    "queued": {
+      "status": "Navbatda",
+      "title": "Navbatda: {n}-oʻrin",
+      "text": "Hozir barcha lab joylari band. Joy boʻshaganda muhit oʻzi yaratiladi.",
+      "eta": "Taxminan {n} daqiqa.",
+      "cancel": "Bekor qilish"
+    },
+    "provisioning": {
+      "status": "Tayyorlanmoqda",
+      "title": "Muhit tayyorlanmoqda…",
+      "steps": {
+        "environment": {
+          "k8s": "Virtual klaster yaratilmoqda",
+          "linux": "Virtual mashina yaratilmoqda"
+        },
+        "network": "Tarmoq siyosatlari qoʻllanmoqda",
+        "setup": "Lab sozlamalari qoʻllanmoqda",
+        "terminal": "Terminal tayyorlanmoqda"
       },
-      "provisioning": {
-        "status": "Tayyorlanmoqda",
-        "title": "Muhit tayyorlanmoqda…",
-        "steps": [
-          "Virtual klaster yaratildi",
-          "Lab sozlamalari qoʻllanmoqda",
-          "Terminal ulanmoqda"
-        ],
-        "progress": "Muhit tayyorlanishi"
+      "progress": "Muhit tayyorlanishi"
+    },
+    "checking": {
+      "status": "Tekshirilmoqda",
+      "title": "Shartlar tekshirilmoqda…"
+    },
+    "failed": {
+      "status": "Bajarilmadi",
+      "title": "{met} / {total} shart bajarildi",
+      "recheck": "Qayta tekshirish"
+    },
+    "checkError": {
+      "status": "Xato",
+      "title": "Tekshiruv yakunlanmadi",
+      "text": "Tekshiruvchi muhitga ulana olmadi. Bu sizning xatoyingiz emas: qayta tekshiring."
+    },
+    "passed": {
+      "status": "Bajarildi",
+      "title": "Lab bajarildi — 10 daqiqadan soʻng yopiladi",
+      "text": "{points} / {max} ball. Muhitni koʻzdan kechirishingiz yoki hozir toʻxtatishingiz mumkin."
+    },
+    "warning": {
+      "status": "{n} daqiqa qoldi",
+      "title": "Sessiya tugayapti",
+      "text": "Ishingizni saqlang. Muddat tugaganda muhit oʻchiriladi.",
+      "left": "Qolgan vaqt",
+      "extend": "Uzaytirish (+{n} daq)",
+      "toast": "Sessiya tugashiga {n} daqiqa qoldi"
+    },
+    "ended": {
+      "status": "Tugadi",
+      "title": "Sessiya yakunlandi",
+      "text": "Muhit oʻchirildi. Natija: bajarilmagan.",
+      "textDone": "Muhit oʻchirildi. Natija: bajarildi.",
+      "expired": "Vaqt tugadi.",
+      "paused": "Yangi lablar vaqtincha toʻxtatildi.",
+      "admin": "Sessiyani administrator toʻxtatdi.",
+      "back": "Darsga qaytish",
+      "restart": "Qayta boshlash"
+    },
+    "error": {
+      "status": "Xato",
+      "title": "Muhitni yaratib boʻlmadi",
+      "text": "Xato kodi: {code}. Bu sizning xatoyingiz emas.",
+      "support": "Yordam",
+      "retry": "Qayta urinish"
+    },
+    "term": {
+      "reconnecting": "Qayta ulanmoqda… ({n}/{total})",
+      "reconnect": "Qayta ulanish",
+      "closing": {
+        "idle": "Faollik boʻlmagani uchun terminal {n} soniyadan soʻng yopiladi.",
+        "session_ended": "Sessiya tugadi: terminal {n} soniyadan soʻng yopiladi.",
+        "shutdown": "Server qayta ishga tushmoqda: terminal {n} soniyadan soʻng qayta ulanadi."
       },
-      "checking": {
-        "status": "Tekshirilmoqda",
-        "title": "Shartlar tekshirilmoqda…"
+      "closed": {
+        "idle": "Terminal faollik boʻlmagani uchun yopildi.",
+        "replaced": "Terminal boshqa oynada ochildi.",
+        "ended": "Sessiya tugadi, terminal yopildi.",
+        "forbidden": "Bu terminalga ruxsatingiz yoʻq.",
+        "noSession": "Sessiya topilmadi.",
+        "failed": "Terminalga ulanib boʻlmadi."
+      }
+    },
+    "errors": {
+      "start": {
+        "conflict": "Sizda boshqa faol lab bor. Avval uni yakunlang.",
+        "rateLimited": "Bugungi lab vaqtingiz tugadi. Ertaga davom eting.",
+        "unavailable": "Yangi lablar vaqtincha toʻxtatilgan yoki navbat toʻla. Birozdan soʻng urinib koʻring.",
+        "planRequired": "Bu lab Pro tarifida ochiladi.",
+        "notFound": "Lab topilmadi.",
+        "other": "Labni boshlab boʻlmadi. Qayta urinib koʻring."
       },
-      "failed": {
-        "status": "Bajarilmadi",
-        "title": "{met} / {total} shart bajarildi",
-        "hint": "Maslahat: {text}",
-        "hints": "Maslahatlar",
-        "recheck": "Qayta tekshirish"
+      "check": {
+        "conflict": "Hozir tekshirib boʻlmaydi.",
+        "rateLimited": "Juda tez-tez tekshiryapsiz. Bir daqiqadan soʻng urinib koʻring.",
+        "validation": "Javob 500 belgidan oshmasin.",
+        "other": "Tekshiruvni boshlab boʻlmadi. Qayta urinib koʻring."
       },
-      "warning": {
-        "status": "{n} daqiqa qoldi",
-        "title": "Sessiya tugayapti",
-        "text": "Ishingizni saqlang. Muddat tugaganda muhit oʻchiriladi.",
-        "left": "Qolgan vaqt",
-        "extend": "Uzaytirish (+{n} daq)"
+      "extend": {
+        "conflict": "Sessiyani endi uzaytirib boʻlmaydi.",
+        "rateLimited": "Bugungi lab vaqtingiz tugadi.",
+        "other": "Uzaytirib boʻlmadi. Qayta urinib koʻring."
       },
-      "ended": {
-        "status": "Tugadi",
-        "title": "Sessiya yakunlandi",
-        "text": "Muhit oʻchirildi. Natija: bajarilmagan.",
-        "textDone": "Muhit oʻchirildi. Natija: bajarildi.",
-        "back": "Darsga qaytish",
-        "restart": "Qayta boshlash"
+      "stop": {
+        "other": "Toʻxtatib boʻlmadi. Qayta urinib koʻring."
       },
-      "reconnecting": "Qayta ulanmoqda… ({n}/{total})"
+      "activeLink": "Faol sessiyalarim"
     }
   },
   "exam": {
@@ -807,7 +899,30 @@
       "az": "A–Z"
     },
     "typesTitle": "TURI",
-    "requestEnv": "+ YANGI MUHIT SOʻRASH"
+    "requestEnv": "+ YANGI MUHIT SOʻRASH",
+    "start": "Boshlash",
+    "pro": "Pro",
+    "startError": "{title}: {message}",
+    "noPlaygrounds": "Hozircha amaliyot muhitlari yoʻq.",
+    "servers": {
+      "live": "Faol",
+      "past": "Oldingilari",
+      "open": "Ochish",
+      "left": "{time} qoldi",
+      "endedAt": "Tugadi: {date}",
+      "empty": "Sizda hali server yoki klaster yoʻq."
+    },
+    "states": {
+      "queued": "Navbatda",
+      "provisioning": "Tayyorlanmoqda",
+      "ready": "Faol",
+      "checking": "Tekshirilmoqda",
+      "passed": "Bajarildi",
+      "failed": "Bajarilmadi",
+      "expired": "Muddati tugadi",
+      "stopped": "Toʻxtatilgan",
+      "error": "Xato"
+    }
   },
   "ctf": {
     "title": "CTF va reyting",
