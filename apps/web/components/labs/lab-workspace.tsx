@@ -88,9 +88,12 @@ export function LabWorkspace({
   const tasks = session?.tasks ?? lab.tasks;
   const hintList = session?.hints.length ? session.hints : lab.hints;
 
-  const announce = useEffectEvent((minutes: number) =>
-    toast({ tone: "warning", title: t("warning.toast", { n: minutes }) }),
-  );
+  // As the page's own warning (lab-parts.tsx), not for a passed session: it ends 10 minutes after
+  // the pass, and a warning toast stays until closed, top right, over "Labni toʻxtatish".
+  const announce = useEffectEvent((minutes: number) => {
+    if (session?.state !== "passed")
+      toast({ tone: "warning", title: t("warning.toast", { n: minutes }) });
+  });
   useEffect(() => {
     if (expiring) announce(expiring.minutes);
   }, [expiring]);

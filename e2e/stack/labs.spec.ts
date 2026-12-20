@@ -1,58 +1,36 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { DEV_PASSWORD, WEB } from "./env.ts";
+import { expect, test, type Page } from "@playwright/test";
+import { WEB } from "./env.ts";
+import { learner, startSession, stopLab, terminal, terminalRows } from "./lab-page.ts";
 
 /**
  * The labs against the running stack (step 13): core-api, lab-orchestrator, lab-checker and
  * terminal-gateway on the stack's fake driver (kubesec-deploy runs `KUBESEC_LABS_DRIVER: fake`,
  * backend D-129), the seed labs imported as published (`KUBESEC_DEV_AUTOPUBLISH_LABS`). The fake
  * makes environments at once, its shell echoes, and the checker's commands get empty answers; the
- * `answer` check is graded for real against the session's own seed.
+ * `answer` check is graded for real against the session's own seed. A stack on a lab cluster
+ * (`make up LAB_KUBECONFIG=…`) has labs-real.spec.ts instead: run with KUBESEC_LABS_DRIVER=real.
  */
 
-const COURSE = "namuna-kurs-1";
 const SIMULATED = /^Simulyatsiya: bu sessiya haqiqiy muhitda ishlamayapti/;
 
-/** The seeded learner (no one-time code), enrolled in the sample course. */
-async function learner(browser: Browser) {
-  const context = await browser.newContext({ baseURL: WEB });
-  const page = await context.newPage();
-  await page.goto(`${WEB}/login`);
-  await page.getByLabel("Email").fill("learner@kubesec.example");
-  await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
-  await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await page.waitForURL((url) => url.origin === WEB && !url.pathname.startsWith("/login"));
-  await page.goto(`${WEB}/courses/${COURSE}`);
-  const enrol = page.getByRole("button", { name: "Kursga yozilish" }).first();
-  if (await enrol.isVisible()) {
-    await enrol.click();
-    await page.waitForURL(new RegExp(`/learn/${COURSE}`));
-  }
-  return { context, page };
-}
-
-const terminalRows = (page: Page) =>
-  page.getByRole("region", { name: "Lab terminali" }).locator(".xterm-rows");
+test.skip(
+  process.env.KUBESEC_LABS_DRIVER === "real",
+  "the stack runs real labs: labs-real.spec.ts",
+);
 
 /**
  * Starts the lesson's lab (stopping one an earlier run left live; an ended one offers "Qayta
  * boshlash") and waits for its shell.
  */
 async function startLab(page: Page, lesson: string) {
-  await page.goto(`${WEB}/learn/${COURSE}/lab/${lesson}`);
-  const start = page
-    .getByRole("button", { name: "Labni boshlash" })
-    .or(page.getByRole("button", { name: "Qayta boshlash" }));
-  const stop = page.getByRole("button", { name: "Labni toʻxtatish" });
-  await expect(start.or(stop).first()).toBeVisible({ timeout: 30_000 });
-  if (await stop.first().isVisible()) await stopLab(page);
-  await start.first().click();
+  await startSession(page, lesson);
   await expect(terminalRows(page)).toContainText("student@lab:~$", { timeout: 60_000 });
   await expect(page.getByText(SIMULATED)).toBeVisible();
 }
 
 /** Types into the terminal through the gateway; the fake shell echoes it back. */
 async function typeInTerminal(page: Page, text: string) {
-  await page.getByRole("region", { name: "Lab terminali" }).locator(".xterm").click();
+  await terminal(page).locator(".xterm").click();
   await page.keyboard.type(text);
   await page.keyboard.press("Enter");
   await expect(terminalRows(page)).toContainText(text);
@@ -68,17 +46,6 @@ function closeCode(page: Page, url: string) {
       }),
     url,
   );
-}
-
-async function stopLab(page: Page) {
-  await page.getByRole("button", { name: "Labni toʻxtatish" }).first().click();
-  await page
-    .getByRole("dialog", { name: "Labni toʻxtatasizmi?" })
-    .getByRole("button", { name: "Ha, toʻxtatish" })
-    .click();
-  await expect(page.getByRole("region", { name: "Sessiya yakunlandi" })).toBeVisible({
-    timeout: 30_000,
-  });
 }
 
 test.describe.configure({ mode: "serial" });

@@ -296,6 +296,11 @@ for (const width of [1440, 390]) {
     await click(page, page.getByRole("button", { name: "Tekshirish", exact: true }));
     await expect(page.getByRole("region", { name: PASSED })).toBeVisible();
     await expectAccessible(page, width);
+    // A passed session's last minutes raise no toast, as the page's own warning: a warning toast
+    // stays until closed, over "Labni toʻxtatish" (top right). The banner shows the new end.
+    await labControl(page, user, { expiresIn: 200 });
+    await expect(page.getByRole("banner")).toContainText(/Qolgan vaqt: 03:\d\d/);
+    await expect(toasts.getByText("Sessiya tugashiga 4 daqiqa qoldi")).toHaveCount(0);
 
     await click(
       page,
