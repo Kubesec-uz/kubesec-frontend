@@ -102,7 +102,7 @@ export function Register({
           </>
         ) : null}
         <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
-          {msg("doRegister")}
+          {msg("ksRegisterCta")}
         </Button>
       </form>
     </Layout>

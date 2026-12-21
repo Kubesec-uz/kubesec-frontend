@@ -2051,6 +2051,43 @@ therefore also parses at run time.
 — Reverse: drop `i18n:check` from the builds. next-intl then shows `namespace.key` for a missing
 message.
 
+### D-19.30 — The sign-in pages in Uzbek, Russian and English
+
+DECISION (2026-12-22, step 19) — The sign-in theme speaks the realm's three languages (backend
+D-215). Uzbek keeps its whole default set (`i18n.uz.ts`); Russian and English start from
+keycloakify's own sets, and `withCustomTranslations` in `src/login/i18n.ts` adds ours per
+language:
+
+- **Our keys (`ks*`), 40 in each language.** New: `ksLanguage` (the switcher's name) and
+  `ksLoginCta` / `ksRegisterCta` for the two submit buttons. The tabs and titles keep `doLogIn` /
+  `doRegister`, so Russian reads «Вход» / «Регистрация» on them and «Войти» /
+  «Зарегистрироваться» on the buttons, as the glossary asks.
+- **The server's messages the sets lack.** keycloakify 11.16.7's Russian set has 221 of its 470
+  keys: without our texts, 316 of the 525 keys of the server (26.8.2) would show in English on a
+  Russian page. Russian adds 322 texts, English the 70 that are newer than keycloakify's English.
+- **Corrections of keycloakify's texts**: 137 in Russian, 265 in English. They follow the
+  glossary (аккаунт, not «учётная запись»; "email" in one spelling; ё; «ёлочки»; Sign in / Sign
+  up; sentence case) and the Uzbek meaning: Uzbek hides a lockout behind "Email yoki parol
+  notoʻgʻri.", so Russian and English do too.
+- Counts: Uzbek 110 (40 + 70), Russian 499, English 375. They are machine drafts, listed by
+  `pnpm i18n:review` (D-19.32).
+- keycloakify types every language of `withCustomTranslations` with the same keys, which
+  overrides of its sets cannot have. The build reads the argument as a literal, so a cast is not
+  possible: three `@ts-expect-error` lines, one per language.
+- **The switcher**: "Oʻzbekcha · Русский · English", top right of the form column, in this order
+  whatever order the server lists them (it sorts by name). Each link is the server's
+  `kc_locale` address and carries `lang` and `hreflang`; the current one has
+  `aria-current="true"`. With one language in the realm there is no switcher. A unit test
+  compares the order and the names with `@kubesec/i18n`'s `locales` and `localeNames`.
+- `test/wording.test.ts` runs per language: every key of the server and of keycloakify has a text,
+  our texts keep the Uzbek placeholders, no page text says "Keycloak", and the glossary checks
+  above hold for every Russian and English text a page shows.
+
+— Why: the brief asks for the three languages on the sign-in pages, with the site's switcher and
+no "Keycloak". keycloakify's sets alone would leave Russian pages half English.
+— Reverse: remove `ru` and `en` from `withCustomTranslations` and the realm's languages (backend
+D-215). The pages then show keycloakify's sets, which the realm no longer offers.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

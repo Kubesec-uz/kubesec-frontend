@@ -31,6 +31,58 @@ export function entrance(
   return "rise";
 }
 
+/**
+ * The site's switcher (packages/i18n `locales` and `localeNames`): this order, each name in its
+ * own language, whatever order the server lists the realm's languages in (it sorts by name).
+ */
+export const LANGUAGES = [
+  { tag: "uz", name: "Oʻzbekcha" },
+  { tag: "ru", name: "Русский" },
+  { tag: "en", name: "English" },
+] as const;
+
+/** The switcher's links: our languages the realm offers, with the server's address for each. */
+export function languageLinks(
+  enabled: readonly { languageTag: string; href: string }[],
+  current: string,
+) {
+  return LANGUAGES.flatMap(({ tag, name }) => {
+    const offered = enabled.find((language) => language.languageTag === tag);
+    return offered ? [{ tag, name, href: offered.href, current: tag === current }] : [];
+  });
+}
+
+/**
+ * Oʻzbekcha · Русский · English. A link reloads the page in that language (`kc_locale`); the
+ * server keeps the choice for the session and, once the user is known, in their profile.
+ */
+function LanguageSwitcher({ i18n }: { i18n: I18n }) {
+  const links = languageLinks(i18n.enabledLanguages, i18n.currentLanguage.languageTag);
+  if (links.length < 2) return null;
+  return (
+    <nav aria-label={i18n.msgStr("ksLanguage")} className="absolute top-1 right-3">
+      <ul className="m-0 flex list-none p-0">
+        {links.map(({ tag, name, href, current }) => (
+          <li key={tag}>
+            <a
+              href={href}
+              lang={tag}
+              hrefLang={tag}
+              aria-current={current ? "true" : undefined}
+              className={cn(
+                "text-13 flex min-h-11 items-center px-3 transition-colors",
+                current ? "text-fg font-semibold" : "text-subtle hover:text-fg",
+              )}
+            >
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** Where "back to the site" and the logo lead: the app that asked for the sign-in, else the site. */
 export function siteUrl(kcContext: KcContext): string | undefined {
   const client = kcContext.client as { baseUrl?: string } | undefined;
@@ -96,7 +148,8 @@ export function Layout({
         </div>
         <span className="text-13 text-subtle">{msg("ksCopyright")}</span>
       </aside>
-      <main className="box-content flex min-w-0 flex-[1_1_480px] items-center justify-center px-6 py-12">
+      <main className="relative box-content flex min-w-0 flex-[1_1_480px] items-center justify-center px-6 py-12">
+        <LanguageSwitcher i18n={i18n} />
         <div
           className={cn(
             "flex w-full max-w-[420px] flex-col gap-5",

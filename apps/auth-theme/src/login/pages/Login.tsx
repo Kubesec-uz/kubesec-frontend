@@ -112,7 +112,7 @@ export function Login({
           ) : null}
           <input type="hidden" name="credentialId" value={auth.selectedCredential ?? ""} />
           <Button type="submit" size="xl" className={SUBMIT} loading={sending.loading()}>
-            {msg("doLogIn")}
+            {msg("ksLoginCta")}
           </Button>
         </form>
       ) : null}
