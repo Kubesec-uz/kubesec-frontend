@@ -26,7 +26,7 @@ const tabOf = (value?: string): CommunityTab =>
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("community");
-  return { title: t("title") };
+  return { title: t("title"), description: t("lead") };
 }
 
 /**

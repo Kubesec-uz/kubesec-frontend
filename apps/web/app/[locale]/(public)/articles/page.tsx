@@ -8,8 +8,8 @@ import { ArticlesSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("articles");
-  return { title: t("title") };
+  const [t, tm] = await Promise.all([getTranslations("articles"), getTranslations("meta")]);
+  return { title: t("title"), description: tm("articles") };
 }
 
 /** Articles.dc.html */

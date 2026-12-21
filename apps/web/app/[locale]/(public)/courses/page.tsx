@@ -9,8 +9,8 @@ import { CatalogSkeleton, Loading } from "@/components/skeletons";
 import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("courseDetail");
-  return { title: t("crumb") };
+  const [t, tm] = await Promise.all([getTranslations("courseDetail"), getTranslations("meta")]);
+  return { title: t("crumb"), description: tm("courses") };
 }
 
 /**

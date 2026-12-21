@@ -13,3 +13,6 @@ export const routing = defineRouting({
   localeCookie: { name: LOCALE_COOKIE, maxAge: LOCALE_COOKIE_MAX_AGE },
   alternateLinks: false,
 });
+
+/** The request header in which proxy.ts passes a page's path without the prefix to metadata. */
+export const PATHNAME_HEADER = "x-kubesec-pathname";

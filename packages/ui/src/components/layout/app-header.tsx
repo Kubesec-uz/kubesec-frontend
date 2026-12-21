@@ -50,6 +50,8 @@ export type AppHeaderProps = {
   navLabel: string;
   notifications: { href: string; label: string; unread?: boolean };
   user: { initials: string; href: string; label: string };
+  /** The language switcher, next to the notifications (the app renders it). */
+  languageMenu?: ReactNode;
 };
 
 /**
@@ -65,6 +67,7 @@ export function AppHeader({
   navLabel,
   notifications,
   user,
+  languageMenu,
 }: AppHeaderProps) {
   const pathname = useAppPathname();
   const current = active ?? items.find((item) => matches(item, pathname))?.id;
@@ -99,6 +102,7 @@ export function AppHeader({
         </nav>
 
         <div className="flex items-center gap-3.5">
+          {languageMenu}
           <IconButton asChild aria-label={notifications.label}>
             <AppLink href={notifications.href}>
               <BellIcon />

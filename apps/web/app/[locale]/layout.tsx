@@ -5,13 +5,26 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { pageAlternates, siteUrl } from "@/i18n/metadata";
 import { routing } from "@/i18n/routing";
 import { UiNavigation } from "@/i18n/ui-navigation";
 import "../globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("common");
-  return { title: { default: t("siteName"), template: `%s — ${t("siteName")}` } };
+/**
+ * The site's title and description in the page's language, its canonical address and the
+ * hreflang alternates (uz, ru, en, x-default → uz). Pages set their own title and, where they
+ * have one, description.
+ */
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const [t, th] = await Promise.all([getTranslations("common"), getTranslations("home")]);
+  return {
+    metadataBase: siteUrl(),
+    title: { default: t("siteName"), template: `%s — ${t("siteName")}` },
+    description: th("lead"),
+    alternates: await pageAlternates(locale),
+  };
 }
 
 /** uz, ru and en; any other first segment is the not-found page (next-intl routing setup). */
