@@ -340,8 +340,9 @@ for a part of them, or has data that the design does not draw.
 - **e2e browser in CI:** Google Chrome (`PLAYWRIGHT_CHANNEL=chrome`). Playwright's Chromium on Linux
   has no H.264/AAC, which the lesson's test stream uses. Locally the bundled Chromium is the
   default; macOS Chromium plays the stream.
-- **Image scan:** Trivy reports HIGH and CRITICAL findings to code scanning, and the job fails on
-  CRITICAL. Unfixed vulnerabilities are not ignored.
+- **Image scan:** Trivy fails the job on any CRITICAL finding. The HIGH and CRITICAL findings are
+  kept as a SARIF artifact, and they go to code scanning only when `CODE_SCANNING_ENABLED` is
+  `true` (D-18.5). Unfixed vulnerabilities are not ignored.
 - **Lesson test stream (dev only):** `pnpm --filter @kubesec/web dev:hls` (needs ffmpeg) writes a
   30 s VOD stream to `apps/web/public/dev-hls/`: testsrc2 video and a 440 Hz tone, H.264/AAC in
   fMP4 segments. `.env.example` points `NEXT_PUBLIC_LESSON_HLS_URL` at `/dev-hls/lesson.m3u8`. No
@@ -1957,6 +1958,26 @@ package managers were unused code with known vulnerabilities.
 — Reverse: base `auth-theme` and `runtime` on `${NODE_IMAGE}` again and drop the `node-runtime`
 stage (the gate then fails while the Node 22 image bundles npm 10.9.9); remove the digest from the
 two lines.
+
+### D-18.5 — The CRITICAL gate no longer depends on code scanning
+
+DECISION (2026-12-22, the owner's instruction after CI run #19) — The frontend's `scan` job works
+like kubesec-backend's since `abf0a10` (2026-12-15):
+
+- Trivy's report, then the CRITICAL gate, right after it.
+- The SARIF report is always saved as the artifact `trivy-<image>` (14 days), also when the gate
+  fails.
+- The upload goes to a separate `code-scanning` job. It runs only when the repository variable
+  `CODE_SCANNING_ENABLED` is `true`, and it is the only job with `security-events: write`.
+
+The old job uploaded first and ran the gate after the upload. The repository is private, like
+kubesec-backend, where the upload failed for lack of GitHub Code Security. So the job stopped at
+the upload, and the gate never ran. That hid the CRITICAL of D-18.4. The logs of run #19 could
+not be read from here (no `gh`, private repository), so the failing step is inferred from the
+workflow and the backend's identical failure.
+
+— Why: the security gate must run whether or not code scanning is available.
+— Reverse: move the upload back into `scan`, before the gate, with `security-events: write`.
 
 ## Later tasks
 

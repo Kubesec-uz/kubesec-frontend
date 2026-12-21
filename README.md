@@ -193,12 +193,23 @@ The tests read the development password and the one-time-code secret from `../ku
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pushes to `main`,
 on `v*` tags and on pull requests:
 
-| Job    | What it does                                                                                                                                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| checks | `pnpm install --frozen-lockfile`, Prettier, then lint, typecheck and unit tests (Turbo).                                                                                                                                            |
-| e2e    | Generates the HLS test stream (ffmpeg), builds web and admin, and runs `pnpm e2e` in Google Chrome. If it fails, the Playwright report and traces are kept as an artifact for 7 days.                                               |
-| image  | Builds the Dockerfile for `web`, `admin` and the sign-in theme image `auth-theme` with Buildx and the GitHub Actions cache, then starts each app container and checks `GET /` (`scripts/smoke-test.sh`), and the theme image's JAR. |
-| scan   | Scans each image with Trivy, uploads the result to code scanning, and fails on CRITICAL findings.                                                                                                                                   |
+| Job           | What it does                                                                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| checks        | `pnpm install --frozen-lockfile`, Prettier, then lint, typecheck and unit tests (Turbo).                                                                                                                                            |
+| e2e           | Generates the HLS test stream (ffmpeg), builds web and admin, and runs `pnpm e2e` in Google Chrome. If it fails, the Playwright report and traces are kept as an artifact for 7 days.                                               |
+| image         | Builds the Dockerfile for `web`, `admin` and the sign-in theme image `auth-theme` with Buildx and the GitHub Actions cache, then starts each app container and checks `GET /` (`scripts/smoke-test.sh`), and the theme image's JAR. |
+| scan          | Scans each image with Trivy and fails on any CRITICAL finding. The HIGH and CRITICAL findings are saved as a SARIF artifact, `trivy-<image>`, for 14 days, also when the job fails.                                                 |
+| code-scanning | Uploads the SARIF reports to GitHub code scanning, only when the repository variable `CODE_SCANNING_ENABLED` is `true`.                                                                                                             |
+
+**Repository variable**
+
+| Variable                | Default | Effect                                                                                                                                                                                                                                                          |
+| ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CODE_SCANNING_ENABLED` | unset   | When set to `true`, the `code-scanning` job uploads the SARIF reports to GitHub code scanning. Code scanning needs a public repository or GitHub Code Security. In a private repository without Code Security, leave the variable unset: the upload would fail. |
+
+To set it, go to Settings → Secrets and variables → Actions → Variables, or run
+`gh variable set CODE_SCANNING_ENABLED --body true`. Only the `code-scanning` job has
+`security-events: write`. kubesec-backend uses the same variable and jobs.
 
 Images are pushed only from `main` and `v*` tags, to `ghcr.io/<owner>/kubesec-web`,
 `ghcr.io/<owner>/kubesec-admin` and `ghcr.io/<owner>/kubesec-auth-theme`. Each image gets the full
