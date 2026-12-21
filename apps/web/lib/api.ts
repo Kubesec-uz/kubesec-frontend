@@ -4,10 +4,13 @@ import { getLocale } from "next-intl/server";
 import { getAccessToken } from "@/auth";
 import { routes } from "@/lib/routes";
 
+/**
+ * The API answers in the page's language (Accept-Language, D-19.1). The sign-in, blocked and plan
+ * pages have no prefix here: the proxy sends them to the visitor's language.
+ */
 export const { api, load, loadOptional, submit } = createApi({
   getAccessToken,
-  // Problems come back in the page's language (D-19.1, D-19.40).
-  getLocale: () => getLocale(),
+  getLocale,
   signInHref: routes.login,
   blockedHref: `${routes.login}?error=blocked`,
   plansHref: routes.pricing,

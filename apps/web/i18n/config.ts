@@ -10,3 +10,10 @@ export {
   TIME_ZONE,
   type Locale,
 } from "@kubesec/i18n";
+
+/**
+ * The signed-in user's profile language, kept for proxy.ts: set at sign-in from
+ * GET /api/v1/me/settings and when the switcher saves a choice (D-19.12). Only read while a
+ * session exists. NEXT_LOCALE is next-intl's: the language of the last page shown.
+ */
+export const PROFILE_LOCALE_COOKIE = "kubesec-profile-locale";

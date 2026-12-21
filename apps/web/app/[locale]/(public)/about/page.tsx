@@ -8,7 +8,7 @@ import { mocksEnabled } from "@/lib/mocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
-  return { title: t("title") };
+  return { title: t("title"), description: t("lead") };
 }
 
 /** The contact form has no API: it is only shown with the sample screens (lib/mocks.ts). */

@@ -40,7 +40,8 @@
     "text": "matn",
     "anonymous": "Foydalanuvchi",
     "noValue": "—",
-    "loading": "Yuklanmoqda…"
+    "loading": "Yuklanmoqda…",
+    "language": "Til"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -1720,5 +1721,9 @@
       "planned": "Lablar rejalashtirilmoqda"
     },
     "empty": "Bu filtrlarga mos lab topilmadi."
+  },
+  "meta": {
+    "courses": "Kubernetes va bulut xavfsizligi boʻyicha kurslar: amaliy lablar, testlar va sertifikat.",
+    "articles": "Kubernetes, DevOps va bulut xavfsizligi haqida oʻzbek tilidagi maqolalar."
   }
 }

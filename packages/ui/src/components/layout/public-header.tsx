@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AppLink, useAppPathname } from "../navigation";
 import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
@@ -33,6 +34,8 @@ export type PublicHeaderProps = {
   user?: { initials: string; href: string; label: string };
   login: NavLink;
   register: NavLink;
+  /** The language switcher, before the account links (the app renders it). */
+  languageMenu?: ReactNode;
 };
 
 /**
@@ -48,6 +51,7 @@ export function PublicHeader({
   user,
   login,
   register,
+  languageMenu,
 }: PublicHeaderProps) {
   const pathname = useAppPathname();
   const matches = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -95,31 +99,34 @@ export function PublicHeader({
             );
           })}
         </nav>
-        {user ? (
-          <AppLink
-            href={user.href}
-            aria-label={user.label}
-            className="text-body hover:text-fg flex items-center gap-1.5"
-          >
-            <Avatar initials={user.initials} size={38} />
-            <span aria-hidden="true">▾</span>
-          </AppLink>
-        ) : (
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3.5">
+          {languageMenu}
+          {user ? (
             <AppLink
-              href={login.href}
-              className={buttonVariants({ variant: "outline", size: "md" })}
+              href={user.href}
+              aria-label={user.label}
+              className="text-body hover:text-fg flex items-center gap-1.5"
             >
-              {login.label}
+              <Avatar initials={user.initials} size={38} />
+              <span aria-hidden="true">▾</span>
             </AppLink>
-            <AppLink
-              href={register.href}
-              className={buttonVariants({ variant: "gradient", size: "md" })}
-            >
-              {register.label}
-            </AppLink>
-          </div>
-        )}
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <AppLink
+                href={login.href}
+                className={buttonVariants({ variant: "outline", size: "md" })}
+              >
+                {login.label}
+              </AppLink>
+              <AppLink
+                href={register.href}
+                className={buttonVariants({ variant: "gradient", size: "md" })}
+              >
+                {register.label}
+              </AppLink>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

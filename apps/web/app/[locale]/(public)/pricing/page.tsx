@@ -10,7 +10,7 @@ import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pricing");
-  return { title: t("title") };
+  return { title: t("title"), description: t("lead") };
 }
 
 const PLANS = [
