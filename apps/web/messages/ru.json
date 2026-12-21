@@ -22,7 +22,7 @@
       "2": "Средний",
       "3": "Продвинутый"
     },
-    "hours": "{n} ч",
+    "hours": "{n, number} ч",
     "tags": {
       "practical": "Практический курс",
       "new": "Новое",
@@ -40,7 +40,8 @@
     "text": "текст",
     "anonymous": "Пользователь",
     "noValue": "—",
-    "loading": "Загрузка…"
+    "loading": "Загрузка…",
+    "language": "Язык"
   },
   "nav": {
     "label": "Главное меню",
@@ -104,7 +105,11 @@
     "title": "Эта страница не найдена в кластере",
     "text": "Возможно, ссылка устарела или страницу перенесли.",
     "home": "Вернуться на главную",
-    "courses": "Курсы"
+    "courses": "Курсы",
+    "terminal": {
+      "page": "искомая-страница",
+      "home": "главная"
+    }
   },
   "noAccess": {
     "code": "403",
@@ -188,7 +193,7 @@
       "task": "Задание",
       "hint": "Подсказка",
       "timer": "⏱ 59:27",
-      "counter": "3 / 8",
+      "counter": "{current} / {total}",
       "taskText": "Приведите Pod «debug» в namespace team-a в соответствие с требованиями Pod Security.",
       "taskHint": "Уберите режим privileged и пересоздайте Pod.",
       "terminal": "Терминал 1",
@@ -201,19 +206,19 @@
       },
       "kube": {
         "label": "БАЛЛЫ KUBE",
-        "value": "[N]",
+        "value": "{n}",
         "points": "+10",
-        "rank": "#[N] в рейтинге недели"
+        "rank": "#{rank} в рейтинге недели"
       },
       "certificate": {
         "label": "Сертификат",
-        "text": "Курс пройден на [N]%"
+        "text": "Курс пройден на {percent}%"
       }
     },
     "proof": {
-      "students": "[N]+",
+      "students": "{n}+",
       "studentsText": "студентов учатся",
-      "rating": "Оценка [N]/5"
+      "rating": "Оценка {rating}/5"
     },
     "courses": {
       "title": "Навык, профессия, сертификат — в одном месте",
@@ -233,7 +238,9 @@
       "eyebrow": "KUBESEC LABS",
       "title": "Настоящий кластер в браузере",
       "text": "Для каждой лабораторной — отдельная среда Kubernetes. Повторите атаку, напишите защиту — система сама проверит результат.",
-      "cta": "Попробовать лабораторную"
+      "cta": "Попробовать лабораторную",
+      "terminalReady": "кластер готов (3 node)",
+      "terminalKubeconfig": "kubeconfig подключён"
     },
     "ctf": {
       "eyebrow": "KUBESEC CTF",
@@ -254,7 +261,25 @@
       "colName": "НАЗВАНИЕ",
       "colMembers": "УЧАСТНИКИ",
       "colCourses": "КУРСЫ",
-      "members": "[N]"
+      "members": "{n}",
+      "sample": {
+        "pe": {
+          "name": "Платформенная инженерия",
+          "course": "Pod Security"
+        },
+        "so": {
+          "name": "SecOps",
+          "course": "Подготовка к CKS"
+        },
+        "dv": {
+          "name": "Команда DevOps",
+          "course": "Supply chain"
+        },
+        "in": {
+          "name": "Инфраструктура",
+          "course": "RBAC и сети"
+        }
+      }
     },
     "quotes": {
       "title": "Что говорят наши студенты",
@@ -293,14 +318,14 @@
       "modules": "{n, plural, one {# модуль} few {# модуля} many {# модулей} other {# модуля}}",
       "lessons": "{n, plural, one {# урок} few {# урока} many {# уроков} other {# урока}}",
       "certificate": "Сертификат",
-      "video": "{n} ч видео",
+      "video": "{n, number} ч видео",
       "labs": "Практические лабораторные",
       "quizzes": "{n, plural, one {# тест} few {# теста} many {# тестов} other {# теста}}",
       "exam": "Итоговый экзамен",
       "community": "Сообщество в Telegram"
     },
     "enrolled": "Вы записались на курс",
-    "enrolledText": "{course} — первый урок открыт.",
+    "enrolledText": "<content>{course}</content> — первый урок открыт.",
     "toLesson": "Перейти к уроку →",
     "enrollFailed": "Не удалось записаться на курс",
     "retry": "Повторить"
@@ -320,8 +345,8 @@
     "all": "Все",
     "tagsLabel": "Теги",
     "featured": "выбор редакции · {tag}",
-    "featuredMeta": "{author} · {date} · {minutes} мин",
-    "cardMeta": "{author} · {date}"
+    "featuredMeta": "<content>{author}</content> · {date} · {minutes} мин",
+    "cardMeta": "<content>{author}</content> · {date}"
   },
   "articleDetail": {
     "crumb": "Статьи",
@@ -354,6 +379,8 @@
     ],
     "teamTitle": "Команда",
     "photo": "Фото",
+    "memberName": "[ИМЯ ФАМИЛИЯ]",
+    "memberRole": "[ДОЛЖНОСТЬ]",
     "contactEyebrow": "// контакты",
     "contactTitle": "Свяжитесь с нами",
     "contactText": "Пишите по вопросам сотрудничества, тарифа «Команда» и по любым другим вопросам.",
@@ -430,6 +457,8 @@
   "auth": {
     "panelTitle": "Безопасность вашего кластера начинается с вас.",
     "copyright": "© 2026 KubeSec.uz",
+    "terminalOpening": "открываем сессию…",
+    "terminalWelcome": "добро пожаловать",
     "tabs": {
       "login": "Вход",
       "register": "Регистрация"
@@ -613,7 +642,7 @@
     },
     "report": "⚑ СООБЩИТЬ О ПРОБЛЕМЕ",
     "previous": "← Предыдущий урок",
-    "next": "Далее: {name} →",
+    "next": "Далее: <content>{name}</content> →",
     "player": {
       "play": "Воспроизвести",
       "pause": "Пауза",
@@ -626,15 +655,15 @@
     "exam": "Итоговый экзамен",
     "complete": "Я завершил урок",
     "completed": "✓ Урок завершён",
-    "points": "+{n} KUBE",
-    "pointsTotal": "Всего: <count>{n}</count> KUBE",
+    "points": "+{n, number} KUBE",
+    "pointsTotal": "Всего: <count>{n, number}</count> KUBE",
     "noVideo": "Видео для этого урока ещё не загружено.",
     "commentPlaceholder": "Напишите вопрос или комментарий к уроку…"
   },
   "courseDone": {
     "badge": "КУРС ЗАВЕРШЁН",
     "title": "Поздравляем, вы завершили курс!",
-    "text": "Все уроки курса «{course}» пройдены.",
+    "text": "Все уроки курса «<content>{course}</content>» пройдены.",
     "examNext": "Сертификат выдаётся после успешной сдачи итогового экзамена.",
     "exam": "Перейти к итоговому экзамену"
   },
@@ -935,6 +964,7 @@
     "search": "Поиск среды",
     "searchPlaceholder": "Поиск среды…",
     "sortLabel": "Сортировка",
+    "sortValue": "Сортировка: {value}",
     "sort": {
       "popular": "Популярные",
       "newest": "Новые",
@@ -997,7 +1027,7 @@
       "flags": "МОИ ФЛАГИ"
     },
     "podiumLabel": "Лучшая тройка",
-    "kube": "{n} KUBE",
+    "kube": "{n, number} KUBE",
     "tableCaption": "Таблица рейтинга",
     "cols": {
       "rank": "МЕСТО",
@@ -1133,7 +1163,13 @@
     "forbidden": "У вас нет прав на это действие.",
     "notFound": "Запрошенные данные не найдены.",
     "unavailable": "Сервис сейчас не работает. Попробуйте позже.",
-    "internal": "Произошла ошибка. Попробуйте ещё раз."
+    "internal": "Произошла ошибка. Попробуйте ещё раз.",
+    "unauthorized": "Чтобы продолжить, войдите в аккаунт заново.",
+    "accountBlocked": "Ваш аккаунт заблокирован. Свяжитесь с нами, чтобы получить помощь.",
+    "emailUnverified": "Чтобы продолжить, сначала подтвердите email.",
+    "gone": "Этих данных больше нет.",
+    "unprocessable": "Не удалось выполнить запрос. Проверьте данные и попробуйте ещё раз.",
+    "notImplemented": "Эта возможность пока не запущена."
   },
   "errorPage": {
     "title": "Не удалось открыть страницу",
@@ -1193,7 +1229,7 @@
     "retry": "Повторить",
     "correct": "Верно",
     "wrong": "Неверно",
-    "hint": "Подсказка: {text}",
+    "hint": "Подсказка: <content>{text}</content>",
     "question": "Вопрос {n}"
   },
   "payments": {
@@ -1264,7 +1300,7 @@
       "students": "{n, plural, one {# студент} few {# студента} many {# студентов} other {# студента}}",
       "progress": "Выполнено: {n}%",
       "archived": "В архиве с {date}",
-      "due": "Срок: {title} · {date}"
+      "due": "Срок: <content>{title}</content> · {date}"
     },
     "status": {
       "done": "Выполнено",
@@ -1303,7 +1339,7 @@
     "feed": {
       "empty": "Лента пока пуста.",
       "assignment": "Новое задание",
-      "assignmentText": "«{title}». Срок: {date}."
+      "assignmentText": "«<content>{title}</content>». Срок: {date}."
     },
     "gradebook": {
       "title": "Журнал оценок",
@@ -1350,6 +1386,7 @@
       "title": "Участники ({n})",
       "name": "Имя",
       "role": "Роль",
+      "roleFor": "Роль: {name}",
       "student": "Студент",
       "teacher": "Преподаватель",
       "owner": "Владелец",
@@ -1357,7 +1394,7 @@
       "actions": "Действия",
       "remove": "Исключить",
       "failed": "Не удалось выполнить действие.",
-      "removeTitle": "Исключить {name} из класса?",
+      "removeTitle": "Исключить <content>{name}</content> из класса?",
       "removeText": "Студент перестанет видеть класс; его результаты сохранятся.",
       "cancel": "Отмена"
     },
@@ -1668,7 +1705,8 @@
       "progressLabel": "{track}: выполненные лабораторные",
       "course": "Пройти как курс",
       "all": "Все ({n})",
-      "less": "Свернуть"
+      "less": "Свернуть",
+      "toggleOf": "{action}: {track}"
     },
     "tracks": {
       "linux-basics": {
@@ -1711,5 +1749,9 @@
       "planned": "Лабораторные в планах"
     },
     "empty": "По этим фильтрам лабораторных не найдено."
+  },
+  "meta": {
+    "courses": "Курсы по безопасности Kubernetes и облаков: практические лабораторные, тесты и сертификат.",
+    "articles": "Статьи о Kubernetes, DevOps и безопасности облаков на узбекском языке."
   }
 }
