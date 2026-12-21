@@ -337,6 +337,9 @@ importers:
       '@kubesec/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@kubesec/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@kubesec/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -398,6 +401,9 @@ importers:
       '@kubesec/api-client':
         specifier: workspace:*
         version: link:../packages/api-client
+      '@kubesec/i18n':
+        specifier: workspace:*
+        version: link:../packages/i18n
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0

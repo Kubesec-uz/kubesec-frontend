@@ -1,8 +1,12 @@
-export const locales = ["uz", "ru", "en"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "uz";
-export const LOCALE_COOKIE = "NEXT_LOCALE";
-
-export function isLocale(value: string | undefined): value is Locale {
-  return locales.includes(value as Locale);
-}
+/** The languages and the cookie come from @kubesec/i18n, shared with admin and the browser tests. */
+export {
+  defaultLocale,
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_MAX_AGE,
+  localeNames,
+  locales,
+  negotiateLocale,
+  TIME_ZONE,
+  type Locale,
+} from "@kubesec/i18n";
