@@ -11,7 +11,10 @@
     "role": "Administrator",
     "signOut": "Sign out",
     "resetFilters": "Clear filters",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "accountMenu": "Account menu",
+    "language": "Language",
+    "languageFailed": "Couldn’t save the language"
   },
   "nav": {
     "label": "Admin menu",
@@ -23,7 +26,8 @@
     "live": "Live lessons",
     "content": "Articles",
     "payments": "Payments",
-    "settings": "Settings"
+    "settings": "Settings",
+    "translations": "Translations"
   },
   "notFound": {
     "title": "This page was not found in the cluster",
@@ -872,6 +876,43 @@
       "last": "Last test: {state} · {time}",
       "none": "No test has been run yet",
       "session": "Session: {id}"
+    }
+  },
+  "translations": {
+    "title": "Translations",
+    "subtitle": "How complete the interface and content translations are. This page is read-only.",
+    "ui": {
+      "title": "Interface texts",
+      "text": "Keys in each catalog: the Uzbek source and its translations. The numbers are counted when the admin panel is built.",
+      "table": "Translations by interface catalog",
+      "catalogue": "Catalog",
+      "keys": "{present, number} / {total, number}",
+      "progress": "{catalogue}: {language}"
+    },
+    "catalogues": {
+      "web": "Website",
+      "admin": "Admin panel",
+      "signIn": "Sign-in pages",
+      "email": "Emails"
+    },
+    "content": {
+      "title": "Content translations",
+      "text": "Russian and English texts of courses, lessons and labs. Students see only reviewed translations; otherwise they see the Uzbek text.",
+      "table": "Translations by content type",
+      "kind": "Type",
+      "total": "Total",
+      "reviewed": "{reviewed, number} / {total, number} reviewed",
+      "rest": "Draft: {draft, number} · Not translated: {missing, number}",
+      "progress": "{kind}: {language}",
+      "unavailable": "Content counters aren’t available yet.",
+      "empty": "No content yet."
+    },
+    "kinds": {
+      "course": "Courses",
+      "module": "Modules",
+      "lesson": "Lessons",
+      "labTemplate": "Lab templates",
+      "visualLesson": "Visual lessons"
     }
   }
 }

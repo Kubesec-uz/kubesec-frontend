@@ -10,6 +10,7 @@ import { flatten, readCatalogues } from "@kubesec/i18n/check";
 import { locales, type Locale } from "@kubesec/i18n";
 import { CATALOGUE_SOURCES, type CatalogueSource } from "../i18n/catalogue-sources.ts";
 import { catalogueStats, type FlatCatalogues } from "../i18n/catalogue-stats.ts";
+import { pageTexts } from "../../auth-theme/scripts/texts.ts";
 
 const root = join(import.meta.dirname, "../../..");
 const out = join(import.meta.dirname, "../i18n/generated/catalogues.json");
@@ -37,6 +38,9 @@ function read({ kind, dir }: CatalogueSource): FlatCatalogues {
   if (kind === "json") {
     const catalogues = readCatalogues(path);
     for (const locale of locales) flat[locale] = flatten(catalogues[locale]);
+  } else if (kind === "sign-in") {
+    const texts = pageTexts();
+    for (const locale of locales) flat[locale] = texts[locale];
   } else {
     for (const locale of locales) {
       flat[locale] = readProperties(join(path, `messages_${locale}.properties`));

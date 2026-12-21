@@ -205,6 +205,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       ksRegisterCta: "Зарегистрироваться",
       // The server's messages keycloakify's Russian lacks, and its texts corrected to the glossary
       // and to the Uzbek meaning.
+      doLogIn: "Войти",
+      doRegister: "Зарегистрироваться",
       doRegisterSecurityKey: "Зарегистрировать",
       doCancel: "Отменить",
       doSubmit: "Отправить",

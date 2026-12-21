@@ -104,6 +104,24 @@ export function uzbekDefaultSet(): Map<string, string> {
   return strings(literalAfter("src/login/i18n.uz.ts", "const messages"), "i18n.uz.ts");
 }
 
+/** keycloakify's own Russian or English set (its generated module, parsed like our sources). */
+function keycloakifySet(language: "ru" | "en"): Map<string, string> {
+  const file = `node_modules/keycloakify/login/i18n/messages_defaultSet/${language}.js`;
+  return strings(literalAfter(file, "const messages"), file);
+}
+
+/**
+ * Every text a sign-in page can show, per language: the base set (our Uzbek default set,
+ * keycloakify's Russian and English), then our own texts over it. admin's "Tarjimalar" counts
+ * these against the Uzbek keys (frontend D-19.25).
+ */
+export function pageTexts(): Record<Language, Map<string, string>> {
+  const ours = loginTexts();
+  const base = { uz: uzbekDefaultSet(), ru: keycloakifySet("ru"), en: keycloakifySet("en") };
+  const merged = (language: Language) => new Map([...base[language], ...ours[language]]);
+  return { uz: merged("uz"), ru: merged("ru"), en: merged("en") };
+}
+
 /** `key=value` lines of a properties file (`\uXXXX` escapes decoded, comments skipped). */
 export function readProperties(file: string): Map<string, string> {
   const out = new Map<string, string>();
