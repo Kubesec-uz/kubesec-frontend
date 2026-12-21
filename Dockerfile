@@ -27,19 +27,22 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm fetch --frozen-lockfile
 
 # ── build: install offline from the fetched store, build one app ──
+# APP comes after the install, so web and admin share that layer.
 FROM deps AS build
-ARG APP=web
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --offline
+ARG APP=web
 # NEXT_PUBLIC_* values are built into the bundle; everything else is read at run time.
-ARG NEXT_PUBLIC_USE_MOCKS=
-ARG NEXT_PUBLIC_WEB_URL=
+ARG NEXT_PUBLIC_USE_MOCKS=false
 ARG NEXT_PUBLIC_LESSON_HLS_URL=
 ENV NEXT_PUBLIC_USE_MOCKS=$NEXT_PUBLIC_USE_MOCKS \
-    NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
     NEXT_PUBLIC_LESSON_HLS_URL=$NEXT_PUBLIC_LESSON_HLS_URL
-RUN pnpm --filter "@kubesec/${APP}" build
+# Next.js keeps its build cache (Turbopack's included) in .next/cache: a cache mount per app, so a
+# changed line rebuilds from a warm cache (backend D-194).
+RUN --mount=type=cache,id=kubesec-next-web,target=/repo/apps/web/.next/cache \
+    --mount=type=cache,id=kubesec-next-admin,target=/repo/apps/admin/.next/cache \
+    pnpm --filter "@kubesec/${APP}" build
 
 # ── auth-theme: the sign-in pages and e-mails as a theme JAR for the identity server ──
 #   docker build --target auth-theme -t kubesec-auth-theme .
@@ -60,8 +63,14 @@ CMD ["cp", "/theme/kubesec-auth-theme.jar", "/out/kubesec-auth-theme.jar"]
 # ── runtime: only the standalone server, its traced node_modules and static assets ──
 FROM ${NODE_IMAGE} AS runtime
 ARG APP=web
+ARG NEXT_PUBLIC_USE_MOCKS=false
+ARG NEXT_PUBLIC_LESSON_HLS_URL=
+# The values built into the bundle, as labels: kubesec-deploy pulls a CI image only when they are
+# the ones it would build with (backend D-196).
 LABEL org.opencontainers.image.title="kubesec-${APP}" \
-      org.opencontainers.image.description="KubeSec.uz ${APP} (Next.js standalone)"
+      org.opencontainers.image.description="KubeSec.uz ${APP} (Next.js standalone)" \
+      uz.kubesec.build-arg.NEXT_PUBLIC_USE_MOCKS="${NEXT_PUBLIC_USE_MOCKS}" \
+      uz.kubesec.build-arg.NEXT_PUBLIC_LESSON_HLS_URL="${NEXT_PUBLIC_LESSON_HLS_URL}"
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

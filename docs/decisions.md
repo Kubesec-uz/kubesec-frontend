@@ -215,8 +215,8 @@ Details:
   found (one designed detail page per type). "+ Yangi kurs" opens the POD-210 editor, as the
   design links it.
 - **Course editor:** "Saqlash" posts the form to a no-op action. "Oldindan ko'rish" opens the
-  public course page (`NEXT_PUBLIC_WEB_URL`, `#` when empty). "+ dars" and "+ Modul qo'shish"
-  are `#`; the "⋮⋮" handles are decorative (no reordering yet).
+  public course page (`KUBESEC_WEB_URL`, read at run time since D-18.1; `#` when empty). "+ dars"
+  and "+ Modul qo'shish" are `#`; the "⋮⋮" handles are decorative (no reordering yet).
 - **Labs:** "To'xtatish" asks first (new copy), then removes the session from the page.
   "+ Yangi lab shabloni" is `#`.
 - **Exams list (`/exams`):** design gap (agreed). Header and table as AdminCourses, status pills
@@ -1825,6 +1825,31 @@ The wordmark's colour is checked:
 — Why: the owner's decision; the v2.4 notes call the Auth board's blue outdated.
 — Reverse: set the two `WORDMARK_TONE` entries and the e-mail's span back to `text-accent` /
 `#60A5FA`.
+
+### D-18.1 — Images: one admin image for every address, warm build caches, the theme from CI
+
+DECISION (2026-12-21, step 18; backend D-194 to D-196) — Builds of web, admin and the sign-in
+theme get faster, and CI's images can serve the local stack.
+
+- **admin reads the public site's address at run time.** `webUrl()` reads `KUBESEC_WEB_URL` on the
+  server for each request; `NEXT_PUBLIC_WEB_URL`, which was built into the bundle, is gone. Its two
+  callers are server pages. So one admin image works for every address, and kubesec-deploy can use
+  the image CI built.
+- **Dockerfile.**
+  - `ARG APP` comes after `pnpm install`, so web and admin share the install layer (admin's image
+    then takes 27 s after web's).
+  - Each app's `.next/cache` is a cache mount (`kubesec-next-web`, `kubesec-next-admin`): Next.js
+    16.5 keeps Turbopack's build cache there, and a container build otherwise starts cold. After a
+    one-line change in a web page the image builds in 18 s ("Compiled successfully in 1391ms").
+  - The runtime image records its `NEXT_PUBLIC_*` build arguments as `uz.kubesec.build-arg.*`
+    labels; kubesec-deploy uses a CI image only when they match. `NEXT_PUBLIC_USE_MOCKS` defaults
+    to `false` (it was empty, which the app read the same way).
+- **CI** pushes `auth-theme` too, and tags every image with the full commit SHA besides
+  `sha-<short>`; kubesec-deploy's `make up` pulls by it.
+
+— Why: the owner's brief (local builds of about 30 minutes; images from CI for unchanged commits).
+— Reverse: read `NEXT_PUBLIC_WEB_URL` in `lib/web.ts` and pass it as a build argument again; move
+`ARG APP` back above the install; drop the cache mounts, the labels and the CI changes.
 
 ## Later tasks
 

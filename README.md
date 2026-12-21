@@ -193,16 +193,17 @@ The tests read the development password and the one-time-code secret from `../ku
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pushes to `main`,
 on `v*` tags and on pull requests:
 
-| Job    | What it does                                                                                                                                                                          |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| checks | `pnpm install --frozen-lockfile`, Prettier, then lint, typecheck and unit tests (Turbo).                                                                                              |
-| e2e    | Generates the HLS test stream (ffmpeg), builds web and admin, and runs `pnpm e2e` in Google Chrome. If it fails, the Playwright report and traces are kept as an artifact for 7 days. |
-| image  | Builds the Dockerfile for `web` and `admin` with Buildx and the GitHub Actions cache, then starts each container and checks `GET /` (`scripts/smoke-test.sh`).                        |
-| scan   | Scans each image with Trivy, uploads the result to code scanning, and fails on CRITICAL findings.                                                                                     |
+| Job    | What it does                                                                                                                                                                                                                        |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| checks | `pnpm install --frozen-lockfile`, Prettier, then lint, typecheck and unit tests (Turbo).                                                                                                                                            |
+| e2e    | Generates the HLS test stream (ffmpeg), builds web and admin, and runs `pnpm e2e` in Google Chrome. If it fails, the Playwright report and traces are kept as an artifact for 7 days.                                               |
+| image  | Builds the Dockerfile for `web`, `admin` and the sign-in theme image `auth-theme` with Buildx and the GitHub Actions cache, then starts each app container and checks `GET /` (`scripts/smoke-test.sh`), and the theme image's JAR. |
+| scan   | Scans each image with Trivy, uploads the result to code scanning, and fails on CRITICAL findings.                                                                                                                                   |
 
-Images are pushed only from `main` and `v*` tags, to `ghcr.io/<owner>/kubesec-web` and
-`ghcr.io/<owner>/kubesec-admin`. Each image gets a `sha-<short>` tag, plus `main` or the version
-tag. Pull requests build and test the images without pushing. The only credential is
+Images are pushed only from `main` and `v*` tags, to `ghcr.io/<owner>/kubesec-web`,
+`ghcr.io/<owner>/kubesec-admin` and `ghcr.io/<owner>/kubesec-auth-theme`. Each image gets the full
+commit SHA as a tag (kubesec-deploy's `make up` pulls by it), a `sha-<short>` tag, plus `main` or the
+version tag. Pull requests build and test the images without pushing. The only credential is
 `GITHUB_TOKEN`.
 
 Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly, grouped minor and
