@@ -2,9 +2,8 @@ import {
   formatDate,
   formatDateTime,
   formatMoney,
+  formatMonthYear,
   formatNumber,
-  intlLocales,
-  TIME_ZONE,
   type Locale,
 } from "@kubesec/i18n";
 
@@ -28,17 +27,8 @@ export function formatsFor(locale: Locale) {
       formatNumber(share, locale, { style: "percent", maximumFractionDigits: 0 }),
     /** The API counts sums in tiyin; they are shown in whole soʻm: "149 000 soʻm". */
     money: (tiyin: number) => formatMoney(tiyin / 100, locale),
-    /**
-     * A month as the API writes it ("2026-12") for people: "dekabr, 2026", "декабрь 2026 г.",
-     * "December 2026". @kubesec/i18n has no month format; this one follows its rules (Intl, the
-     * language's tag, Tashkent time).
-     */
-    month: (yearMonth: string) =>
-      new Intl.DateTimeFormat(intlLocales[locale], {
-        month: "long",
-        year: "numeric",
-        timeZone: TIME_ZONE,
-      }).format(new Date(`${yearMonth}-01T12:00:00+05:00`)),
+    /** A month as the API writes it ("2026-12"): "dekabr, 2026", "декабрь 2026 г.", "December 2026". */
+    month: (yearMonth: string) => formatMonthYear(`${yearMonth}-01T12:00:00+05:00`, locale),
   };
 }
 

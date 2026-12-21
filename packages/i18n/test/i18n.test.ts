@@ -2,7 +2,15 @@ import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 import { checkCatalogues, type Catalogues } from "../src/check.ts";
 import { negotiateLocale } from "../src/config.ts";
-import { formatDate, formatMoney, formatRelative, formatTime } from "../src/format.ts";
+import {
+  formatDate,
+  formatDayMonth,
+  formatMoney,
+  formatMonthYear,
+  formatNumber,
+  formatRelative,
+  formatTime,
+} from "../src/format.ts";
 import { findUzbekLeftovers } from "../src/leftovers.ts";
 
 describe("negotiateLocale", () => {
@@ -116,5 +124,72 @@ describe("checkCatalogues", () => {
       "5 уроков",
       "21 урок",
     ]);
+  });
+});
+
+// Uzbek is written from fixed rules (format.ts): they must give what Node's full ICU gives, with
+// ʻ for CLDR's ‘. If ICU's Uzbek changes, this test says so.
+describe("Uzbek without the runtime's Uzbek data", () => {
+  const cldr = (text: string) => text.replace(/\u2018/g, "ʻ");
+  const tag = "uz-Latn-UZ";
+  const zone = { timeZone: "Asia/Tashkent" };
+  const days = [0, 40, 100, 160, 200, 250, 300, 340].map(
+    (d) => Date.UTC(2026, 0, 1, 20) + d * 864e5,
+  );
+
+  it("writes numbers, percentages and sums as ICU's Uzbek does", () => {
+    for (const n of [0, 7, 1234, 1234567.5, -98765.25]) {
+      expect(formatNumber(n, "uz")).toBe(new Intl.NumberFormat(tag).format(n));
+    }
+    const percent = { style: "percent", maximumFractionDigits: 0 } as const;
+    expect(formatNumber(0.42, "uz", percent)).toBe(
+      new Intl.NumberFormat(tag, percent).format(0.42),
+    );
+    const money = { style: "currency", currency: "UZS", maximumFractionDigits: 0 } as const;
+    expect(formatMoney(149000, "uz")).toBe(new Intl.NumberFormat(tag, money).format(149000));
+  });
+
+  it("writes days and months as ICU's Uzbek does, in Tashkent", () => {
+    for (const at of days) {
+      const long = new Intl.DateTimeFormat(tag, { ...zone, day: "numeric", month: "long" });
+      const withYear = new Intl.DateTimeFormat(tag, {
+        ...zone,
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      const monthYear = new Intl.DateTimeFormat(tag, { ...zone, month: "long", year: "numeric" });
+      expect(formatDayMonth(at, "uz")).toBe(long.format(at));
+      expect(formatDayMonth(at, "uz", true)).toBe(withYear.format(at));
+      expect(formatMonthYear(at, "uz")).toBe(monthYear.format(at));
+    }
+    // 31 December 20:00 UTC is already 1 January in Tashkent.
+    expect(formatDate(Date.UTC(2026, 11, 31, 20), "uz")).toBe("01.01.2027");
+  });
+
+  it("writes relative times as ICU's Uzbek does", () => {
+    const rtf = new Intl.RelativeTimeFormat(tag, { numeric: "auto" });
+    const now = Date.UTC(2026, 11, 21, 12);
+    const cases: [number, Intl.RelativeTimeFormatUnit, number][] = [
+      [0, "second", 0],
+      [-30, "second", -30],
+      [90, "minute", 2],
+      [-60, "minute", -1],
+      [-5 * 60, "minute", -5],
+      [-3600, "hour", -1],
+      [3 * 3600, "hour", 3],
+      [-86400, "day", -1],
+      [86400, "day", 1],
+      [-3 * 86400, "day", -3],
+      [-7 * 86400, "week", -1],
+      [14 * 86400, "week", 2],
+      [-40 * 86400, "month", -1],
+      [-400 * 86400, "year", -1],
+      [-800 * 86400, "year", -2],
+    ];
+    for (const [seconds, unit, amount] of cases) {
+      const at = now + seconds * 1000;
+      expect(formatRelative(at, "uz", now), `${seconds} s`).toBe(cldr(rtf.format(amount, unit)));
+    }
   });
 });

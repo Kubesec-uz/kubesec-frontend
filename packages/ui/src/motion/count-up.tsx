@@ -24,7 +24,8 @@ export type CountUpProps = Omit<ComponentProps<"span">, "children"> & {
 /** "12 400" (uz, ru) or "12,400" (en) with `locale`; without one, Uzbek's "12 400". */
 export function formatCount(value: number, decimals = 0, locale?: string): string {
   if (locale) {
-    return new Intl.NumberFormat(locale, {
+    // Uzbek numbers are Russian's, and browsers may have no Uzbek data (@kubesec/i18n format.ts).
+    return new Intl.NumberFormat(locale.startsWith("uz") ? "ru-RU" : locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(value);

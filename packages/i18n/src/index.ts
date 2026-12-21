@@ -15,6 +15,7 @@ export {
   formatDateTime,
   formatDayMonth,
   formatMoney,
+  formatMonthYear,
   formatNumber,
   formatRelative,
   formatTime,
