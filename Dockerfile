@@ -6,10 +6,20 @@
 #   docker buildx build --build-arg APP=admin -t kubesec-admin .
 # The container listens on 3000.
 
-# The Node image is a literal FROM line, so Dependabot can update it. `--build-arg NODE_IMAGE=…`
-# (GitLab CI) still overrides it: the default names the stage below.
+# The Node image is a literal FROM line, pinned by digest, so Dependabot can update both.
+# `--build-arg NODE_IMAGE=…` (GitLab CI) still overrides it: the default names the stage below.
 ARG NODE_IMAGE=node-image
-FROM node:22.24.0-alpine AS node-image
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS node-image
+
+# ── node-runtime: the base of the final images, Node without its package managers (D-18.4) ──
+# The final images run only `node server.js` or `cp`. npm, npx, corepack and yarn stay in the build
+# stages; here they go, and with them npm's bundled packages that Trivy's gate fails on (cross-spawn
+# 7.0.6, CVE-2026-137199, in npm 10.9.9 of the Node 22 image).
+FROM ${NODE_IMAGE} AS node-runtime
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v* \
+ && node --version
 
 # ── base: Node + pnpm (version from package.json "packageManager", via corepack) ──
 FROM ${NODE_IMAGE} AS base
@@ -56,12 +66,12 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 RUN --mount=type=cache,id=maven-repo,target=/root/.m2 \
     pnpm --filter @kubesec/auth-theme build:jar
 
-FROM ${NODE_IMAGE} AS auth-theme
+FROM node-runtime AS auth-theme
 COPY --from=auth-theme-build /repo/apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar /theme/kubesec-auth-theme.jar
 CMD ["cp", "/theme/kubesec-auth-theme.jar", "/out/kubesec-auth-theme.jar"]
 
 # ── runtime: only the standalone server, its traced node_modules and static assets ──
-FROM ${NODE_IMAGE} AS runtime
+FROM node-runtime AS runtime
 ARG APP=web
 ARG NEXT_PUBLIC_USE_MOCKS=false
 ARG NEXT_PUBLIC_LESSON_HLS_URL=

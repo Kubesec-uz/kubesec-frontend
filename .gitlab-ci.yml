@@ -6,7 +6,8 @@
 stages: [lint, test, build, image]
 
 variables:
-  NODE_IMAGE: node:22.24.0-alpine
+  # Pinned by digest, the same image as the Dockerfile's FROM line.
+  NODE_IMAGE: node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
   NEXT_TELEMETRY_DISABLED: "1"
   PNPM_STORE_DIR: .pnpm-store
 

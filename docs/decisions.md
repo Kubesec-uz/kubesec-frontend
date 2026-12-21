@@ -1915,6 +1915,49 @@ Turning `agentUpgrade` off also stops Next's upgrade and security reminders duri
 — Why: the owner's answer; generated files should not show up as changes in the repository.
 — Reverse: remove the two keys; `next dev` writes `AGENTS.md` again.
 
+### D-18.4 — The final images carry Node without npm, corepack or yarn; the base is pinned by digest
+
+DECISION (2026-12-22, the owner's answer after CI run #19) — The images `web`, `admin` and
+`auth-theme` start from a stage `node-runtime`. It is the Node image with npm, npx, corepack and
+yarn deleted. The build stages keep them. The Node image is pinned by digest in the Dockerfile
+(`node:22.24.0-alpine@sha256:83d923b3…`) and in `.gitlab-ci.yml`.
+
+**What failed.** Trivy 0.70.0 (the version trivy-action v0.36.0 installs; DB of 2026-12-21)
+finds the same single CRITICAL in all three images of `eb45a76`:
+
+| Package     | Installed | Fixed        | Vulnerability   | Where                                                                              | Layer                                                                            |
+| ----------- | --------- | ------------ | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| cross-spawn | 7.0.6     | 7.1.0, 6.0.7 | CVE-2026-137199 | `/usr/local/lib/node_modules/npm/node_modules/cross-spawn` (npm 10.9.9's own copy) | the base image's 2nd layer (`45c08a342abe`, the step that installs Node and npm) |
+
+The app layers add no finding of their own. Each image had 1 CRITICAL and 37 HIGH. The HIGH
+findings are mostly npm's bundled `tar`, `brace-expansion` and `pacote`, and `busybox` in Alpine.
+
+**Why not a newer base image.**
+
+- 22.24.0 is the newest Node 22 tag, and its image is unchanged since 2026-12-16 (same digest
+  when pulled on 2026-12-21).
+- Node 24.24.0 and 26.15.1 have no CRITICAL: npm 11.21.3 bundles no cross-spawn. A Node major is
+  a planned task, though (see "Dependabot: minor and patch only"), and the owner chose to stay on
+  Node 22.
+
+**After.** The three images have no CRITICAL and 3 HIGH each: `busybox`, `busybox-binsh` and
+`ssl_client` 1.38.0-r9, fixed in Alpine's 1.38.0-r12. They come with the next rebuild of the Node
+image, through Dependabot.
+
+- The scan gate exits 0 on all three.
+- CI's smoke tests pass: web `GET /` 200, admin 307 to `/signin`, the theme image copies its JAR.
+- Inside the containers: `node v22.24.0`, and npm, corepack and yarn are absent.
+
+Trivy reads the image as the container sees it: files deleted in a later layer are not reported
+(checked with a test image). The deleted files still exist in the base image's lower layer, but
+they are not in the container's file system.
+
+— Why: the final images run only `node server.js` (web, admin) or `cp` (the theme), so their
+package managers were unused code with known vulnerabilities.
+— Reverse: base `auth-theme` and `runtime` on `${NODE_IMAGE}` again and drop the `node-runtime`
+stage (the gate then fails while the Node 22 image bundles npm 10.9.9); remove the digest from the
+two lines.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
