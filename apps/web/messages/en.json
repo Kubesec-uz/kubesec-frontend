@@ -1,1 +1,1715 @@
-{}
+{
+  "common": {
+    "siteName": "KubeSec.uz",
+    "home": "Home",
+    "logoHome": "KubeSec.uz — home",
+    "cabinet": "Dashboard",
+    "profile": "Profile",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "toasts": "Notifications",
+    "close": "Close",
+    "breadcrumb": "Breadcrumb",
+    "pagination": "Pages",
+    "page": "Page {n}",
+    "previous": "Previous",
+    "next": "Next",
+    "more": "Learn more →",
+    "unread": "Unread",
+    "done": "Completed",
+    "levels": {
+      "1": "Beginner",
+      "2": "Intermediate",
+      "3": "Advanced"
+    },
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "tags": {
+      "practical": "Hands-on course",
+      "new": "New",
+      "cert-prep": "Certification prep",
+      "career-track": "Career track",
+      "learning-path": "Learning path"
+    },
+    "plans": {
+      "free": "Free",
+      "pro": "Pro",
+      "team": "Team"
+    },
+    "questions": "{n, plural, one {# question} other {# questions}}",
+    "lab": "lab",
+    "text": "text",
+    "anonymous": "User",
+    "noValue": "—",
+    "loading": "Loading…"
+  },
+  "nav": {
+    "label": "Main menu",
+    "learn": "Learn",
+    "classes": "Classroom",
+    "live": "Live lessons",
+    "practice": "Practice",
+    "ctf": "CTF",
+    "docs": "Docs",
+    "pricing": "Pricing",
+    "companies": "For companies",
+    "community": "Community",
+    "login": "Sign in",
+    "register": "Sign up",
+    "notifications": "Notifications",
+    "learnMenu": {
+      "courses": "Courses",
+      "paths": "Learning paths",
+      "docs": "Docs",
+      "articles": "Articles"
+    },
+    "practiceMenu": {
+      "labs": "Guided labs",
+      "free": "Playgrounds",
+      "servers": "My servers"
+    },
+    "ctfMenu": {
+      "leaderboard": "Leaderboard",
+      "competitions": "Competitions"
+    }
+  },
+  "footer": {
+    "tagline": "A DevOps and Kubernetes security learning platform in Uzbek.",
+    "learn": "Learn",
+    "practice": "Practice",
+    "company": "Company",
+    "courses": "Courses",
+    "docs": "Docs",
+    "articles": "Articles",
+    "labs": "Labs",
+    "exams": "Exams",
+    "ctf": "CTF leaderboard",
+    "about": "About us",
+    "pricing": "Pricing",
+    "community": "Community",
+    "copyright": "© 2026 KubeSec.uz"
+  },
+  "showcase": {
+    "title": "KubeSec UI — components",
+    "intro": "All shared components and their states. For development only.",
+    "toc": "Sections"
+  },
+  "empty": {
+    "title": "Nothing found",
+    "reset": "Clear filters",
+    "browseCatalog": "Browse the catalog",
+    "pricing": "See plans"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "This page was not found in the cluster",
+    "text": "The link may be outdated or the page may have moved.",
+    "home": "Back to home",
+    "courses": "Courses"
+  },
+  "noAccess": {
+    "code": "403",
+    "title": "You don’t have access to this page",
+    "home": "Back to home"
+  },
+  "pricing": {
+    "eyebrow": "// pricing",
+    "title": "Choose the plan that fits you",
+    "lead": "Start for free and switch to Pro when you’re ready.",
+    "featured": "Recommended",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "cta": "Start for free",
+        "features": [
+          "Introductory courses",
+          "All docs and articles",
+          "[N] hands-on labs",
+          "Community and forum"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "cta": "Upgrade to Pro",
+        "ctaContact": "Contact us",
+        "features": [
+          "All courses",
+          "Unlimited labs",
+          "Exams and certificates",
+          "CTF competitions",
+          "CKS preparation pack"
+        ]
+      },
+      "team": {
+        "name": "Team",
+        "cta": "Contact us",
+        "features": [
+          "Everything in Pro",
+          "Team dashboard and reports",
+          "Track employee progress",
+          "Private lab environment"
+        ]
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "What does the Free plan include?",
+        "a": "Introductory courses, docs and a few labs are free. The rest of the content is on the Pro plan."
+      },
+      {
+        "q": "Do I need my own cluster for a lab?",
+        "a": "No. A cluster for each lab opens automatically in your browser."
+      },
+      {
+        "q": "Do I get a certificate?",
+        "a": "Yes. When you finish a course, a certificate appears in your profile."
+      },
+      {
+        "q": "Who is the Team plan for?",
+        "a": "For companies and training centers that want to train their employees."
+      }
+    ],
+    "perMonth": "{price} / month",
+    "onRequest": "By agreement"
+  },
+  "home": {
+    "pill": "The first Kubernetes security platform in Uzbek",
+    "titleLine1": "Break into the cluster.",
+    "titleLine2": "Then defend it.",
+    "lead": "Learn DevOps, Kubernetes and cloud security in a real environment. Gain hands-on skills and prepare for certification.",
+    "start": "Start for free",
+    "findPath": "Find your learning path →",
+    "checks": [
+      "Sign-up is free",
+      "Labs open instantly",
+      "In Uzbek"
+    ],
+    "demo": {
+      "task": "Task",
+      "hint": "Hint",
+      "timer": "⏱ 59:27",
+      "counter": "3 / 8",
+      "taskText": "Make the “debug” pod in the team-a namespace meet the Pod Security requirements.",
+      "taskHint": "remove privileged mode and recreate the pod.",
+      "terminal": "Terminal 1",
+      "connected": "● connected",
+      "lab": {
+        "label": "LAB STATUS",
+        "name": "Pod Security · Lab 03",
+        "checking": "Checking…",
+        "done": "✓ Complete"
+      },
+      "kube": {
+        "label": "KUBE POINTS",
+        "value": "[N]",
+        "points": "+10",
+        "rank": "#[N] on the weekly leaderboard"
+      },
+      "certificate": {
+        "label": "Certificate",
+        "text": "Course [N]% complete"
+      }
+    },
+    "proof": {
+      "students": "[N]+",
+      "studentsText": "students learning",
+      "rating": "[N]/5 rating"
+    },
+    "courses": {
+      "title": "Skills, career, certification — in one place",
+      "lead": "Courses, learning paths and career tracks — matched to your goal.",
+      "cta": "Browse courses",
+      "tabsLabel": "Course types",
+      "tabs": {
+        "top": "Top courses",
+        "career": "Career tracks",
+        "paths": "Learning paths",
+        "cert": "Certificates"
+      },
+      "all": "All courses",
+      "empty": "The list is empty for now"
+    },
+    "labs": {
+      "eyebrow": "KUBESEC LABS",
+      "title": "A real cluster in your browser",
+      "text": "A separate Kubernetes environment for every lab. Replay the attack, write the defense — the system checks the result automatically.",
+      "cta": "Try a lab"
+    },
+    "ctf": {
+      "eyebrow": "KUBESEC CTF",
+      "title": "Cluster escape competitions",
+      "text": "Find flags in vulnerable clusters, earn KUBE points and climb the leaderboard.",
+      "cta": "View the leaderboard →",
+      "score": "<count>{n}</count> KUBE"
+    },
+    "business": {
+      "eyebrow": "FOR COMPANIES",
+      "titleStart": "Train your team and ",
+      "titleAccent": "get them certified",
+      "text": "For banks, telecoms and IT companies: assign courses to employees, track progress and let them practice in a private lab environment.",
+      "plans": "Plans",
+      "demo": "Request a demo",
+      "teams": "Teams",
+      "createTeam": "+ Create team",
+      "colName": "NAME",
+      "colMembers": "MEMBERS",
+      "colCourses": "COURSES",
+      "members": "[N]"
+    },
+    "quotes": {
+      "title": "What our students say",
+      "text": "[STUDENT QUOTE — the real review text goes here]",
+      "name": "[FULL NAME]",
+      "role": "[JOB TITLE, COMPANY]"
+    },
+    "cta": {
+      "title": "Start your first lab today",
+      "text": "Signing up takes a minute. No card required.",
+      "button": "Start for free"
+    }
+  },
+  "courses": {
+    "title": "Build your own learning path",
+    "leadCount": "{n, plural, one {# course} other {# courses}}",
+    "leadText": " — put together a learning path that fits your goal.",
+    "clear": "Clear filters",
+    "groups": {
+      "plan": "Plan",
+      "level": "Level"
+    },
+    "count": "Courses ({n})",
+    "search": "Search courses"
+  },
+  "courseDetail": {
+    "crumb": "Courses",
+    "outcomesTitle": "What you will learn",
+    "syllabusTitle": "Syllabus",
+    "descriptionTitle": "Description",
+    "enroll": "Enroll in course",
+    "startBar": "Start course",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "enrollPending": "Opening…",
+    "includes": {
+      "modules": "{n, plural, one {# module} other {# modules}}",
+      "lessons": "{n, plural, one {# lesson} other {# lessons}}",
+      "certificate": "Certificate",
+      "video": "{n, plural, one {# hour} other {# hours}} of video",
+      "labs": "Hands-on labs",
+      "quizzes": "{n, plural, one {# quiz} other {# quizzes}}",
+      "exam": "Final exam",
+      "community": "Telegram community"
+    },
+    "enrolled": "You’re enrolled",
+    "enrolledText": "{course} — the first lesson is open.",
+    "toLesson": "Go to lesson →",
+    "enrollFailed": "Couldn’t enroll in the course",
+    "retry": "Try again"
+  },
+  "docs": {
+    "root": "Docs",
+    "searchLabel": "Search the docs",
+    "searchPlaceholder": "Search…",
+    "toc": "On this page",
+    "commentPlaceholder": "Write your question or comment…"
+  },
+  "articles": {
+    "eyebrow": "// blog",
+    "title": "Articles",
+    "searchLabel": "Search articles",
+    "searchPlaceholder": "Search articles…",
+    "all": "All",
+    "tagsLabel": "Tags",
+    "featured": "featured · {tag}",
+    "featuredMeta": "{author} · {date} · {minutes} min",
+    "cardMeta": "{author} · {date}"
+  },
+  "articleDetail": {
+    "crumb": "Articles",
+    "readTime": "{date} · {minutes} min read",
+    "cover": "Cover image",
+    "share": "Share:",
+    "telegram": "Telegram",
+    "linkedin": "LinkedIn",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "commentPlaceholder": "Write your comment…"
+  },
+  "about": {
+    "eyebrow": "// about us",
+    "title": "We teach Kubernetes security in Uzbek",
+    "lead": "KubeSec.uz is a learning platform built by DevOps engineers with real production experience. Our goal is to grow the number of cloud and container security specialists in Uzbekistan.",
+    "values": [
+      {
+        "title": "Practice first",
+        "text": "Every topic is reinforced with a lab on a real cluster."
+      },
+      {
+        "title": "In your own language",
+        "text": "Complex topics are explained in plain Uzbek."
+      },
+      {
+        "title": "Open community",
+        "text": "We learn from each other through meetups, CTFs and the forum."
+      }
+    ],
+    "teamTitle": "Team",
+    "photo": "Photo",
+    "contactEyebrow": "// contact",
+    "contactTitle": "Get in touch",
+    "contactText": "Write to us about partnerships, the Team plan or any questions.",
+    "contacts": {
+      "email": "Email: {value}",
+      "telegram": "Telegram: {value}",
+      "address": "Address: Tashkent, Uzbekistan"
+    },
+    "name": "Your name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send"
+  },
+  "community": {
+    "eyebrow": "// community",
+    "title": "Let’s learn together",
+    "lead": "Meetups, CTF competitions and a Q&A forum — for everyone interested in Kubernetes security.",
+    "telegram": "Telegram group",
+    "tabsLabel": "Community",
+    "tabs": {
+      "events": "Events",
+      "forum": "Forum",
+      "ctf": "CTF leaderboard"
+    },
+    "register": "Sign up",
+    "replies": "{n, plural, one {# reply} other {# replies}}",
+    "colRank": "Rank",
+    "colUser": "Participant",
+    "colScore": "Points",
+    "eventKinds": {
+      "meetup": "meetup",
+      "ctf": "ctf",
+      "workshop": "workshop"
+    },
+    "noEvents": "No events in the coming days",
+    "noThreads": "No questions yet",
+    "noBoard": "The leaderboard is still empty",
+    "newThread": "Ask a question",
+    "newThreadTitle": "New question",
+    "newThreadText": "Everyone can see your question. You can ask up to five questions an hour.",
+    "fields": {
+      "title": "Title",
+      "tag": "Tag",
+      "tagHint": "One tag: letters a–z, digits and “-”, for example cks or network-policy",
+      "body": "Your question"
+    },
+    "post": "Post",
+    "cancel": "Cancel",
+    "signInToAsk": "Sign in to ask a question",
+    "threadsLabel": "Forum questions",
+    "tagged": "Questions tagged #{tag}",
+    "allThreads": "All questions",
+    "noTagged": "No questions with this tag",
+    "nextPage": "Next page →",
+    "firstPage": "← First page",
+    "loadError": {
+      "title": "Something went wrong",
+      "events": "Couldn’t load the events. Please try again in a moment.",
+      "forum": "Couldn’t load the questions. Please try again in a moment.",
+      "ctf": "Couldn’t load the leaderboard. Please try again in a moment."
+    },
+    "reload": "Reload",
+    "thread": {
+      "back": "← Forum",
+      "meta": "{author} · {date}",
+      "replyPlaceholder": "Write your reply…"
+    },
+    "fieldErrors": {
+      "title": "The title must be 5 to 200 characters.",
+      "tag": "The tag must be 2 to 30 characters: letters a–z, digits and “-”.",
+      "body": "Write the question text (up to 10,000 characters)."
+    }
+  },
+  "auth": {
+    "panelTitle": "Your cluster’s security starts with you.",
+    "copyright": "© 2026 KubeSec.uz",
+    "tabs": {
+      "login": "Sign in",
+      "register": "Sign up"
+    },
+    "problemTitle": "Couldn’t sign in",
+    "retry": "Try again",
+    "backHome": "← Back to home",
+    "errors": {
+      "blocked": "Your account is blocked. Contact us for help.",
+      "config": "The sign-in service isn’t working right now. Please try again later.",
+      "failed": "Couldn’t sign in. Please try again."
+    }
+  },
+  "confirmEmail": {
+    "title": {
+      "lab": "Confirm your email to start the lab",
+      "page": "Check your email"
+    },
+    "text": "When you signed up, we sent a confirmation link to your email. Open the link in the message.",
+    "textWithEmail": "We sent a confirmation link to {email}. Open the link in the message.",
+    "resend": "Resend email",
+    "afterwards": "After you confirm, refresh this page.",
+    "backToCourse": "← Back to course",
+    "status": {
+      "sent": "Email sent. Check your inbox.",
+      "confirmed": "Your email is already confirmed. Refresh the page.",
+      "wait": "The email was just sent. Try again in a minute.",
+      "failed": "Couldn’t send the email. Please try again later."
+    }
+  },
+  "checkout": {
+    "title": "Upgrade to Pro",
+    "period": "PERIOD",
+    "periods": {
+      "monthly": {
+        "title": "Monthly",
+        "price": "{price} / month",
+        "summary": "Pro · monthly"
+      },
+      "yearly": {
+        "title": "Yearly",
+        "price": "{price} / year",
+        "summary": "Pro · yearly"
+      }
+    },
+    "method": "PAYMENT METHOD",
+    "methods": {
+      "payme": {
+        "title": "Payme",
+        "text": "Via the app"
+      },
+      "click": {
+        "title": "Click",
+        "text": "Via the app"
+      }
+    },
+    "secure": "You pay on the secure payment provider’s page. Card details are not stored on KubeSec servers.",
+    "orderTitle": "Order",
+    "total": "Total",
+    "pay": "Go to payment",
+    "unavailable": "Payment isn’t available right now. Please try again later.",
+    "pending": "Redirecting…",
+    "result": {
+      "title": "Payment status",
+      "order": "Order number",
+      "amount": "Amount",
+      "date": "Date",
+      "pending": {
+        "title": "Waiting for payment",
+        "text": "The Pro plan will unlock as soon as the payment provider confirms. Try refreshing the page."
+      },
+      "paid": {
+        "title": "Payment received",
+        "text": "The Pro plan is active. All courses are open to you."
+      },
+      "cancelled": {
+        "title": "Payment canceled",
+        "text": "No money was charged. You can try again if you like."
+      },
+      "refunded": {
+        "title": "Payment refunded",
+        "text": "The money was returned through the payment provider."
+      },
+      "refresh": "Refresh",
+      "courses": "Go to courses",
+      "retry": "Pay again"
+    },
+    "backToPricing": "Back to plans"
+  },
+  "learner": {
+    "metaTitle": "Dashboard"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "subtitle": "Pick up where you left off",
+    "courseTag": "COURSE",
+    "next": "UP NEXT",
+    "continue": "CONTINUE →",
+    "courseProgress": "Course progress",
+    "statsTitle": "OVERALL ACTIVITY",
+    "aiTitle": "AI",
+    "aiAccent": "assistant",
+    "aiText": "Answers to your Kubernetes questions",
+    "mainTabsLabel": "Course sections",
+    "mainTabs": {
+      "mine": "MY LEARNING",
+      "all": "ALL COURSES",
+      "paths": "LEARNING PATHS"
+    },
+    "subTabs": {
+      "active": "IN PROGRESS ({n})",
+      "done": "COMPLETED ({n})",
+      "saved": "SAVED ({n})"
+    },
+    "coursesMenu": {
+      "courses": "My courses",
+      "paths": "Learning paths",
+      "labs": "Labs"
+    },
+    "seeAll": "SEE ALL ›",
+    "activityTitle": "ACTIVITY · 3 MONTHS",
+    "activeDays": "{n, plural, one {# active day} other {# active days}}",
+    "activityAlt": "Activity over the last 3 months; consecutive days: {streak}",
+    "weekdays": {
+      "du": "Mon",
+      "cho": "Wed",
+      "ju": "Fri"
+    },
+    "streak": "Streak: <b>{n, plural, one {# day} other {# days}}</b>",
+    "less": "Less",
+    "more": "More",
+    "tip": "{n, plural, one {# activity} other {# activities}} · {date}",
+    "fullYear": "Full yearly activity ›",
+    "recsTitle": "Recommended for you",
+    "monthsShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "stats": {
+      "video": "VIDEO",
+      "lab": "LAB",
+      "certificates": "CERTIFICATES",
+      "courses": "COURSES"
+    },
+    "emptyTabs": {
+      "active": "No courses started yet",
+      "done": "No completed courses yet",
+      "saved": "No saved courses"
+    },
+    "startTitle": "Choose your first course",
+    "startText": "Enroll in a course — lessons, labs and quizzes continue here.",
+    "startCta": "BROWSE COURSES →",
+    "recKinds": {
+      "course": "COURSE",
+      "lab": "LAB",
+      "path": "LEARNING PATH"
+    }
+  },
+  "lesson": {
+    "contents": "Course contents",
+    "backToCourse": "← Back to course page",
+    "courseProgress": "Course progress",
+    "progressDone": "{pct}% complete",
+    "lessonsCount": "{done}/{total, plural, one {# lesson} other {# lessons}}",
+    "modules": "{n, plural, one {# module} other {# modules}}",
+    "lessons": "{n, plural, one {# lesson} other {# lessons}}",
+    "filterLabel": "Lesson filter",
+    "filters": {
+      "all": "ALL",
+      "labs": "LABS ONLY"
+    },
+    "report": "⚑ REPORT A PROBLEM",
+    "previous": "← Previous lesson",
+    "next": "Next: {name} →",
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "progress": "Video progress",
+      "speed": "Speed",
+      "captions": "Captions",
+      "fullscreen": "Full screen"
+    },
+    "pending": "under review",
+    "exam": "Final exam",
+    "complete": "Mark lesson complete",
+    "completed": "✓ Lesson complete",
+    "points": "+{n} KUBE",
+    "pointsTotal": "Total: <count>{n}</count> KUBE",
+    "noVideo": "The video for this lesson hasn’t been posted yet.",
+    "commentPlaceholder": "Write your question or comment about the lesson…"
+  },
+  "courseDone": {
+    "badge": "COURSE COMPLETE",
+    "title": "Congratulations, you finished the course!",
+    "text": "All lessons of the {course} course are complete.",
+    "examNext": "You get the certificate after you pass the final exam.",
+    "exam": "Go to the final exam"
+  },
+  "lab": {
+    "eyebrow": "// task",
+    "exit": "Exit",
+    "workspace": "Lab workspace",
+    "tabs": "Lab panes",
+    "terminal": "Lab terminal",
+    "files": "Lab files",
+    "backToCourse": "Back to course →",
+    "practice": "Practice",
+    "status": {
+      "connecting": "connecting…",
+      "ready": "environment ready",
+      "ended": "session ended",
+      "left": "Time left: {time}"
+    },
+    "kinds": {
+      "k8s": "Kubernetes cluster",
+      "linux": "Linux server"
+    },
+    "start": {
+      "status": "Not ready",
+      "title": "Start the environment",
+      "text": "A separate environment will be created for you: {kind}, {minutes, plural, one {# minute} other {# minutes}}. The result is checked against the environment’s state, not the commands you typed.",
+      "action": "Start lab"
+    },
+    "notReady": {
+      "title": "This lab isn’t ready yet",
+      "text": "The lab environment hasn’t been published yet. Please come back later."
+    },
+    "verified": "✓ Lab verified.",
+    "simulated": "Simulation: this session isn’t running in a real environment, so the checks return sample answers.",
+    "tasks": "Tasks",
+    "score": "{points} / {max} points · {pass} to pass",
+    "points": "{n, plural, one {# point} other {# points}}",
+    "marks": {
+      "pending": "not checked",
+      "running": "checking",
+      "passed": "done",
+      "failed": "not done",
+      "error": "couldn’t check"
+    },
+    "conditions": {
+      "done": "done",
+      "running": "in progress",
+      "todo": "waiting",
+      "failed": "not done"
+    },
+    "verify": "Check",
+    "hint": "Hint",
+    "stop": "Stop lab",
+    "stopTitle": "Stop the lab?",
+    "stopText": "The environment will be deleted and your changes in it will be lost. Check results are kept.",
+    "cancel": "Cancel",
+    "confirmStop": "Yes, stop",
+    "queued": {
+      "status": "In queue",
+      "title": "In queue: position {n}",
+      "text": "All lab slots are busy right now. The environment will be created as soon as a slot is free.",
+      "eta": "About {n, plural, one {# minute} other {# minutes}}.",
+      "cancel": "Cancel"
+    },
+    "provisioning": {
+      "status": "Preparing",
+      "title": "Preparing the environment…",
+      "steps": {
+        "environment": {
+          "k8s": "Creating a virtual cluster",
+          "linux": "Creating a virtual machine"
+        },
+        "network": "Applying network policies",
+        "setup": "Applying lab settings",
+        "terminal": "Preparing the terminal"
+      },
+      "progress": "Environment setup"
+    },
+    "checking": {
+      "status": "Checking",
+      "title": "Checking the conditions…"
+    },
+    "failed": {
+      "status": "Not done",
+      "title": "{met} / {total} conditions met",
+      "recheck": "Check again"
+    },
+    "checkError": {
+      "status": "Error",
+      "title": "The check didn’t finish",
+      "text": "The checker couldn’t connect to the environment. This isn’t your fault: check again."
+    },
+    "passed": {
+      "status": "Done",
+      "title": "Lab complete — closes in 10 minutes",
+      "text": "{points} / {max} points. You can look around the environment or stop it now."
+    },
+    "warning": {
+      "status": "{n, plural, one {# minute} other {# minutes}} left",
+      "title": "The session is about to end",
+      "text": "Save your work. The environment will be deleted when time runs out.",
+      "left": "Time left",
+      "extend": "Extend (+{n} min)",
+      "toast": "The session ends in {n, plural, one {# minute} other {# minutes}}"
+    },
+    "ended": {
+      "status": "Ended",
+      "title": "Session ended",
+      "text": "The environment was deleted. Result: not done.",
+      "textDone": "The environment was deleted. Result: done.",
+      "expired": "Time ran out.",
+      "paused": "New labs are temporarily paused.",
+      "admin": "An administrator stopped the session.",
+      "back": "Back to lesson",
+      "restart": "Start over"
+    },
+    "error": {
+      "status": "Error",
+      "title": "Couldn’t create the environment",
+      "text": "Error code: {code}. This isn’t your fault.",
+      "support": "Support",
+      "retry": "Try again",
+      "codes": {
+        "runtime": "The lab servers aren’t working right now, and we’re fixing it. Please try again in a moment.",
+        "provision": "The lab server couldn’t create the environment.",
+        "timeout": "The environment wasn’t ready in time.",
+        "gone": "The environment disappeared while it was being prepared.",
+        "setup": "The lab task setup step failed.",
+        "seed": "Couldn’t prepare the data for the lab.",
+        "template": "Couldn’t read the lab template.",
+        "driver": "This type of lab can’t start right now.",
+        "status": "Couldn’t get the environment’s status.",
+        "handle": "Couldn’t save the environment’s information.",
+        "state": "Couldn’t read the session state.",
+        "db": "A database error occurred.",
+        "exec": "Couldn’t run the command in the environment.",
+        "terminal": "Couldn’t connect the terminal."
+      }
+    },
+    "term": {
+      "reconnecting": "Reconnecting… ({n}/{total})",
+      "reconnect": "Reconnect",
+      "closing": {
+        "idle": "The terminal closes in {n, plural, one {# second} other {# seconds}} because of inactivity.",
+        "session_ended": "The session ended: the terminal closes in {n, plural, one {# second} other {# seconds}}.",
+        "shutdown": "The server is restarting: the terminal reconnects in {n, plural, one {# second} other {# seconds}}."
+      },
+      "closed": {
+        "idle": "The terminal was closed because of inactivity.",
+        "replaced": "The terminal was opened in another window.",
+        "ended": "The session ended, so the terminal was closed.",
+        "forbidden": "You don’t have access to this terminal.",
+        "noSession": "Session not found.",
+        "failed": "Couldn’t connect to the terminal.",
+        "rateLimited": "Too many terminal connections. Reconnect in a minute."
+      }
+    },
+    "errors": {
+      "start": {
+        "conflict": "You already have another active lab. Finish it first.",
+        "rateLimited": "You’ve used up today’s lab time. Continue tomorrow.",
+        "unavailable": "New labs are temporarily paused or the queue is full. Try again in a moment.",
+        "planRequired": "This lab is available on the Pro plan.",
+        "notFound": "Lab not found.",
+        "other": "Couldn’t start the lab. Please try again."
+      },
+      "check": {
+        "conflict": "Can’t check right now.",
+        "rateLimited": "You’re checking too often. Try again in a minute.",
+        "validation": "The answer must be no longer than 500 characters.",
+        "other": "Couldn’t start the check. Please try again."
+      },
+      "extend": {
+        "conflict": "The session can’t be extended anymore.",
+        "rateLimited": "You’ve used up today’s lab time.",
+        "other": "Couldn’t extend. Please try again."
+      },
+      "stop": {
+        "other": "Couldn’t stop. Please try again."
+      },
+      "activeLink": "My active sessions",
+      "codes": {
+        "emailUnverified": "Confirm your email to start labs.",
+        "activeExists": "You already have another active lab. Finish it first.",
+        "dailyLimit": "You’ve used up today’s lab time. Continue tomorrow.",
+        "queueFull": "The queue is full: too many labs are running right now. Try again in a moment.",
+        "paused": "New labs are temporarily paused. Try again in a moment.",
+        "templateUnpublished": "This lab hasn’t been published yet or was removed.",
+        "lessonRequired": "This lab opens inside a lesson. Start it from the lesson page.",
+        "lessonMismatch": "This lab doesn’t belong to this lesson. Refresh the page.",
+        "passed": "The lab is complete: you can no longer extend or re-check it.",
+        "noExtensions": "No extensions left: the session can’t be extended again.",
+        "notUsable": "The session isn’t ready yet or has ended.",
+        "noChecks": "There are no checks in this field.",
+        "checkRunning": "A check is already running. Wait for its result.",
+        "checkRateLimit": "You’re checking too often. Try again in a minute.",
+        "terminalRateLimit": "Too many terminal connections. Try again in a minute.",
+        "templateExists": "A template with this identifier already exists.",
+        "templateTransition": "This version can’t be moved from its current state to this state."
+      }
+    }
+  },
+  "exam": {
+    "timeLeft": "Time left",
+    "finish": "Finish",
+    "finishTitle": "Finish the exam?",
+    "finishText": "Your answers will be submitted and your result will be shown. You can’t change your answers afterwards.",
+    "cancel": "Cancel",
+    "confirmFinish": "Yes, finish",
+    "panes": "Question and hint",
+    "question": "Question",
+    "hint": "Hint",
+    "previous": "Previous",
+    "next": "Next",
+    "counter": "{n} / {total}",
+    "confirm": "Confirm answer",
+    "workspace": "Exam terminal",
+    "terminals": "Terminals",
+    "terminalTab": "Terminal {n}",
+    "addTerminal": "New terminal",
+    "ready": "cluster ready",
+    "intro": {
+      "title": "Ready for the exam?",
+      "text": "The time starts counting when you press the start button and doesn’t stop. Answers are saved after each question.",
+      "questions": "QUESTIONS",
+      "time": "TIME",
+      "minutes": "{n, plural, one {# minute} other {# minutes}}",
+      "passMark": "PASS MARK",
+      "attempts": "ATTEMPTS",
+      "unlimited": "unlimited",
+      "start": "Start exam",
+      "resume": "Resume",
+      "passed": "You have already passed this exam.",
+      "noAttempts": "No attempts left."
+    },
+    "answered": "Confirmed answer",
+    "noHint": "There is no hint for this question.",
+    "noTerminal": "The exam terminal isn’t connected yet",
+    "noTerminalText": "You can answer the questions without a terminal.",
+    "unconfirmed": "{n, plural, one {# question has} other {# questions have}} no confirmed answer. Unanswered questions count as wrong."
+  },
+  "examResult": {
+    "title": "Exam result",
+    "passMark": "pass mark: {value}%",
+    "passedTitle": "Congratulations, you passed the exam!",
+    "passedText": "The certificate was added to your profile. Review the wrong answers below.",
+    "certificate": "View certificate",
+    "backToCourse": "Back to course",
+    "stats": {
+      "correct": "CORRECT ANSWERS",
+      "wrong": "WRONG ANSWERS",
+      "time": "TIME SPENT",
+      "kube": "KUBE EARNED"
+    },
+    "reviewTitle": "Answer review",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "failedTitle": "You didn’t pass this time",
+    "failedText": "Review the wrong answers below and try again.",
+    "tryAgain": "Try again",
+    "kubePending": "calculating"
+  },
+  "play": {
+    "welcome": "Hi {name}, welcome to the practice area",
+    "subtitle": "Launch a real cluster, get your own server or test your skills in CTF.",
+    "cluster": {
+      "title": "Kubernetes cluster",
+      "meta": "Lab environment",
+      "sizeLabel": "Cluster size",
+      "ready": "Your cluster is ready to launch",
+      "text": "kubectl is already set up, nothing to install.",
+      "launch": "LAUNCH CLUSTER"
+    },
+    "server": {
+      "title": "Linux server",
+      "meta": "Virtual machine",
+      "ready": "Your own server in a minute",
+      "text": "Ubuntu, Rocky or Alpine — with root access.",
+      "create": "+ CREATE NEW SERVER"
+    },
+    "ctf": {
+      "title": "CTF arena",
+      "meta": "Competitions",
+      "left": "{time} left",
+      "rank": "YOUR RANK",
+      "rankValue": "#{rank}",
+      "flags": "FLAGS",
+      "enter": "ENTER THE ARENA →"
+    },
+    "tabsLabel": "Practice sections",
+    "tabs": {
+      "labs": "Guided labs",
+      "free": "Playgrounds",
+      "ctf": "CTF arena"
+    },
+    "allTitle": "All lab environments",
+    "serversTitle": "My servers",
+    "search": "Search environments",
+    "searchPlaceholder": "Search environments…",
+    "sortLabel": "Sort",
+    "sort": {
+      "popular": "Popular",
+      "newest": "Newest",
+      "az": "A–Z"
+    },
+    "typesTitle": "TYPE",
+    "requestEnv": "+ REQUEST NEW ENVIRONMENT",
+    "start": "Start",
+    "pro": "Pro",
+    "servers": {
+      "live": "Active",
+      "past": "Previous",
+      "open": "Open",
+      "endedAt": "Ended: {date}",
+      "empty": "You don’t have any servers or clusters yet.",
+      "until": "Until {date}"
+    },
+    "states": {
+      "queued": "In queue",
+      "provisioning": "Preparing",
+      "ready": "Active",
+      "checking": "Checking",
+      "passed": "Done",
+      "failed": "Not done",
+      "expired": "Expired",
+      "stopped": "Stopped",
+      "error": "Error"
+    },
+    "envNav": {
+      "label": "Playgrounds",
+      "all": "All environments",
+      "servers": "My servers"
+    },
+    "freeTitle": "Playgrounds"
+  },
+  "ctf": {
+    "title": "CTF and leaderboard",
+    "subtitle": "Find flags, earn KUBE points and join the best.",
+    "periodLabel": "Period",
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "all": "All time"
+    },
+    "active": "ACTIVE COMPETITION",
+    "activeText": "Find {flags, plural, one {# flag} other {# flags}} in a vulnerable cluster · {time} left",
+    "enter": "ENTER THE ARENA →",
+    "statsTitle": "Your results",
+    "stats": {
+      "rank": "YOUR RANK",
+      "kube": "KUBE POINTS",
+      "flags": "FLAGS",
+      "competitions": "COMPETITIONS"
+    },
+    "rankValue": "#{rank}",
+    "tabsLabel": "CTF sections",
+    "tabs": {
+      "board": "LEADERBOARD",
+      "competitions": "COMPETITIONS",
+      "flags": "MY FLAGS"
+    },
+    "podiumLabel": "Top three",
+    "kube": "{n} KUBE",
+    "tableCaption": "Leaderboard table",
+    "cols": {
+      "rank": "RANK",
+      "user": "USER",
+      "kube": "KUBE"
+    },
+    "you": "You",
+    "noRank": "—",
+    "empty": "No points earned in this period yet"
+  },
+  "profile": {
+    "metaTitle": "Profile",
+    "joined": "joined {date}",
+    "skillsLabel": "Skills",
+    "github": "GitHub",
+    "edit": "Edit profile",
+    "tabsLabel": "Profile sections",
+    "tabs": {
+      "overview": "OVERVIEW",
+      "certificates": "CERTIFICATES",
+      "badges": "ACHIEVEMENTS"
+    },
+    "stats": {
+      "courses": "COURSES COMPLETED",
+      "labs": "LABS COMPLETED",
+      "ctf": "CTF RANK",
+      "kube": "KUBE POINTS"
+    },
+    "activityTitle": "ACTIVITY — LAST 6 MONTHS",
+    "activityAlt": "Activity over the last 6 months",
+    "activityHint": "Each square is one day. Darker color = more activity.",
+    "noCertificates": "No certificates yet",
+    "locked": "not earned yet"
+  },
+  "certificates": {
+    "title": "Certificates",
+    "subtitle": "Certificates issued for completed courses",
+    "verified": "Verified",
+    "meta": "ID: {id} · {date}",
+    "pdf": "PDF",
+    "pdfDownload": "Download PDF",
+    "share": "Share",
+    "verifyText": "An employer can verify the certificate by its ID:",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "linkCopied": "Link copied",
+    "linkCopiedText": "The certificate link was copied to the clipboard.",
+    "pdfPending": "PDF is being prepared",
+    "empty": "No certificates yet",
+    "emptyText": "Finish a course or pass an exam — the certificate will appear here.",
+    "open": "Verification page",
+    "check": {
+      "title": "Certificate verification",
+      "valid": "The certificate is valid",
+      "revoked": "The certificate has been revoked",
+      "holder": "Holder",
+      "course": "Course",
+      "issued": "Issue date",
+      "code": "Certificate ID"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Account, security, notifications and subscription",
+    "personal": "Personal information",
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "role": "Job title",
+      "github": "GitHub",
+      "city": "City",
+      "skills": "Skills",
+      "skillsHint": "Separate with commas: RBAC, Vault"
+    },
+    "save": "Save",
+    "security": "Security",
+    "password": "Password",
+    "change": "Change",
+    "twoFactor": "Two-factor authentication (2FA)",
+    "twoFactorText": "Add extra protection to your account",
+    "enable": "Enable",
+    "notifications": "Notifications",
+    "toggles": {
+      "courses": {
+        "label": "Email about new courses",
+        "text": "At most twice a month"
+      },
+      "reminders": {
+        "label": "Lab and exam reminders",
+        "text": "By email"
+      },
+      "community": {
+        "label": "Community events",
+        "text": "Meetup and CTF announcements"
+      }
+    },
+    "subscription": "Subscription",
+    "changePlan": "Change plan",
+    "payments": "Payment history",
+    "deleteTitle": "Delete account",
+    "deleteText": "Contact us to delete your account. All your data will be permanently deleted.",
+    "emailHint": "Contact us to change your email.",
+    "saved": "Saved",
+    "passwordText": "Replace your password with a new one",
+    "public": "Show my name on the leaderboard",
+    "publicText": "When off, you appear as “User” on the leaderboard",
+    "signOut": "Sign out",
+    "signOutText": "The session on this device will be closed",
+    "planStatuses": {
+      "none": "{plan}",
+      "active": "{plan} · active",
+      "expired": "{plan} · expired"
+    },
+    "noPayment": "No paid subscription",
+    "paidUntil": "Until {date} · {price}",
+    "deleteContact": "Contact us"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{n} unread",
+    "markAll": "Mark all as read",
+    "listLabel": "Notification list",
+    "allRead": "All read",
+    "empty": "No notifications yet",
+    "markFailed": "Couldn’t mark as read",
+    "retry": "Try again"
+  },
+  "errors": {
+    "validation": "Check the data and submit again.",
+    "conflict": "This action can’t be done right now. Try refreshing the page.",
+    "rateLimited": "Too many attempts. Please try again in a moment.",
+    "planRequired": "This content requires a paid plan.",
+    "forbidden": "You don’t have permission for this action.",
+    "notFound": "The requested data was not found.",
+    "unavailable": "The service isn’t working right now. Please try again later.",
+    "internal": "An error occurred. Please try again."
+  },
+  "errorPage": {
+    "title": "Couldn’t open the page",
+    "text": "There is no connection to the server, or an internal error occurred.",
+    "retry": "Try again"
+  },
+  "unavailable": {
+    "title": "This section isn’t ready yet",
+    "text": "We’re working on this section. It will open here when it’s ready."
+  },
+  "comments": {
+    "title": "Comments",
+    "titleCount": "Comments ({n})",
+    "label": "Your comment",
+    "send": "Send",
+    "signIn": "Sign in to write a comment",
+    "empty": "No comments yet.",
+    "loadError": "Couldn’t load the comments. Please try again in a moment.",
+    "reload": "Reload",
+    "next": "Next comments →",
+    "first": "← Back to start"
+  },
+  "replies": {
+    "title": "Replies",
+    "titleCount": "Replies ({n})",
+    "label": "Your reply",
+    "send": "Reply",
+    "signIn": "Sign in to write a reply",
+    "empty": "No replies yet.",
+    "loadError": "Couldn’t load the replies. Please try again in a moment.",
+    "reload": "Reload",
+    "next": "Next replies →",
+    "first": "← Back to start"
+  },
+  "moderation": {
+    "hide": "Hide",
+    "hideThread": "Hide thread",
+    "hideComment": "Hide {author}’s comment",
+    "threadTitle": "Hide this thread?",
+    "threadText": "The thread will disappear from the forum, and only its author will see it. To restore it, contact an administrator.",
+    "commentTitle": "Hide this comment?",
+    "commentText": "The comment will disappear from the page, and only its author will see it. To restore it, contact an administrator.",
+    "cancel": "Cancel",
+    "threadHidden": "Thread hidden",
+    "commentHidden": "Comment hidden",
+    "ownHidden": "Hidden by a moderator · only you can see it",
+    "ownHiddenThread": "A moderator hid this question. Only you can see it, and it can’t be replied to."
+  },
+  "quiz": {
+    "passMark": "Pass mark: {value}%",
+    "attempts": "Attempts: {n}",
+    "best": "Best result: {value}%",
+    "submit": "Submit answers",
+    "answerAll": "Answer all questions to submit.",
+    "passed": "Quiz passed: {score}%",
+    "failed": "Result: {score}%. You need {passMark}% to pass.",
+    "retry": "Try again",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "hint": "Hint: {text}",
+    "question": "Question {n}"
+  },
+  "payments": {
+    "title": "Payment history",
+    "subtitle": "Your payments for the Pro plan",
+    "empty": "No payments yet",
+    "cols": {
+      "date": "DATE",
+      "plan": "PLAN",
+      "method": "PAYMENT METHOD",
+      "amount": "AMOUNT",
+      "status": "STATUS"
+    },
+    "periods": {
+      "monthly": "monthly",
+      "yearly": "yearly"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "cancelled": "Canceled",
+      "refunded": "Refunded"
+    },
+    "table": "Payment list"
+  },
+  "classes": {
+    "title": "My classes",
+    "subtitle": "Assignments, live lessons and announcements from your teachers",
+    "liveNow": "LIVE",
+    "viewers": "{n, plural, one {# viewer} other {# viewers}}",
+    "enter": "Enter →",
+    "listLabel": "Class list",
+    "tabsLabel": "Classes",
+    "tabs": {
+      "active": "Active ({n})",
+      "archive": "Archive ({n})",
+      "feed": "Feed",
+      "assignments": "Assignments",
+      "live": "Live lessons",
+      "progress": "My grades",
+      "members": "Members"
+    },
+    "empty": {
+      "active": "You don’t have any classes yet",
+      "activeText": "Join with a code from your teacher or create your own class.",
+      "archive": "The archive is empty"
+    },
+    "join": {
+      "title": "Join a class",
+      "hint": "Enter the code your teacher gave you",
+      "label": "Class code",
+      "placeholder": "ABCD2345",
+      "submit": "Join"
+    },
+    "create": {
+      "open": "Teacher mode: create a class",
+      "title": "New class",
+      "text": "You will be the class teacher; students join with a code or a link.",
+      "name": "Class name",
+      "subject": "Subject",
+      "group": "Group",
+      "description": "Description",
+      "cancel": "Cancel",
+      "submit": "Create"
+    },
+    "card": {
+      "teacher": "TEACHER",
+      "students": "{n, plural, one {# student} other {# students}}",
+      "progress": "{n}% complete",
+      "archived": "Archived: {date}",
+      "due": "Due: {title} · {date}"
+    },
+    "status": {
+      "done": "Done",
+      "late": "Late",
+      "pending": "Pending",
+      "overdue": "Overdue"
+    },
+    "kind": {
+      "course": "Course",
+      "video": "Video",
+      "text": "Text",
+      "lab": "Lab",
+      "quiz": "Quiz",
+      "lesson": "Lesson"
+    },
+    "assignments": {
+      "empty": "No assignments yet.",
+      "due": "Due: {date}",
+      "noDue": "No deadline",
+      "late": "late submission allowed",
+      "done": "{n} completed",
+      "open": "Open"
+    },
+    "lesson": {
+      "minutes": "{n, plural, one {# minute} other {# minutes}}",
+      "live": "LIVE",
+      "join": "Join the stream",
+      "watch": "Watch the recording",
+      "open": "Open",
+      "empty": "No live lessons yet.",
+      "scheduled": "Scheduled",
+      "ended": "Recording is being prepared",
+      "recording_ready": "Recording ready",
+      "cancelled": "Canceled"
+    },
+    "feed": {
+      "empty": "The feed is empty for now.",
+      "assignment": "New assignment",
+      "assignmentText": "“{title}”. Due: {date}."
+    },
+    "gradebook": {
+      "title": "Gradebook",
+      "student": "Student",
+      "progress": "Progress",
+      "export": "Export CSV",
+      "search": "Search students",
+      "filters": "Filter",
+      "filter": {
+        "all": "All",
+        "late": "Late",
+        "missing": "Not submitted"
+      }
+    },
+    "assign": {
+      "title": "Give an assignment",
+      "kind": "Type",
+      "lesson": "Lesson",
+      "course": "Course",
+      "pickLesson": "Choose a lesson",
+      "due": "Due date",
+      "allowLate": "Allow late submissions",
+      "submit": "Send assignment",
+      "sent": "Assignment sent"
+    },
+    "announce": {
+      "title": "Write an announcement",
+      "label": "Announcement text",
+      "placeholder": "Write a question or comment to the class…",
+      "submit": "Post announcement"
+    },
+    "invite": {
+      "title": "Invite students",
+      "code": "Class code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "link": "Invite link",
+      "expires": "The code is valid until {date}",
+      "none": "No code: create a new one.",
+      "rotate": "Generate new code",
+      "failed": "Couldn’t generate a new code."
+    },
+    "roster": {
+      "title": "Members ({n})",
+      "name": "Name",
+      "role": "Role",
+      "student": "Student",
+      "teacher": "Teacher",
+      "owner": "Owner",
+      "joined": "Joined",
+      "actions": "Actions",
+      "remove": "Remove",
+      "failed": "The action failed.",
+      "removeTitle": "Remove {name} from the class?",
+      "removeText": "The student will no longer see the class; their results are kept.",
+      "cancel": "Cancel"
+    },
+    "menu": {
+      "archive": "Archive class",
+      "restore": "Restore from archive",
+      "leave": "Leave class",
+      "failed": "The action failed."
+    },
+    "header": {
+      "breadcrumb": "Breadcrumb",
+      "classes": "My classes",
+      "teacher": "TEACHER",
+      "students": "{n, plural, one {# student} other {# students}}",
+      "archived": "Archived",
+      "code": "Class code"
+    },
+    "invitePage": {
+      "title": "Class invitation",
+      "eyebrow": "CLASS INVITATION",
+      "students": "{n, plural, one {# student} other {# students}}",
+      "already": "You are already a member of this class.",
+      "open": "Open class",
+      "join": "Join"
+    },
+    "side": "Class information",
+    "joinLive": "Join the stream",
+    "deadlines": "Upcoming deadlines",
+    "noDeadlines": "No upcoming deadlines.",
+    "dueOn": "Due: {date}",
+    "noDue": "No deadline",
+    "plan": "Lesson plan",
+    "planCount": "{n, plural, one {# live lecture} other {# live lectures}}",
+    "now": "NOW",
+    "progress": {
+      "title": "My grades",
+      "mine": "OVERALL PROGRESS"
+    },
+    "teacherPanel": "Teacher panel",
+    "stats": {
+      "students": "STUDENTS",
+      "average": "AVERAGE PROGRESS",
+      "submitted": "SUBMITTED WORK",
+      "attendance": "LIVE LESSON ATTENDANCE"
+    },
+    "nextLive": "Next live lesson",
+    "minutes": "{n, plural, one {# minute} other {# minutes}}",
+    "openStudio": "Open stream studio",
+    "openLesson": "Open lesson",
+    "noNextLive": "No lessons scheduled.",
+    "scheduleLive": "Schedule a live lesson"
+  },
+  "live": {
+    "title": "Live lessons",
+    "subtitle": "Lecture schedule, the current stream and lesson recordings",
+    "pageLabel": "Live lesson",
+    "nowLive": "LIVE NOW",
+    "viewers": "{n, plural, one {# viewer} other {# viewers}}",
+    "watch": "Watch",
+    "tabsLabel": "Live lessons",
+    "tabs": {
+      "upcoming": "Upcoming lessons",
+      "recordings": "Recordings"
+    },
+    "zone": "Times are in Tashkent time (UTC+5)",
+    "day": {
+      "today": "TODAY",
+      "tomorrow": "TOMORROW"
+    },
+    "minutes": "{n, plural, one {# minute} other {# minutes}}",
+    "classOnly": "Class only",
+    "noUpcoming": "No upcoming live lessons yet",
+    "noRecordings": "No recordings yet",
+    "schedule": {
+      "heading": "Schedule a live lesson",
+      "title": "Lesson title",
+      "startsAt": "Start time",
+      "zone": "Tashkent time (UTC+5)",
+      "duration": "Duration (minutes)",
+      "provider": "Streaming service",
+      "class": "Class",
+      "noClass": "No class (open to everyone)",
+      "submit": "Schedule",
+      "done": "Lesson scheduled",
+      "providers": {
+        "youtube": "YouTube",
+        "bbb": "BigBlueButton"
+      }
+    },
+    "reminder": {
+      "on": "Reminder set",
+      "off": "Set reminder",
+      "signIn": "Sign in to set a reminder",
+      "failed": "Couldn’t save the reminder."
+    },
+    "room": {
+      "live": "LIVE",
+      "viewers": "{n, plural, one {# viewer} other {# viewers}}",
+      "startedAt": "started {time}",
+      "recording": "The lesson is being recorded. After the stream ends, the recording will appear on this page and in the class.",
+      "startsIn": "Lesson starts in",
+      "scheduledAt": "Start time: {time} (Tashkent)",
+      "waiting": "Waiting for the teacher to start the stream…",
+      "waitingText": "The stream will start by itself as soon as the signal arrives.",
+      "ended": "The lesson has ended",
+      "preparing": "The recording is being prepared — about {n, plural, one {# minute} other {# minutes}}.",
+      "homework": "Go to homework",
+      "cancelled": "The lesson was canceled",
+      "toSchedule": "Back to schedule",
+      "bbb": "The lesson takes place in a BigBlueButton room.",
+      "joinRoom": "Join the lesson",
+      "failed": "Couldn’t connect to the stream. Please try again.",
+      "joinError": {
+        "expired": "The join link has expired or was already used. Join again.",
+        "denied": "You don’t have access to this lesson.",
+        "ended": "The lesson isn’t live right now.",
+        "unavailable": "Couldn’t open the room. Please try again."
+      },
+      "reconnecting": "Reconnecting…",
+      "recordingReady": "The lesson recording is ready",
+      "watchRecording": "Watch the recording",
+      "classOnly": "This lesson is for class members only",
+      "classOnlyText": "Join the class with a code — the lesson opens after that.",
+      "joinClass": "Join the class",
+      "signInOnly": "Sign in to watch this lesson",
+      "signInOnlyText": "The lesson opens after you sign in to your account.",
+      "signIn": "Sign in"
+    },
+    "chat": {
+      "title": "Chat and questions",
+      "tabChat": "Chat",
+      "tabQuestions": "Questions ({n})",
+      "pinned": "Pinned",
+      "empty": "No messages yet.",
+      "noQuestions": "No questions yet.",
+      "vote": "Upvote question ({n})",
+      "pending": "Pending",
+      "answered": "Answered",
+      "teacher": "Teacher",
+      "pin": "Pin",
+      "delete": "Delete",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Write a message…",
+      "questionLabel": "Question",
+      "questionPlaceholder": "Write your question…",
+      "send": "Send",
+      "ask": "Question",
+      "questionHint": "Questions appear after the teacher approves them",
+      "asked": "Question sent. Everyone will see it after the teacher approves it.",
+      "muted": "You are temporarily muted.",
+      "offline": "Chat is connecting…",
+      "signInToWrite": "Sign in to your account to write.",
+      "signIn": "Sign in",
+      "dismiss": "Close",
+      "error": {
+        "rate_limited": "You’re writing too fast — wait {n, plural, one {# second} other {# seconds}}.",
+        "muted": "You are muted.",
+        "invalid_text": "The text is empty or too long.",
+        "not_allowed": "This action isn’t allowed.",
+        "not_found": "Not found.",
+        "bad_message": "Couldn’t send the message."
+      }
+    }
+  },
+  "studio": {
+    "title": "Stream studio",
+    "side": "Stream settings and statistics",
+    "failed": "The action failed. Please try again.",
+    "learnersOnly": "The stream studio is for teachers who run live lessons. You can watch lessons from the schedule.",
+    "toSchedule": "Live lessons",
+    "none": "You have no live or scheduled lessons",
+    "noneText": "Schedule a lesson: the studio opens for that lesson.",
+    "schedule": "Schedule a live lesson",
+    "status": {
+      "live": "ON AIR",
+      "over": "ENDED",
+      "waitingSignal": "WAITING FOR SIGNAL",
+      "scheduled": "SCHEDULED"
+    },
+    "signalOn": "Streaming",
+    "signalWaiting": "After you press “Start Streaming” in OBS, the stream appears here",
+    "over": "The stream has ended",
+    "start": "Start stream",
+    "end": "End stream",
+    "viewAsStudent": "Student view",
+    "cancel": "Cancel",
+    "endTitle": "End the stream?",
+    "endText": "Students will no longer be able to watch the stream; the recording will be prepared.",
+    "unapproved": "Unapproved questions",
+    "noPending": "No questions waiting for approval.",
+    "approve": "Approve",
+    "hide": "Hide",
+    "stats": {
+      "title": "Stream statistics",
+      "viewers": "VIEWERS",
+      "peak": "PEAK",
+      "duration": "DURATION",
+      "questions": "QUESTIONS"
+    },
+    "ingest": {
+      "title": "Connection settings (OBS Studio)",
+      "server": "Server (RTMPS)",
+      "key": "Stream key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "show": "Show key",
+      "hide": "Hide key",
+      "rotate": "Generate new key",
+      "notYet": "The key becomes available 30 minutes before the stream.",
+      "failed": "Couldn’t get the key.",
+      "warning": "Don’t share the stream key with anyone — whoever has the key can go live in your name.",
+      "rotateTitle": "Generate a new key?",
+      "rotateText": "The old key will stop working; you will need to paste the new one into OBS.",
+      "cancel": "Cancel",
+      "steps": {
+        "title": "How to start",
+        "one": "Open OBS Studio",
+        "oneText": "Settings → Stream → Service: “Custom”",
+        "two": "Paste the server and stream key",
+        "twoText": "Use the “Copy” buttons above",
+        "three": "Add your screen and camera to the scene",
+        "threeText": "To show slides or a terminal window",
+        "four": "Press “Start Streaming”, then “Start stream” here",
+        "fourText": "Students see the stream only after that"
+      }
+    },
+    "bbb": {
+      "title": "BigBlueButton room",
+      "text": "This lesson takes place in BigBlueButton: no key is needed, and you join the room as a moderator.",
+      "join": "Join as moderator",
+      "failed": "Couldn’t join the room."
+    },
+    "settings": {
+      "title": "Stream settings",
+      "record": "Record",
+      "recordText": "The recording is added to the course automatically",
+      "chat": "Chat",
+      "moderate": "Moderate questions",
+      "moderateText": "Questions appear after you approve them",
+      "access": "Who can watch",
+      "accessClass": "Class members only",
+      "accessSignedIn": "Signed-in users",
+      "accessPublic": "Everyone",
+      "failed": "Couldn’t save the setting."
+    }
+  },
+  "labsCatalogue": {
+    "metaTitle": "Guided labs",
+    "title": "Practice",
+    "subtitle": "Complete the task in a real environment. It doesn’t matter which commands you use — the result is checked.",
+    "stats": {
+      "label": "Your lab results",
+      "passed": "LABS COMPLETED",
+      "passedCaption": "across all tracks",
+      "inProgress": "IN PROGRESS",
+      "inProgressCaption": "unfinished sessions",
+      "points": "KUBE POINTS FROM LABS",
+      "pointsCaption": "+{n} this month",
+      "minutes": "TODAY’S LIMIT",
+      "minutesValue": "{n} min",
+      "minutesCaption": "of lab time left"
+    },
+    "active": {
+      "eyebrow": "ACTIVE SESSION",
+      "left": "{time} left",
+      "continue": "Continue",
+      "checks": "{met} / {total} conditions met"
+    },
+    "filters": {
+      "label": "Filter labs",
+      "search": "Search labs",
+      "searchPlaceholder": "Search labs: for example, NetworkPolicy",
+      "difficulty": "Difficulty",
+      "status": "Status",
+      "statusValue": "Status: {value}",
+      "tracks": "Track",
+      "all": "All",
+      "allTracks": "All"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "status": {
+      "new": "New",
+      "in_progress": "In progress",
+      "passed": "Done"
+    },
+    "environment": {
+      "kubernetes": "Kubernetes",
+      "container": "Container",
+      "linux": "Linux"
+    },
+    "minutes": "{n} min",
+    "minutesLabel": "Estimated time",
+    "points": "{n, plural, one {# point} other {# points}}",
+    "pointsLabel": "Points awarded on first completion",
+    "pro": "PRO",
+    "actions": {
+      "start": "Start",
+      "continue": "Continue",
+      "retry": "Solve again",
+      "locked": "See plans"
+    },
+    "track": {
+      "progress": "{passed} / {total} done",
+      "progressLabel": "{track}: completed labs",
+      "course": "Take as a course",
+      "all": "All ({n})",
+      "less": "Show less"
+    },
+    "tracks": {
+      "linux-basics": {
+        "name": "Linux basics"
+      },
+      "bash-scripting": {
+        "name": "Bash scripting"
+      },
+      "git": {
+        "name": "Git"
+      },
+      "containers": {
+        "name": "Docker / Podman"
+      },
+      "networking": {
+        "name": "Networking"
+      },
+      "k8s-basics": {
+        "name": "Kubernetes basics"
+      },
+      "k8s-security": {
+        "name": "Kubernetes security"
+      },
+      "ansible": {
+        "name": "Ansible"
+      },
+      "opentofu": {
+        "name": "OpenTofu (IaC)"
+      },
+      "observability": {
+        "name": "Observability and troubleshooting"
+      }
+    },
+    "soon": {
+      "title": "Coming soon",
+      "text": "The labs for these tracks are being prepared.",
+      "machines": "These tracks need full Linux virtual machines.",
+      "badge": "COMING SOON",
+      "preparing": "{n, plural, one {# lab is} other {# labs are}} being prepared",
+      "planned": "Labs are being planned"
+    },
+    "empty": "No labs match these filters."
+  }
+}
