@@ -7,6 +7,7 @@ import {
   fakeChat,
   fakeTerminal,
   labControl,
+  localized,
   moving,
   roundTrip,
   runningAnimations,
@@ -20,7 +21,7 @@ import {
  * needs an account signs in as a new learner, so each starts fresh.
  */
 
-const COURSE = "/learn/pod-security-standards";
+const COURSE = "/uz/learn/pod-security-standards";
 
 test("sign-in: the cabinet asks for it and leads back; signing out ends the session", async ({
   page,
@@ -32,9 +33,9 @@ test("sign-in: the cabinet asks for it and leads back; signing out ends the sess
   page.on("framenavigated", (frame) => {
     if (frame === page.mainFrame()) seen.push(new URL(frame.url()).pathname);
   });
-  await page.goto("/settings?x=1");
+  await page.goto("/uz/settings?x=1");
   await expect(page).toHaveURL(/\/settings\?x=1$/);
-  expect(seen).not.toContain("/login");
+  expect(seen).not.toContain("/uz/login");
 
   // Browser code must not be able to read the tokens.
   const session = await (await page.request.get("/api/auth/session")).text();
@@ -42,14 +43,14 @@ test("sign-in: the cabinet asks for it and leads back; signing out ends the sess
   expect(session).not.toContain("eyJ");
 
   await click(page, page.getByRole("button", { name: "Hisobdan chiqish" }));
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/uz$/);
   errors.expectNone();
 });
 
 test("sign-in: the header links lead back to the page the visitor was on", async ({ page }) => {
   const errors = watchErrors(page);
   await signInAs(page, "aziza.qaytish@example.test");
-  await page.goto("/courses");
+  await page.goto("/uz/courses");
   // The address is /courses before the click too: wait for the way back from the sign-in.
   const back = page.waitForResponse("**/api/auth/callback/keycloak?*");
   await click(page, page.getByRole("banner").getByRole("link", { name: "Kirish", exact: true }));
@@ -62,7 +63,7 @@ test("sign-in: the header links lead back to the page the visitor was on", async
 test("sign-in: registering from the landing page opens the dashboard", async ({ page }) => {
   await signInAs(page, "aziza.yangi@example.test");
   const asked = page.waitForRequest("**/openid-connect/auth?*");
-  await page.goto("/");
+  await page.goto("/uz");
   await click(page, page.getByRole("banner").getByRole("link", { name: "Roʻyxatdan oʻtish" }));
   // The identity server is asked for its registration page, with PKCE.
   const query = new URL((await asked).url()).searchParams;
@@ -73,11 +74,11 @@ test("sign-in: registering from the landing page opens the dashboard", async ({ 
 });
 
 test("sign-in: an error that comes back is shown, with a way to try again", async ({ page }) => {
-  await page.goto("/login?error=OAuthCallbackError");
+  await page.goto("/uz/login?error=OAuthCallbackError");
   await expect(page.locator("p[role=alert]")).toContainText("Kirib boʻlmadi");
   await expect(page.getByRole("link", { name: "Qayta urinish" })).toHaveAttribute(
     "href",
-    "/auth/start?mode=login",
+    "/auth/start?mode=login&locale=uz",
   );
 });
 
@@ -101,7 +102,7 @@ test("lab: an unconfirmed e-mail shows the notice, and the message can be sent a
 
 test("home: header menu, catalogue tabs and the hero demo", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto("/uz");
   // The wordmark's ".uz" is the v2.4 Logo board's green for a dark background (D-17.1).
   await expect(page.getByRole("banner").getByText(".uz", { exact: true })).toHaveCSS(
     "color",
@@ -140,8 +141,8 @@ test("home: header menu, catalogue tabs and the hero demo", async ({ page }) => 
 
 test("courses: level filter, search, empty state and reset", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/courses");
-  const cards = page.locator('main a[href^="/courses/"]');
+  await page.goto("/uz/courses");
+  const cards = page.locator('main a[href^="/uz/courses/"]');
   await expect(cards).toHaveCount(6);
 
   const pro = page.getByRole("radio", { name: "Pro" });
@@ -336,7 +337,7 @@ test("overlays: focus moves in, Esc closes them, focus returns to the trigger", 
   await expect(stop).toBeFocused();
 
   // A header menu.
-  await page.goto("/");
+  await page.goto("/uz");
   const practice = page.getByRole("banner").getByRole("button", { name: "Amaliyot" });
   await click(page, practice);
   await expect(page.getByRole("menu")).toBeVisible();
@@ -353,14 +354,14 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
   const dialog = page.getByRole("dialog");
 
   // The header's menus.
-  await page.goto("/");
+  await page.goto("/uz");
   for (const name of ["Oʻrganish", "Amaliyot", "CTF"]) {
     await roundTrip(page, page.getByRole("banner").getByRole("button", { name }), menu);
   }
   // The dashboard's courses menu; the playgrounds' sort.
   await signIn(page);
   await roundTrip(page, page.getByRole("button", { name: "Kurslarim" }), menu);
-  await page.goto("/play/free");
+  await page.goto("/uz/play/free");
   await roundTrip(page, page.getByRole("button", { name: /^Saralash:/ }), menu);
   // The lab's stop dialog, by Esc and by "Bekor qilish" (a session is live).
   await page.goto(`${COURSE}/lab/pod-security-03`);
@@ -377,7 +378,7 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
   // A dialog opened from a menu item goes back to the menu's button; the drawer to its own.
   // (The course's celebration, which nothing opens, gives it to the next lesson's link: see
   // "the last lesson finishes the course".)
-  await page.goto("/dev/states#overlays");
+  await page.goto("/uz/dev/states#overlays");
   const overlays = page.locator("#overlays");
   const actions = overlays.getByRole("button", { name: "Amallar" });
   await click(page, actions);
@@ -501,13 +502,13 @@ test("profile, CTF and community tabs", async ({ page }) => {
   await click(page, page.getByRole("tab", { name: "YUTUQLAR" }));
   await expect(selected).toHaveText("YUTUQLAR");
 
-  await page.goto("/ctf/competitions");
+  await page.goto("/uz/ctf/competitions");
   await click(page, page.getByRole("tab", { name: "REYTING" }));
   await expect(selected).toHaveText("REYTING");
   await click(page, page.getByRole("link", { name: "Oy", exact: true }));
   await expect(page).toHaveURL(/\?period=month$/);
 
-  await page.goto("/community");
+  await page.goto("/uz/community");
   await click(page, page.getByRole("tab", { name: "Forum" }));
   await expect(selected).toHaveText("Forum");
   await expect(page.getByRole("tabpanel")).toContainText("NetworkPolicy");
@@ -552,7 +553,7 @@ test.describe("community forum", () => {
 
   test("signed out: the tag filter, the second page and a link to sign in", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/community?tab=forum");
+    await page.goto("/uz/community?tab=forum");
     await expect(page.getByRole("link", { name: "Savol berish uchun kiring" })).toBeVisible();
     await expect(rows(page)).toHaveCount(20);
     await click(page, page.getByRole("link", { name: "Keyingi sahifa →" }));
@@ -577,8 +578,8 @@ test.describe("community forum", () => {
     await expect(page.getByRole("link", { name: "Telegram guruh" })).toHaveCount(0);
 
     // What a moderator hid is not for visitors.
-    expect((await page.goto("/community/threads/" + HIDDEN_THREAD))?.status()).toBe(404);
-    await page.goto("/community/threads/" + forumThread(2));
+    expect((await page.goto("/uz/community/threads/" + HIDDEN_THREAD))?.status()).toBe(404);
+    await page.goto("/uz/community/threads/" + forumThread(2));
     await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
     await expect(page.locator("main li")).toHaveCount(2);
     errors.expectNone();
@@ -642,7 +643,7 @@ test.describe("community forum", () => {
     );
     await expect(rows(page).filter({ hasText: "CKS imtihoniga" })).toHaveCount(0);
 
-    await page.goto("/articles/klasterdagi-5-ta-xato-sozlama");
+    await page.goto("/uz/articles/klasterdagi-5-ta-xato-sozlama");
     const comment = page.locator("main li", { hasText: "[Izoh matni]" });
     await expect(comment).toBeVisible();
     await click(page, comment.getByRole("button", { name: /izohini yashirish/ }));
@@ -664,16 +665,16 @@ test.describe("community forum", () => {
     await signIn(page, { role: "teacher", to: "/community/threads/" + forumThread(3) });
     await expect(page.getByRole("heading", { name: "Javoblar (3)" })).toBeVisible();
     await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
-    await page.goto("/articles/klasterdagi-5-ta-xato-sozlama");
+    await page.goto("/uz/articles/klasterdagi-5-ta-xato-sozlama");
     await expect(page.locator("main li", { hasText: "[Izoh matni]" })).toBeVisible();
     await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
 
     // Another lesson of the course, which the teacher's class does not have.
-    await page.goto("/learn/pod-security-standards/konteynerdan-qochish-misollari");
+    await page.goto("/uz/learn/pod-security-standards/konteynerdan-qochish-misollari");
     await expect(page.locator("main li", { hasText: "[Dars haqida izoh]" })).toBeVisible();
     await expect(page.getByRole("button", { name: /yashirish/i })).toHaveCount(0);
 
-    await page.goto("/learn/pod-security-standards/pod-hujum-yuzasi");
+    await page.goto("/uz/learn/pod-security-standards/pod-hujum-yuzasi");
     const comment = page.locator("main li", { hasText: "[Dars haqida izoh]" });
     await click(page, comment.getByRole("button", { name: /izohini yashirish/ }));
     await click(
@@ -702,13 +703,13 @@ test.describe("community forum", () => {
     await expect(page.getByRole("heading", { name: "Javoblar (2)" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Javobingiz" })).toBeVisible();
 
-    await page.goto("/community/threads/" + HIDDEN_THREAD);
+    await page.goto("/uz/community/threads/" + HIDDEN_THREAD);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mening yashirilgan savolim");
     await expect(page.getByRole("status")).toContainText("Bu savolni moderator yashirdi");
     await expect(page.getByRole("textbox", { name: "Javobingiz" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Javob yozish uchun kiring" })).toHaveCount(0);
 
-    await page.goto("/community?tab=forum&tag=cks");
+    await page.goto("/uz/community?tab=forum&tag=cks");
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).not.toContainText("Mening yashirilgan savolim");
     errors.expectNone();
@@ -718,13 +719,13 @@ test.describe("community forum", () => {
     page,
   }) => {
     const errors = watchErrors(page);
-    await page.goto("/community?tab=forum&tag=xato");
+    await page.goto("/uz/community?tab=forum&tag=xato");
     const panel = page.getByRole("tabpanel");
     await expect(panel.getByText("Nimadir notoʻgʻri ketdi")).toBeVisible();
     await expect(panel.getByText("Savollarni yuklab boʻlmadi.", { exact: false })).toBeVisible();
     await expect(panel.getByRole("link", { name: "Qayta yuklash" })).toHaveAttribute(
       "href",
-      "/community?tab=forum&tag=xato",
+      "/uz/community?tab=forum&tag=xato",
     );
     await click(page, page.getByRole("tab", { name: "Tadbirlar" }));
     await expect(page.getByRole("tabpanel")).toContainText("Online CTF: Cluster Escape");
@@ -744,7 +745,7 @@ test.describe("community forum", () => {
       "/community/threads/not-a-uuid",
       "/community/threads/00000000-0000-7000-8000-0000000003ff",
     ]) {
-      const response = await page.goto(path);
+      const response = await page.goto(localized(path));
       expect(response?.status(), path).toBe(404);
     }
     errors.expectNone();
@@ -786,7 +787,7 @@ test("settings and notifications", async ({ page }) => {
   await expect(page.getByLabel("Shahar")).toHaveValue("Samarqand");
   await expect(events).toHaveAttribute("aria-checked", "true");
 
-  await page.goto("/notifications");
+  await page.goto("/uz/notifications");
   const unread = page.locator("main li[class*=bg-accent-soft]");
   await expect(unread).toHaveCount(2);
   // Reduced motion: the new ones are simply there.
@@ -838,7 +839,7 @@ test("enrolling that fails is taken back, with a toast to try again", async ({ p
 
 test("route change: a thin bar runs at the top while the next page loads", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/courses");
+  await page.goto("/uz/courses");
   const bar = page.locator(".route-progress");
   await expect(bar).toHaveAttribute("aria-hidden", "true");
   await expect(bar).toHaveAttribute("data-state", "idle");
@@ -851,7 +852,7 @@ test("route change: a thin bar runs at the top while the next page loads", async
       { attributeFilter: ["data-state"] },
     );
   });
-  await click(page, page.locator('main a[href^="/courses/"]').first());
+  await click(page, page.locator('main a[href^="/uz/courses/"]').first());
   await page.waitForURL(/\/courses\/.+/);
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { routeStates: string[] }).routeStates))
@@ -866,7 +867,7 @@ test.describe("with motion", () => {
     page,
   }) => {
     const errors = watchErrors(page);
-    await page.goto("/");
+    await page.goto("/uz");
     // WCAG 2.2.2 counts the hero as one moving thing: from its first animation's start to its
     // last one's end, the grid behind it included (a pseudo-element of the section).
     const hero = page.locator("main > section").first();
@@ -891,7 +892,7 @@ test.describe("with motion", () => {
     page,
   }) => {
     const errors = watchErrors(page);
-    await page.goto("/");
+    await page.goto("/uz");
     // After hydration, what is below the window waits hidden; nothing above it ever does.
     const cta = page.locator("main > section").last().locator("[data-reveal]");
     await expect(cta).toHaveAttribute("data-reveal", "wait");
@@ -930,7 +931,7 @@ test.describe("with motion", () => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Animation.enable");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
-    await page.goto("/courses");
+    await page.goto("/uz/courses");
     const cards = page.locator("main li[data-flip]");
     await expect(cards).toHaveCount(6);
     // What each running animation of a card does: "transform" (slides) or "opacity" (fades in).
@@ -1138,7 +1139,7 @@ test.describe("with motion", () => {
 
   test("dev states page: the reduced switch shows the reduced variants", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/dev/states");
+    await page.goto("/uz/dev/states");
     await expect
       .poll(async () => Number(await page.getByTestId("twins").textContent()))
       .toBeGreaterThan(0);
@@ -1152,7 +1153,7 @@ test.describe("with motion", () => {
 
   test("404: the terminal illustration floats once, then rests", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/sahifa-topilmadi");
+    await page.goto("/uz/sahifa-topilmadi");
     const terminal = page.locator("main pre").last();
     await expect(terminal).toContainText("NotFound");
     const float = () =>
@@ -1248,7 +1249,7 @@ test.describe("with motion", () => {
     // The note fades in and its ✓ pops.
     expect(await runningAnimations(page)).toEqual(expect.arrayContaining(["ks-fade-in", "ks-pop"]));
 
-    await page.goto("/notifications");
+    await page.goto("/uz/notifications");
     const list = page.getByRole("region", { name: "Bildirishnomalar roʻyxati" });
     await expect(list).toBeVisible();
     // The two unread ones, one stagger step apart; the read ones do not move.
@@ -1337,7 +1338,7 @@ test("articles and docs: a reading bar fills as the reader gets to the end", asy
     "/articles/klasterdagi-5-ta-xato-sozlama",
     "/docs/kubernetes-asoslari/pod-nima",
   ]) {
-    await page.goto(path);
+    await page.goto(localized(path));
     const bar = page.locator("main div[aria-hidden].bg-gradient-cta");
     await expect(bar).toHaveCSS("transform", "matrix(0, 0, 0, 1, 0, 0)");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1348,8 +1349,8 @@ test("articles and docs: a reading bar fills as the reader gets to the end", asy
 
 test("empty results offer a way back: clearing the article search", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/articles");
-  const cards = page.locator('main ul a[href^="/articles/"]');
+  await page.goto("/uz/articles");
+  const cards = page.locator('main ul a[href^="/uz/articles/"]');
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
   await page.getByRole("searchbox", { name: "Maqola qidirish" }).fill("hech-qanday-maqola");
@@ -1373,7 +1374,7 @@ test("dev states page: the forced states use the real hover, focus and pressed s
   page,
 }) => {
   const errors = watchErrors(page);
-  await page.goto("/dev/states");
+  await page.goto("/uz/dev/states");
   await expect
     .poll(async () => Number(await page.getByTestId("twins").textContent()))
     .toBeGreaterThan(0);
@@ -1396,18 +1397,18 @@ test("dev states page: the forced states use the real hover, focus and pressed s
 
 test("pricing FAQ opens; unknown route shows the designed 404", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/pricing");
+  await page.goto("/uz/pricing");
   const summary = page.locator("summary").first();
   await click(page, summary);
   await expect(summary.locator("xpath=..")).toHaveAttribute("open", "");
 
-  const response = await page.goto("/sahifa-topilmadi");
+  const response = await page.goto("/uz/sahifa-topilmadi");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Bu sahifa klasterda topilmadi");
   // Reduced motion: the illustration stands still.
   await expect.poll(() => moving(page)).toEqual([]);
   await click(page, page.getByRole("link", { name: "Bosh sahifaga qaytish" }));
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/uz$/);
   errors.expectNone();
 });
 
@@ -1418,7 +1419,7 @@ test.describe("390px", () => {
     page,
   }) => {
     const errors = watchErrors(page);
-    await page.goto("/courses/pod-security-standards");
+    await page.goto("/uz/courses/pod-security-standards");
     const bar = page.locator('[role="region"][aria-label="Kursni boshlash"]');
     await expect(bar).toHaveAttribute("data-state", "closed");
     await expect(bar).toBeHidden();
@@ -1436,12 +1437,12 @@ test.describe("390px", () => {
 
   test("header menu navigates on mobile", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("/");
+    await page.goto("/uz");
     await click(page, page.getByRole("button", { name: "Amaliyot" }));
     const item = page.getByRole("menuitem").first();
     await expect(item).toBeVisible();
     await click(page, item);
-    await expect(page).not.toHaveURL(/\/$/);
+    await expect(page).not.toHaveURL(/\/uz$/);
     errors.expectNone();
   });
 
@@ -1494,7 +1495,7 @@ test.describe("390px", () => {
     await expect(page.getByRole("tooltip")).toHaveText(/^\d+ ta faollik · \d{2}\.\d{2}\.\d{4}$/);
     await expect(card.getByRole("link", { name: /Toʻliq yillik faollik/ })).toHaveAttribute(
       "href",
-      "/profile",
+      "/uz/profile",
     );
     errors.expectNone();
   });
@@ -1526,7 +1527,7 @@ test.describe("classrooms", () => {
     await click(page, page.getByRole("link", { name: "Arxiv (0)" }));
     await expect(page.getByText("Arxiv boʻsh")).toBeVisible();
 
-    await page.goto("/classes");
+    await page.goto("/uz/classes");
     await page.getByLabel("Sinf kodi").fill("join-2345");
     await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
     await expect(page).toHaveURL(new RegExp(`/classes/${CLASS_NEW}$`));
@@ -1534,7 +1535,7 @@ test.describe("classrooms", () => {
       page.getByRole("heading", { name: "Linux va tarmoq xavfsizligi", level: 1 }),
     ).toBeVisible();
 
-    await page.goto("/classes");
+    await page.goto("/uz/classes");
     await click(page, page.getByRole("button", { name: /sinf yaratish/ }));
     await page.getByLabel("Sinf nomi").fill("Yangi sinf");
     await click(page, page.getByRole("button", { name: "Yaratish" }));
@@ -1549,7 +1550,7 @@ test.describe("classrooms", () => {
     await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
     await expect(page.getByRole("alert")).toBeVisible();
 
-    await page.goto(`/join/${JOIN_CODE}`);
+    await page.goto(`/uz/join/${JOIN_CODE}`);
     await expect(
       page.getByRole("heading", { name: "Linux va tarmoq xavfsizligi", level: 1 }),
     ).toBeVisible();
@@ -1557,14 +1558,14 @@ test.describe("classrooms", () => {
     await click(page, page.getByRole("button", { name: "Qoʻshilish" }));
     await expect(page).toHaveURL(new RegExp(`/classes/${CLASS_NEW}$`));
     // Opening the link again: already a member.
-    await page.goto(`/join/${JOIN_CODE}`);
+    await page.goto(`/uz/join/${JOIN_CODE}`);
     await expect(page.getByRole("link", { name: "Sinfni ochish" })).toBeVisible();
     errors.expectNone();
   });
 
   test("a signed-out visitor of an invite link signs in and comes back", async ({ page }) => {
     await signInAs(page, "aziza.taklif@example.test");
-    await page.goto(`/join/${JOIN_CODE}`);
+    await page.goto(`/uz/join/${JOIN_CODE}`);
     await expect(page).toHaveURL(new RegExp(`/join/${JOIN_CODE}$`));
   });
 
@@ -1750,16 +1751,16 @@ test.describe("live lessons", () => {
     );
     await expect(page.getByRole("button", { name: "Eslatma qoʻyildi" }).first()).toBeVisible();
 
-    await page.goto(`/live/${LESSON.waiting}`);
+    await page.goto(`/uz/live/${LESSON.waiting}`);
     await expect(page.getByText("Oʻqituvchi efirni boshlashini kutyapmiz…")).toBeVisible();
 
     chat.server.state = "ended";
-    await page.goto(`/live/${LESSON.ended}`);
+    await page.goto(`/uz/live/${LESSON.ended}`);
     await expect(page.getByText("Dars yakunlandi")).toBeVisible();
     await expect(page.getByText(/Yozuv tayyorlanmoqda/)).toBeVisible();
 
     chat.server.state = "recording_ready";
-    await page.goto(`/live/${LESSON.recording}`);
+    await page.goto(`/uz/live/${LESSON.recording}`);
     await expect(
       page.locator('iframe[src*="youtube-nocookie.com/embed/abcDEF12345"]'),
     ).toBeVisible();
@@ -1776,15 +1777,15 @@ test.describe("live lessons", () => {
   test("signed out: a public lesson is watched, the chat only read", async ({ page }) => {
     const errors = watchErrors(page);
     await fakeChat(page, { canPost: false });
-    await page.goto(`/live/${LESSON.onAir}`);
+    await page.goto(`/uz/live/${LESSON.onAir}`);
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toBeVisible();
     await expect(page.getByText("Endi Wireshark'da trafikni ko'ramiz.")).toBeVisible();
     await expect(page.getByLabel("Xabar", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Kirish" }).last()).toBeVisible();
     // The signed-out schedule is public, too.
-    await page.goto("/live");
+    await page.goto("/uz/live");
     await expect(page.getByText("HOZIR EFIRDA")).toBeVisible();
-    await page.goto(`/live/${LESSON.classOnly}`);
+    await page.goto(`/uz/live/${LESSON.classOnly}`);
     await expect(page.getByText("Bu darsni koʻrish uchun kiring")).toBeVisible();
     errors.expectNone();
   });
@@ -1838,7 +1839,7 @@ test.describe("live lessons", () => {
     await signIn(page, { to: `/live/${LESSON.mineBbb}/studio` });
     await expect(page.getByRole("button", { name: "Moderator sifatida qoʻshilish" })).toBeVisible();
     await expect(page.getByTestId("stream-key")).toHaveCount(0);
-    await page.goto(`/live/${LESSON.soon}/studio`);
+    await page.goto(`/uz/live/${LESSON.soon}/studio`);
     await expect(page).toHaveURL(new RegExp(`/live/${LESSON.soon}$`));
   });
 });
