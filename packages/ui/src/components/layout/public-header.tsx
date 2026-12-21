@@ -99,7 +99,7 @@ export function PublicHeader({
             );
           })}
         </nav>
-        <div className="flex items-center gap-3.5">
+        <div className="flex flex-wrap items-center justify-end gap-3.5">
           {languageMenu}
           {user ? (
             <AppLink

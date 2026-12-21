@@ -37,7 +37,9 @@ export function LocaleSwitcher({ signedIn }: { signedIn: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger look="chip" aria-busy={pending || undefined}>
         <span className="sr-only">{t("language")}: </span>
-        {localeNames[locale]}
+        {/* 390px: the code keeps the header's row inside the screen (Russian runs longest). */}
+        <span className="sm:hidden">{locale.toUpperCase()}</span>
+        <span className="hidden sm:inline">{localeNames[locale]}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[160px]">
         <DropdownMenuRadioGroup value={locale} onValueChange={choose}>
