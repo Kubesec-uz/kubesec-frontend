@@ -1890,6 +1890,31 @@ right, and uses the same expression now.
 — Reverse: put the D-17.1 colours back in `template.ftl` (page `#07090F`, card `#11151F`, ".uz"
 `#10D47A`) and in `test/email.test.ts`.
 
+### D-18.3 — `next dev` writes no AGENTS.md
+
+DECISION (2026-12-21, the owner's answer) — web and admin set `agentRules: false` and
+`experimental.agentUpgrade: false` in `next.config.ts`.
+
+Next.js 16.5 writes two managed blocks into `AGENTS.md` on every `next dev` start:
+
+- the docs block, which `agentRules` controls;
+- the upgrade-reminder block, which `experimental.agentUpgrade` controls (default `security`).
+
+So `agentRules: false` alone still left `AGENTS.md` behind, holding the upgrade block (measured).
+Its reference page says so: "To prevent `next dev` from creating any managed blocks, also set
+`experimental.agentUpgrade: false`" (`node_modules/next/dist/docs/app/api-reference/config/
+next-config-js/agentRules.md` and `agentUpgrade.md`). With both options off:
+
+- `next dev` in web created no file;
+- in admin, a leftover `AGENTS.md` was removed on start ("Removed upgrade instructions from
+  AGENTS.md").
+
+Turning `agentUpgrade` off also stops Next's upgrade and security reminders during `next dev` and
+`next build`. Dependabot and the Trivy scan in CI still report vulnerable versions.
+
+— Why: the owner's answer; generated files should not show up as changes in the repository.
+— Reverse: remove the two keys; `next dev` writes `AGENTS.md` again.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

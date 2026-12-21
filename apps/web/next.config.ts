@@ -11,6 +11,9 @@ const config: NextConfig = {
   turbopack: { root: monorepoRoot },
   transpilePackages: ["@kubesec/api-client", "@kubesec/auth", "@kubesec/ui", "@kubesec/tokens"],
   poweredByHeader: false,
+  // `next dev` writes no AGENTS.md: neither the docs block nor the upgrade block (D-18.3).
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default withNextIntl(config);
