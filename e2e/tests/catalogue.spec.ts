@@ -67,7 +67,7 @@ test("catalogue: hero with stats and tabs, tracks in order, cards and the tracks
   await expect(bash).toContainText("20 ball");
   await expect(bash).toContainText("Yangi");
   await expect(
-    bash.getByRole("button", { name: "Boshlash: Argumentli birinchi skript" }),
+    bash.getByRole("button", { name: "Boshlash Argumentli birinchi skript" }),
   ).toBeVisible();
   await expect(card(page, POD_LOGS)).toContainText("Kubernetes");
 
@@ -173,7 +173,7 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   const errors = watchErrors(page);
   await fakeTerminal(page);
   const user = await signIn(page, { to: "/play" });
-  await click(page, page.getByRole("button", { name: `Boshlash: ${POD_LOGS}` }));
+  await click(page, page.getByRole("button", { name: `Boshlash ${POD_LOGS}` }));
   await expect(page).toHaveURL(/\/play\/sessions\/[0-9a-f-]{36}$/);
   const session = page.url();
   await expect(page.getByRole("heading", { name: POD_LOGS, level: 1 })).toBeVisible();
@@ -192,11 +192,11 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   await expect(stats(page)).toContainText("JARAYONDA1");
   const own = card(page, POD_LOGS);
   await expect(own).toContainText("Jarayonda");
-  await expect(own.getByRole("link", { name: `Davom etish: ${POD_LOGS}` })).toHaveAttribute(
+  await expect(own.getByRole("link", { name: `Davom etish ${POD_LOGS}` })).toHaveAttribute(
     "href",
     new URL(session).pathname,
   );
-  await click(page, banner(page, POD_LOGS).getByRole("link", { name: `Davom etish: ${POD_LOGS}` }));
+  await click(page, banner(page, POD_LOGS).getByRole("link", { name: `Davom etish ${POD_LOGS}` }));
   await expect(page).toHaveURL(session);
 
   // The learner solves it and passes: done, its KUBE (all of it this month), the track's progress.
@@ -211,7 +211,7 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   await expect(stats(page)).toContainText("JARAYONDA0");
   await expect(card(page, POD_LOGS)).toContainText("✓ Bajarildi");
   await expect(
-    card(page, POD_LOGS).getByRole("button", { name: `Qayta yechish: ${POD_LOGS}` }),
+    card(page, POD_LOGS).getByRole("button", { name: `Qayta yechish ${POD_LOGS}` }),
   ).toBeVisible();
   await expect(track(page, "Kubernetes asoslari")).toContainText("1 / 6 bajarildi");
 
@@ -251,7 +251,7 @@ for (const width of [1440, 390]) {
     const errors = watchErrors(page);
     await fakeTerminal(page);
     await signIn(page, { to: "/play" });
-    await click(page, page.getByRole("button", { name: `Boshlash: ${POD_LOGS}` }));
+    await click(page, page.getByRole("button", { name: `Boshlash ${POD_LOGS}` }));
     await expect(page).toHaveURL(/\/play\/sessions\//);
     await page.goto("/uz/play");
     await expect(banner(page, POD_LOGS)).toBeVisible();
@@ -273,7 +273,7 @@ test.describe("motion on", () => {
     const errors = watchErrors(page);
     await fakeTerminal(page);
     await signIn(page, { to: "/play" });
-    await click(page, page.getByRole("button", { name: `Boshlash: ${POD_LOGS}` }));
+    await click(page, page.getByRole("button", { name: `Boshlash ${POD_LOGS}` }));
     await expect(page).toHaveURL(/\/play\/sessions\//);
     await page.goto("/uz/play");
     await expect(banner(page, POD_LOGS)).toBeVisible();
