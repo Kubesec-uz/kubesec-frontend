@@ -5,15 +5,15 @@ Phase 5 (visual check) reports against this list.
 
 ## Agreed consistency changes
 
-| Area            | Design                                    | Implementation                                                                                                                                                                                        |
-| --------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public header   | Varies by page (width, background, links) | One header everywhere: 1240px, `rgba(7,9,15,.9)`, links to `/play` and `/ctf`. Signed-out visitors go to `/login`.                                                                                    |
-| Public footer   | Only on Main                              | The Main footer on all public pages, including Courses, CourseDetail and ArticleDetail. Checkout and 404 have no footer.                                                                              |
-| Outline buttons | Several styles                            | One style: pill radius (999px), `#3A4458` border. Inputs keep a 10px radius. Lab solid buttons keep 10px (`shape="rounded"`).                                                                         |
-| Avatar          | Grey and blue variants                    | One component, sizes kept per place. Initials use the blue style (`#2563EB`, white text) everywhere. Placeholder discs with no initials (author slots) keep `#1E3A8A`.                                |
-| Textarea radius | 12px in two places                        | 10px, like inputs                                                                                                                                                                                     |
-| Level glyphs    | Dashboard always shows `▮▮▯`              | Glyphs are computed from the level (`▮▯▯`, `▮▮▯`, `▮▮▮`)                                                                                                                                              |
-| Logo ".uz"      | Blue on Auth only, green elsewhere        | Green (v2.4 Logo board, D-17.1): `#10D47A` on dark (every screen and the e-mails), `#078A57` on light (`surface="light"`). Replaces "blue everywhere". The Auth mark stays at 32 × 36 (`size="2xl"`). |
+| Area            | Design                                    | Implementation                                                                                                                                                                                                     |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Public header   | Varies by page (width, background, links) | One header everywhere: 1240px, `rgba(7,9,15,.9)`, links to `/play` and `/ctf`. Signed-out visitors go to `/login`.                                                                                                 |
+| Public footer   | Only on Main                              | The Main footer on all public pages, including Courses, CourseDetail and ArticleDetail. Checkout and 404 have no footer.                                                                                           |
+| Outline buttons | Several styles                            | One style: pill radius (999px), `#3A4458` border. Inputs keep a 10px radius. Lab solid buttons keep 10px (`shape="rounded"`).                                                                                      |
+| Avatar          | Grey and blue variants                    | One component, sizes kept per place. Initials use the blue style (`#2563EB`, white text) everywhere. Placeholder discs with no initials (author slots) keep `#1E3A8A`.                                             |
+| Textarea radius | 12px in two places                        | 10px, like inputs                                                                                                                                                                                                  |
+| Level glyphs    | Dashboard always shows `▮▮▯`              | Glyphs are computed from the level (`▮▯▯`, `▮▮▯`, `▮▮▮`)                                                                                                                                                           |
+| Logo ".uz"      | Blue on Auth only, green elsewhere        | Green (v2.4 Logo board, D-17.1): `#10D47A` on dark (every screen), `#078A57` on light (`surface="light"`, the white e-mails of D-18.2). Replaces "blue everywhere". The Auth mark stays at 32 × 36 (`size="2xl"`). |
 
 ## Box sizing
 
@@ -1815,7 +1815,7 @@ white panel.
 The sign-in theme's e-mails are dark too: `template.ftl` draws them on `#07090F`, with
 `color-scheme: dark`. So their wordmark also takes `#10D47A`, not the light-background
 `#078A57`. The owner's brief expected e-mails on white; if they become white, the wordmark there
-takes `#078A57` and "KubeSec" `#07090F`.
+takes `#078A57` and "KubeSec" `#07090F`. (They did, the same day: D-18.2.)
 
 The wordmark's colour is checked:
 
@@ -1850,6 +1850,45 @@ theme get faster, and CI's images can serve the local stack.
 — Why: the owner's brief (local builds of about 30 minutes; images from CI for unchanged commits).
 — Reverse: read `NEXT_PUBLIC_WEB_URL` in `lib/web.ts` and pass it as a build argument again; move
 `ARG APP` back above the install; drop the cache mounts, the labels and the CI changes.
+
+### D-18.2 — The sign-in e-mails are white, with the light wordmark
+
+DECISION (2026-12-21, the owner's answer) — The e-mails of the sign-in theme (`template.ftl`) are
+white. This replaces the dark e-mails of D-17.1.
+
+- **Wordmark:** the v2.4 Logo board's light version, "KubeSec" `#07090F` and ".uz" `#078A57`.
+- **Page and card:** the page and the card are `#FFFFFF`; the card has a `#E5E7EB` border.
+- **Text:** headings are `#07090F`, body text `#4B5563`, the small print `#6B7280`, and links
+  `#2563EB`.
+- **Button:** the design's `gradient.cta` (`#60A5FA` to `#34D399`) with `#07090F` text.
+- **Colour scheme:** `color-scheme: light`.
+
+Each colour is a design token, and a unit test checks that. Contrast on white: body text 7.6:1,
+small print 4.8:1, links 5.2:1. The ".uz" is 4.4:1, which passes for text this large (22 px bold
+needs 3:1). The button's text has at least 8:1 on the light gradient. On the earlier
+`#2563EB` → `#10D47A` gradient it had 3.9:1.
+
+All six e-mails were checked in Mailpit, sent by Keycloak 26.8.2 with this theme:
+
+- the address confirmation;
+- the four kinds of action e-mail;
+- the password reset from the sign-in page.
+
+The browser showed the page `rgb(255, 255, 255)`, "KubeSec" `rgb(7, 9, 15)` and ".uz"
+`rgb(7, 138, 87)`.
+
+The same check found a fault older than this change. When an action e-mail asked for anything
+other than the e-mail or the password, for example two-factor setup, the HTML part read
+"markupOutput(format=HTML, markup=…)" instead of the action's name. Under HTML auto-escaping,
+FreeMarker's `<#assign names>…</#assign>` captures markup, and `msg()` prints that value's debug
+form. `executeActions.ftl` now builds a plain string with
+`actions?map(action -> msg("requiredAction." + action))?join(", ")`; FreeMarker 2.3.35 is in
+Keycloak 26.8.2. A unit test rejects such captures in the HTML e-mails. The plain-text part was
+right, and uses the same expression now.
+
+— Why: the owner's answer; e-mails are read on white more often than on dark.
+— Reverse: put the D-17.1 colours back in `template.ftl` (page `#07090F`, card `#11151F`, ".uz"
+`#10D47A`) and in `test/email.test.ts`.
 
 ## Later tasks
 

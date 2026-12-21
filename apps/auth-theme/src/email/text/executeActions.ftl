@@ -10,7 +10,7 @@
 <#elseif password && actions?size == 1>
 <#assign title = msg("ksResetTitle") text = msg("ksResetText") ignore = msg("ksResetIgnore")>
 <#else>
-<#assign names><#list actions as action>${msg("requiredAction.${action}")}<#sep>, </#sep></#list></#assign>
+<#assign names = actions?map(action -> msg("requiredAction." + action))?join(", ")>
 <#assign title = msg("ksActionsTitle") text = msg("ksActionsText", names) ignore = msg("ksActionsIgnore")>
 </#if>
 ${title}
