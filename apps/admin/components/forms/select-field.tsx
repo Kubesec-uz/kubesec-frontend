@@ -7,6 +7,7 @@ export function SelectField<T extends string>({
   hint,
   options,
   optionLabel,
+  optionLang,
   defaultValue,
   className,
 }: {
@@ -15,6 +16,8 @@ export function SelectField<T extends string>({
   hint?: string;
   options: readonly T[];
   optionLabel: (option: T) => string;
+  /** The language of an option's label, when it is not the page's (a language's own name). */
+  optionLang?: (option: T) => string;
   defaultValue?: T;
   className?: string;
 }) {
@@ -22,7 +25,7 @@ export function SelectField<T extends string>({
     <Field label={label} hint={hint} className={className}>
       <Select size="md" name={name} defaultValue={defaultValue}>
         {options.map((option) => (
-          <option key={option} value={option}>
+          <option key={option} value={option} lang={optionLang?.(option)}>
             {optionLabel(option)}
           </option>
         ))}

@@ -241,6 +241,11 @@ test("users: create with a role, a refused e-mail, roles and the lesson override
   await page.getByLabel("Email").fill("namuna1@example.test");
   await page.getByLabel("Ism", { exact: true }).fill("Yangi");
   await page.getByLabel("Familiya").fill("Ustoz");
+  // The invitation's language: the page's by default, each name in its own language.
+  const language = page.getByLabel("Til", { exact: true });
+  await expect(language).toHaveValue("uz");
+  await expect(language.locator('option[lang="ru"]')).toHaveText("Русский");
+  await language.selectOption("ru");
   await click(page, page.locator("label", { hasText: "Oʻqituvchi" }));
   await click(page, button(page, "Yaratish va taklif yuborish"));
   await expect(page.getByRole("main").getByRole("alert")).toContainText("e-mail address exists");

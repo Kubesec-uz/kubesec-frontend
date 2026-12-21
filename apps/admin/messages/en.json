@@ -610,6 +610,8 @@
     "emailHint": "The invitation link goes to this address and is valid for 3 days.",
     "firstName": "First name",
     "lastName": "Last name",
+    "locale": "Language",
+    "localeHint": "The invitation email and the site use this language.",
     "roles": "Staff roles (not needed for a student)",
     "role": {
       "kubesec-admin": "Administrator",

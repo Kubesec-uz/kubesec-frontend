@@ -610,6 +610,8 @@
     "emailHint": "Taklif havolasi shu manzilga boradi va 3 kun amal qiladi.",
     "firstName": "Ism",
     "lastName": "Familiya",
+    "locale": "Til",
+    "localeHint": "Taklif xati shu tilda boradi; sayt ham shu tilda ochiladi.",
     "roles": "Xodim rollari (talaba uchun kerak emas)",
     "role": {
       "kubesec-admin": "Administrator",
