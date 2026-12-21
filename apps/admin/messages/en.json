@@ -1,1 +1,877 @@
-{}
+{
+  "common": {
+    "siteName": "KubeSec.uz Admin",
+    "home": "Overview",
+    "logoHome": "KubeSec.uz Admin — overview",
+    "badge": "Admin",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "toasts": "Notifications",
+    "close": "Close",
+    "role": "Administrator",
+    "signOut": "Sign out",
+    "resetFilters": "Clear filters",
+    "loading": "Loading…"
+  },
+  "nav": {
+    "label": "Admin menu",
+    "overview": "Overview",
+    "users": "Users",
+    "courses": "Courses",
+    "labs": "Labs and clusters",
+    "exams": "Exams",
+    "live": "Live lessons",
+    "content": "Articles",
+    "payments": "Payments",
+    "settings": "Settings"
+  },
+  "notFound": {
+    "title": "This page was not found in the cluster",
+    "text": "The link may be outdated or the page may have moved.",
+    "home": "Back to home",
+    "homeComment": "home"
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "Platform status and key metrics",
+    "stats": {
+      "users": "TOTAL USERS",
+      "subscriptions": "ACTIVE SUBSCRIPTIONS",
+      "revenue": "MONTHLY REVENUE",
+      "labSessions": "ACTIVE LAB SESSIONS"
+    },
+    "signups": "New sign-ups (12 months)",
+    "clusters": "Lab clusters",
+    "events": "Recent events",
+    "columns": {
+      "event": "RECENT EVENTS",
+      "type": "TYPE",
+      "time": "TIME"
+    },
+    "eventTypes": {
+      "payment": "Payment",
+      "lab": "Lab",
+      "content": "Content"
+    },
+    "noEvents": "No events yet"
+  },
+  "pools": {
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "high": "High load"
+  },
+  "users": {
+    "title": "Users",
+    "count": "{n, plural, one {# user} other {# users}}",
+    "export": "Export (CSV)",
+    "add": "+ Add user",
+    "search": "Search by name or email…",
+    "filters": "Filter by plan and status",
+    "filter": {
+      "all": "All",
+      "pro": "Pro",
+      "free": "Free",
+      "blocked": "Blocked",
+      "team": "Team",
+      "invited": "Invited"
+    },
+    "table": "Users",
+    "columns": {
+      "user": "USER",
+      "email": "EMAIL",
+      "plan": "PLAN",
+      "status": "STATUS",
+      "registered": "REGISTERED",
+      "actions": "Actions"
+    },
+    "plan": {
+      "pro": "Pro",
+      "free": "Free",
+      "team": "Team"
+    },
+    "status": {
+      "active": "Active",
+      "blocked": "Blocked",
+      "invited": "Invited"
+    },
+    "actionsFor": "Actions: {name}",
+    "block": "Block",
+    "unblock": "Unblock",
+    "empty": "Nothing found",
+    "reset": "Clear filters",
+    "open": "Open",
+    "blockTitle": "Block {name}?",
+    "blockText": "The user will be signed out and can’t sign in until unblocked."
+  },
+  "courses": {
+    "title": "Courses",
+    "count": "{n, plural, one {# course} other {# courses}}",
+    "add": "+ New course",
+    "columns": {
+      "course": "COURSE",
+      "code": "CODE",
+      "level": "LEVEL",
+      "students": "STUDENTS",
+      "status": "STATUS",
+      "updated": "UPDATED"
+    },
+    "level": {
+      "1": "Beginner",
+      "2": "Intermediate",
+      "3": "Advanced"
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft",
+      "review": "In review"
+    },
+    "filters": "Filter by status",
+    "all": "All",
+    "empty": "No courses found",
+    "plan": {
+      "free": "Free",
+      "pro": "Pro",
+      "team": "Team"
+    },
+    "tag": {
+      "practical": "Hands-on course",
+      "new": "New",
+      "cert-prep": "Certification prep",
+      "career-track": "Career track",
+      "learning-path": "Learning path"
+    }
+  },
+  "courseEditor": {
+    "breadcrumb": "Courses / {code} / Edit",
+    "preview": "Preview",
+    "save": "Save",
+    "structure": "Course structure",
+    "addLesson": "+ lesson",
+    "addLessonTo": "Add lesson: {module}",
+    "addModule": "+ Add module",
+    "kind": {
+      "video": "video",
+      "text": "text",
+      "lab": "lab",
+      "quiz": "quiz"
+    },
+    "details": "Course details",
+    "fields": {
+      "name": "Name",
+      "code": "Code",
+      "level": "Level",
+      "description": "Description",
+      "plan": "Plan",
+      "tag": "Badge",
+      "cover": "Cover color",
+      "blurb": "Short text",
+      "summary": "Intro text",
+      "topics": "Topics",
+      "outcomes": "What students will learn",
+      "authors": "Authors",
+      "featuredRank": "Position on the home page",
+      "hasCertificate": "Students who finish the course get a certificate"
+    },
+    "newTitle": "New course",
+    "newText": "A draft is created first; modules and lessons are added afterwards",
+    "create": "Create draft",
+    "noModules": "The course has no modules yet.",
+    "newModule": "New module",
+    "newModuleText": "The module is added to the end of the course; you can reorder it later.",
+    "moduleTitle": "Module name",
+    "renameModule": "Rename module",
+    "deleteModule": {
+      "title": "Delete “{title}”?",
+      "text": "The module will be deleted together with all its lessons."
+    },
+    "deleteLesson": {
+      "title": "Delete “{title}”?",
+      "text": "The lesson will be deleted together with its content."
+    },
+    "publication": "Publication status",
+    "statusText": {
+      "draft": "The course is visible only in this panel. To publish it, every lesson’s content must be filled in.",
+      "review": "The course is in review and isn’t visible to students.",
+      "published": "The course is open to students. To delete a module or lesson, first return the course to draft."
+    },
+    "setStatus": {
+      "draft": "Return to draft",
+      "review": "Submit for review",
+      "published": "Publish"
+    },
+    "hints": {
+      "code": "Latin letters, digits and a hyphen, for example POD-210",
+      "blurb": "Shown on the catalog card, up to 300 characters.",
+      "summary": "Shown at the top of the course page.",
+      "topics": "Separate with commas.",
+      "outcomes": "One per line.",
+      "authors": "One per line: Full name — job title",
+      "featuredRank": "If left empty, the course isn’t shown on the home page."
+    },
+    "moved": {
+      "module": "{title}: module {n}",
+      "lesson": "{title}: module {module}, lesson {n}"
+    },
+    "covers": {
+      "navy": "Navy",
+      "blue": "Blue",
+      "cyan": "Cyan",
+      "green": "Green",
+      "amber": "Amber",
+      "rust": "Rust"
+    }
+  },
+  "labs": {
+    "title": "Labs and clusters",
+    "subtitle": "Lab templates and cluster pools",
+    "add": "+ New lab template",
+    "usage": "{pool} load",
+    "pool": {
+      "capacity": "{used}/{total} environments · {version}",
+      "capacityPlain": "{used}/{total} environments",
+      "none": "No lab pools connected yet",
+      "kind": {
+        "k8s": "Kubernetes",
+        "linux": "Linux VM"
+      }
+    },
+    "byState": "Session status",
+    "noLive": "No active sessions right now",
+    "state": {
+      "queued": "In queue",
+      "provisioning": "Preparing",
+      "ready": "Active",
+      "checking": "Checking",
+      "passed": "Done",
+      "failed": "Not done",
+      "expired": "Expired",
+      "stopped": "Stopped",
+      "error": "Error"
+    },
+    "purpose": {
+      "lesson": "Lesson",
+      "playground": "Playground",
+      "test_run": "Test run",
+      "catalogue": "Catalog"
+    },
+    "templates": "Lab templates",
+    "noTemplates": "No lab templates yet",
+    "columns": {
+      "template": "LAB TEMPLATE",
+      "course": "COURSE",
+      "manifest": "MANIFEST",
+      "avgTime": "AVERAGE TIME",
+      "success": "SUCCESS RATE",
+      "status": "STATUS",
+      "user": "USER",
+      "purpose": "PURPOSE",
+      "state": "STATUS",
+      "pool": "POOL",
+      "expires": "EXPIRES",
+      "actions": "Actions"
+    },
+    "minutes": "{n} min",
+    "percent": "{n}%",
+    "status": {
+      "published": "Active",
+      "testing": "In testing",
+      "draft": "Draft",
+      "disabled": "Disabled"
+    },
+    "sessions": "Active sessions",
+    "allSessions": "All sessions →",
+    "sessionsTitle": "Lab sessions",
+    "sessionsSubtitle": "The last 200 sessions, newest first",
+    "noSessions": "No sessions yet",
+    "sessionLabel": "{user} · {title}",
+    "until": "Until {time}",
+    "stop": "Stop",
+    "stopFor": "Stop: {session}",
+    "stopTitle": "Stop the session?",
+    "stopText": "The user’s lab environment will be deleted and unsaved changes will be lost.",
+    "cancel": "Cancel",
+    "confirmStop": "Yes, stop",
+    "stopped": "Session stopped",
+    "killSwitch": {
+      "title": "New sessions",
+      "open": "Open",
+      "paused": "Paused",
+      "openText": "Students can start new labs and playgrounds.",
+      "pausedText": "Nobody can start a new session. Running sessions continue until they expire.",
+      "pause": "Pause new sessions",
+      "resume": "Allow new sessions",
+      "confirmTitle": "Pause new sessions?",
+      "confirmText": "Nobody will be able to start a new lab, and queued sessions will be canceled. Running sessions continue until they expire.",
+      "confirm": "Yes, pause",
+      "done": "Saved"
+    },
+    "limits": {
+      "title": "Limits",
+      "text": "Can’t be left empty; each must be at least 1. These replace the default values from the configuration.",
+      "save": "Save limits",
+      "fields": {
+        "maxActivePerUser": "Active sessions per user",
+        "dailyMinutesPerUser": "Daily lab minutes (per user)",
+        "checkRunsPerMinute": "Checks per minute (per session)",
+        "maxQueue": "Queue length",
+        "terminalIdleSeconds": "Terminal idle time (seconds)",
+        "terminalsPerUser": "Open terminals per user"
+      }
+    }
+  },
+  "exams": {
+    "title": "Exams",
+    "count": "{n, plural, one {# exam} other {# exams}}",
+    "add": "+ New exam",
+    "filters": "Filter by status",
+    "all": "All",
+    "columns": {
+      "exam": "EXAM",
+      "course": "COURSE",
+      "questions": "QUESTIONS",
+      "passMark": "PASS MARK",
+      "status": "STATUS"
+    },
+    "empty": "No exams found"
+  },
+  "examBuilder": {
+    "title": "Exam builder",
+    "breadcrumb": "Exams / {exam}",
+    "preview": "Preview",
+    "save": "Save",
+    "settings": "Settings",
+    "fields": {
+      "timeLimit": "Time limit (minutes)",
+      "passMark": "Pass mark (%)",
+      "attempts": "Number of attempts",
+      "title": "Exam name",
+      "course": "Course"
+    },
+    "addQuestion": "+ New question",
+    "newTitle": "New exam",
+    "newText": "A draft is created first; questions are added afterwards",
+    "create": "Create draft",
+    "chooseCourse": "Choose a course",
+    "hints": {
+      "attempts": "If left empty, attempts are unlimited.",
+      "course": "Each course has one exam."
+    },
+    "publication": "Publication status",
+    "statusText": {
+      "draft": "The exam isn’t visible to students. To publish it, you need at least one question.",
+      "published": "The exam is open to students. To add or delete questions, first return it to draft."
+    },
+    "publish": "Publish",
+    "unpublish": "Return to draft",
+    "question": "Question {n} · single answer",
+    "newQuestion": "Question {n} (new)",
+    "saveQuestion": "Save question",
+    "publishedNote": "You can’t add questions to a published exam.",
+    "deleteTitle": "Delete question {n}?",
+    "deleteText": "The question and its options will be deleted."
+  },
+  "content": {
+    "title": "Articles",
+    "subtitle": "Blog and docs content",
+    "add": "+ New article",
+    "columns": {
+      "title": "TITLE",
+      "tag": "TAG",
+      "author": "AUTHOR",
+      "status": "STATUS",
+      "views": "VIEWS",
+      "date": "DATE"
+    },
+    "status": {
+      "published": "Published",
+      "scheduled": "Scheduled",
+      "draft": "Draft"
+    },
+    "editor": {
+      "title": "Title",
+      "titlePlaceholder": "Article title",
+      "saveDraft": "Save as draft",
+      "publish": "Publish",
+      "new": "New article",
+      "editing": "Editing: {title}",
+      "tag": "Tag",
+      "author": "Author",
+      "excerpt": "Summary",
+      "excerptHint": "Shown in the article list, up to 500 characters.",
+      "save": "Save",
+      "toDraft": "Return to draft",
+      "publishAt": "Publish time (Tashkent)",
+      "schedule": "Schedule",
+      "noTime": "Choose a publish time"
+    },
+    "empty": "No articles yet",
+    "tag": {
+      "kubernetes": "Kubernetes",
+      "security": "Security",
+      "devops": "DevOps"
+    }
+  },
+  "payments": {
+    "title": "Payments and subscriptions",
+    "subtitle": "Revenue through Payme and Click",
+    "export": "Export (CSV)",
+    "stats": {
+      "revenue": "REVENUE THIS MONTH",
+      "subscriptions": "ACTIVE SUBSCRIPTIONS",
+      "cancelled": "CANCELED",
+      "refunded": "REFUNDED PAYMENTS"
+    },
+    "table": "Transactions",
+    "columns": {
+      "transaction": "TRANSACTION",
+      "user": "USER",
+      "plan": "PLAN",
+      "method": "METHOD",
+      "amount": "AMOUNT",
+      "status": "STATUS",
+      "created": "CREATED"
+    },
+    "status": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "refunded": "Refunded",
+      "cancelled": "Canceled"
+    },
+    "filters": "Filter by status",
+    "all": "All",
+    "empty": "No payments found",
+    "plan": {
+      "free": "Free",
+      "pro": "Pro",
+      "team": "Team"
+    },
+    "period": {
+      "monthly": "monthly",
+      "yearly": "yearly"
+    },
+    "provider": {
+      "payme": "Payme",
+      "click": "Click"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Server settings (read-only) and the audit log",
+    "general": "General",
+    "fields": {
+      "name": "Platform name",
+      "supportEmail": "Support email"
+    },
+    "columns": {
+      "action": "ACTION",
+      "target": "OBJECT",
+      "outcome": "RESULT",
+      "at": "TIME"
+    },
+    "integrations": "Integrations",
+    "security": "Security",
+    "toggles": {
+      "payme": "Payme",
+      "click": "Click",
+      "smtp": "Email (SMTP)",
+      "objectStorage": "File storage (S3)",
+      "telegram": "Telegram",
+      "auditLog": "Audit log",
+      "ipAllowlist": "IP allowlist"
+    },
+    "on": "Enabled",
+    "off": "Disabled",
+    "audit": "Audit log",
+    "outcome": {
+      "done": "Done",
+      "pending": "Pending",
+      "failed": "Error"
+    }
+  },
+  "signIn": {
+    "title": "Sign in to the admin panel",
+    "text": "The panel is only for KubeSec.uz staff. You sign in to your account on a separate page.",
+    "submit": "Sign in",
+    "signedInAs": "You’re signed in as {name}.",
+    "otherAccount": "Sign out and sign in with another account",
+    "errors": {
+      "blocked": "Your account is blocked. Contact an administrator.",
+      "forbidden": "This account doesn’t have access to the admin panel.",
+      "config": "The sign-in service isn’t configured. Contact an administrator.",
+      "failed": "Couldn’t sign in. Please try again."
+    }
+  },
+  "errorPage": {
+    "title": "Couldn’t open the page",
+    "text": "There is no connection to the server, or an internal error occurred.",
+    "retry": "Try again"
+  },
+  "errors": {
+    "validation": "Check the data and submit again.",
+    "conflict": "This action can’t be done right now.",
+    "rateLimited": "Too many attempts. Please try again in a moment.",
+    "planRequired": "This content requires a paid plan.",
+    "forbidden": "You don’t have permission for this action.",
+    "notFound": "The requested data was not found.",
+    "unavailable": "The service isn’t working right now. Please try again later.",
+    "internal": "An error occurred. Please try again.",
+    "codes": {
+      "labTemplateExists": "A template with this identifier already exists. Choose a different identifier.",
+      "labTemplateTransition": "This version can’t be moved from its current state to this state.",
+      "labActiveExists": "You have an active lab session. Finish it before testing.",
+      "labQueueFull": "The lab queue is full. Try again in a moment.",
+      "labPaused": "New lab sessions are paused. Enable them before testing."
+    }
+  },
+  "form": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "save": "Save",
+    "cancel": "Cancel",
+    "add": "Add",
+    "delete": "Delete",
+    "rename": "Rename",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "actionsFor": "Actions: {name}",
+    "none": "Nothing added yet",
+    "reason": "Reason (saved in the audit log)",
+    "slug": "URL name (slug)",
+    "slugHint": "Lowercase Latin letters, digits and a hyphen. If left empty, it’s taken from the title.",
+    "slugFixed": "The URL doesn’t change after publishing.",
+    "unsaved": {
+      "title": "Unsaved changes",
+      "text": "The changes on this page haven’t been saved. If you leave, they will be lost.",
+      "leave": "Leave without saving"
+    }
+  },
+  "pager": {
+    "first": "To start",
+    "next": "Next"
+  },
+  "markdown": {
+    "toolbar": "Formatting",
+    "tools": {
+      "h2": "H2",
+      "code": "Code block",
+      "inlineCode": "Code",
+      "link": "Link",
+      "callout": "Note"
+    },
+    "text": "Text",
+    "hint": "Leave an empty line between paragraphs. A heading starts with ##.",
+    "placeholder": "Write the text here…"
+  },
+  "question": {
+    "text": "Question text",
+    "correctLegend": "Select the correct answer",
+    "markCorrect": "Option {n} is correct",
+    "option": "Option {n}",
+    "removeOption": "Remove option {n}",
+    "correct": "Correct answer",
+    "hint": "Hint (optional)",
+    "hintHint": "Shown while the student answers the question.",
+    "addOption": "+ Option"
+  },
+  "exports": {
+    "title": "CSV exports",
+    "subtitle": "Finished files are kept for 24 hours and are visible only to the administrator who requested them",
+    "empty": "No exports yet",
+    "table": "CSV exports",
+    "download": "Download",
+    "columns": {
+      "kind": "LIST",
+      "status": "STATUS",
+      "rows": "ROWS",
+      "created": "REQUESTED",
+      "expires": "KEPT UNTIL",
+      "file": "FILE"
+    },
+    "kind": {
+      "users": "Users",
+      "payments": "Payments"
+    },
+    "status": {
+      "queued": "In queue",
+      "running": "Preparing",
+      "done": "Ready",
+      "failed": "Error"
+    }
+  },
+  "userForm": {
+    "newTitle": "New user",
+    "newText": "A link to set a password is sent to the email",
+    "account": "Account",
+    "email": "Email",
+    "emailHint": "The invitation link goes to this address and is valid for 3 days.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "roles": "Staff roles (not needed for a student)",
+    "role": {
+      "kubesec-admin": "Administrator",
+      "teacher": "Teacher",
+      "content-editor": "Content editor",
+      "lab-operator": "Lab operator",
+      "support": "Support",
+      "moderator": "Moderator (hides forum posts and comments)"
+    },
+    "create": "Create and send invitation"
+  },
+  "user": {
+    "inviteSent": "Invitation sent",
+    "invite": "Resend invitation",
+    "resetSent": "Link sent",
+    "reset": "Password reset link",
+    "endTitle": "End all sessions?",
+    "endText": "The user will be signed out on all devices and will have to sign in again.",
+    "end": "End sessions",
+    "ended": "Sessions ended",
+    "unblocked": "Unblocked",
+    "saveRoles": "Save roles",
+    "yes": "Yes",
+    "no": "No",
+    "created": "Account created and invitation sent.",
+    "createdNoMail": "Account created, but the invitation wasn’t sent. Send it again.",
+    "stats": {
+      "courses": "COURSES",
+      "completed": "COURSES COMPLETED",
+      "labs": "LABS COMPLETED"
+    },
+    "profile": "Profile",
+    "headline": "Specialization",
+    "city": "City",
+    "registered": "Registered",
+    "invitedAt": "Invited",
+    "blockedAt": "Blocked on",
+    "blockedReason": "Reason for blocking",
+    "identity": "Sign-in and security",
+    "emailVerified": "Email confirmed",
+    "twoFactor": "Two-factor authentication",
+    "sessions": "Active sessions",
+    "noSessions": "No active sessions",
+    "noIdentity": "This account wasn’t found in the sign-in service, or the service didn’t respond.",
+    "override": {
+      "heading": "Mark lesson as complete",
+      "hint": "The lesson counts as verified, points are awarded and the reason is written to the audit log. The user must be enrolled in the course.",
+      "course": "Course",
+      "show": "Show lessons",
+      "lesson": "Lesson",
+      "action": "Mark as complete",
+      "title": "Mark the lesson as complete?",
+      "text": "This action can’t be undone from the panel.",
+      "done": "Lesson marked as complete"
+    }
+  },
+  "lessonEditor": {
+    "newTitle": "New lesson",
+    "lesson": "Lesson",
+    "create": "Create",
+    "fields": {
+      "title": "Lesson name",
+      "kind": "Type",
+      "shortTitle": "Short name",
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "labName": "Lab name",
+      "labDescription": "Task description",
+      "stepText": "What to do",
+      "command": "Command",
+      "fileName": "File name",
+      "fileContent": "File content",
+      "hint": "Hint",
+      "template": "Cluster template",
+      "passMark": "Pass mark (%)"
+    },
+    "hints": {
+      "kind": "Can’t be changed later.",
+      "shortTitle": "Shown in the previous and next lesson links.",
+      "labName": "Shown at the top of the lab page, for example “Lab 03 · Pod security”.",
+      "template": "Needed when labs start; leave empty for now."
+    },
+    "noUpload": "Video upload isn’t available yet: for now only the duration is saved.",
+    "steps": "Steps",
+    "step": "Step {n}",
+    "addStep": "+ Step",
+    "files": "Files in the editor",
+    "file": "File {n}",
+    "addFile": "+ File",
+    "questions": "Questions",
+    "question": "Question {n}",
+    "addQuestion": "+ New question"
+  },
+  "payment": {
+    "title": "Payment",
+    "breadcrumb": "Payments / Details",
+    "refund": "Refund",
+    "refundTitle": "Refund {amount}?",
+    "refundText": "The money is returned through the payment provider and the user’s subscription ends.",
+    "refundConfirm": "Yes, refund",
+    "order": "Order",
+    "paidAt": "Paid",
+    "cancelledAt": "Canceled",
+    "refundedAt": "Refunded",
+    "id": "Number",
+    "transactions": "Payment provider transactions",
+    "refunds": "Refunds",
+    "columns": {
+      "transaction": "TRANSACTION",
+      "state": "STATUS",
+      "created": "CREATED",
+      "performed": "COMPLETED",
+      "cancelled": "CANCELED",
+      "refund": "REASON",
+      "failure": "ERROR"
+    },
+    "state": {
+      "created": "Created",
+      "performed": "Completed",
+      "cancelled": "Canceled",
+      "refunded": "Refunded"
+    },
+    "refundStatus": {
+      "requested": "Requested",
+      "done": "Completed",
+      "failed": "Error"
+    }
+  },
+  "live": {
+    "title": "Live lessons",
+    "subtitle": "Streams, recordings and video provider settings",
+    "search": "Search lessons or classes",
+    "filters": "Filter by status",
+    "stats": {
+      "lessons": "LIVE LESSONS THIS MONTH",
+      "watch": "WATCH MINUTES",
+      "recordings": "STORED RECORDINGS",
+      "minutes": "{n} min",
+      "recordingCount": "{n, plural, one {# recording} other {# recordings}}"
+    },
+    "filter": {
+      "all": "All",
+      "live": "Live",
+      "scheduled": "Scheduled",
+      "recordings": "Recordings"
+    },
+    "columns": {
+      "lesson": "LESSON",
+      "class": "CLASS",
+      "date": "DATE",
+      "state": "STATUS",
+      "viewers": "VIEWERS",
+      "actions": "Actions"
+    },
+    "state": {
+      "live": "ON AIR",
+      "scheduled": "Scheduled",
+      "ended": "Recording is being prepared",
+      "recording_ready": "Recording ready",
+      "cancelled": "Canceled"
+    },
+    "end": "End",
+    "endTitle": "End the stream?",
+    "endText": "Viewers will no longer be able to watch the stream; the recording will be prepared.",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel the lesson?",
+    "cancelText": "The lesson is removed from the schedule, and students who set a reminder will be notified.",
+    "empty": "No live lessons found",
+    "schedule": {
+      "open": "Schedule lesson",
+      "title": "Schedule a lesson",
+      "text": "Choose a teacher and a streaming service; the lesson will appear in the schedule.",
+      "name": "Lesson name",
+      "startsAt": "Start time",
+      "zone": "Tashkent time (UTC+5)",
+      "duration": "Duration (minutes)",
+      "teacher": "Teacher",
+      "teacherSearch": "Search by name or email",
+      "teacherLoading": "Loading…",
+      "teacherNone": "No teacher with this name found",
+      "teacherFailed": "Couldn’t get the list of teachers. Please try again in a moment.",
+      "teacherMore": "Show more",
+      "invited": "Invited",
+      "provider": "Streaming service",
+      "providers": {
+        "youtube": "YouTube",
+        "bbb": "BigBlueButton"
+      },
+      "submit": "Schedule"
+    },
+    "providers": {
+      "title": "Streaming provider",
+      "bbbReady": "Connected",
+      "bbbText": "BigBlueButton on our own server: rooms open when the lesson starts.",
+      "none": "No streaming service is configured.",
+      "connected": "Channel connected",
+      "notConnected": "Channel not connected",
+      "youtubeText": "Connect a YouTube channel: streams open on that channel and the recording is stored there.",
+      "connect": "Connect YouTube channel",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect the YouTube channel?",
+      "disconnectText": "New YouTube lessons can’t be scheduled; existing recordings are kept.",
+      "failed": "Couldn’t start the connection."
+    },
+    "youtube": {
+      "title": "Connect the YouTube channel",
+      "subtitle": "Google confirmed the permission",
+      "denied": "Permission wasn’t granted. The channel wasn’t connected.",
+      "incomplete": "The link is incomplete or has expired.",
+      "back": "Back to live lessons",
+      "connecting": "Connecting the channel…"
+    }
+  },
+  "labTemplate": {
+    "newTitle": "New lab template",
+    "title": "Lab template",
+    "breadcrumbNew": "Labs and clusters / Templates / New",
+    "breadcrumb": "Labs and clusters / Templates / {id}",
+    "back": "← Labs and clusters",
+    "source": "Template (YAML)",
+    "sourceHint": "Format: lab-template.schema.json. Saving creates a new version; a published version doesn’t change.",
+    "validate": "Validate",
+    "validating": "Validating…",
+    "valid": "✓ YAML is valid · {n, plural, one {# object} other {# objects}}",
+    "invalid": "{n, plural, one {# error} other {# errors}} found",
+    "errorsTitle": "Errors",
+    "lineColumn": "Line {line}, column {column}",
+    "line": "Line {line}",
+    "noLine": "Whole template",
+    "goTo": "Go to line {line}",
+    "create": "Save template",
+    "save": "Save as new version",
+    "cancel": "Cancel",
+    "version": "Template version: v{n} · a change creates a new version",
+    "versions": "Versions",
+    "versionName": "v{n}",
+    "current": "viewing",
+    "openVersion": "Open version v{n}",
+    "statusTitle": "Publication",
+    "statusText": {
+      "draft": "Draft: not visible to students. Move it to testing or publish it.",
+      "testing": "In testing: only administrators can try it.",
+      "published": "Published: new sessions start on this version.",
+      "disabled": "Disabled: no new sessions start on this version."
+    },
+    "moves": {
+      "testing": "Move to testing",
+      "published": "Publish",
+      "draft": "Return to draft",
+      "disabled": "Disable"
+    },
+    "publishTitle": "Publish this version?",
+    "publishText": "The previously published version will be disabled. Running sessions stay on their own version.",
+    "publishConfirm": "Yes, publish",
+    "disableTitle": "Disable this version?",
+    "disableText": "No new sessions will start on this version. Running sessions continue until they expire.",
+    "disableConfirm": "Yes, disable",
+    "changed": "Status changed",
+    "test": {
+      "title": "Test",
+      "text": "Try the template before saving: an environment is created and the checks run.",
+      "start": "Start test session",
+      "started": "Test session started",
+      "last": "Last test: {state} · {time}",
+      "none": "No test has been run yet",
+      "session": "Session: {id}"
+    }
+  }
+}
