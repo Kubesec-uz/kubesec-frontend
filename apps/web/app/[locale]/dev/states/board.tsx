@@ -64,7 +64,8 @@ export function StatesBoard() {
   const twins = useForcedStates();
   const [reduced, setReduced] = useState(false);
   return (
-    <main className="bg-page-glow pb-24">
+    // A design board in Uzbek (D-19.45): its samples are Uzbek, so the whole board says so.
+    <main lang="uz" className="bg-page-glow pb-24">
       <div className={cn("max-w-page mx-auto flex flex-col gap-12 px-6 pt-14", reduced && REDUCED)}>
         <header className="flex flex-col gap-3">
           <Eyebrow>{"// /dev/states"}</Eyebrow>
@@ -339,7 +340,7 @@ function CourseCard({ className }: { className?: string }) {
       cover={course.cover}
       level={course.level}
       levelLabel={t(`levels.${course.level}`)}
-      hours={t("hours", { n: "[N]" })}
+      hours="[N] soat"
       description={course.description}
       author="[MUALLIF]"
       moreLabel={t("more")}

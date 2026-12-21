@@ -1,11 +1,12 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Button, CertificateCard, Stagger } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { CopyVerifyLink } from "@/components/profile/copy-verify-link";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Certificates.dc.html — /profile/certificates */
 export default async function CertificatesPage() {
-  const [t, te] = await Promise.all([getTranslations("certificates"), getTranslations("empty")]);
+  const [t, te, f] = await Promise.all([
+    getTranslations("certificates"),
+    getTranslations("empty"),
+    getLocale().then(formatters),
+  ]);
   const certificates = await load((api) => api.GET("/api/v1/me/certificates"));
   const verifyUrl = certificates[0]?.verifyUrl;
 
@@ -48,18 +53,18 @@ export default async function CertificatesPage() {
                 <CertificateCard
                   className="flex-1"
                   headingLevel={2}
-                  title={cert.courseTitle}
-                  meta={t("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
+                  title={<span lang={contentLang(cert)}>{cert.courseTitle}</span>}
+                  meta={t("meta", { id: cert.code, date: f.date(cert.issuedAt) })}
                   verifiedLabel={t("verified")}
                   actions={
                     <>
                       {cert.pdfUrl ? (
                         <Button asChild>
-                          <a
-                            href={cert.pdfUrl}
-                            aria-label={`${t("pdfDownload")}: ${cert.courseTitle}`}
-                          >
+                          <a href={cert.pdfUrl}>
                             {t("pdfDownload")}
+                            <span className="sr-only">
+                              : <span lang={contentLang(cert)}>{cert.courseTitle}</span>
+                            </span>
                           </a>
                         </Button>
                       ) : (

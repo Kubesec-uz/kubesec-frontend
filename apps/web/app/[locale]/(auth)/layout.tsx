@@ -19,9 +19,9 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           </p>
           <TerminalOutput boxed size="xs" className="p-5 leading-[1.8]">
             <Prompt>$</Prompt> kubesec login{"\n"}
-            <span className="text-subtle">→ sessiya ochilmoqda…</span>
+            <span className="text-subtle">→ {t("terminalOpening")}</span>
             {"\n"}
-            <span className="text-green">✓ xush kelibsiz</span>
+            <span className="text-green">✓ {t("terminalWelcome")}</span>
           </TerminalOutput>
         </div>
         <span className="text-13 text-subtle">{t("copyright")}</span>

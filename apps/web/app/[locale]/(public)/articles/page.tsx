@@ -1,11 +1,11 @@
 import { allPages } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArticleBrowser } from "@/components/articles/article-browser";
 import { PageGlow } from "@/components/page-glow";
 import { ArticlesSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
+import { formatters } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, tm] = await Promise.all([getTranslations("articles"), getTranslations("meta")]);
@@ -22,11 +22,11 @@ export default function ArticlesPage() {
 }
 
 async function Articles() {
-  const t = await getTranslations("articles");
+  const [t, f] = await Promise.all([getTranslations("articles"), getLocale().then(formatters)]);
   const cards = await allPages((cursor) =>
     load((api) => api.GET("/api/v1/articles", { params: { query: { cursor, limit: 100 } } })),
   );
-  const [first, ...rest] = cards.map((card) => ({ ...card, date: formatDate(card.publishedAt) }));
+  const [first, ...rest] = cards.map((card) => ({ ...card, date: f.date(card.publishedAt) }));
   // The newest article is the featured one; its reading time is only on the article itself.
   const article = first
     ? await loadOptional((api) =>

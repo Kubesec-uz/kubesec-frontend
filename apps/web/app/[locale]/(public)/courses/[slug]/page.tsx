@@ -1,14 +1,16 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatClock, formatHours } from "@kubesec/api-client/format";
+import { formatClock } from "@kubesec/api-client/format";
 import { Breadcrumb, LessonListItem, ModuleAccordion, ModuleItem } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { EnrollButton } from "@/components/courses/enroll-button";
 import { StartBar } from "@/components/courses/start-bar";
 import { load, loadOptional } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { slugParam } from "@/lib/params";
 import { enroll } from "@/lib/actions/learning";
 import { routes } from "@/lib/routes";
@@ -47,6 +49,8 @@ export default async function CourseDetailPage({ params }: Params) {
   ]);
   const t = await getTranslations("courseDetail");
   const tc = await getTranslations("common");
+  const f = formatters(await getLocale());
+  const lang = contentLang(course);
   const optimistic = await canEnrol(course);
   const { stats } = course;
   const includes = [
@@ -55,7 +59,7 @@ export default async function CourseDetailPage({ params }: Params) {
     { glyph: "✓", label: t("includes.certificate"), shown: course.hasCertificate },
     {
       glyph: "▶",
-      label: t("includes.video", { n: formatHours(stats.videoSeconds) }),
+      label: t("includes.video", { n: f.hours(stats.videoSeconds) }),
       shown: stats.videoSeconds > 0,
     },
     { glyph: ">_", label: t("includes.labs"), shown: stats.labs > 0 },
@@ -78,7 +82,10 @@ export default async function CourseDetailPage({ params }: Params) {
         <div className="flex min-w-0 flex-[999_1_620px] flex-col gap-8">
           <Breadcrumb
             label={tc("breadcrumb")}
-            items={[{ label: t("crumb"), href: routes.courses }, { label: course.title }]}
+            items={[
+              { label: t("crumb"), href: routes.courses },
+              { label: <span lang={lang}>{course.title}</span> },
+            ]}
             renderLink={(href, children) => (
               <Link href={href} className="text-muted hover:text-body">
                 {children}
@@ -88,6 +95,7 @@ export default async function CourseDetailPage({ params }: Params) {
 
           <header
             id="course-hero"
+            lang={lang}
             className="rounded-xxl bg-gradient-course-hero flex flex-col gap-[18px] p-8"
           >
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -124,7 +132,10 @@ export default async function CourseDetailPage({ params }: Params) {
 
           <section className="flex flex-col gap-[18px]">
             <h2 className="font-heading text-28 text-fg m-0 font-bold">{t("outcomesTitle")}</h2>
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-x-7 gap-y-4 p-0">
+            <ul
+              lang={lang}
+              className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-x-7 gap-y-4 p-0"
+            >
               {course.outcomes.map((outcome) => (
                 <li key={outcome} className="text-15 text-body-alt flex gap-3 leading-[1.5]">
                   <span
@@ -146,14 +157,14 @@ export default async function CourseDetailPage({ params }: Params) {
                 <ModuleItem
                   key={module.id}
                   value={String(i)}
-                  title={module.title}
+                  title={<span lang={lang}>{module.title}</span>}
                   meta={t("lessons", { count: module.lessons.length })}
                 >
                   {module.lessons.map((lesson) => (
                     <LessonListItem
                       key={lesson.id}
                       kind={lesson.kind}
-                      title={lesson.title}
+                      title={<span lang={lang}>{lesson.title}</span>}
                       duration={duration(lesson)}
                     />
                   ))}
@@ -164,7 +175,9 @@ export default async function CourseDetailPage({ params }: Params) {
 
           <section className="border-line flex flex-col gap-3 border-t pt-6">
             <h2 className="font-heading text-28 text-fg m-0 font-bold">{t("descriptionTitle")}</h2>
-            <p className="text-16 text-body m-0 leading-[1.7]">{course.description}</p>
+            <p lang={lang} className="text-16 text-body m-0 leading-[1.7]">
+              {course.description}
+            </p>
           </section>
         </div>
 
@@ -202,6 +215,7 @@ export default async function CourseDetailPage({ params }: Params) {
       <StartBar
         label={t("startBar")}
         title={course.title}
+        lang={lang}
         watch={{ hero: "course-hero", start: "course-start" }}
       >
         <EnrollButton

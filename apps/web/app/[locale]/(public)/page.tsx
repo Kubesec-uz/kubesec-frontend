@@ -16,13 +16,14 @@ import {
   TerminalOutput,
 } from "@kubesec/ui";
 import type { Schemas } from "@kubesec/api-client";
-import { formatHours, formatNumber } from "@kubesec/api-client/format";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { HeroDemo, heroTiming } from "@/components/home/hero-demo";
 import { loadOptional } from "@/lib/api";
 import { courseLevel, pathTag, tagColor } from "@/lib/catalog";
-import { homeQuotes, homeTeams, proofAvatars, proofTopics } from "@/lib/content/home";
+import { contentLang } from "@/lib/content-lang";
+import { homeFigures, homeQuotes, homeTeams, proofAvatars, proofTopics } from "@/lib/content/home";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 const TABS = ["top", "career", "paths", "cert"] as const;
@@ -78,6 +79,7 @@ async function loadHome() {
 export default async function HomePage() {
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
+  const f = formatters(await getLocale());
   const checks = t.raw("checks") as string[];
   const { cards, board } = await loadHome();
 
@@ -156,7 +158,8 @@ export default async function HomePage() {
               ))}
             </div>
             <span className="text-15 text-body-alt">
-              <b className="font-semibold">{t("proof.students")}</b> {t("proof.studentsText")}
+              <b className="font-semibold">{t("proof.students", { n: homeFigures.students })}</b>{" "}
+              {t("proof.studentsText")}
             </span>
           </div>
           <ul className="text-13 text-subtle m-0 flex list-none flex-wrap gap-7 p-0 font-mono">
@@ -168,7 +171,7 @@ export default async function HomePage() {
             <span aria-hidden="true" className="text-warning">
               ★★★★★
             </span>{" "}
-            {t("proof.rating")}
+            {t("proof.rating", { rating: homeFigures.rating })}
           </span>
         </Stagger>
       </section>
@@ -202,14 +205,13 @@ export default async function HomePage() {
                       key={card.key}
                       href={card.href}
                       title={card.title}
+                      contentLang={contentLang(card)}
                       tag={tc(`tags.${card.tag}`)}
                       tagColor={tagColor[card.tag]}
                       level={courseLevel(card.level)}
                       levelLabel={tc(`levels.${courseLevel(card.level)}`)}
                       hours={
-                        card.videoSeconds
-                          ? tc("hours", { n: formatHours(card.videoSeconds) })
-                          : null
+                        card.videoSeconds ? tc("hours", { n: f.hours(card.videoSeconds) }) : null
                       }
                       description={card.description}
                       author={card.author}
@@ -249,9 +251,9 @@ export default async function HomePage() {
             </Button>
             <TerminalOutput boxed size="sm" className="mt-2">
               <Prompt>$</Prompt> kubesec lab start pod-security-03{"\n"}
-              <Ok>✓ klaster tayyor (3 node)</Ok>
+              <Ok>✓ {t("labs.terminalReady")}</Ok>
               {"\n"}
-              <Ok>✓ kubeconfig ulandi</Ok>
+              <Ok>✓ {t("labs.terminalKubeconfig")}</Ok>
             </TerminalOutput>
           </article>
           <article className="rounded-card-large border-line-ctf bg-gradient-home-ctf-card flex flex-col gap-4 border p-9">
@@ -285,8 +287,8 @@ export default async function HomePage() {
                     </span>
                     <span className="text-13 text-green-light font-mono font-medium">
                       {t.rich("ctf.score", {
-                        n: formatNumber(kube),
-                        count: () => <CountUp value={kube} />,
+                        n: f.number(kube),
+                        count: () => <CountUp value={kube} locale={f.intl} />,
                       })}
                     </span>
                   </li>
@@ -359,14 +361,14 @@ export default async function HomePage() {
                       <Monogram size={26} bg={team.color} fg="var(--color-base)">
                         {team.abbr}
                       </Monogram>
-                      {team.name}
+                      {t(`business.sample.${team.key}.name`)}
                     </span>
                     <span role="cell" className="text-subtle flex-1">
-                      {t("business.members")}
+                      {t("business.members", { n: homeFigures.teamMembers })}
                     </span>
                     <span role="cell" className="flex flex-[2] gap-1.5">
                       <span className="border-line-strong text-11 text-body rounded-xs border px-2 py-[3px]">
-                        {team.course}
+                        {t(`business.sample.${team.key}.course`)}
                       </span>
                     </span>
                   </div>

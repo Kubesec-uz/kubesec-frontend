@@ -1,4 +1,3 @@
-import { formatHours } from "@kubesec/api-client/format";
 import {
   BookIcon,
   Button,
@@ -15,7 +14,7 @@ import {
   VideoIcon,
 } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { ActivityCard } from "@/components/learn/activity-card";
@@ -24,6 +23,8 @@ import { DashboardSkeleton, Loading } from "@/components/skeletons";
 import { getLearner } from "@/lib/learner";
 import { load } from "@/lib/api";
 import { courseLevel } from "@/lib/catalog";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { mocksEnabled } from "@/lib/mocks";
 import { recentActivity } from "@/lib/activity";
 import { routes } from "@/lib/routes";
@@ -43,13 +44,14 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  const [learner, learning, recommendations, grid, t, tc] = await Promise.all([
+  const [learner, learning, recommendations, grid, t, tc, f] = await Promise.all([
     getLearner(),
     load((api) => api.GET("/api/v1/me/learning")),
     load((api) => api.GET("/api/v1/me/recommendations")),
     recentActivity(new Date()),
     getTranslations("dashboard"),
     getTranslations("common"),
+    getLocale().then(formatters),
   ]);
   const { next, stats } = learning;
   const nextCourse = learning.active.find((course) => course.slug === next?.courseSlug);
@@ -57,15 +59,15 @@ async function Dashboard() {
     {
       key: "video",
       icon: <VideoIcon />,
-      value: tc("hours", { n: formatHours(stats.videoSeconds) }),
+      value: tc("hours", { n: f.hours(stats.videoSeconds) }),
     },
     {
       key: "lab",
       icon: <TerminalIcon />,
-      value: tc("hours", { n: formatHours(stats.labSeconds) }),
+      value: tc("hours", { n: f.hours(stats.labSeconds) }),
     },
-    { key: "certificates", icon: <CertificateIcon />, value: stats.certificates },
-    { key: "courses", icon: <BookIcon />, value: stats.courses },
+    { key: "certificates", icon: <CertificateIcon />, value: f.number(stats.certificates) },
+    { key: "courses", icon: <BookIcon />, value: f.number(stats.courses) },
   ] as const;
 
   return (
@@ -101,6 +103,7 @@ async function Dashboard() {
                       </Tag>
                       <h2
                         id="continue-title"
+                        lang={contentLang(nextCourse ?? next)}
                         className="font-heading text-24 text-fg m-0 font-bold"
                       >
                         {nextCourse?.title ?? next.title}
@@ -117,9 +120,11 @@ async function Dashboard() {
                             >
                               ▶
                             </span>
-                            {next.title}
+                            <span lang={contentLang(next)}>{next.title}</span>
                           </span>
-                          <span className="text-12 tracking-5 text-subtle">{next.moduleTitle}</span>
+                          <span lang={contentLang(next)} className="text-12 tracking-5 text-subtle">
+                            {next.moduleTitle}
+                          </span>
                         </div>
                         <Button asChild variant="light" className="px-[25px] py-[13px]">
                           <Link href={`${routes.learn}/${next.courseSlug}/${next.lessonSlug}`}>
@@ -241,6 +246,7 @@ async function Dashboard() {
                       }
                       kind={t(`recKinds.${rec.kind}`)}
                       title={rec.title}
+                      contentLang={contentLang(rec)}
                       level={courseLevel(rec.level)}
                       levelLabel={tc(`levels.${courseLevel(rec.level)}`)}
                     />

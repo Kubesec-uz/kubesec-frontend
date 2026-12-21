@@ -1,7 +1,6 @@
-import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { Button, DataTable, TabsContent } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { CommunityTabs } from "@/components/community/community-tabs";
@@ -10,6 +9,8 @@ import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { PageGlow } from "@/components/page-glow";
 import { loadOptional } from "@/lib/api";
 import { normalizeTag } from "@/lib/community";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { contact } from "@/lib/content/contact";
 import { COMMUNITY_TABS, communityHref, loginHref, routes, type CommunityTab } from "@/lib/routes";
 
@@ -41,9 +42,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
   const cursor = query.cursor || undefined;
   const forum = { tag, cursor };
 
-  const [t, tc, user, events, threads, board] = await Promise.all([
+  const [t, tc, f, user, events, threads, board] = await Promise.all([
     getTranslations("community"),
     getTranslations("common"),
+    getLocale().then(formatters),
     getSessionUser(),
     loadOptional((api) => api.GET("/api/v1/events")),
     loadOptional((api) =>
@@ -99,13 +101,23 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
                     <article className="rounded-card border-line bg-card flex h-full flex-col gap-3 border p-6">
                       <div className="text-13 flex justify-between gap-3 font-mono font-medium">
                         <span className="text-accent">{t(`eventKinds.${event.kind}`)}</span>
-                        <span className="text-subtle">{formatDate(event.startsAt)}</span>
+                        <span className="text-subtle">{f.date(event.startsAt)}</span>
                       </div>
-                      <h2 className="font-heading text-21 text-fg m-0 font-semibold">
+                      <h2
+                        lang={contentLang(event)}
+                        className="font-heading text-21 text-fg m-0 font-semibold"
+                      >
                         {event.title}
                       </h2>
-                      <p className="text-15 text-subtle m-0 leading-[1.6]">{event.description}</p>
-                      <span className="text-14 text-body">{event.place}</span>
+                      <p
+                        lang={contentLang(event)}
+                        className="text-15 text-subtle m-0 leading-[1.6]"
+                      >
+                        {event.description}
+                      </p>
+                      <span lang={contentLang(event)} className="text-14 text-body">
+                        {event.place}
+                      </span>
                       {/* There is no sign-up for an event yet: the button signs up for KubeSec. */}
                       {user ? null : (
                         <Link
@@ -173,6 +185,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
                       {/* The title's link covers the row; the tag stays a link of its own. */}
                       <Link
                         href={routes.thread(thread.id)}
+                        lang={contentLang(thread)}
                         className="text-16 text-body-alt hover:text-fg focus-visible:outline-accent font-medium break-words after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         {thread.title}
@@ -252,7 +265,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
                     header: t("colScore"),
                     align: "right",
                     className: "font-mono text-fg",
-                    cell: (row) => formatNumber(row.kube),
+                    cell: (row) => f.number(row.kube),
                   },
                 ]}
               />

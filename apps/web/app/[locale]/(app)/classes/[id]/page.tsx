@@ -1,7 +1,6 @@
-import { formatDate, formatDateTime } from "@kubesec/api-client/format";
 import { Button, Card, StatTile, TabLink } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { AnnouncementForm } from "@/components/classes/announcement-form";
@@ -16,10 +15,11 @@ import { LessonList } from "@/components/classes/lesson-row";
 import { MembersList } from "@/components/classes/members-list";
 import { Roster } from "@/components/classes/roster";
 import { load, loadOptional } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { uuidParam } from "@/lib/params";
 import { mergeFeed, upcomingDeadlines } from "@/lib/classroom";
 import { allCatalogCourses } from "@/lib/courses";
-import { formatTime } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ id: string }>;
@@ -54,8 +54,9 @@ export default async function ClassPage({
 
 async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
   const path = { params: { path: { id } } };
-  const [t, detail, assignments, lessons] = await Promise.all([
+  const [t, f, detail, assignments, lessons] = await Promise.all([
     getTranslations("classes"),
+    getLocale().then(formatters),
     load((api) => api.GET("/api/v1/classes/{id}", path)),
     load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
     load((api) => api.GET("/api/v1/live", { params: { query: { classId: id } } })),
@@ -101,9 +102,13 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
             <Card tone="danger" className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div className="flex flex-col gap-1">
                 <span className="text-12 text-danger font-semibold">{t("liveNow")}</span>
-                <span className="font-heading text-20 text-fg font-bold">{onAir.title}</span>
+                <span lang={contentLang(onAir)} className="font-heading text-20 text-fg font-bold">
+                  {onAir.title}
+                </span>
                 {onAir.description ? (
-                  <span className="text-14 text-muted">{onAir.description}</span>
+                  <span lang={contentLang(onAir)} className="text-14 text-muted">
+                    {onAir.description}
+                  </span>
                 ) : null}
               </div>
               <Button asChild>
@@ -126,7 +131,10 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
               <h2 id="progress-title" className="font-heading text-20 text-fg m-0 font-bold">
                 {t("progress.title")}
               </h2>
-              <StatTile label={t("progress.mine")} value={`${detail.myProgressPercent ?? 0}%`} />
+              <StatTile
+                label={t("progress.mine")}
+                value={f.percent(detail.myProgressPercent ?? 0)}
+              />
               <AssignmentList assignments={assignments} />
             </section>
           ) : null}
@@ -145,12 +153,12 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
                 <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                   {deadlines.map((assignment) => (
                     <li key={assignment.id} className="text-14 text-body flex flex-col gap-0.5">
-                      <span className="text-fg font-medium">
+                      <span lang={contentLang(assignment.target)} className="text-fg font-medium">
                         {assignment.target.title ?? assignment.target.courseTitle}
                       </span>
                       <span className="text-12 text-muted">
                         {assignment.dueAt
-                          ? t("dueOn", { date: formatDate(assignment.dueAt) })
+                          ? t("dueOn", { date: f.date(assignment.dueAt) })
                           : t("noDue")}
                       </span>
                     </li>
@@ -170,9 +178,11 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
                   {plan.map((lesson, i) => (
                     <li key={lesson.id} className="text-14 text-body flex items-baseline gap-2.5">
                       <span className="text-12 text-subtle w-4 shrink-0">{i + 1}</span>
-                      <span className="min-w-0 flex-1">{lesson.title}</span>
+                      <span lang={contentLang(lesson)} className="min-w-0 flex-1">
+                        {lesson.title}
+                      </span>
                       <span className="text-12 text-muted shrink-0">
-                        {lesson.state === "live" ? t("now") : formatDate(lesson.startsAt)}
+                        {lesson.state === "live" ? t("now") : f.date(lesson.startsAt)}
                       </span>
                     </li>
                   ))}
@@ -188,9 +198,10 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
 
 async function TeacherClass({ id }: { id: string }) {
   const path = { params: { path: { id } } };
-  const [t, me, detail, gradebook, assignments, members, lessons, courses, attendance] =
+  const [t, f, me, detail, gradebook, assignments, members, lessons, courses, attendance] =
     await Promise.all([
       getTranslations("classes"),
+      getLocale().then(formatters),
       load((api) => api.GET("/api/v1/me")),
       load((api) => api.GET("/api/v1/classes/{id}", path)),
       load((api) => api.GET("/api/v1/classes/{id}/gradebook", path)),
@@ -219,15 +230,15 @@ async function TeacherClass({ id }: { id: string }) {
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-7 px-6 pt-6 pb-16">
         <section aria-label={t("teacherPanel")} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <StatTile label={t("stats.students")} value={summary.students} />
-          <StatTile label={t("stats.average")} value={`${summary.averagePercent}%`} />
+          <StatTile label={t("stats.students")} value={f.number(summary.students)} />
+          <StatTile label={t("stats.average")} value={f.percent(summary.averagePercent)} />
           <StatTile
             label={t("stats.submitted")}
             value={`${summary.completed}/${summary.expected}`}
           />
           <StatTile
             label={t("stats.attendance")}
-            value={attendance?.averagePercent != null ? `${attendance.averagePercent}%` : "—"}
+            value={attendance?.averagePercent != null ? f.percent(attendance.averagePercent) : "—"}
           />
         </section>
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -249,10 +260,12 @@ async function TeacherClass({ id }: { id: string }) {
                 </h2>
                 {next ? (
                   <>
-                    <span className="text-16 text-fg font-semibold">{next.title}</span>
+                    <span lang={contentLang(next)} className="text-16 text-fg font-semibold">
+                      {next.title}
+                    </span>
                     <span className="text-13 text-muted">
-                      {formatDateTime(next.startsAt)} · {t("minutes", { n: next.durationMin })}
-                      {next.state === "scheduled" ? ` · ${formatTime(next.startsAt)}` : ""}
+                      {f.dateTime(next.startsAt)} · {t("minutes", { n: next.durationMin })}
+                      {next.state === "scheduled" ? ` · ${f.time(next.startsAt)}` : ""}
                     </span>
                     <div className="flex flex-wrap gap-2.5">
                       {next.mine ? (

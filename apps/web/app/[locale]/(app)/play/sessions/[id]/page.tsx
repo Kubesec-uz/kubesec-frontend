@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { LabWorkspace } from "@/components/labs/lab-workspace";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
@@ -37,6 +38,7 @@ export default async function PlaySessionPage({ params }: { params: Params }) {
     session.purpose === "playground"
       ? { href: routes.playServers, label: tp("serversTitle") }
       : { href: routes.play, label: tc("title") };
+  const lang = contentLang(session);
   return (
     <LabWorkspace
       key={session.id}
@@ -53,9 +55,13 @@ export default async function PlaySessionPage({ params }: { params: Params }) {
         passPoints: session.passPoints,
         hints: session.hints,
         passed: false,
+        lang,
       }}
       initial={session}
-      crumbs={[{ label: t("practice"), href: routes.play }, { label: session.title }]}
+      crumbs={[
+        { label: t("practice"), href: routes.play },
+        { label: <span lang={lang}>{session.title}</span> },
+      ]}
       back={back}
       email={user?.email}
     />

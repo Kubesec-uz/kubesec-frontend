@@ -1,6 +1,5 @@
-import { formatDate } from "@kubesec/api-client/format";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
@@ -8,6 +7,8 @@ import { Comments, commentsCursor, type CommentsSearch } from "@/components/comm
 import { HideButton } from "@/components/community/hide-button";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { canModerate } from "@/lib/moderation";
 import { uuidParam } from "@/lib/params";
 import { communityHref, routes } from "@/lib/routes";
@@ -36,14 +37,16 @@ export default async function ThreadPage({
   params,
   searchParams,
 }: Params & { searchParams: CommentsSearch }) {
-  const [thread, cursor, t, tc, tm, user] = await Promise.all([
+  const [thread, cursor, t, tc, tm, user, f] = await Promise.all([
     getThread((await params).id),
     commentsCursor(searchParams),
     getTranslations("community"),
     getTranslations("common"),
     getTranslations("moderation"),
     getSessionUser(),
+    getLocale().then(formatters),
   ]);
+  const lang = contentLang(thread);
 
   return (
     <>
@@ -62,13 +65,16 @@ export default async function ThreadPage({
           >
             #{thread.tag}
           </Link>
-          <h1 className="font-heading text-fg m-0 text-[clamp(28px,5vw,40px)] leading-[1.2] font-bold break-words">
+          <h1
+            lang={lang}
+            className="font-heading text-fg m-0 text-[clamp(28px,5vw,40px)] leading-[1.2] font-bold break-words"
+          >
             {thread.title}
           </h1>
           <p className="text-14 text-subtle m-0">
             {t("thread.meta", {
               author: thread.authorName ?? tc("anonymous"),
-              date: formatDate(thread.createdAt),
+              date: f.date(thread.createdAt),
             })}
           </p>
           {thread.hidden ? (
@@ -79,7 +85,10 @@ export default async function ThreadPage({
               {tm("ownHiddenThread")}
             </p>
           ) : null}
-          <p className="text-16 text-body m-0 leading-[1.7] break-words whitespace-pre-line">
+          <p
+            lang={lang}
+            className="text-16 text-body m-0 leading-[1.7] break-words whitespace-pre-line"
+          >
             {thread.body}
           </p>
           {canModerate(user) && !thread.hidden ? <HideButton kind="thread" id={thread.id} /> : null}

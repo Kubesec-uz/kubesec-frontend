@@ -22,7 +22,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState, useTransition } from "react";
 import { ConfirmEmail } from "@/components/auth/confirm-email";
 import { extendLab, runLabChecks, startLab, stopLab } from "@/lib/actions/labs";
 import {
@@ -42,7 +42,7 @@ import { LabTerminal, type TerminalState } from "./lab-terminal";
 
 const TERMINAL = "terminal";
 
-type Crumb = { label: string; href?: string };
+type Crumb = { label: ReactNode; href?: string };
 type Back = { href: string; label: string };
 
 /**

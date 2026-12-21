@@ -240,7 +240,7 @@ function LoadedCard() {
       cover={course.cover}
       level={course.level}
       levelLabel={t(`levels.${course.level}`)}
-      hours={t("hours", { n: "[N]" })}
+      hours="[N] soat"
       description={course.description}
       author="[MUALLIF]"
       moreLabel={t("more")}

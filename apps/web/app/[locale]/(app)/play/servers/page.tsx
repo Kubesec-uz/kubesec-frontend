@@ -1,13 +1,14 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import { Badge, Button } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { PlayEnvNav } from "@/components/play/play-env-nav";
 import { PlayHero } from "@/components/play/play-hero";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 type Session = Schemas["LabSession"];
@@ -75,6 +76,7 @@ export default async function PlayServersPage() {
 async function SessionList({ title, sessions }: { title: string; sessions: Session[] }) {
   const t = await getTranslations("play");
   const tl = await getTranslations("lab");
+  const f = formatters(await getLocale());
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <h3 className="text-12 tracking-8 text-subtle m-0 font-semibold uppercase">{title}</h3>
@@ -85,14 +87,16 @@ async function SessionList({ title, sessions }: { title: string; sessions: Sessi
             className="border-line-strong bg-surface flex flex-wrap items-center gap-3.5 rounded-lg border p-[18px]"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-16 text-fg font-bold">{session.title}</span>
+              <span lang={contentLang(session)} className="text-16 text-fg font-bold">
+                {session.title}
+              </span>
               <span className="text-13 text-muted">
                 {tl(`kinds.${session.kind}`)}
                 {" · "}
                 {session.endedAt
-                  ? t("servers.endedAt", { date: formatDateTime(session.endedAt) })
+                  ? t("servers.endedAt", { date: f.dateTime(session.endedAt) })
                   : session.expiresAt
-                    ? t("servers.until", { date: formatDateTime(session.expiresAt) })
+                    ? t("servers.until", { date: f.dateTime(session.expiresAt) })
                     : null}
               </span>
             </span>
@@ -100,7 +104,9 @@ async function SessionList({ title, sessions }: { title: string; sessions: Sessi
             <Button asChild variant="outline" size="sm" className="min-h-11 px-5">
               <Link href={routes.playSession(session.id)}>
                 {t("servers.open")}
-                <span className="sr-only">: {session.title}</span>
+                <span className="sr-only">
+                  : <span lang={contentLang(session)}>{session.title}</span>
+                </span>
               </Link>
             </Button>
           </li>

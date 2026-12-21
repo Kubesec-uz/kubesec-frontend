@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
+import { DotList } from "@/components/content";
 import { Studio } from "@/components/live/studio";
 import { loadOptional } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { serverTime } from "@/lib/live";
 import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
@@ -35,8 +37,8 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
           <h1 id="studio-title" className="font-heading text-32 text-fg m-0 font-bold">
             {t("title")}
           </h1>
-          <p className="text-16 text-muted m-0">
-            {[lesson.title, lesson.className].filter(Boolean).join(" · ")}
+          <p lang={contentLang(lesson)} className="text-16 text-muted m-0">
+            <DotList items={[lesson.title, lesson.className]} />
           </p>
         </section>
       </div>

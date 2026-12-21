@@ -9,6 +9,7 @@ import { DocBlocks } from "@/components/doc-blocks";
 import { PageGlow } from "@/components/page-glow";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { slugParam } from "@/lib/params";
 import { docHref } from "@/lib/routes";
 
@@ -43,6 +44,7 @@ export default async function DocPage({
   const tc = await getTranslations("common");
   const { prev, next } = page;
   const groupTitle = groups.find((group) => group.slug === page.group)?.title ?? page.group;
+  const lang = contentLang(page);
   const headings = page.blocks.flatMap((block) => (block.type === "h2" ? [block] : []));
 
   return (
@@ -56,14 +58,20 @@ export default async function DocPage({
           <Breadcrumb
             separator="slash"
             label={tc("breadcrumb")}
-            items={[{ label: t("root") }, { label: groupTitle }, { label: page.title }]}
+            items={[
+              { label: t("root") },
+              { label: <span lang={lang}>{groupTitle}</span> },
+              { label: <span lang={lang}>{page.title}</span> },
+            ]}
           />
-          <h1 className="font-heading text-40 text-fg m-0 leading-[1.15] font-bold">
+          <h1 lang={lang} className="font-heading text-40 text-fg m-0 leading-[1.15] font-bold">
             {page.title}
           </h1>
-          <p className="text-18 text-subtle m-0">{page.lead}</p>
+          <p lang={lang} className="text-18 text-subtle m-0">
+            {page.lead}
+          </p>
 
-          <DocBlocks blocks={page.blocks} />
+          <DocBlocks blocks={page.blocks} lang={lang} />
 
           <div className="border-line flex flex-wrap justify-between gap-3 border-t pt-3">
             {prev ? (
@@ -72,7 +80,7 @@ export default async function DocPage({
                 rel="prev"
                 className="border-line-strong text-15 text-body-alt hover:border-line-stronger hover:text-fg rounded-md border px-[18px] py-3.5"
               >
-                ← {prev.label}
+                ← <span lang={lang}>{prev.label}</span>
               </Link>
             ) : (
               <span />
@@ -83,7 +91,7 @@ export default async function DocPage({
                 rel="next"
                 className="border-line-strong text-15 text-body-alt hover:border-line-stronger hover:text-fg rounded-md border px-[18px] py-3.5"
               >
-                {next.label} →
+                <span lang={lang}>{next.label}</span> →
               </Link>
             ) : null}
           </div>
@@ -108,6 +116,7 @@ export default async function DocPage({
               <a
                 key={heading.id}
                 href={`#${heading.id}`}
+                lang={lang}
                 className={i === 0 ? "text-accent" : "text-subtle hover:text-body"}
               >
                 {heading.text}

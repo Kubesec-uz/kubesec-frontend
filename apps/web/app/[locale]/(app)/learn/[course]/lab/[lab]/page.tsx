@@ -8,6 +8,7 @@ import { getSessionUser } from "@/auth";
 import { ConfirmEmail } from "@/components/auth/confirm-email";
 import { LabWorkspace } from "@/components/labs/lab-workspace";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { getLearnCourse } from "@/lib/course";
 import { slugParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
@@ -55,6 +56,7 @@ export default async function LabPage({ params }: { params: Params }) {
   if (!found) return <EmailNeeded course={courseSlug} />;
   const { lab, card } = found;
   const courseHref = `${routes.learn}/${lab.courseSlug}`;
+  const lang = contentLang(card ?? lab);
   return (
     <LabWorkspace
       key={card?.session?.id ?? "new"}
@@ -71,10 +73,14 @@ export default async function LabPage({ params }: { params: Params }) {
         passPoints: card?.passPoints ?? 0,
         hints: card?.session?.hints ?? (lab.hint ? [lab.hint] : []),
         passed: card?.passed ?? false,
+        lang,
       }}
       initial={card?.session ?? null}
       ready={Boolean(card)}
-      crumbs={[{ label: lab.courseCode, href: courseHref }, { label: lab.name }]}
+      crumbs={[
+        { label: lab.courseCode, href: courseHref },
+        { label: <span lang={lang}>{lab.name}</span> },
+      ]}
       back={{ href: courseHref, label: t("backToCourse") }}
       files={lab.files}
       email={user?.email}

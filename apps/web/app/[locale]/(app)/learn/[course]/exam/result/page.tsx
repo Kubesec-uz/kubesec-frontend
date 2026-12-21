@@ -1,4 +1,4 @@
-import { formatClock, formatNumber } from "@kubesec/api-client/format";
+import { formatClock } from "@kubesec/api-client/format";
 import { Badge, Button, Card, cn, CountUp, Stagger, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -6,6 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { redirect } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { slugParam, uuidParam } from "@/lib/params";
 import { examHref, routes } from "@/lib/routes";
 
@@ -25,18 +27,20 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
   const course = slugParam(raw);
   if (!attempt) redirect({ href: examHref(course), locale: await getLocale() });
   const id = uuidParam(attempt);
-  const [result, t] = await Promise.all([
+  const [result, t, f] = await Promise.all([
     load((api) => api.GET("/api/v1/attempts/{id}/result", { params: { path: { id } } })),
     getTranslations("examResult"),
+    getLocale().then(formatters),
   ]);
   const { passed } = result;
+  const lang = contentLang(result);
   const stats = [
     { key: "correct", value: result.correct },
     { key: "wrong", value: result.wrong },
     { key: "time", value: formatClock(result.durationSeconds) },
     {
       key: "kube",
-      value: result.kubeAwarded == null ? t("kubePending") : `+${formatNumber(result.kubeAwarded)}`,
+      value: result.kubeAwarded == null ? t("kubePending") : `+${f.number(result.kubeAwarded)}`,
     },
   ] as const;
 
@@ -51,7 +55,9 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
           <h1 id="result-page-title" className="font-heading text-32 text-fg m-0 font-bold">
             {t("title")}
           </h1>
-          <p className="text-16 text-muted m-0">{result.examTitle}</p>
+          <p lang={lang} className="text-16 text-muted m-0">
+            {result.examTitle}
+          </p>
         </section>
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-5 px-6 pt-2 pb-16">
@@ -73,7 +79,7 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
                   passed ? "text-green-light" : "text-warning",
                 )}
               >
-                <CountUp value={result.correct} />/{result.total}
+                <CountUp value={result.correct} locale={f.intl} />/{result.total}
               </span>
               <span className="text-13 text-muted">
                 {t("passMark", { value: result.passMark })}
@@ -129,7 +135,7 @@ export default async function ExamResultPage({ params, searchParams }: Props) {
                       <span aria-hidden="true" className="text-13 text-subtle font-mono">
                         {i + 1}
                       </span>
-                      {row.text}
+                      <span lang={lang}>{row.text}</span>
                     </span>
                     <Badge
                       tone={row.correct ? "green" : "danger"}

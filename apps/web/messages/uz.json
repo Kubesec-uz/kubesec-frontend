@@ -22,7 +22,7 @@
       "2": "Oʻrta",
       "3": "Yuqori"
     },
-    "hours": "{n} soat",
+    "hours": "{n, number} soat",
     "tags": {
       "practical": "Amaliy kurs",
       "new": "Yangi",
@@ -212,9 +212,9 @@
       }
     },
     "proof": {
-      "students": "[N]+",
+      "students": "{n}+",
       "studentsText": "talaba oʻqimoqda",
-      "rating": "[N]/5 baho"
+      "rating": "{rating}/5 baho"
     },
     "courses": {
       "title": "Koʻnikma, kasb, sertifikat — bir joyda",
@@ -234,7 +234,9 @@
       "eyebrow": "KUBESEC LABS",
       "title": "Brauzerdagi haqiqiy klaster",
       "text": "Har bir lab uchun alohida Kubernetes muhiti. Hujumni takrorlang, himoyani yozing — tizim natijani avtomatik tekshiradi.",
-      "cta": "Labni sinash"
+      "cta": "Labni sinash",
+      "terminalReady": "klaster tayyor (3 node)",
+      "terminalKubeconfig": "kubeconfig ulandi"
     },
     "ctf": {
       "eyebrow": "KUBESEC CTF",
@@ -255,7 +257,25 @@
       "colName": "NOMI",
       "colMembers": "AʼZOLAR",
       "colCourses": "KURSLAR",
-      "members": "[N]"
+      "members": "{n}",
+      "sample": {
+        "pe": {
+          "name": "Platforma muhandisligi",
+          "course": "Pod Security"
+        },
+        "so": {
+          "name": "SecOps",
+          "course": "CKS tayyorgarlik"
+        },
+        "dv": {
+          "name": "DevOps jamoasi",
+          "course": "Supply chain"
+        },
+        "in": {
+          "name": "Infratuzilma",
+          "course": "RBAC va tarmoq"
+        }
+      }
     },
     "quotes": {
       "title": "Talabalarimiz nima deydi",
@@ -294,7 +314,7 @@
       "modules": "{n} ta modul",
       "lessons": "{n} ta dars",
       "certificate": "Sertifikat",
-      "video": "{n} soat video",
+      "video": "{n, number} soat video",
       "labs": "Amaliy lablar",
       "quizzes": "{n} ta test",
       "exam": "Yakuniy imtihon",
@@ -355,6 +375,8 @@
     ],
     "teamTitle": "Jamoa",
     "photo": "Rasm",
+    "memberName": "[ISM FAMILIYA]",
+    "memberRole": "[LAVOZIM]",
     "contactEyebrow": "// aloqa",
     "contactTitle": "Biz bilan bogʻlaning",
     "contactText": "Hamkorlik, jamoa tarifi yoki savollar boʻyicha yozing.",
@@ -431,6 +453,8 @@
   "auth": {
     "panelTitle": "Klasteringiz xavfsizligi sizdan boshlanadi.",
     "copyright": "© 2026 KubeSec.uz",
+    "terminalOpening": "sessiya ochilmoqda…",
+    "terminalWelcome": "xush kelibsiz",
     "tabs": {
       "login": "Kirish",
       "register": "Roʻyxatdan oʻtish"
@@ -614,7 +638,7 @@
     },
     "report": "⚑ MUAMMO HAQIDA XABAR BERISH",
     "previous": "← Oldingi dars",
-    "next": "Keyingi: {name} →",
+    "next": "Keyingi: <content>{name}</content> →",
     "player": {
       "play": "Ijro etish",
       "pause": "Pauza",

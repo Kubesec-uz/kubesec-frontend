@@ -52,13 +52,13 @@ export default async function AboutPage() {
             {t("teamTitle")}
           </h2>
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-5 p-0">
-            {aboutTeam.map((member, i) => (
-              <li key={i} className={`flex flex-col items-center gap-3 text-center ${card}`}>
+            {aboutTeam.map((slot) => (
+              <li key={slot} className={`flex flex-col items-center gap-3 text-center ${card}`}>
                 <span className="bg-line-accent text-12 text-accent-pale flex size-24 items-center justify-center rounded-full">
                   {t("photo")}
                 </span>
-                <span className="text-17 text-fg font-semibold">{member.name}</span>
-                <span className="text-14 text-subtle">{member.role}</span>
+                <span className="text-17 text-fg font-semibold">{t("memberName")}</span>
+                <span className="text-14 text-subtle">{t("memberRole")}</span>
               </li>
             ))}
           </ul>

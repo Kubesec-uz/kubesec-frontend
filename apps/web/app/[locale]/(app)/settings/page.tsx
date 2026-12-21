@@ -1,4 +1,3 @@
-import { formatDate, formatSum } from "@kubesec/api-client/format";
 import { Button, Card } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,6 +8,7 @@ import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingSwitch } from "@/components/settings/setting-switch";
 import { savePreference, setProfilePublic } from "@/lib/actions/account";
 import { load } from "@/lib/api";
+import { formatters } from "@/lib/format";
 import { signOutAction } from "@/lib/auth-actions";
 import { localizedHref, routes } from "@/lib/routes";
 import { startHref } from "@/lib/sign-in";
@@ -36,6 +36,7 @@ export default async function SettingsPage() {
     getTranslations("common"),
     getLocale(),
   ]);
+  const f = formatters(locale);
   const { status, currentPeriodEnd, priceTiyin } = subscription;
   // An expired subscription still says which plan it was.
   const plan =
@@ -135,8 +136,8 @@ export default async function SettingsPage() {
             text={
               currentPeriodEnd && priceTiyin != null
                 ? t("paidUntil", {
-                    date: formatDate(currentPeriodEnd),
-                    price: formatSum(priceTiyin),
+                    date: f.date(currentPeriodEnd),
+                    price: f.money(priceTiyin),
                   })
                 : t("noPayment")
             }

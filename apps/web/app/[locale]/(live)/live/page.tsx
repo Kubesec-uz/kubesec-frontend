@@ -1,15 +1,17 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Badge, Button, Card, SegmentedNav, SegmentedNavLink, Stagger } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
+import { DotList } from "@/components/content";
 import { LiveHeader } from "@/components/live-header";
 import { EmptyResults } from "@/components/empty-results";
 import { ReminderButton } from "@/components/live/reminder-button";
 import { ScheduleForm } from "@/components/live/schedule-form";
 import { load, loadOptional } from "@/lib/api";
-import { formatTime, groupByDay, onAir, type Lesson } from "@/lib/live";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
+import { groupByDay, onAir, type Lesson } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,8 +25,9 @@ type Search = Promise<{ tab?: string; class?: string }>;
 export default async function LivePage({ searchParams }: { searchParams: Search }) {
   const { tab, class: classId } = await searchParams;
   const recordings = tab === "recordings";
-  const [t, user, upcoming, past, now] = await Promise.all([
+  const [t, f, user, upcoming, past, now] = await Promise.all([
     getTranslations("live"),
+    getLocale().then(formatters),
     getSessionUser(),
     load((api) => api.GET("/api/v1/live", { params: { query: {} } })),
     recordings
@@ -76,9 +79,18 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
                   <span className="text-13 text-muted">{t("viewers", { n: current.viewers })}</span>
                 ) : null}
               </span>
-              <span className="font-heading text-22 text-fg font-bold">{current.title}</span>
+              <span lang={contentLang(current)} className="font-heading text-22 text-fg font-bold">
+                {current.title}
+              </span>
               <span className="text-14 text-muted">
-                {[current.className, current.teacherName].filter(Boolean).join(" · ")}
+                <DotList
+                  items={[
+                    current.className ? (
+                      <span lang={contentLang(current)}>{current.className}</span>
+                    ) : null,
+                    current.teacherName,
+                  ]}
+                />
               </span>
             </div>
             <Button asChild>
@@ -108,9 +120,11 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
                         href={routes.liveLesson(lesson.id)}
                         className="flex w-full flex-col gap-1.5 p-5"
                       >
-                        <span className="text-12 text-subtle">{formatDate(lesson.startsAt)}</span>
-                        <span className="text-15 text-fg font-semibold">{lesson.title}</span>
-                        <span className="text-13 text-muted">
+                        <span className="text-12 text-subtle">{f.date(lesson.startsAt)}</span>
+                        <span lang={contentLang(lesson)} className="text-15 text-fg font-semibold">
+                          {lesson.title}
+                        </span>
+                        <span lang={contentLang(lesson)} className="text-13 text-muted">
                           {lesson.className ?? lesson.teacherName}
                         </span>
                       </Link>
@@ -135,7 +149,7 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
                   className="text-13 tracking-8 text-subtle m-0 font-semibold"
                 >
                   {group.relative ? `${t(`day.${group.relative}`)} · ` : ""}
-                  {formatDate(group.items[0]!.startsAt)}
+                  {f.date(group.items[0]!.startsAt)}
                 </h2>
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
                   {group.items.map((lesson) => (
@@ -164,21 +178,30 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
 }
 
 async function UpcomingRow({ lesson, signedIn }: { lesson: Lesson; signedIn: boolean }) {
-  const t = await getTranslations("live");
+  const [t, f] = await Promise.all([getTranslations("live"), getLocale().then(formatters)]);
+  const lang = contentLang(lesson);
   return (
     <Card asChild tone="surface" className="flex flex-wrap items-center gap-4 p-4">
       <li>
         <span className="font-heading text-20 text-fg w-16 shrink-0 font-bold tabular-nums">
-          {formatTime(lesson.startsAt)}
+          {f.time(lesson.startsAt)}
         </span>
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-          <Link href={routes.liveLesson(lesson.id)} className="text-15 text-fg font-semibold">
+          <Link
+            href={routes.liveLesson(lesson.id)}
+            lang={lang}
+            className="text-15 text-fg font-semibold"
+          >
             {lesson.title}
           </Link>
           <span className="text-13 text-muted">
-            {[lesson.className, lesson.teacherName, t("minutes", { n: lesson.durationMin })]
-              .filter(Boolean)
-              .join(" · ")}
+            <DotList
+              items={[
+                lesson.className ? <span lang={lang}>{lesson.className}</span> : null,
+                lesson.teacherName,
+                t("minutes", { n: lesson.durationMin }),
+              ]}
+            />
           </span>
         </div>
         {lesson.viewer.canWatch ? (

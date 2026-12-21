@@ -1,11 +1,11 @@
-import { formatSum } from "@kubesec/api-client/format";
 import { Button, Eyebrow, FaqItem, PricingCard } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { loadOptional } from "@/lib/api";
 import { billingEnabled } from "@/lib/billing";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +24,7 @@ const PLANS = [
 export default async function PricingPage() {
   const t = await getTranslations("pricing");
   const tc = await getTranslations("common");
+  const f = formatters(await getLocale());
   const faq = t.raw("faq") as { q: string; a: string }[];
   const plans = await loadOptional((api) => api.GET("/api/v1/plans"));
   // Without billing, Pro is sold by agreement, as Team is (backend D-118).
@@ -35,12 +36,12 @@ export default async function PricingPage() {
   );
   /** The monthly price; a plan without one is sold by agreement. */
   const price = (code: (typeof PLANS)[number]["key"]) => {
-    if (code === "free") return formatSum(0);
+    if (code === "free") return f.money(0);
     if (!plans) return tc("noValue");
     const monthly = plans
       .find((plan) => plan.code === code)
       ?.prices.find(({ period }) => period === "monthly");
-    return monthly ? t("perMonth", { price: formatSum(monthly.amountTiyin) }) : t("onRequest");
+    return monthly ? t("perMonth", { price: f.money(monthly.amountTiyin) }) : t("onRequest");
   };
   return (
     <>

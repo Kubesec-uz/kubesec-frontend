@@ -256,8 +256,9 @@ export default async function ShowcasePage() {
     },
   ];
 
+  // A design board in Uzbek (D-19.45): its samples are Uzbek, so the whole board says so.
   return (
-    <main className="bg-page-glow pb-24">
+    <main lang="uz" className="bg-page-glow pb-24">
       <Container className="flex flex-col gap-12 pt-14">
         <header className="flex flex-col gap-3">
           <Eyebrow>{"// /ui"}</Eyebrow>

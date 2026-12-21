@@ -1,4 +1,3 @@
-import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import {
   ActivityHeatmap,
   Avatar,
@@ -14,13 +13,16 @@ import {
   TabsTrigger,
 } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
+import { DotList } from "@/components/content";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { getLearner } from "@/lib/learner";
 import { halfYearActivity } from "@/lib/activity";
 import { load } from "@/lib/api";
+import { CONTENT_LANG, contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 const TABS = ["overview", "certificates", "badges"] as const;
@@ -42,23 +44,30 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Profile.dc.html — /profile. The three sections are tabs, as designed. */
 export default async function ProfilePage() {
-  const [learner, me, stats, activity, certificates, achievements, t, tc, te] = await Promise.all([
-    getLearner(),
-    load((api) => api.GET("/api/v1/me")),
-    load((api) => api.GET("/api/v1/me/stats")),
-    halfYearActivity(new Date()),
-    load((api) => api.GET("/api/v1/me/certificates")),
-    load((api) => api.GET("/api/v1/me/achievements")),
-    getTranslations("profile"),
-    getTranslations("certificates"),
-    getTranslations("empty"),
-  ]);
-  const about = [me.headline, me.city, t("joined", { date: formatDate(me.joinedAt) })];
+  const [learner, me, stats, activity, certificates, achievements, t, tc, te, f] =
+    await Promise.all([
+      getLearner(),
+      load((api) => api.GET("/api/v1/me")),
+      load((api) => api.GET("/api/v1/me/stats")),
+      halfYearActivity(new Date()),
+      load((api) => api.GET("/api/v1/me/certificates")),
+      load((api) => api.GET("/api/v1/me/achievements")),
+      getTranslations("profile"),
+      getTranslations("certificates"),
+      getTranslations("empty"),
+      getLocale().then(formatters),
+    ]);
+  // What the learner wrote about themselves: Uzbek unless the API says otherwise (D-19.41).
+  const about = [
+    me.headline ? <span lang={CONTENT_LANG}>{me.headline}</span> : null,
+    me.city ? <span lang={CONTENT_LANG}>{me.city}</span> : null,
+    t("joined", { date: f.date(me.joinedAt) }),
+  ];
   const tiles = [
-    { key: "courses", value: formatNumber(stats.courses) },
-    { key: "labs", value: formatNumber(stats.labs) },
-    { key: "ctf", value: stats.ctfRank == null ? "—" : `#${formatNumber(stats.ctfRank)}` },
-    { key: "kube", value: formatNumber(stats.kube) },
+    { key: "courses", value: f.number(stats.courses) },
+    { key: "labs", value: f.number(stats.labs) },
+    { key: "ctf", value: stats.ctfRank == null ? "—" : `#${f.number(stats.ctfRank)}` },
+    { key: "kube", value: f.number(stats.kube) },
   ] as const;
 
   return (
@@ -78,7 +87,9 @@ export default async function ProfilePage() {
                 <h1 id="profile-name" className="font-heading text-30 text-fg m-0 font-bold">
                   {me.displayName}
                 </h1>
-                <p className="text-15 text-muted m-0">{about.filter(Boolean).join(" · ")}</p>
+                <p className="text-15 text-muted m-0">
+                  <DotList items={about} />
+                </p>
                 <ul
                   aria-label={t("skillsLabel")}
                   className="m-0 flex list-none flex-wrap gap-2 p-0"
@@ -167,28 +178,32 @@ export default async function ProfilePage() {
                       compact
                       className="flex-1"
                       headingLevel={2}
-                      title={cert.courseTitle}
-                      meta={tc("meta", { id: cert.code, date: formatDate(cert.issuedAt) })}
+                      title={<span lang={contentLang(cert)}>{cert.courseTitle}</span>}
+                      meta={tc("meta", { id: cert.code, date: f.date(cert.issuedAt) })}
                       verifiedLabel={tc("verified")}
                       actions={
                         <>
                           {cert.pdfUrl ? (
                             <a
                               href={cert.pdfUrl}
-                              aria-label={`${tc("pdf")}: ${cert.courseTitle}`}
                               className="touch-target text-accent hover:text-accent-hover"
                             >
                               {tc("pdf")}
+                              <span className="sr-only">
+                                : <span lang={contentLang(cert)}>{cert.courseTitle}</span>
+                              </span>
                             </a>
                           ) : (
                             <span className="text-subtle">{tc("pdfPending")}</span>
                           )}
                           <Link
                             href={routes.verifyCertificate(cert.code)}
-                            aria-label={`${tc("open")}: ${cert.courseTitle}`}
                             className="touch-target text-body hover:text-fg"
                           >
                             {tc("open")}
+                            <span className="sr-only">
+                              : <span lang={contentLang(cert)}>{cert.courseTitle}</span>
+                            </span>
                           </Link>
                         </>
                       }
@@ -215,10 +230,14 @@ export default async function ProfilePage() {
                       >
                         {look.glyph}
                       </span>
-                      <span className="text-14 text-fg font-semibold">{badge.title}</span>
-                      <span className="text-12 text-subtle">{badge.description}</span>
+                      <span lang={contentLang(badge)} className="text-14 text-fg font-semibold">
+                        {badge.title}
+                      </span>
+                      <span lang={contentLang(badge)} className="text-12 text-subtle">
+                        {badge.description}
+                      </span>
                       <span className="text-12 text-subtle font-mono">
-                        {badge.earnedAt ? formatDate(badge.earnedAt) : t("locked")}
+                        {badge.earnedAt ? f.date(badge.earnedAt) : t("locked")}
                       </span>
                     </li>
                   );

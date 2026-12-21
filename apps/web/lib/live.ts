@@ -3,16 +3,6 @@ import { isoDay } from "@kubesec/api-client/format";
 
 export type Lesson = Schemas["LiveLesson"];
 
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Tashkent",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** "09:05" in Tashkent. */
-export const formatTime = (time: string | Date) => timeFormat.format(new Date(time));
-
 /** Where the player is: the states of the LiveStates board. */
 export type Phase =
   | "scheduled" // countdown + reminder

@@ -1,13 +1,14 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Avatar, Breadcrumb, ReadingProgress } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { ShareLinks } from "@/components/articles/share-links";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { slugParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
@@ -34,6 +35,8 @@ export default async function ArticlePage({
   ]);
   const t = await getTranslations("articleDetail");
   const tc = await getTranslations("common");
+  const f = formatters(await getLocale());
+  const lang = contentLang(article);
 
   return (
     <>
@@ -52,16 +55,18 @@ export default async function ArticlePage({
             )}
             currentClassName="text-accent"
           />
-          <h1 className="font-heading text-46 text-fg m-0 leading-[1.12] font-bold">
+          <h1 lang={lang} className="font-heading text-46 text-fg m-0 leading-[1.12] font-bold">
             {article.title}
           </h1>
           <div className="flex items-center gap-3">
             <Avatar size={44} />
             <span className="flex flex-col">
-              <span className="text-15 text-fg font-semibold">{article.authorName}</span>
+              <span lang={lang} className="text-15 text-fg font-semibold">
+                {article.authorName}
+              </span>
               <span className="text-13 text-subtle">
                 {t("readTime", {
-                  date: formatDate(article.publishedAt),
+                  date: f.date(article.publishedAt),
                   minutes: article.readMinutes,
                 })}
               </span>
@@ -73,11 +78,11 @@ export default async function ArticlePage({
 
           {article.blocks.map((block, i) =>
             block.type === "h2" ? (
-              <h2 key={i} className="font-heading text-26 text-fg m-0 font-bold">
+              <h2 key={i} lang={lang} className="font-heading text-26 text-fg m-0 font-bold">
                 {block.text}
               </h2>
             ) : block.type === "p" ? (
-              <p key={i} className="text-17 text-body m-0 leading-[1.75]">
+              <p key={i} lang={lang} className="text-17 text-body m-0 leading-[1.75]">
                 {block.text}
               </p>
             ) : (

@@ -1,9 +1,10 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Badge, LogoMark } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { codeParam } from "@/lib/params";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,15 +22,19 @@ export default async function VerifyCertificatePage({
   params: Promise<{ code: string }>;
 }) {
   const code = codeParam((await params).code);
-  const t = await getTranslations("certificates.check");
+  const [t, f] = await Promise.all([
+    getTranslations("certificates.check"),
+    getLocale().then(formatters),
+  ]);
   const certificate = await load((api) =>
     api.GET("/api/v1/certificates/verify/{code}", { params: { path: { code } } }),
   );
-  const rows = [
-    [t("holder"), certificate.holderName],
-    [t("course"), certificate.courseTitle],
-    [t("issued"), formatDate(certificate.issuedAt)],
-    [t("code"), certificate.code],
+  // The course's title is content: it keeps its language (D-19.41).
+  const rows: { label: string; value: string; lang?: string }[] = [
+    { label: t("holder"), value: certificate.holderName },
+    { label: t("course"), value: certificate.courseTitle, lang: contentLang(certificate) },
+    { label: t("issued"), value: f.date(certificate.issuedAt) },
+    { label: t("code"), value: certificate.code },
   ];
 
   return (
@@ -45,10 +50,12 @@ export default async function VerifyCertificatePage({
             </Badge>
           </div>
           <dl className="m-0 flex flex-col gap-4">
-            {rows.map(([label, value]) => (
+            {rows.map(({ label, value, lang }) => (
               <div key={label} className="flex flex-col gap-1">
                 <dt className="text-13 text-muted">{label}</dt>
-                <dd className="text-17 text-fg m-0 font-semibold break-words">{value}</dd>
+                <dd lang={lang} className="text-17 text-fg m-0 font-semibold break-words">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { JoinInvite } from "@/components/classes/join-invite";
 import { load } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { normalizeCode } from "@/lib/classroom";
 import { codeParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
@@ -34,7 +35,9 @@ export default async function JoinPage({ params }: { params: Params }) {
             className="flex w-full max-w-[480px] flex-col gap-4 p-8"
           >
             <p className="text-12 tracking-8 text-subtle m-0 font-semibold">{t("eyebrow")}</p>
-            <h1 className="font-heading text-28 text-fg m-0 font-bold">{preview.name}</h1>
+            <h1 lang={contentLang(preview)} className="font-heading text-28 text-fg m-0 font-bold">
+              {preview.name}
+            </h1>
             <p className="text-15 text-muted m-0">
               {[preview.ownerName, t("students", { n: preview.students })]
                 .filter(Boolean)

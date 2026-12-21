@@ -1,4 +1,3 @@
-import { formatDateTime, formatSum } from "@kubesec/api-client/format";
 import { Button, cn } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
 import { billingEnabled } from "@/lib/billing";
+import { formatters } from "@/lib/format";
 import { uuidParam } from "@/lib/params";
 import { localizedHref, routes } from "@/lib/routes";
 
@@ -28,10 +28,11 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
   const order = orders.find((item) => item.id === id);
   if (!order) notFound();
   const { status } = order;
+  const f = formatters(locale);
   const rows = [
     [t(`periods.${order.period}.summary`), t(`methods.${order.provider}.title`)],
-    [t("result.amount"), formatSum(order.amountTiyin)],
-    [t("result.date"), formatDateTime(order.paidAt ?? order.createdAt)],
+    [t("result.amount"), f.money(order.amountTiyin)],
+    [t("result.date"), f.dateTime(order.paidAt ?? order.createdAt)],
     [t("result.order"), order.id],
   ];
 

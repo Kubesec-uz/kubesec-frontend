@@ -4,6 +4,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { redirect } from "@/i18n/navigation";
 import { cache } from "react";
+import { inLang } from "@/components/content";
 import { DocBlocks } from "@/components/doc-blocks";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
@@ -15,6 +16,7 @@ import { QuizLesson } from "@/components/learn/quiz-lesson";
 import { completeLesson } from "@/lib/actions/learning";
 import { getLearner } from "@/lib/learner";
 import { load, loadOptional } from "@/lib/api";
+import { contentLang } from "@/lib/content-lang";
 import { slugParam } from "@/lib/params";
 import { getLearnCourse } from "@/lib/course";
 import { examHref, learnItemHref, routes } from "@/lib/routes";
@@ -70,13 +72,20 @@ export default async function LessonPage({
     getTranslations("common"),
     commentsCursor(searchParams),
   ]);
+  const lang = contentLang(course);
 
   return (
     <div className="flex min-h-screen flex-wrap">
       <LessonSidebar course={course} current={item.slug} hasExam={exam !== null} />
       <main className="flex min-w-0 flex-[999_1_640px] flex-col max-[961px]:order-first">
         <FocusHeader
-          start={<FocusTitle href={routes.learn} linkLabel={tc("cabinet")} title={item.title} />}
+          start={
+            <FocusTitle
+              href={routes.learn}
+              linkLabel={tc("cabinet")}
+              title={<span lang={lang}>{item.title}</span>}
+            />
+          }
           end={
             <div className="flex items-center gap-[18px]">
               <Link
@@ -100,16 +109,20 @@ export default async function LessonPage({
               lessonId={item.id}
               done={item.done}
               title={module.title}
+              lang={lang}
               durationSeconds={item.durationSeconds ?? 0}
               positionSeconds={view.positionSeconds}
             />
           ) : null}
           {item.kind === "text" ? (
-            <article className="text-16 text-body mx-auto flex w-full max-w-[760px] flex-col gap-5 leading-[1.75]">
+            <article
+              lang={lang}
+              className="text-16 text-body mx-auto flex w-full max-w-[760px] flex-col gap-5 leading-[1.75]"
+            >
               <h2 className="font-heading text-32 text-fg m-0 leading-[1.2] font-bold wrap-anywhere">
                 {item.title}
               </h2>
-              <DocBlocks blocks={view.blocks} />
+              <DocBlocks blocks={view.blocks} lang={lang} />
             </article>
           ) : null}
           {quiz ? <QuizLesson key={item.id} courseSlug={course.slug} quiz={quiz} /> : null}
@@ -131,7 +144,7 @@ export default async function LessonPage({
             {next ? (
               <Button asChild size="sm" className="max-w-full whitespace-normal">
                 <Link id={NEXT_LESSON_ID} href={learnItemHref(course.slug, next)}>
-                  {t("next", { name: next.short ?? next.title })}
+                  {t.rich("next", { name: next.short ?? next.title, content: inLang(lang) })}
                 </Link>
               </Button>
             ) : null}

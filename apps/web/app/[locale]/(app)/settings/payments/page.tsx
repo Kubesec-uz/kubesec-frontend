@@ -1,10 +1,10 @@
-import { formatDate, formatSum } from "@kubesec/api-client/format";
 import { Badge, DataTable } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { load } from "@/lib/api";
+import { formatters } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,12 +16,13 @@ const TONE = { paid: "green", pending: "warning", cancelled: "muted", refunded: 
 
 /** "To'lovlar tarixi" — /settings/payments. Not designed; a plain table in the settings' frame. */
 export default async function PaymentsPage() {
-  const [orders, t, tc, tm, te] = await Promise.all([
+  const [orders, t, tc, tm, te, f] = await Promise.all([
     load((api) => api.GET("/api/v1/me/orders")),
     getTranslations("payments"),
     getTranslations("common"),
     getTranslations("checkout.methods"),
     getTranslations("empty"),
+    getLocale().then(formatters),
   ]);
 
   return (
@@ -53,7 +54,7 @@ export default async function PaymentsPage() {
               {
                 key: "date",
                 header: t("cols.date"),
-                cell: (order) => formatDate(order.paidAt ?? order.createdAt),
+                cell: (order) => f.date(order.paidAt ?? order.createdAt),
                 className: "text-muted font-mono",
               },
               {
@@ -78,7 +79,7 @@ export default async function PaymentsPage() {
               {
                 key: "amount",
                 header: t("cols.amount"),
-                cell: (order) => formatSum(order.amountTiyin),
+                cell: (order) => f.money(order.amountTiyin),
                 align: "right",
                 className: "text-fg font-mono",
               },

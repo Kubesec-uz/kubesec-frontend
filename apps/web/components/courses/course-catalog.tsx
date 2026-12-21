@@ -125,9 +125,7 @@ export function CourseCatalog({
                   level={courseLevel(course.level)}
                   levelLabel={tc(`levels.${courseLevel(course.level)}`)}
                   hours={
-                    course.videoSeconds
-                      ? tc("hours", { n: f.number(f.hours(course.videoSeconds)) })
-                      : null
+                    course.videoSeconds ? tc("hours", { n: f.hours(course.videoSeconds) }) : null
                   }
                   description={course.description}
                   author={course.author}
