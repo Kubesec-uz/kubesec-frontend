@@ -2,7 +2,7 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { submit } from "@/lib/api";
 import { routes } from "@/lib/routes";
 
@@ -22,7 +22,7 @@ export async function startLab(
   const result = await submit((client) =>
     client.POST("/api/v1/labs/sessions", { body: { templateId, lessonId } }),
   );
-  if (result.ok && !lessonId) revalidatePath(routes.playServers);
+  if (result.ok && !lessonId) revalidateLocalized(routes.playServers);
   return result;
 }
 
@@ -44,7 +44,7 @@ export async function stopLab(id: string): Promise<ActionResult<Schemas["LabSess
   const result = await submit((client) =>
     client.POST("/api/v1/labs/sessions/{id}/stop", session(id)),
   );
-  if (result.ok) revalidatePath(routes.playServers);
+  if (result.ok) revalidateLocalized(routes.playServers);
   return result;
 }
 

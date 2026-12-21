@@ -2,14 +2,14 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { submit } from "@/lib/api";
 import { routes } from "@/lib/routes";
 
 export async function markNotificationsRead(): Promise<ActionResult> {
   const result = await submit((api) => api.POST("/api/v1/me/notifications/read", { body: {} }));
   // The unread dot is in every page's header.
-  if (result.ok) revalidatePath("/", "layout");
+  if (result.ok) revalidateLocalized("/", "layout");
   return result;
 }
 
@@ -35,7 +35,7 @@ export async function saveProfile(
       },
     }),
   );
-  if (result.ok) revalidatePath(routes.settings);
+  if (result.ok) revalidateLocalized(routes.settings);
   return result;
 }
 

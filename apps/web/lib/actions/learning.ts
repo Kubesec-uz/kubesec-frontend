@@ -2,7 +2,7 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
@@ -48,7 +48,7 @@ export async function completeLesson(
       body: { status: "completed" },
     }),
   );
-  if (result.ok) revalidatePath(`${routes.learn}/${courseSlug}`, "layout");
+  if (result.ok) revalidateLocalized(`${routes.learn}/${courseSlug}`, "layout");
   return result;
 }
 
@@ -83,7 +83,7 @@ export async function submitQuiz(
       body: { answers },
     }),
   );
-  if (result.ok) revalidatePath(`${routes.learn}/${courseSlug}`, "layout");
+  if (result.ok) revalidateLocalized(`${routes.learn}/${courseSlug}`, "layout");
   return result;
 }
 

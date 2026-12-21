@@ -1,7 +1,7 @@
 "use server";
 
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { submit } from "@/lib/api";
@@ -25,7 +25,7 @@ export async function addComment(
   const result = await submit((api) =>
     api.POST("/api/v1/comments", { body: { target, text: comment } }),
   );
-  if (result.ok) revalidatePath(path);
+  if (result.ok) revalidateLocalized(path);
   return result;
 }
 
@@ -47,7 +47,7 @@ export async function createThread(
   if (!tag || fields.length > 0) return { ok: false, error: "validation", fields };
   const result = await submit((api) => api.POST("/api/v1/threads", { body: { title, tag, body } }));
   if (!result.ok) return result;
-  revalidatePath(routes.community);
+  revalidateLocalized(routes.community);
   redirect({ href: routes.thread(result.data.id), locale: await getLocale() });
 }
 
@@ -57,8 +57,8 @@ export async function hideThread(id: string): Promise<ActionResult> {
     api.POST("/api/v1/admin/threads/{id}/hide", { params: { path: { id } } }),
   );
   if (result.ok) {
-    revalidatePath(routes.community);
-    revalidatePath(routes.thread(id));
+    revalidateLocalized(routes.community);
+    revalidateLocalized(routes.thread(id));
   }
   return result;
 }
@@ -68,6 +68,6 @@ export async function hideComment(id: string, path: string): Promise<ActionResul
   const result = await submit((api) =>
     api.POST("/api/v1/admin/comments/{id}/hide", { params: { path: { id } } }),
   );
-  if (result.ok) revalidatePath(path);
+  if (result.ok) revalidateLocalized(path);
   return result;
 }

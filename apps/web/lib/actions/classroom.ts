@@ -2,7 +2,7 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { submit } from "@/lib/api";
@@ -57,7 +57,7 @@ export async function postAnnouncement(
       body: { body },
     }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -80,7 +80,7 @@ export async function createAssignment(
       body: { kind, targetId, dueAt, allowLate: form.get("allowLate") === "on" },
     }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -90,7 +90,7 @@ export async function deleteAssignment(classId: string, assignmentId: string) {
       params: { path: { id: classId, assignment_id: assignmentId } },
     }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -99,7 +99,7 @@ export async function rotateCode(classId: string): Promise<ActionResult<Schemas[
   const result = await submit((api) =>
     api.POST("/api/v1/classes/{id}/code", { params: { path: { id: classId } }, body: {} }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -109,7 +109,7 @@ export async function removeMember(classId: string, userId: string): Promise<Act
       params: { path: { id: classId, user_id: userId } },
     }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -124,7 +124,7 @@ export async function changeRole(
       body: { role },
     }),
   );
-  if (result.ok) revalidatePath(routes.classPage(classId));
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
   return result;
 }
 
@@ -143,8 +143,8 @@ export async function setArchived(classId: string, archived: boolean): Promise<A
       : api.POST("/api/v1/classes/{id}/restore", { params: { path: { id: classId } } }),
   );
   if (result.ok) {
-    revalidatePath(routes.classPage(classId));
-    revalidatePath(routes.classes);
+    revalidateLocalized(routes.classPage(classId));
+    revalidateLocalized(routes.classes);
   }
   return result;
 }

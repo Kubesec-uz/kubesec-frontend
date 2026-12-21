@@ -2,7 +2,7 @@
 
 import { isApiError, unwrap, type Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { api, submit } from "@/lib/api";
 import { tashkentTime } from "@/lib/classroom";
 import { routes } from "@/lib/routes";
@@ -40,16 +40,16 @@ export async function setReminder(lessonId: string, on: boolean): Promise<Action
       : client.DELETE("/api/v1/live/{id}/reminder", params),
   );
   if (result.ok) {
-    revalidatePath(routes.live);
-    revalidatePath(routes.liveLesson(lessonId));
+    revalidateLocalized(routes.live);
+    revalidateLocalized(routes.liveLesson(lessonId));
   }
   return result;
 }
 
 const changed = (lessonId: string) => {
-  revalidatePath(routes.studio(lessonId));
-  revalidatePath(routes.liveLesson(lessonId));
-  revalidatePath(routes.live);
+  revalidateLocalized(routes.studio(lessonId));
+  revalidateLocalized(routes.liveLesson(lessonId));
+  revalidateLocalized(routes.live);
 };
 
 export async function startLesson(lessonId: string): Promise<ActionResult> {
@@ -172,8 +172,8 @@ export async function scheduleLesson(
     }),
   );
   if (result.ok) {
-    revalidatePath(routes.live);
-    if (classId) revalidatePath(routes.classPage(classId));
+    revalidateLocalized(routes.live);
+    if (classId) revalidateLocalized(routes.classPage(classId));
   }
   return result;
 }
