@@ -180,7 +180,10 @@ pnpm --filter @kubesec/e2e stack
   grant;
 - the labs (on the stack's fake driver): each seed lab starts from its lesson, its terminal goes
   through terminal-gateway, a used terminal ticket is refused (4401) and so is another site's page,
-  and a check run explains each check (a wrong answer included).
+  and a check run explains each check (a wrong answer included);
+- the labs catalogue (`/play`, on the fake driver): the learner's numbers agree with the tracks,
+  the security track links its course, a chosen track stays in the address, and a lab starts
+  without a lesson, shows in the banner and on its card as "Jarayonda", and stops.
 
 The tests read the development password and the one-time-code secret from `../kubesec-deploy/.env`
 (`KUBESEC_DEPLOY_ENV` names another file) and create new accounts in that stack.
