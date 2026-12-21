@@ -18,4 +18,12 @@ describe("mergeMessages", () => {
     const uz = { a: "x" };
     expect(mergeMessages(uz, {})).toEqual(uz);
   });
+
+  it("keeps lists as lists, taking the translation's whole", () => {
+    const uz = { plan: { features: ["Kurslar", "Lablar"], name: "Bepul" } };
+    const ru = { plan: { features: ["Курсы", "Лабораторные"] } };
+    const merged = mergeMessages(uz, ru);
+    expect(merged).toEqual({ plan: { features: ["Курсы", "Лабораторные"], name: "Bepul" } });
+    expect(Array.isArray((merged.plan as { features: unknown }).features)).toBe(true);
+  });
 });
