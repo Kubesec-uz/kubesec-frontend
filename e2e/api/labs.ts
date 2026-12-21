@@ -644,21 +644,28 @@ function catalogueOf(user: string): Schemas["LabCatalogue"] {
     )
     .at(-1);
   const daily = labSettings.dailyMinutesPerUser;
+  // Every award of the fixture is this month's, so the total and the month's share agree.
   const monthPoints = [...(awards.get(user)?.values() ?? [])].reduce((sum, n) => sum + n, 0);
   return {
     stats: {
       passed: all.filter((item) => item.status === "passed").length,
       total: all.length,
       inProgress: all.filter((item) => item.status === "in_progress").length,
+      points: monthPoints,
       monthPoints,
       dailyMinutes: daily,
       minutesLeftToday: user.startsWith("tugagan") ? 0 : Math.max(0, daily - minutesUsed(user)),
     },
     active: active ? structuredClone(active.session) : null,
     tracks,
-    upcoming: TRACKS.filter((track) => !tracks.some((item) => item.track === track)),
+    upcoming: TRACKS.filter((track) => !tracks.some((item) => item.track === track)).map(
+      (track) => ({ track, preparing: PREPARING[track] ?? 0 }),
+    ),
   };
 }
+
+/** Drafts of tracks with no published lab ("[N] ta lab tayyorlanmoqda"); the rest have none. */
+const PREPARING: Partial<Record<Schemas["Track"], number>> = { git: 10 };
 
 export function labs({ get, post }: ReturnType<typeof router>) {
   get("/api/v1/lessons/{id}/labs", (call) => {

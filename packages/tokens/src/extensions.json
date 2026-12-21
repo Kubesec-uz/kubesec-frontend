@@ -1,9 +1,11 @@
 {
-  "$comment": "Values used by design/source/*.dc.html (and the landing hero reference, design/index.html of 2026-12-18) that design/tokens.json does not name. This file may only ADD keys; it must never redefine a key from design-tokens.json (enforced by tests). color.heat (activity heatmap, levels 0-4) is from the product owner's answer of 2026-12-20, not from the v2.3 boards.",
+  "$comment": "Values used by design/source/*.dc.html (and the landing hero reference, design/index.html of 2026-12-18) that design/tokens.json does not name. This file may only ADD keys; it must never redefine a key from design-tokens.json (enforced by tests). color.heat (activity heatmap, levels 0-4) is from the product owner's answer of 2026-12-20, not from the v2.3 boards. color.bg.violetSoft and color.text.violet are the OpenTofu track of the v2.4 Labs board; color.bg.sunken, gradient.labs.session, shadow.liveDot and shadow.cardEdge are from the same board.",
   "color": {
     "bg": {
       "navActive": "#E5ECF7",
-      "white": "#FFFFFF"
+      "white": "#FFFFFF",
+      "violetSoft": "#1A1033",
+      "sunken": "#0A0D14"
     },
     "border": {
       "success": "#065F46",
@@ -20,7 +22,8 @@
       "dangerLight": "#FCA5A5",
       "greenPale": "#6EE7B7",
       "disabled": "#6B7280",
-      "faint": "#4B5563"
+      "faint": "#4B5563",
+      "violet": "#C4B5FD"
     },
     "status": {
       "dangerSolid": "#DC2626",
@@ -88,6 +91,9 @@
     },
     "exam": {
       "passed": "linear-gradient(135deg, #052E22, #0C1018 70%)"
+    },
+    "labs": {
+      "session": "linear-gradient(90deg, rgba(37, 99, 235, 0.16), rgba(12, 16, 24, 0.9))"
     }
   },
   "shadow": {
@@ -95,7 +101,9 @@
     "heroGlow": "0 -20px 80px rgba(37, 99, 235, 0.18)",
     "heroTerminal": "0 -20px 80px rgba(37, 99, 235, 0.22), 0 40px 120px rgba(0, 0, 0, 0.55)",
     "heroCard": "0 18px 50px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.03)",
-    "ctaGlow": "0 10px 30px rgba(52, 211, 153, 0.25)"
+    "ctaGlow": "0 10px 30px rgba(52, 211, 153, 0.25)",
+    "liveDot": "0 0 0 4px rgba(52, 211, 153, 0.18)",
+    "cardEdge": "inset 0 1px 0 rgba(255, 255, 255, 0.03)"
   },
   "radius": {
     "xs": "6px",

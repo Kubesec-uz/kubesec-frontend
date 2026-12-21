@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CatalogueBrowser } from "@/components/play/catalogue/catalogue-browser";
 import { CatalogueHero } from "@/components/play/catalogue/catalogue-hero";
-import { PlayTabs } from "@/components/play/play-tabs";
 import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +19,6 @@ export default async function PlayPage() {
   return (
     <>
       <CatalogueHero catalogue={catalogue} />
-      <PlayTabs active="labs" />
       <main>
         <CatalogueBrowser catalogue={catalogue} />
       </main>

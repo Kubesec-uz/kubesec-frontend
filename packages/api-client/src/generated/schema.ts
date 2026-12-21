@@ -3921,6 +3921,11 @@ export interface components {
             passed: number;
             /**
              * Format: int32
+             * @description KUBE points catalogue labs earned in all months (D-192, D-193).
+             */
+            points: number;
+            /**
+             * Format: int32
              * @description Catalogue labs.
              */
             total: number;
@@ -5127,7 +5132,7 @@ export interface components {
             /** @description Tracks with published labs, in track order; labs easiest first. */
             tracks: components["schemas"]["CatalogueTrack"][];
             /** @description Tracks with no published lab yet ("Tez orada"), in track order. */
-            upcoming: components["schemas"]["Track"][];
+            upcoming: components["schemas"]["UpcomingTrack"][];
         };
         /** @description Content of a lab lesson. */
         LabContent: {
@@ -5946,7 +5951,7 @@ export interface components {
             kube: number;
             /**
              * Format: int64
-             * @description Labs finished.
+             * @description Labs finished: lab lessons verified, plus catalogue labs passed (each lab once; D-193).
              */
             labs: number;
         };
@@ -7111,6 +7116,17 @@ export interface components {
          * @enum {string}
          */
         TxnState: "created" | "performed" | "cancelled" | "refunded";
+        /** @description A track with no published lab yet. */
+        UpcomingTrack: {
+            /**
+             * Format: int32
+             * @description Its catalogue labs in preparation, with a draft or testing version and none published:
+             *     "[N] ta lab tayyorlanmoqda" (D-193).
+             */
+            preparing: number;
+            /** @description The track. */
+            track: components["schemas"]["Track"];
+        };
         /** @description Body of `PATCH /admin/lessons/{id}`; absent fields stay as they are. */
         UpdateLesson: {
             content?: components["schemas"]["AdminLessonContent"] | null;

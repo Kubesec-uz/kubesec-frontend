@@ -621,6 +621,24 @@ export default async function ShowcasePage() {
               ))}
             </SegmentedControl>
           </Demo>
+          <Demo label='variant="brand" (lab difficulty)'>
+            <SegmentedControl variant="brand" defaultValue="Hammasi" aria-label="Qiyinlik">
+              {["Hammasi", "Oson", "Oʻrta", "Qiyin"].map((level) => (
+                <SegmentedControlItem key={level} value={level}>
+                  {level}
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
+          </Demo>
+          <Demo label='variant="track" (lab tracks, one row that scrolls)'>
+            <SegmentedControl variant="track" defaultValue="Hammasi" aria-label="Yoʻnalish">
+              {["Hammasi", "Kubernetes asoslari", "Bash skriptlar", "Git"].map((track) => (
+                <SegmentedControlItem key={track} value={track}>
+                  {track}
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
+          </Demo>
         </Section>
 
         {/* ───────────── Forms ───────────── */}

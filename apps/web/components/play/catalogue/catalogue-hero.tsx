@@ -1,92 +1,81 @@
 import type { Schemas } from "@kubesec/api-client";
-import { CountUp, ProgressBar, Stagger } from "@kubesec/ui";
+import { CountUp, Stagger } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
-import { ActiveLab } from "./active-lab";
+import { PlayTabs } from "../play-tabs";
 
 /**
- * The catalogue's hero (the Playgrounds board's green-lit hero): the title, the learner's numbers
- * from the API (labs passed, in progress, KUBE from labs this month, lab minutes left today) and
- * the live session to go back to.
+ * The catalogue's hero (the v2.4 Labs board): "Amaliyot", the learner's numbers from the API (labs
+ * passed of all, sessions in progress, KUBE from labs with this month's share, lab minutes left
+ * today) and the tab strip at its foot.
  */
 export async function CatalogueHero({ catalogue }: { catalogue: Schemas["LabCatalogue"] }) {
   const t = await getTranslations("labsCatalogue");
-  const { stats, active } = catalogue;
-  const used = stats.dailyMinutes - stats.minutesLeftToday;
+  const { stats } = catalogue;
   return (
-    <div className="bg-app-hero-success">
+    <div className="bg-app-hero">
       <LearnerHeader />
       <section
         aria-labelledby="catalogue-title"
-        className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-6 pb-10"
+        className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-[18px]"
       >
         <div className="flex flex-col gap-1.5">
-          <h1 id="catalogue-title" className="font-heading text-32 text-fg m-0 font-bold">
+          <h1 id="catalogue-title" className="font-heading text-34 text-fg m-0 font-bold">
             {t("title")}
           </h1>
-          <p className="text-16 text-muted m-0 max-w-[720px]">{t("subtitle")}</p>
+          <p className="text-16 text-muted m-0">{t("subtitle")}</p>
         </div>
         <section aria-label={t("stats.label")}>
-          <Stagger className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4" asChild>
+          <Stagger
+            className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3.5 p-0"
+            asChild
+          >
             <ul>
-              <Stat label={t("stats.passed")}>
-                <CountUp value={stats.passed} />
-                <span className="text-muted text-20 font-semibold"> / {stats.total}</span>
+              <Stat label={t("stats.passed")} caption={t("stats.passedCaption")} tone="green">
+                <CountUp value={stats.passed} /> / {stats.total}
               </Stat>
-              <Stat label={t("stats.inProgress")}>
+              <Stat label={t("stats.inProgress")} caption={t("stats.inProgressCaption")}>
                 <CountUp value={stats.inProgress} />
               </Stat>
-              <Stat label={t("stats.points")} tone="green">
-                <CountUp value={stats.monthPoints} prefix="+" />
-              </Stat>
               <Stat
-                label={t("stats.minutes")}
-                footer={
-                  <>
-                    <ProgressBar
-                      value={stats.dailyMinutes ? (used / stats.dailyMinutes) * 100 : 100}
-                      fill={stats.minutesLeftToday > 0 ? "success" : "warning"}
-                      size="xs"
-                      label={t("stats.minutesOf", { n: stats.dailyMinutes })}
-                    />
-                    <span className="text-12 text-subtle">
-                      {t("stats.minutesOf", { n: stats.dailyMinutes })}
-                    </span>
-                  </>
-                }
+                label={t("stats.points")}
+                caption={t("stats.pointsCaption", { n: stats.monthPoints })}
               >
+                <CountUp value={stats.points} />
+              </Stat>
+              <Stat label={t("stats.minutes")} caption={t("stats.minutesCaption")} tone="accent">
                 {t("stats.minutesValue", { n: stats.minutesLeftToday })}
               </Stat>
             </ul>
           </Stagger>
         </section>
-        {active ? <ActiveLab session={active} /> : null}
+        <PlayTabs active="labs" />
       </section>
     </div>
   );
 }
 
+const TONE = { fg: "text-fg", green: "text-green-light", accent: "text-accent-hover" } as const;
+
 function Stat({
   label,
+  caption,
   tone = "fg",
-  footer,
   children,
 }: {
   label: string;
-  tone?: "fg" | "green";
-  footer?: ReactNode;
+  caption: string;
+  tone?: keyof typeof TONE;
   children: ReactNode;
 }) {
   return (
-    <li className="border-line-strong bg-overlay-panel rounded-card flex min-w-0 flex-col gap-1.5 border px-5 py-[18px]">
-      <span className="text-11 tracking-8 text-subtle">{label}</span>
-      <span
-        className={`font-heading text-26 font-bold tabular-nums ${tone === "green" ? "text-green-light" : "text-fg"}`}
-      >
+    <li className="border-line-strong bg-surface/85 rounded-card flex min-w-0 flex-col gap-1 border px-[18px] py-4">
+      <span className="text-12 tracking-8 text-subtle font-semibold">{label}</span>
+      <span className={`font-heading text-26 font-bold tabular-nums ${TONE[tone]}`}>
         {children}
       </span>
-      {footer ? <span className="mt-1 flex flex-col gap-1.5">{footer}</span> : null}
+      <span className="text-13 text-muted">{caption}</span>
     </li>
   );
 }

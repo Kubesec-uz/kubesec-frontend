@@ -37,7 +37,7 @@ const twMerge = extendTailwindMerge({
         "xxl",
         "xxxl",
       ],
-      shadow: ["nav-active", "hero-glow", "resting", "raised", "floating"],
+      shadow: ["nav-active", "hero-glow", "resting", "raised", "floating", "live-dot", "card-edge"],
       ease: ["standard", "enter", "exit"],
       font: ["heading", "body", "mono"],
       container: ["page", "narrow", "sidebar"],

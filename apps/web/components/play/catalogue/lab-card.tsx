@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button } from "@kubesec/ui";
+import { Badge, Button, ClockIcon, cn, PracticeIcon } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
@@ -13,11 +13,14 @@ const DIFFICULTY_TONE: Record<Difficulty, "green" | "warning" | "danger"> = {
   hard: "danger",
 };
 
-const STATUS_TONE: Record<LabStatus, "green" | "blue" | "muted"> = {
-  passed: "green",
-  in_progress: "blue",
-  new: "muted",
+/** The status line's colour: green done, amber going, grey new. */
+const STATUS_CLASS: Record<LabStatus, string> = {
+  passed: "text-green-light",
+  in_progress: "text-warning",
+  new: "text-subtle",
 };
+
+const STATUS_MARK: Record<LabStatus, string> = { passed: "✓ ", in_progress: "● ", new: "" };
 
 /** The button of each status: start a new lab, go on with it, or do it again. */
 const ACTION: Record<LabStatus, "start" | "continue" | "retry"> = {
@@ -26,14 +29,22 @@ const ACTION: Record<LabStatus, "start" | "continue" | "retry"> = {
   passed: "retry",
 };
 
-/** The CTA gradient starts, the white pill continues (as "DAVOM ETTIRISH"), outline repeats. */
-const VARIANT = { start: "gradient", continue: "light", retry: "outline" } as const;
+/** The board's buttons: a light pill starts, the gradient continues, an outline repeats. */
+const BUTTON = {
+  start: { variant: "light", className: "bg-nav-active tracking-[normal] hover:bg-fg" },
+  continue: { variant: "gradient", className: "" },
+  retry: { variant: "outline", className: "" },
+} as const;
+
+/** 36px pills of 13px semibold; the hit area stays 44px. */
+const BUTTON_SIZE = "touch-target min-h-9 px-4 py-0 text-13 font-semibold";
 
 /**
- * One lab: difficulty, environment, title, what to do, minutes, KUBE points, the learner's status
- * and the button that fits it. "Davom etish" opens the live session when there is one; without
- * one it starts the lab again, as "Boshlash" and "Qayta ishlash" do. A lab the learner's plan does
- * not include leads to the plans.
+ * One lab (the v2.4 Labs board's card): difficulty and environment, title, what to do, minutes and
+ * KUBE points, then the learner's status and the button that fits it. A lab in progress has an
+ * amber edge. "Davom etish" opens the live session when there is one; without one it starts the
+ * lab again, as "Boshlash" and "Qayta yechish" do. A lab the learner's plan does not include leads
+ * to the plans.
  */
 export function LabCard({ lab }: { lab: CatalogueLab }) {
   const t = useTranslations("labsCatalogue");
@@ -46,64 +57,74 @@ export function LabCard({ lab }: { lab: CatalogueLab }) {
   return (
     <article
       aria-labelledby={titleId}
-      className="border-line-strong bg-surface rounded-card flex w-full min-w-0 flex-col gap-3 border p-5"
+      className={cn(
+        "bg-surface rounded-card shadow-card-edge flex w-full min-w-0 flex-col gap-3 border p-[18px]",
+        lab.status === "in_progress" ? "border-line-warning" : "border-line-strong",
+      )}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={DIFFICULTY_TONE[lab.difficulty]} size="sm">
-          {t(`difficulty.${lab.difficulty}`)}
-        </Badge>
-        <span className="text-12 text-subtle">{t(`environment.${lab.environment}`)}</span>
-        {lab.plan !== "free" ? (
-          <Badge tone="blue" size="sm" className="ml-auto">
-            {t("pro")}
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5">
+          <Badge tone={DIFFICULTY_TONE[lab.difficulty]} className="rounded-pill py-[3px]">
+            {t(`difficulty.${lab.difficulty}`)}
           </Badge>
-        ) : null}
+          {lab.plan !== "free" ? (
+            <Badge tone="blue" className="rounded-pill py-[3px]">
+              {t("pro")}
+            </Badge>
+          ) : null}
+        </span>
+        <span className="text-12 text-subtle flex items-center gap-1.5">
+          <PracticeIcon size={14} />
+          {t(`environment.${lab.environment}`)}
+        </span>
       </div>
-      <h3 id={titleId} className="text-16 text-fg m-0 leading-snug font-bold break-words">
+      <h3
+        id={titleId}
+        className="font-heading text-17 text-fg m-0 leading-[1.3] font-bold break-words"
+      >
         {lab.title}
       </h3>
-      <p className="text-14 text-muted m-0 line-clamp-3 leading-[1.55] break-words">
+      <p className="text-14 text-muted m-0 line-clamp-3 flex-1 leading-normal break-words">
         {lab.description}
       </p>
-      <dl className="text-13 mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1">
-        <div className="flex gap-1">
+      <dl className="text-13 text-subtle m-0 flex flex-wrap items-center gap-x-3.5 gap-y-1">
+        <div className="flex items-center gap-[5px]">
           <dt className="sr-only">{t("minutesLabel")}</dt>
-          <dd className="text-body m-0 tabular-nums">
-            <span aria-hidden="true" className="text-subtle">
-              ◷{" "}
-            </span>
-            {t("minutes", { n: lab.estimatedMinutes })}
-          </dd>
+          <ClockIcon />
+          <dd className="m-0 tabular-nums">{t("minutes", { n: lab.estimatedMinutes })}</dd>
         </div>
-        <div className="flex gap-1">
+        <div className="flex">
           <dt className="sr-only">{t("pointsLabel")}</dt>
-          <dd className="text-green-light m-0 font-semibold tabular-nums">
+          <dd className="m-0 tabular-nums">
+            <span aria-hidden="true">★ </span>
             {t("points", { n: lab.points })}
           </dd>
         </div>
       </dl>
-      <div className="border-line flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <Badge tone={STATUS_TONE[lab.status]} variant="outline" size="sm">
-          {lab.status === "passed" ? "✓ " : null}
+      <div aria-hidden="true" className="bg-line h-px" />
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <span className={cn("text-13 font-semibold", STATUS_CLASS[lab.status])}>
+          {STATUS_MARK[lab.status] ? (
+            <span aria-hidden="true">{STATUS_MARK[lab.status]}</span>
+          ) : null}
           {t(`status.${lab.status}`)}
-        </Badge>
+        </span>
         {lab.locked ? (
-          <Button asChild variant="outline" size="sm" className="min-h-11 px-4">
+          <Button asChild variant="outline" className={BUTTON_SIZE}>
             <Link href={routes.pricing} aria-label={name}>
               {label}
             </Link>
           </Button>
         ) : lab.status === "in_progress" && lab.sessionId ? (
-          <Button asChild variant="light" size="sm" className="min-h-11 px-4">
+          <Button asChild variant="gradient" className={BUTTON_SIZE}>
             <Link href={routes.playSession(lab.sessionId)} aria-label={name}>
               {label}
             </Link>
           </Button>
         ) : (
           <Button
-            size="sm"
-            variant={VARIANT[action]}
-            className="min-h-11 px-4"
+            variant={BUTTON[action].variant}
+            className={cn(BUTTON_SIZE, BUTTON[action].className)}
             loading={starting !== null}
             aria-label={name}
             onClick={() => start(lab.templateId)}

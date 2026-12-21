@@ -202,7 +202,7 @@ for (const width of widths) {
     { path: "/play/free", min: 2 },
     { path: "/articles", min: 1 },
     { path: "/learn/pod-security-standards/privileged-baseline-restricted", min: 1 },
-    { path: "/ui", min: 5 },
+    { path: "/ui", min: 7 },
     { path: "/live", min: 1, app: "admin" },
   ];
   for (const route of routes) {

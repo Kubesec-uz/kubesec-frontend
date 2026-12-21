@@ -34,12 +34,15 @@ export type ProgressBarProps = Omit<ComponentProps<"div">, "children"> &
     label: string;
     /** Round the end of the fill too (admin labs); elsewhere the design's fill is square. */
     roundedFill?: boolean;
+    /** A colour outside `fill`'s four, e.g. a lab track's own (`bg-violet`). */
+    fillClassName?: string;
   };
 
 export function ProgressBar({
   value,
   fill = "accent",
   roundedFill,
+  fillClassName,
   size,
   shape,
   label,
@@ -57,7 +60,7 @@ export function ProgressBar({
       className={cn(trackVariants({ size, shape }), className)}
       {...props}
     >
-      <Fill pct={pct} className={cn(fills[fill], roundedFill && "rounded-pill")} />
+      <Fill pct={pct} className={cn(fills[fill], roundedFill && "rounded-pill", fillClassName)} />
     </div>
   );
 }

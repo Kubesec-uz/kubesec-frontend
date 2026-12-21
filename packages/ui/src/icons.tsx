@@ -132,3 +132,17 @@ export const SignalIcon = (p: IconProps) => (
     <path d="M12 19.5v.5" />
   </Svg>
 );
+/** Labs board: a lab card's minutes. */
+export const ClockIcon = (p: IconProps) => (
+  <Svg size={14} strokeWidth={2} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Svg>
+);
+/** Labs board: "TEZ KUNDA" tracks. */
+export const LockIcon = (p: IconProps) => (
+  <Svg size={14} strokeWidth={2} {...p}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 018 0v4" />
+  </Svg>
+);

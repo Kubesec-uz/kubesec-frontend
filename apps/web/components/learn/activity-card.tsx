@@ -16,9 +16,12 @@ const GAP = 3;
 const PITCH = CELL + GAP;
 
 /**
- * Dashboard "FAOLLIK — OXIRGI 3 OY": 13 weeks × 7 days (12 px cells, 3 px gap, the profile's five
- * levels), month names on top, Du/Cho/Ju on the left, the streak and the legend below. The
- * columns fade in once; the tooltip follows the pointer over a day.
+ * Dashboard "FAOLLIK · 3 OY" (the v2.4 Dashboard board): the days with activity on the right of
+ * the title, 13 weeks × 7 days (12 px cells, 3 px gap, the profile's five levels; days after today
+ * empty), month names on top ("Okt"), Du/Cho/Ju on the left, the streak ("Seriya") and the
+ * Kam→Koʻp legend below, the link to the profile. Weeks start on Monday, so Du, Cho and Ju name the
+ * first, third and fifth rows (the board, drawn Sunday-first, puts them one row lower). The columns
+ * fade in once; the tooltip follows the pointer over a day.
  */
 export function ActivityCard({ grid }: { grid: HeatGrid }) {
   const t = useTranslations("dashboard");
@@ -27,6 +30,7 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
   usePlayWhenVisible(ref);
   const [hover, setHover] = useState<number | null>(null);
   const streak = streakOf(grid.cells);
+  const active = grid.cells.filter((cell) => cell !== null && cell.count > 0).length;
   const hovered = hover === null ? null : grid.cells[hover];
 
   const show = (target: EventTarget) => {
@@ -39,13 +43,16 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
       aria-labelledby="activity-title"
       className="rounded-card border-line-strong bg-surface box-content flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 border p-[18px]"
     >
-      <h2 id="activity-title" className="text-12 tracking-8 text-body m-0 font-semibold">
-        {t("activityTitle")}
-      </h2>
-      <div className="flex gap-2">
+      <div className="flex items-center justify-between gap-2.5">
+        <h2 id="activity-title" className="text-12 tracking-8 text-body m-0 font-semibold">
+          {t("activityTitle")}
+        </h2>
+        <span className="text-12 text-subtle tabular-nums">{t("activeDays", { n: active })}</span>
+      </div>
+      <div className="flex gap-[3px]">
         <div
           aria-hidden="true"
-          className="text-11 text-subtle grid shrink-0 grid-rows-[repeat(7,12px)] items-center gap-[3px] pt-[18px]"
+          className="text-10 text-subtle grid w-[22px] shrink-0 grid-rows-[repeat(7,12px)] items-center gap-[3px] pt-[18px]"
         >
           {["du", "", "cho", "", "ju", "", ""].map((key, row) => (
             <span key={row} className="leading-none">
@@ -69,9 +76,10 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
                 <span
                   key={i}
                   data-cell={cell ? i : undefined}
+                  // Days after today are drawn empty, so the grid is always 13 × 7 (the board).
                   className={cn(
                     "motion-fade rounded-[3px]",
-                    cell ? ACTIVITY_LEVEL_CLASS[cell.level] : "invisible",
+                    ACTIVITY_LEVEL_CLASS[cell?.level ?? 0],
                   )}
                   style={
                     {
@@ -85,17 +93,25 @@ export function ActivityCard({ grid }: { grid: HeatGrid }) {
           </div>
         </div>
       </div>
-      <div className="text-12 text-subtle flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <span className="text-body">{t("streak", { n: streak })}</span>
-        <span className="flex items-center gap-1.5" aria-hidden="true">
+      <div className="text-11 text-subtle flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <span>
+          {t.rich("streak", {
+            n: streak,
+            b: (chunks) => <b className="text-fg font-semibold">{chunks}</b>,
+          })}
+        </span>
+        <span className="flex items-center gap-1" aria-hidden="true">
           {t("less")}
           {ACTIVITY_LEVELS.map((level) => (
-            <span key={level} className={cn("size-3 rounded-[3px]", ACTIVITY_LEVEL_CLASS[level])} />
+            <span
+              key={level}
+              className={cn("size-2.5 rounded-[2px]", ACTIVITY_LEVEL_CLASS[level])}
+            />
           ))}
           {t("more")}
         </span>
       </div>
-      <Link href={routes.profile} className="text-13 text-accent-hover w-fit font-medium">
+      <Link href={routes.profile} className="text-12 text-accent w-fit font-semibold">
         {t("fullYear")}
       </Link>
     </aside>
@@ -106,7 +122,7 @@ function MonthNames({ grid, names }: { grid: HeatGrid; names: string[] }) {
   return (
     <div
       aria-hidden="true"
-      className="text-11 text-subtle relative h-3 leading-none"
+      className="text-10 text-subtle relative h-3 leading-none"
       style={{ width: HEAT_WEEKS * PITCH - GAP }}
     >
       {grid.months.map(({ column, month }) => (

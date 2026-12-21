@@ -1465,8 +1465,26 @@ test.describe("390px", () => {
     const errors = watchErrors(page);
     await signIn(page);
     const card = page.locator('[aria-labelledby="activity-title"]');
+    // The v2.4 Dashboard board: "FAOLLIK · 3 OY", the active days, "Seriya", 10px legend squares.
+    await expect(card.getByRole("heading", { name: "FAOLLIK · 3 OY" })).toBeVisible();
+    await expect(card.getByText(/^\d+ faol kun$/)).toBeVisible();
+    const days = await card
+      .locator("[data-cell]")
+      .evaluateAll((cells) => cells.filter((cell) => !cell.className.includes("bg-heat-0")).length);
+    await expect(card.getByText(`${days} faol kun`)).toBeVisible();
+    await expect(card.getByText(/^Seriya: \d+ kun$/)).toBeVisible();
+    const square = await card.getByText("Kam").locator("span").first().boundingBox();
+    expect([square!.width, square!.height]).toEqual([10, 10]);
     await expect(card.getByText("Kam")).toBeVisible();
     await expect(card.getByText("Du", { exact: true })).toBeVisible();
+    // 13 × 7 squares: the days after today are drawn empty, as on the board.
+    const squares = await card
+      .getByRole("img")
+      .locator("span")
+      .evaluateAll(
+        (cells) => cells.filter((cell) => getComputedStyle(cell).visibility === "visible").length,
+      );
+    expect(squares).toBe(91);
     await card.locator("[data-cell]").nth(10).hover();
     await expect(page.getByRole("tooltip")).toHaveText(/^\d+ ta faollik · \d{2}\.\d{2}\.\d{4}$/);
     await expect(card.getByRole("link", { name: /Toʻliq yillik faollik/ })).toHaveAttribute(

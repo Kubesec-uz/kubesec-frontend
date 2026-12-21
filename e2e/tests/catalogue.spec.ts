@@ -10,9 +10,10 @@ import {
 } from "./helpers.ts";
 
 /**
- * The learners' lab catalogue, /play "Topshiriqli lablar" (step 15, D-191), on the fixture API.
- * The fixture offers nine labs: Bash skriptlar 1, Kubernetes asoslari 6 (one Pro), Kubernetes
- * xavfsizligi 2 (with the course pod-security-standards); the seven other tracks are "Tez orada".
+ * The learners' lab catalogue, /play "Topshiriqli lablar" (step 15, D-191; the v2.4 Labs board,
+ * step 16), on the fixture API. The fixture offers nine labs: Bash skriptlar 1, Kubernetes asoslari
+ * 6 (one Pro), Kubernetes xavfsizligi 2 (with the course pod-security-standards); the seven other
+ * tracks are "Tez orada", Git with ten labs in preparation.
  */
 
 const LABS = 9;
@@ -27,27 +28,30 @@ const banner = (page: Page, title: string) =>
 /** The filters' query, as the address shows it. */
 const query = (page: Page) => new URL(page.url()).search;
 
-test("catalogue: tabs, stats, tracks in order, cards and the tracks to come", async ({ page }) => {
+test("catalogue: hero with stats and tabs, tracks in order, cards and the tracks to come", async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await signIn(page, { to: "/play" });
-  await expect(page.getByRole("heading", { name: "Topshiriqli lablar", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Amaliyot", level: 1 })).toBeVisible();
   const tabs = page.getByRole("navigation", { name: "Amaliyot boʻlimlari" });
-  await expect(tabs.getByRole("link", { name: "TOPSHIRIQLI LABLAR" })).toHaveAttribute(
+  await expect(tabs.getByRole("link", { name: "Topshiriqli lablar" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(tabs.getByRole("link", { name: "ERKIN MUHITLAR" })).toHaveAttribute(
+  await expect(tabs.getByRole("link", { name: "Erkin muhitlar" })).toHaveAttribute(
     "href",
     "/play/free",
   );
-  await expect(tabs.getByRole("link", { name: "CTF ARENA" })).toHaveAttribute("href", "/ctf");
+  await expect(tabs.getByRole("link", { name: "CTF arena" })).toHaveAttribute("href", "/ctf");
 
   // The numbers come from the API: nothing passed yet, the whole day's limit left.
-  await expect(stats(page)).toContainText(`BAJARILGAN LABLAR0 / ${LABS}`);
-  await expect(stats(page)).toContainText("JARAYONDA0");
-  await expect(stats(page)).toContainText("BU OY LABLARDAN KUBE+0");
-  await expect(stats(page)).toContainText("BUGUN QOLGAN VAQT90 daq");
-  await expect(stats(page)).toContainText("Kunlik limit: 90 daqiqa");
+  await expect(stats(page)).toContainText(
+    `BAJARILGAN LABLAR0 / ${LABS}barcha yoʻnalishlar boʻyicha`,
+  );
+  await expect(stats(page)).toContainText("JARAYONDA0tugallanmagan sessiya");
+  await expect(stats(page)).toContainText("LABLARDAN KUBE BALL0shu oyda +0");
+  await expect(stats(page)).toContainText("BUGUNGI LIMIT90 daqlab vaqti qoldi");
 
   // One section per track with labs, in the tracks' order; easy labs first.
   await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
@@ -60,7 +64,7 @@ test("catalogue: tabs, stats, tracks in order, cards and the tracks to come", as
   await expect(bash).toContainText("Oson");
   await expect(bash).toContainText("Konteyner");
   await expect(bash).toContainText("10 daq");
-  await expect(bash).toContainText("+20 KUBE");
+  await expect(bash).toContainText("20 ball");
   await expect(bash).toContainText("Yangi");
   await expect(
     bash.getByRole("button", { name: "Boshlash: Argumentli birinchi skript" }),
@@ -74,7 +78,7 @@ test("catalogue: tabs, stats, tracks in order, cards and the tracks to come", as
     security.getByRole("link", { name: /^Kurs sifatida oʻtish.*Pod Security Standards$/ }),
   ).toHaveAttribute("href", "/courses/pod-security-standards");
   await expect(track(page, "Bash skriptlar").getByRole("link")).toHaveCount(0);
-  await expect(card(page, "Ochiq qolgan API kalit")).toContainText("+50 KUBE");
+  await expect(card(page, "Ochiq qolgan API kalit")).toContainText("50 ball");
   await expect(card(page, "Privileged podni tuzating")).toContainText("Oʻrta");
 
   // Four cards, then "Hammasi (6)"; it opens the rest (the Pro lab leads to the plans).
@@ -84,7 +88,7 @@ test("catalogue: tabs, stats, tracks in order, cards and the tracks to come", as
   await expect(more).toHaveAttribute("aria-expanded", "false");
   await click(page, more);
   await expect(basics.getByRole("article")).toHaveCount(6);
-  const less = basics.getByRole("button", { name: "Kamroq koʻrsatish: Kubernetes asoslari" });
+  const less = basics.getByRole("button", { name: "Qisqartirish: Kubernetes asoslari" });
   await expect(less).toHaveAttribute("aria-expanded", "true");
   const pro = card(page, "StatefulSet va headless Service");
   await expect(pro).toContainText("PRO");
@@ -95,11 +99,15 @@ test("catalogue: tabs, stats, tracks in order, cards and the tracks to come", as
   await click(page, less);
   await expect(basics.getByRole("article")).toHaveCount(4);
 
-  // The tracks with no published lab yet.
+  // The tracks with no published lab yet, and how many of theirs are being prepared.
   const soon = track(page, "Tez orada");
+  await expect(soon).toContainText("Bu yoʻnalishlarning lablari tayyorlanmoqda.");
   await expect(soon.getByRole("listitem")).toHaveCount(7);
-  await expect(soon).toContainText("Linux asoslari");
-  await expect(soon).toContainText("TEZ ORADA");
+  const upcoming = (name: string) =>
+    soon.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await expect(upcoming("Linux asoslari")).toContainText("TEZ KUNDA");
+  await expect(upcoming("Linux asoslari")).toContainText("Lablar rejalashtirilmoqda");
+  await expect(upcoming("Git")).toContainText("10 ta lab tayyorlanmoqda");
   // No live session: no banner.
   await expect(page.getByText("FAOL SESSIYA")).toHaveCount(0);
   errors.expectNone();
@@ -178,6 +186,9 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   await click(page, crumbs.getByRole("link", { name: "Amaliyot" }));
   await expect(page).toHaveURL(/\/play$/);
   await expect(banner(page, POD_LOGS)).toContainText(/\d\d:\d\d qoldi/);
+  await expect(banner(page, POD_LOGS)).toContainText(
+    /Kubernetes asoslari · 0 \/ [1-9]\d* shart bajarildi/,
+  );
   await expect(stats(page)).toContainText("JARAYONDA1");
   const own = card(page, POD_LOGS);
   await expect(own).toContainText("Jarayonda");
@@ -188,7 +199,7 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   await click(page, banner(page, POD_LOGS).getByRole("link", { name: `Davom etish: ${POD_LOGS}` }));
   await expect(page).toHaveURL(session);
 
-  // The learner solves it and passes: done, its KUBE this month, the track's progress.
+  // The learner solves it and passes: done, its KUBE (all of it this month), the track's progress.
   await labControl(page, user, { solved: true });
   await click(page, page.getByRole("button", { name: "Tekshirish", exact: true }));
   await expect(
@@ -196,11 +207,11 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   ).toBeVisible();
   await page.goto("/play");
   await expect(stats(page)).toContainText(`BAJARILGAN LABLAR1 / ${LABS}`);
-  await expect(stats(page)).toContainText("BU OY LABLARDAN KUBE+20");
+  await expect(stats(page)).toContainText("LABLARDAN KUBE BALL20shu oyda +20");
   await expect(stats(page)).toContainText("JARAYONDA0");
   await expect(card(page, POD_LOGS)).toContainText("✓ Bajarildi");
   await expect(
-    card(page, POD_LOGS).getByRole("button", { name: `Qayta ishlash: ${POD_LOGS}` }),
+    card(page, POD_LOGS).getByRole("button", { name: `Qayta yechish: ${POD_LOGS}` }),
   ).toBeVisible();
   await expect(track(page, "Kubernetes asoslari")).toContainText("1 / 6 bajarildi");
 
@@ -223,7 +234,7 @@ test("catalogue: a used-up day and another live session are explained on the car
 }) => {
   const errors = watchErrors(page);
   await signIn(page, { role: "tugagan", to: "/play" });
-  await expect(stats(page)).toContainText("BUGUN QOLGAN VAQT0 daq");
+  await expect(stats(page)).toContainText("BUGUNGI LIMIT0 daq");
   const bash = card(page, "Argumentli birinchi skript");
   await click(page, bash.getByRole("button", { name: /^Boshlash/ }));
   await expect(bash.getByRole("alert")).toContainText(

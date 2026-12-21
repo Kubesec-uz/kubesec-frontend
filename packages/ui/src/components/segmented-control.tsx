@@ -22,12 +22,15 @@ import { cn } from "../lib/cn";
  * - `gradient` — auth (Kirish / Ro'yxatdan o'tish): active = gradient pill, full width
  * - `chip`     — article tags: separate bordered chips, active = white
  * - `accent`   — playground cluster size (1 node / 3 node / HA): blue track, full width
+ * - `brand`    — lab catalogue difficulty (Hammasi / Oson / O'rta / Qiyin): active = blue pill
+ * - `track`    — lab catalogue tracks: bordered chips in one row that scrolls, active = light
  *
  * Every item is as wide as its label plus its padding, on one line, 4px from the next one. A row
- * of `tabs`, `light` or `gradient` pills wider than its place scrolls sideways instead of
- * squeezing them (see `useScrollTrack`); the track's 4px padding holds the focus ring and the
- * 44px hit area, so neither is cut off. `warning` and `accent` hold a few fixed short labels and
- * do not scroll (their 3px track would cut the hit area); `chip` wraps onto more lines.
+ * of `tabs`, `light`, `gradient` or `track` pills wider than its place scrolls sideways instead of
+ * squeezing them (see `useScrollTrack`); the track's 4px padding holds the focus ring and the 44px
+ * hit area, so neither is cut off. `warning`, `accent` and `brand` hold a few fixed short labels
+ * and do not scroll (a scrolling track would cut their hit area: 34px pills in a 4px track reach
+ * 42px); `chip` wraps onto more lines.
  * `Tabs variant="pill"` draws the same `tabs` look for tabs that switch panels. Tracks carry
  * `data-slot="segmented"` and items `data-slot="segmented-item"` (the browser tests find them so).
  */
@@ -48,6 +51,9 @@ export const segmentedTrack = cva("flex", {
       gradient: `gap-1 rounded-md border border-line bg-card p-1 ${scrolls}`,
       chip: "flex-wrap gap-2",
       accent: "gap-1 rounded-input border border-line-accent bg-accent-soft p-[3px]",
+      brand: "w-fit gap-1 rounded-pill border border-line-strong bg-surface p-1",
+      // The negative margin keeps the chips where a plain row would put them.
+      track: `-m-1 gap-2 p-1 ${scrolls}`,
     },
   },
   defaultVariants: { variant: "light" },
@@ -72,6 +78,10 @@ export const segmentedItem = cva(
         accent:
           "touch-target flex-1 rounded-sm p-[7px] text-13 text-body hover:text-fg chosen:bg-line-accent chosen:font-semibold chosen:text-fg",
         chip: "touch-target min-h-10 rounded-pill border border-line-strong px-4 text-14 font-medium text-body hover:text-fg chosen:border-brand chosen:bg-fg chosen:text-base",
+        brand:
+          "touch-target min-h-[34px] rounded-pill px-3.5 text-13 font-semibold text-body hover:text-fg chosen:bg-brand chosen:text-white",
+        track:
+          "touch-target min-h-10 rounded-pill border border-line-strong px-4 text-14 font-medium text-body hover:text-fg chosen:border-nav-active chosen:bg-nav-active chosen:text-base",
       },
     },
     defaultVariants: { variant: "light" },

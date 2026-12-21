@@ -546,32 +546,33 @@
       "labs": "Lablar"
     },
     "seeAll": "HAMMASINI KOʻRISH ›",
-    "activityTitle": "FAOLLIK — OXIRGI 3 OY",
+    "activityTitle": "FAOLLIK · 3 OY",
+    "activeDays": "{n} faol kun",
     "activityAlt": "Oxirgi 3 oydagi faollik; ketma-ket kunlar: {streak}",
     "weekdays": {
       "du": "Du",
       "cho": "Cho",
       "ju": "Ju"
     },
-    "streak": "{n, plural, =0 {Ketma-ket kun yoʻq} other {# kun ketma-ket}}",
+    "streak": "Seriya: <b>{n} kun</b>",
     "less": "Kam",
     "more": "Koʻp",
     "tip": "{n} ta faollik · {date}",
     "fullYear": "Toʻliq yillik faollik ›",
     "recsTitle": "Siz uchun tavsiyalar",
     "monthsShort": [
-      "YAN",
-      "FEV",
-      "MAR",
-      "APR",
-      "MAY",
-      "IYN",
-      "IYL",
-      "AVG",
-      "SEN",
-      "OKT",
-      "NOY",
-      "DEK"
+      "Yan",
+      "Fev",
+      "Mar",
+      "Apr",
+      "May",
+      "Iyn",
+      "Iyl",
+      "Avg",
+      "Sen",
+      "Okt",
+      "Noy",
+      "Dek"
     ],
     "stats": {
       "video": "VIDEO",
@@ -921,9 +922,9 @@
     },
     "tabsLabel": "Amaliyot boʻlimlari",
     "tabs": {
-      "labs": "TOPSHIRIQLI LABLAR",
-      "free": "ERKIN MUHITLAR",
-      "ctf": "CTF ARENA"
+      "labs": "Topshiriqli lablar",
+      "free": "Erkin muhitlar",
+      "ctf": "CTF arena"
     },
     "allTitle": "Barcha lab muhitlari",
     "serversTitle": "Serverlarim",
@@ -1601,32 +1602,36 @@
   },
   "labsCatalogue": {
     "metaTitle": "Topshiriqli lablar",
-    "title": "Topshiriqli lablar",
-    "subtitle": "Haqiqiy muhitda vazifani bajaring: tekshiruvchi natijani baholaydi, yozilgan buyruqlarni emas.",
+    "title": "Amaliyot",
+    "subtitle": "Haqiqiy muhitda vazifani bajaring. Qaysi buyruq bilan yechishingiz muhim emas — natija tekshiriladi.",
     "stats": {
       "label": "Lablardagi natijalaringiz",
       "passed": "BAJARILGAN LABLAR",
+      "passedCaption": "barcha yoʻnalishlar boʻyicha",
       "inProgress": "JARAYONDA",
-      "points": "BU OY LABLARDAN KUBE",
-      "minutes": "BUGUN QOLGAN VAQT",
+      "inProgressCaption": "tugallanmagan sessiya",
+      "points": "LABLARDAN KUBE BALL",
+      "pointsCaption": "shu oyda +{n}",
+      "minutes": "BUGUNGI LIMIT",
       "minutesValue": "{n} daq",
-      "minutesOf": "Kunlik limit: {n} daqiqa"
+      "minutesCaption": "lab vaqti qoldi"
     },
     "active": {
       "eyebrow": "FAOL SESSIYA",
       "left": "{time} qoldi",
-      "continue": "Davom etish"
+      "continue": "Davom etish",
+      "checks": "{met} / {total} shart bajarildi"
     },
     "filters": {
       "label": "Lablarni saralash",
       "search": "Lab qidirish",
-      "searchPlaceholder": "Lab qidirish…",
+      "searchPlaceholder": "Lab qidirish: masalan, NetworkPolicy",
       "difficulty": "Qiyinlik",
       "status": "Holat",
       "statusValue": "Holat: {value}",
       "tracks": "Yoʻnalish",
       "all": "Hammasi",
-      "allTracks": "Barcha yoʻnalishlar"
+      "allTracks": "Hammasi"
     },
     "difficulty": {
       "easy": "Oson",
@@ -1645,13 +1650,13 @@
     },
     "minutes": "{n} daq",
     "minutesLabel": "Taxminiy vaqt",
-    "points": "+{n} KUBE",
+    "points": "{n} ball",
     "pointsLabel": "Birinchi bajarganda beriladigan ball",
     "pro": "PRO",
     "actions": {
       "start": "Boshlash",
       "continue": "Davom etish",
-      "retry": "Qayta ishlash",
+      "retry": "Qayta yechish",
       "locked": "Tariflarni koʻrish"
     },
     "track": {
@@ -1659,54 +1664,47 @@
       "progressLabel": "{track}: bajarilgan lablar",
       "course": "Kurs sifatida oʻtish",
       "all": "Hammasi ({n})",
-      "less": "Kamroq koʻrsatish"
+      "less": "Qisqartirish"
     },
     "tracks": {
       "linux-basics": {
-        "name": "Linux asoslari",
-        "text": "Fayllar, foydalanuvchilar, ruxsatlar va jarayonlar."
+        "name": "Linux asoslari"
       },
       "bash-scripting": {
-        "name": "Bash skriptlar",
-        "text": "Argumentlar, sikllar, matn va JSON bilan ishlaydigan skriptlar."
+        "name": "Bash skriptlar"
       },
       "git": {
-        "name": "Git",
-        "text": "Shoxchalar, birlashtirishdagi ziddiyatlar va tarixni tuzatish."
+        "name": "Git"
       },
       "containers": {
-        "name": "Docker va Podman",
-        "text": "Imijlar, Containerfile, volume va tarmoqlar."
+        "name": "Docker / Podman"
       },
       "networking": {
-        "name": "Tarmoqlar",
-        "text": "DNS, nftables va firewalld, marshrutlash, curl."
+        "name": "Tarmoq"
       },
       "k8s-basics": {
-        "name": "Kubernetes asoslari",
-        "text": "Pod, Deployment, Service, ConfigMap, probe va rollout."
+        "name": "Kubernetes asoslari"
       },
       "k8s-security": {
-        "name": "Kubernetes xavfsizligi",
-        "text": "Pod Security, RBAC, NetworkPolicy va Secret."
+        "name": "Kubernetes xavfsizligi"
       },
       "ansible": {
-        "name": "Ansible",
-        "text": "Inventar, playbook, rollar va idempotentlik."
+        "name": "Ansible"
       },
       "opentofu": {
-        "name": "OpenTofu",
-        "text": "Infratuzilma kod sifatida: resurslar, modullar va holat."
+        "name": "OpenTofu (IaC)"
       },
       "observability": {
-        "name": "Kuzatuv va nosozliklar",
-        "text": "journald, loglar, systemd nosozliklari va metrikalar."
+        "name": "Kuzatuv va nosozliklar"
       }
     },
     "soon": {
       "title": "Tez orada",
       "text": "Bu yoʻnalishlarning lablari tayyorlanmoqda.",
-      "badge": "TEZ ORADA"
+      "machines": "Bu yoʻnalishlar uchun toʻliq Linux virtual mashinalari kerak.",
+      "badge": "TEZ KUNDA",
+      "preparing": "{n} ta lab tayyorlanmoqda",
+      "planned": "Lablar rejalashtirilmoqda"
     },
     "empty": "Bu filtrlarga mos lab topilmadi."
   }

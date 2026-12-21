@@ -28,7 +28,7 @@ export async function PlayHero({ playgrounds }: { playgrounds: Schemas["Playgrou
         <LearnerHeader />
         <section
           aria-labelledby="play-title"
-          className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-6 pb-10"
+          className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-6"
         >
           <div className="flex flex-col gap-1.5">
             <h1 id="play-title" className="font-heading text-32 text-fg m-0 font-bold">
@@ -97,9 +97,9 @@ export async function PlayHero({ playgrounds }: { playgrounds: Schemas["Playgrou
               </dl>
             </StartCard>
           </div>
+          <PlayTabs active="free" />
         </section>
       </div>
-      <PlayTabs active="free" />
     </>
   );
 }

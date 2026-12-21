@@ -1713,6 +1713,92 @@ Catalogue labs start without a lesson (purpose `catalogue`), and they pass when 
 them solved.
 — Reverse: drop `catalogueTemplates` and the route.
 
+### D-16.1 — /play follows the v2.4 Labs board
+
+DECISION (2026-12-21) — The catalogue (D-15.1–D-15.4) takes the v2.4 board's layout. The lab
+titles and numbers on the board are samples, so the page keeps the API's data, and a lab's points
+stay backend D-192's 20/30/50.
+
+- **Hero.** It shows:
+  - "Amaliyot" and the board's subtitle;
+  - four tiles with captions:
+    - labs passed of all labs;
+    - sessions in progress;
+    - KUBE from labs in all, with this month's share ("shu oyda +N", backend D-193 `points`);
+    - lab minutes left today.
+
+  The minutes tile no longer has its bar (D-15.4), because the board shows a caption there. The
+  tab strip sits at the hero's foot, on /play and on /play/free. The tabs are left-aligned, 32 px
+  apart, in sentence case, with a blue line under the chosen one.
+
+- **Banner.** The live session sits below the tabs, above the filters. It shows the lab's track
+  and "x / y shart bajarildi", the passed checks of all the session's checks.
+- **Filters.**
+  - The search box grows first (280 px basis).
+  - Difficulty uses blue pills (`SegmentedControl` variant `brand`). The row does not scroll: its
+    four labels fit at 390 px, and a scrolling track would clip the 34 px pills' 44 px hit area.
+  - The track chips (variant `track`) scroll sideways at 390 px.
+- **Track sections.**
+  - On the left: a 44 px icon tile and a 120 px bar in the track's colour (`track-style.ts`).
+  - On the right: the course link and "Hammasi (N)" / "Qisqartirish".
+  - The sections have no description, as on the board, and their messages are removed.
+- **Cards.** Each card shows:
+  - the difficulty pill and the environment;
+  - the title (17 px) and the description;
+  - the minutes and "★ N ball";
+  - a divider, then the status as coloured text;
+  - the button that fits the status: light "Boshlash", gradient "Davom etish", outline "Qayta
+    yechish".
+
+  A card in progress has an amber edge.
+
+- **Tokens.** The board's raw values become tokens instead of arbitrary classes:
+  - `bg.violetSoft`, `bg.sunken` and `text.violet` (the OpenTofu track and the "Tez orada" tiles);
+  - `gradient.labs.session` (the banner);
+  - `shadow.liveDot` and `shadow.cardEdge`.
+
+  `ProgressBar` takes a `fillClassName` for the track colours.
+
+— Why: the board.
+— Reverse: revert the step-16 frontend commit. The API fields can stay.
+
+### D-16.2 — Where /play departs from the board
+
+DECISION (2026-12-21) — The page departs from the board in four places:
+
+- **No promise of a notification.** Under "Tez orada" the board says "Tayyor boʻlishi bilan sizga
+  xabar beramiz", but nothing sends such a message. The text says instead that the labs are being
+  prepared. When every waiting track needs a Linux machine, it says that instead.
+- **No "0 ta lab".** "[N] ta lab tayyorlanmoqda" counts the track's unpublished labs (backend
+  D-193 `preparing`). A track with none says "Lablar rejalashtirilmoqda".
+- **Track colours.** The board gives colours to five tracks with labs and five coming tracks.
+  Our ten tracks take those pairs. Containers and Kubernetes share the blue, and Bash and Tarmoq
+  share the green.
+- **Hit areas.** The 34–38 px pills and the 36 px card buttons keep their size on screen, and
+  `touch-target` grows their hit area to 44 px.
+
+— Why: a page must not promise what the product does not do. The 44 px hit area is the rule in
+"Mobile" above.
+— Reverse: add the sentence back when notifications exist.
+
+### D-16.3 — The dashboard heatmap follows the v2.4 Dashboard board
+
+DECISION (2026-12-21) — The heatmap changes in these ways:
+
+- the title is "FAOLLIK · 3 OY", with "[N] faol kun" on its right (the days in the grid with any
+  activity);
+- the day column is 22 px wide and the labels are 10 px;
+- under the grid sit "Seriya: **N kun**" (11 px) and a legend of 10 px squares;
+- the link "Toʻliq yillik faollik ›" is 12 px semibold;
+- the month names are "Okt", "Noy", "Dek", no longer in capitals;
+- the days after today are empty squares, so the grid is always 13 × 7 (they were hidden).
+
+The weeks still start on Monday, like the API's weeks and the streak. So Du, Cho and Ju name the
+1st, 3rd and 5th rows. The board's grid starts on Sunday, so on the board each of these labels is
+one row lower.
+— Why: Uzbekistan's week starts on Monday.
+— Reverse: rotate the rows and move the labels down one row.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
