@@ -242,7 +242,8 @@ test("users: create with a role, a refused e-mail, roles and the lesson override
   await page.getByLabel("Ism", { exact: true }).fill("Yangi");
   await page.getByLabel("Familiya").fill("Ustoz");
   // The invitation's language: the page's by default, each name in its own language.
-  const language = page.getByLabel("Til", { exact: true });
+  // (Its name also holds the chosen option and the hint: the label wraps the select.)
+  const language = page.getByRole("combobox", { name: /^Til\b/ });
   await expect(language).toHaveValue("uz");
   await expect(language.locator('option[lang="ru"]')).toHaveText("Русский");
   await language.selectOption("ru");
