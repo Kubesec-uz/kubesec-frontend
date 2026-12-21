@@ -1979,6 +1979,78 @@ workflow and the backend's identical failure.
 — Why: the security gate must run whether or not code scanning is available.
 — Reverse: move the upload back into `scan`, before the gate, with `security-events: write`.
 
+### D-19.1 — Three languages: next-intl, the language in web's address, a cookie in admin
+
+DECISION (2026-12-22, step 19, brief "Three languages, phase 1") — Uzbek in Latin script (`uz`,
+the default and the source of meaning), Russian (`ru`), English (`en`). No Uzbek Cyrillic.
+
+- **Library: next-intl stays** (4.17.2 in both apps). It is built for the App Router: messages in
+  Server Components (`getTranslations`), routing with a locale prefix in `proxy.ts`, locale-aware
+  `Link`, `redirect` and `usePathname` (`createNavigation`), ICU messages (plural, select,
+  selectordinal, rich text), keys typed through `AppConfig` (`Locale`, `Messages`, `Formats`), and
+  formatters with a time zone set in `getRequestConfig`. Sources, read 2026-12-22:
+  [routing setup](https://next-intl.dev/docs/routing/setup),
+  [configuration](https://next-intl.dev/docs/routing/configuration),
+  [middleware](https://next-intl.dev/docs/routing/middleware),
+  [navigation](https://next-intl.dev/docs/routing/navigation),
+  [TypeScript](https://next-intl.dev/docs/workflows/typescript),
+  [request configuration](https://next-intl.dev/docs/usage/configuration),
+  [translations](https://next-intl.dev/docs/usage/translations),
+  [dates and times](https://next-intl.dev/docs/usage/dates-times),
+  [metadata](https://next-intl.dev/docs/environments/actions-metadata-route-handlers).
+  Not chosen: another library (react-i18next, Lingui). It would mean rewriting the call sites of
+  1,269 web and 671 admin keys, and next-intl already has ICU and typed keys.
+- **Web: every page under `/uz`, `/ru` or `/en`** (`localePrefix: "always"`, the default). Each
+  language has its own address with `hreflang` alternates, and a shared link opens in the
+  language it was sent in. With `as-needed`, Uzbek addresses would have a different shape from
+  the others. `/` and unprefixed paths redirect in this order: the signed-in user's profile,
+  then the `NEXT_LOCALE` cookie (one year), then `Accept-Language`, then `uz`. next-intl's own
+  order is the prefix, then the cookie, then `Accept-Language`, then the default
+  ([middleware](https://next-intl.dev/docs/routing/middleware)). Ours puts the profile first.
+- **Admin: the `NEXT_LOCALE` cookie, no prefix.** Admin pages are not indexed or shared outside
+  the team, so prefixes and `hreflang` would gain nothing, and they would change every admin
+  route and its tests. The order is the profile, then the cookie, then `Accept-Language`, then
+  `uz`.
+- **One package, `@kubesec/i18n`**, for web, admin and the browser tests. It holds the
+  languages, the cookie, `Asia/Tashkent`, the language names
+  ("Oʻzbekcha / Русский / English"), the formatters and the checks. Formats:
+  - Dates are `21.12.2026` in uz and ru, `21/12/2026` in en (en-GB). Intl writes `21/12/2026`
+    for `uz-Latn-UZ`, while the design uses dots, so Uzbek dates are built from
+    `formatToParts`.
+  - Money is "149 000 soʻm", "149 000 сум" and "UZS 149,000". Intl writes "UZS" in Russian; the
+    glossary says «сум».
+- **The API client sends `Accept-Language`** with the page's language (`createApi({ getLocale })`).
+  The backend answers problems in it, and a new profile starts with it (backend D-198).
+- **Terms**: [i18n-glossary.md](i18n-glossary.md). Russian and English are machine drafts until
+  a person has read `docs/i18n-review-ru.md` and `docs/i18n-review-en.md`
+  (`pnpm i18n:review`).
+
+— Why: the brief asks for the language in web's address and leaves admin's open. One shared
+package keeps web, admin and the tests on the same languages and formats.
+— Reverse: `localePrefix: "never"` in web's routing returns to the cookie alone. Pages stay under
+`[locale]` and the cookie keeps working.
+
+### D-19.2 — A catalogue with a missing key fails the build
+
+DECISION (2026-12-22, step 19) — `pnpm i18n:check` (`packages/i18n/src/cli/check-messages.ts`)
+runs in each app's build and tests. It fails when:
+
+- a key of `uz.json` is missing from `ru.json` or `en.json`, or a translation has a key that
+  Uzbek does not;
+- a value is empty or not a string (lists are checked item by item, as `a.b.0`);
+- a message is not valid ICU (every plural and select needs `other`);
+- a message's arguments or tags differ from Uzbek's;
+- a plural lacks a form its language needs: `one`, `few`, `many` and `other` in Russian, `one`
+  and `other` in English, `other` in Uzbek.
+
+It parses with `@formatjs/icu-messageformat-parser` 3.5.23. next-intl formats with the same
+version, through use-intl → intl-messageformat 12.2.1. A message that passes the check
+therefore also parses at run time.
+
+— Why: the brief asks for the problem codes' guarantee: a gap fails the build, not the page.
+— Reverse: drop `i18n:check` from the builds. next-intl then shows `namespace.key` for a missing
+message.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

@@ -14,7 +14,9 @@
     "e2e": "pnpm --filter @kubesec/e2e e2e",
     "visual": "pnpm --filter @kubesec/e2e visual",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "i18n:review": "node packages/i18n/src/cli/review.ts",
+    "i18n:check": "node packages/i18n/src/cli/check-messages.ts apps/web/messages apps/admin/messages"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

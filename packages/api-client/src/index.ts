@@ -36,6 +36,11 @@ export type ApiClientOptions = {
   baseUrl: string;
   /** Access token of the signed-in user. */
   token?: string | null;
+  /**
+   * Interface language (`uz`, `ru`, `en`), sent as `Accept-Language`: problem texts come back in
+   * it, and a new profile starts with it (D-19.1).
+   */
+  locale?: string | null;
   fetch?: (request: Request) => Promise<Response>;
 };
 
@@ -43,12 +48,18 @@ export type ApiClientOptions = {
 const TIMEOUT_MS = 15_000;
 
 /** A client for one user (or for public data, without a token). Responses are never cached. */
-export function createApiClient({ baseUrl, token, fetch: send }: ApiClientOptions): ApiClient {
+export function createApiClient({
+  baseUrl,
+  token,
+  locale,
+  fetch: send,
+}: ApiClientOptions): ApiClient {
   return createClient<paths>({
     baseUrl: baseUrl.replace(/\/$/, ""),
     cache: "no-store",
     headers: {
       accept: "application/json",
+      ...(locale ? { "accept-language": locale } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     fetch: send ?? ((request) => fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS) })),

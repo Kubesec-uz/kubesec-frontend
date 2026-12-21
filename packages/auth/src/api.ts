@@ -15,6 +15,8 @@ type Request<R> = (api: ApiClient) => Promise<R>;
 
 export type ApiOptions = {
   getAccessToken: () => Promise<string | null>;
+  /** The page's interface language; the API answers problems in it (D-19.1). */
+  getLocale?: () => Promise<string>;
   /** Where signed-out and blocked users go. */
   signInHref: string;
   blockedHref: string;
@@ -30,6 +32,7 @@ export type ApiOptions = {
  */
 export function createApi({
   getAccessToken,
+  getLocale,
   signInHref,
   blockedHref,
   forbiddenHref,
@@ -39,6 +42,7 @@ export function createApi({
     createApiClient({
       baseUrl: process.env.KUBESEC_API_URL || "http://127.0.0.1:8080",
       token: await getAccessToken(),
+      locale: getLocale ? await getLocale() : null,
     }),
   );
 
