@@ -102,6 +102,11 @@ test("lab: an unconfirmed e-mail shows the notice, and the message can be sent a
 test("home: header menu, catalogue tabs and the hero demo", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
+  // The wordmark's ".uz" is the v2.4 Logo board's green for a dark background (D-17.1).
+  await expect(page.getByRole("banner").getByText(".uz", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(16, 212, 122)",
+  );
 
   // Reduced motion (the config): the hero's last frame at once, nothing moving.
   const hero = page.locator("main > section").first();

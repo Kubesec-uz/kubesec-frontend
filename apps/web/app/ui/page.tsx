@@ -362,6 +362,11 @@ export default async function ShowcasePage() {
               <Logo key={s} size={s} />
             ))}
           </Demo>
+          <Demo label='Logo surface="light" (white paper: ".uz" #078A57)'>
+            <div className="bg-fg rounded-card px-6 py-4">
+              <Logo size="2xl" surface="light" />
+            </div>
+          </Demo>
         </Section>
 
         {/* ───────────── Buttons ───────────── */}

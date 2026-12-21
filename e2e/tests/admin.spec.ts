@@ -21,6 +21,11 @@ test("sign-in: back to the page that was asked for, and out again", async ({ pag
   const errors = watchErrors(page);
   await page.goto("/users?filter=pro");
   await expect(page).toHaveURL("/signin?callbackUrl=%2Fusers%3Ffilter%3Dpro");
+  // The wordmark's ".uz" is the v2.4 Logo board's green for a dark background (D-17.1).
+  await expect(page.getByRole("main").getByText(".uz", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(16, 212, 122)",
+  );
   await open(page, "/users?filter=pro");
   await expect(row(page)).toHaveCount(2);
 

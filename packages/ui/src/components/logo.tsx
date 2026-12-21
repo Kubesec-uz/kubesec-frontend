@@ -103,11 +103,32 @@ export function LogoMark({
   );
 }
 
-/** "KubeSec.uz" — Space Grotesk 700, ".uz" in the accent blue (#60A5FA), as the Auth board draws it. */
-export function Wordmark({ size = "lg", className }: { size?: LogoSize; className?: string }) {
+/** The surface a logo sits on: every screen of the product is dark; `light` is for white paper. */
+export type LogoSurface = "dark" | "light";
+
+/** The v2.4 Logo board's two wordmarks: "KubeSec" and ".uz" on a dark and on a light surface. */
+const WORDMARK_TONE: Record<LogoSurface, { name: string; uz: string }> = {
+  dark: { name: "text-fg", uz: "text-green" },
+  light: { name: "text-base", uz: "text-green-on-light" },
+};
+
+/**
+ * "KubeSec.uz" — Space Grotesk 700, ".uz" in the brand green as the v2.4 Logo board draws it:
+ * #10D47A on a dark surface, #078A57 on a light one (D-17.1).
+ */
+export function Wordmark({
+  size = "lg",
+  surface = "dark",
+  className,
+}: {
+  size?: LogoSize;
+  surface?: LogoSurface;
+  className?: string;
+}) {
+  const tone = WORDMARK_TONE[surface];
   return (
-    <span className={cn("font-heading text-fg font-bold", WORDMARK_SIZE[size], className)}>
-      KubeSec<span className="text-accent">.uz</span>
+    <span className={cn("font-heading font-bold", tone.name, WORDMARK_SIZE[size], className)}>
+      KubeSec<span className={tone.uz}>.uz</span>
     </span>
   );
 }
@@ -115,10 +136,12 @@ export function Wordmark({ size = "lg", className }: { size?: LogoSize; classNam
 /** Mark + wordmark, as used in every header and footer. The wrapper (link or not) is up to the caller. */
 export function Logo({
   size = "lg",
+  surface = "dark",
   className,
   children,
 }: {
   size?: LogoSize;
+  surface?: LogoSurface;
   className?: string;
   /** Extra content after the wordmark, e.g. the admin "Admin" pill. */
   children?: React.ReactNode;
@@ -126,7 +149,7 @@ export function Logo({
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
       <LogoMark size={size} />
-      <Wordmark size={size} />
+      <Wordmark size={size} surface={surface} />
       {/* A space for the text alternative ("KubeSec.uz Admin"); flex layout ignores it. */}
       {children ? " " : null}
       {children}

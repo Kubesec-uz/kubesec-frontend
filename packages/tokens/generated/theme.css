@@ -53,6 +53,7 @@
   --color-disabled: #6B7280; /* extensions.json: color.text.disabled */
   --color-faint: #4B5563; /* extensions.json: color.text.faint */
   --color-violet: #C4B5FD; /* extensions.json: color.text.violet */
+  --color-green-on-light: #078A57; /* extensions.json: color.text.greenOnLight */
   --color-danger-solid: #DC2626; /* extensions.json: color.status.dangerSolid */
   --color-danger-hover: #EF4444; /* extensions.json: color.status.dangerHover */
   --color-danger-pressed: #B91C1C; /* extensions.json: color.status.dangerPressed */

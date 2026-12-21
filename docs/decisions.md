@@ -13,7 +13,7 @@ Phase 5 (visual check) reports against this list.
 | Avatar          | Grey and blue variants                    | One component, sizes kept per place. Initials use the blue style (`#2563EB`, white text) everywhere. Placeholder discs with no initials (author slots) keep `#1E3A8A`.                                |
 | Textarea radius | 12px in two places                        | 10px, like inputs                                                                                                                                                                                     |
 | Level glyphs    | Dashboard always shows `▮▮▯`              | Glyphs are computed from the level (`▮▯▯`, `▮▮▯`, `▮▮▮`)                                                                                                                                              |
-| Logo ".uz"      | Blue on Auth only, green elsewhere        | Blue `#60A5FA` (`text-accent`) everywhere: web, admin, the sign-in pages and their e-mails (decided 2026-12-18; replaces "green everywhere"). The Auth mark keeps its own size, 32×36 (`size="2xl"`). |
+| Logo ".uz"      | Blue on Auth only, green elsewhere        | Green (v2.4 Logo board, D-17.1): `#10D47A` on dark (every screen and the e-mails), `#078A57` on light (`surface="light"`). Replaces "blue everywhere". The Auth mark stays at 32 × 36 (`size="2xl"`). |
 
 ## Box sizing
 
@@ -363,8 +363,8 @@ for a part of them, or has data that the design does not draw.
   (the library's own script and class names). No visible text, title or e-mail does.
 - **The design's 6-digit code screen** is "check your e-mail": the server confirms by link.
 - **As on the board** (agreed 2026-12-18): the password fields of login and register show
-  "••••••••"; ".uz" of the wordmark is `#60A5FA` here and everywhere else (see the table at the
-  top, which replaces the earlier "green everywhere").
+  "••••••••". The wordmark's ".uz" was `#60A5FA` here and everywhere else until 2026-12-21; since
+  then it is the v2.4 Logo board's green (D-17.1 and the table at the top).
 - **Telegram** is hidden; the GitHub button appears when the realm has a provider `github`.
 - **`/auth/start`** (a route handler) starts Authorization Code with PKCE; the password grant is
   not used anywhere. It answers the router's own requests (prefetch, client-side navigation)
@@ -1798,6 +1798,33 @@ The weeks still start on Monday, like the API's weeks and the streak. So Du, Cho
 one row lower.
 — Why: Uzbekistan's week starts on Monday.
 — Reverse: rotate the rows and move the labels down one row.
+
+### D-17.1 — The wordmark's ".uz" is green, as the v2.4 Logo board draws it
+
+DECISION (2026-12-21, the owner's answer) — ".uz" in "KubeSec.uz" takes the v2.4 Logo board's
+colours. This replaces "blue `#60A5FA` everywhere" of 2026-12-18.
+
+- **Dark surface:** "KubeSec" `#F9FAFB`, ".uz" `#10D47A` (`text-green`).
+- **Light surface:** "KubeSec" `#07090F`, ".uz" `#078A57` (new token `color.text.greenOnLight`,
+  `text-green-on-light`).
+
+`Wordmark` and `Logo` take `surface`, which is `dark` by default. Every screen of web, admin and
+the sign-in theme is dark, so all of them show `#10D47A`. `/ui` shows the light version on a
+white panel.
+
+The sign-in theme's e-mails are dark too: `template.ftl` draws them on `#07090F`, with
+`color-scheme: dark`. So their wordmark also takes `#10D47A`, not the light-background
+`#078A57`. The owner's brief expected e-mails on white; if they become white, the wordmark there
+takes `#078A57` and "KubeSec" `#07090F`.
+
+The wordmark's colour is checked:
+
+- in the browser, on the web header and on the admin sign-in card;
+- in a unit test of the e-mail frame.
+
+— Why: the owner's decision; the v2.4 notes call the Auth board's blue outdated.
+— Reverse: set the two `WORDMARK_TONE` entries and the e-mail's span back to `text-accent` /
+`#60A5FA`.
 
 ## Later tasks
 

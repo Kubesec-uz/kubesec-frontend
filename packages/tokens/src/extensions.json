@@ -1,5 +1,5 @@
 {
-  "$comment": "Values used by design/source/*.dc.html (and the landing hero reference, design/index.html of 2026-12-18) that design/tokens.json does not name. This file may only ADD keys; it must never redefine a key from design-tokens.json (enforced by tests). color.heat (activity heatmap, levels 0-4) is from the product owner's answer of 2026-12-20, not from the v2.3 boards. color.bg.violetSoft and color.text.violet are the OpenTofu track of the v2.4 Labs board; color.bg.sunken, gradient.labs.session, shadow.liveDot and shadow.cardEdge are from the same board.",
+  "$comment": "Values used by design/source/*.dc.html (and the landing hero reference, design/index.html of 2026-12-18) that design/tokens.json does not name. This file may only ADD keys; it must never redefine a key from design-tokens.json (enforced by tests). color.heat (activity heatmap, levels 0-4) is from the product owner's answer of 2026-12-20, not from the v2.3 boards. color.bg.violetSoft and color.text.violet are the OpenTofu track of the v2.4 Labs board; color.bg.sunken, gradient.labs.session, shadow.liveDot and shadow.cardEdge are from the same board. color.text.greenOnLight is the \".uz\" of the v2.4 Logo board's wordmark on a light background (on a dark one it is color.brand.green).",
   "color": {
     "bg": {
       "navActive": "#E5ECF7",
@@ -23,7 +23,8 @@
       "greenPale": "#6EE7B7",
       "disabled": "#6B7280",
       "faint": "#4B5563",
-      "violet": "#C4B5FD"
+      "violet": "#C4B5FD",
+      "greenOnLight": "#078A57"
     },
     "status": {
       "dangerSolid": "#DC2626",
