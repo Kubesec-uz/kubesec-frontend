@@ -31,12 +31,13 @@ export async function NotFoundView() {
           size="lg"
           className="rounded-card border-line bg-code motion-float box-content min-w-0 flex-[1_1_420px] border p-6"
         >
-          <Prompt>$</Prompt> kubectl get page /siz-qidirgan-sahifa{"\n"}
+          <Prompt>$</Prompt> kubectl get page /{t("terminal.page")}
+          {"\n"}
           <Warn>Error from server (NotFound):</Warn>
           {"\n"}
-          <Warn>{'pages "siz-qidirgan-sahifa" not found'}</Warn>
+          <Warn>{`pages "${t("terminal.page")}" not found`}</Warn>
           {"\n\n"}
-          <Prompt>$</Prompt> kubectl get page / <Comment># bosh sahifa</Comment>
+          <Prompt>$</Prompt> kubectl get page / <Comment># {t("terminal.home")}</Comment>
           {"\n"}
           <Good>{"NAME   STATUS   AGE"}</Good>
           {"\n"}

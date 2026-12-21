@@ -34,6 +34,7 @@ import {
   useNow,
   type LabSession,
 } from "@/lib/lab-session";
+import { CONTENT_LANG } from "@/lib/content-lang";
 import { labActionError, type LabAction } from "@/lib/lab-errors";
 import { routes } from "@/lib/routes";
 import { LabNotReady, LabStage, LabStatusCards, LabTasks, type LabInfo } from "./lab-parts";
@@ -72,6 +73,7 @@ export function LabWorkspace({
 }) {
   const t = useTranslations("lab");
   const tc = useTranslations("common");
+  const lang = lab.lang ?? CONTENT_LANG;
   const router = useRouter();
   const { session, run, expiring, replace, started } = useLabSession(initial);
   const [tab, setTab] = useState(TERMINAL);
@@ -240,8 +242,12 @@ export function LabWorkspace({
         <main className="border-line box-content flex max-w-[520px] min-w-0 flex-[1_1_380px] flex-col gap-[22px] border-r p-7">
           <div className="flex flex-col gap-2.5">
             <span className="text-13 text-accent font-mono">{t("eyebrow")}</span>
-            <h1 className="font-heading text-28 text-fg m-0 font-bold">{lab.title}</h1>
-            <p className="text-15 text-subtle m-0 leading-[1.6]">{lab.description}</p>
+            <h1 lang={lang} className="font-heading text-28 text-fg m-0 font-bold">
+              {lab.title}
+            </h1>
+            <p lang={lang} className="text-15 text-subtle m-0 leading-[1.6]">
+              {lab.description}
+            </p>
             {lab.passed && !live ? (
               <span className="text-14 text-green-light font-medium">{t("verified")}</span>
             ) : null}
@@ -253,6 +259,7 @@ export function LabWorkspace({
           ) : null}
           {tasks.length > 0 ? (
             <LabTasks
+              lang={lang}
               tasks={tasks}
               run={run && run.sessionId === session?.id ? run : null}
               checking={session?.state === "checking"}
@@ -303,6 +310,7 @@ export function LabWorkspace({
               tone="warning"
               radius="md"
               id="lab-hints"
+              lang={lang}
               tabIndex={-1}
               className="text-14 text-warning-light flex flex-col gap-1.5 px-4 py-3.5 leading-[1.55]"
             >

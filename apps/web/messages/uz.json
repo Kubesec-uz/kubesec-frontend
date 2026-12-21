@@ -104,7 +104,11 @@
     "title": "Bu sahifa klasterda topilmadi",
     "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
     "home": "Bosh sahifaga qaytish",
-    "courses": "Kurslar"
+    "courses": "Kurslar",
+    "terminal": {
+      "page": "siz-qidirgan-sahifa",
+      "home": "bosh sahifa"
+    }
   },
   "noAccess": {
     "code": "403",
@@ -184,7 +188,7 @@
       "task": "Vazifa",
       "hint": "Maslahat",
       "timer": "⏱ 59:27",
-      "counter": "3 / 8",
+      "counter": "{current} / {total}",
       "taskText": "team-a namespaceʼidagi «debug» podini Pod Security talablariga moslang.",
       "taskHint": "privileged rejimni olib tashlang va podni qayta yarating.",
       "terminal": "Terminal 1",
@@ -197,13 +201,13 @@
       },
       "kube": {
         "label": "KUBE BALL",
-        "value": "[N]",
+        "value": "{n}",
         "points": "+10",
-        "rank": "Haftalik reytingda #[N]"
+        "rank": "Haftalik reytingda #{rank}"
       },
       "certificate": {
         "label": "Sertifikat",
-        "text": "Kurs [N]% tugatildi"
+        "text": "Kurs {percent}% tugatildi"
       }
     },
     "proof": {
@@ -296,7 +300,7 @@
       "community": "Telegram hamjamiyat"
     },
     "enrolled": "Kursga yozildingiz",
-    "enrolledText": "{course} — birinchi dars ochildi.",
+    "enrolledText": "<content>{course}</content> — birinchi dars ochildi.",
     "toLesson": "Darsga oʻtish →",
     "enrollFailed": "Kursga yozilib boʻlmadi",
     "retry": "Qayta urinish"
@@ -316,8 +320,8 @@
     "all": "Barchasi",
     "tagsLabel": "Teglar",
     "featured": "tanlangan · {tag}",
-    "featuredMeta": "{author} · {date} · {minutes} daqiqa",
-    "cardMeta": "{author} · {date}"
+    "featuredMeta": "<content>{author}</content> · {date} · {minutes} daqiqa",
+    "cardMeta": "<content>{author}</content> · {date}"
   },
   "articleDetail": {
     "crumb": "Maqolalar",
@@ -622,15 +626,15 @@
     "exam": "Yakuniy imtihon",
     "complete": "Darsni tugatdim",
     "completed": "✓ Dars tugatildi",
-    "points": "+{n} KUBE",
-    "pointsTotal": "Jami: <count>{n}</count> KUBE",
+    "points": "+{n, number} KUBE",
+    "pointsTotal": "Jami: <count>{n, number}</count> KUBE",
     "noVideo": "Bu darsning videosi hali joylanmagan.",
     "commentPlaceholder": "Dars boʻyicha savol yoki fikringizni yozing…"
   },
   "courseDone": {
     "badge": "KURS TUGATILDI",
     "title": "Tabriklaymiz, kursni tugatdingiz!",
-    "text": "{course} kursining barcha darslari tugatildi.",
+    "text": "<content>{course}</content> kursining barcha darslari tugatildi.",
     "examNext": "Sertifikat yakuniy imtihondan oʻtgach beriladi.",
     "exam": "Yakuniy imtihonga oʻtish"
   },
@@ -931,6 +935,7 @@
     "search": "Muhit qidirish",
     "searchPlaceholder": "Muhit qidirish…",
     "sortLabel": "Saralash",
+    "sortValue": "Saralash: {value}",
     "sort": {
       "popular": "Mashhurlari",
       "newest": "Yangilari",
@@ -993,7 +998,7 @@
       "flags": "MENING BAYROQLARIM"
     },
     "podiumLabel": "Eng yaxshi uchlik",
-    "kube": "{n} KUBE",
+    "kube": "{n, number} KUBE",
     "tableCaption": "Reyting jadvali",
     "cols": {
       "rank": "OʻRIN",
@@ -1195,7 +1200,7 @@
     "retry": "Qayta urinish",
     "correct": "Toʻgʻri",
     "wrong": "Xato",
-    "hint": "Maslahat: {text}",
+    "hint": "Maslahat: <content>{text}</content>",
     "question": "{n}-savol"
   },
   "payments": {
@@ -1266,7 +1271,7 @@
       "students": "{n} talaba",
       "progress": "{n}% bajarildi",
       "archived": "Arxivlangan: {date}",
-      "due": "Muddat: {title} · {date}"
+      "due": "Muddat: <content>{title}</content> · {date}"
     },
     "status": {
       "done": "Bajarildi",
@@ -1305,7 +1310,7 @@
     "feed": {
       "empty": "Lenta hozircha boʻsh.",
       "assignment": "Yangi topshiriq",
-      "assignmentText": "«{title}». Muddat: {date}."
+      "assignmentText": "«<content>{title}</content>». Muddat: {date}."
     },
     "gradebook": {
       "title": "Baholar jurnali",
@@ -1352,6 +1357,7 @@
       "title": "Aʼzolar ({n})",
       "name": "Ism",
       "role": "Rol",
+      "roleFor": "Rol: {name}",
       "student": "Talaba",
       "teacher": "Oʻqituvchi",
       "owner": "Egasi",
@@ -1359,7 +1365,7 @@
       "actions": "Amallar",
       "remove": "Chiqarish",
       "failed": "Amal bajarilmadi.",
-      "removeTitle": "{name} sinfdan chiqarilsinmi?",
+      "removeTitle": "<content>{name}</content> sinfdan chiqarilsinmi?",
       "removeText": "Talaba sinfni koʻrmaydi; natijalari saqlanadi.",
       "cancel": "Bekor qilish"
     },
@@ -1670,7 +1676,8 @@
       "progressLabel": "{track}: bajarilgan lablar",
       "course": "Kurs sifatida oʻtish",
       "all": "Hammasi ({n})",
-      "less": "Qisqartirish"
+      "less": "Qisqartirish",
+      "toggleOf": "{action}: {track}"
     },
     "tracks": {
       "linux-basics": {

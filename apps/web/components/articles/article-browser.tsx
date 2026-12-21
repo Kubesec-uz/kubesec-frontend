@@ -5,7 +5,9 @@ import { SearchInput, SegmentedControl, SegmentedControlItem, useFlip } from "@k
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
+import { inLang } from "@/components/content";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 
 const ALL = "all";
@@ -83,12 +85,21 @@ export function ArticleBrowser({
                 className="rounded-card border-line bg-card text-body-alt hover:border-line-strong hover:text-body-alt flex flex-1 flex-col gap-3 border p-6"
               >
                 <span className="text-12 text-accent font-mono font-medium">#{card.tag}</span>
-                <h3 className="font-heading text-20 text-fg m-0 leading-[1.3] font-semibold">
+                <h3
+                  lang={contentLang(card)}
+                  className="font-heading text-20 text-fg m-0 leading-[1.3] font-semibold"
+                >
                   {card.title}
                 </h3>
-                <p className="text-15 text-subtle m-0 leading-[1.6]">{card.excerpt}</p>
+                <p lang={contentLang(card)} className="text-15 text-subtle m-0 leading-[1.6]">
+                  {card.excerpt}
+                </p>
                 <span className="text-13 text-subtle mt-auto pt-2">
-                  {t("cardMeta", { author: card.authorName, date: card.date })}
+                  {t.rich("cardMeta", {
+                    author: card.authorName,
+                    date: card.date,
+                    content: inLang(),
+                  })}
                 </span>
               </Link>
             </li>
@@ -121,15 +132,21 @@ function FeaturedArticle({ article }: { article: Card & { readMinutes?: number }
         <span className="text-13 text-accent font-mono font-medium">
           {t("featured", { tag: `#${article.tag}` })}
         </span>
-        <h2 className="font-heading text-32 text-fg m-0 leading-[1.2] font-bold">
+        <h2
+          lang={contentLang(article)}
+          className="font-heading text-32 text-fg m-0 leading-[1.2] font-bold"
+        >
           {article.title}
         </h2>
-        <p className="text-16 text-subtle m-0 leading-[1.6]">{article.excerpt}</p>
+        <p lang={contentLang(article)} className="text-16 text-subtle m-0 leading-[1.6]">
+          {article.excerpt}
+        </p>
         <span className="text-14 text-subtle">
-          {t("featuredMeta", {
+          {t.rich("featuredMeta", {
             author: article.authorName,
             date: article.date,
             minutes: article.readMinutes ?? "—",
+            content: inLang(),
           })}
         </span>
       </div>

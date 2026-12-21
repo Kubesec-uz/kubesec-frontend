@@ -1,4 +1,3 @@
-import { formatNumber } from "@kubesec/api-client/format";
 import {
   Button,
   Card,
@@ -14,12 +13,14 @@ import {
   TabsList,
   TabsTrigger,
 } from "@kubesec/ui";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
 import { NotAvailable } from "@/components/not-available";
 import { load } from "@/lib/api";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { activeCompetition, myCtfStats } from "@/lib/mock/ctf";
 import { mocksEnabled } from "@/lib/mocks";
 import { routes } from "@/lib/routes";
@@ -59,9 +60,10 @@ const PERIODS = ["week", "month", "all"] as const;
  */
 export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: string }) {
   const period = PERIODS.find((id) => id === wanted) ?? "all";
-  const [t, tc, board] = await Promise.all([
+  const [t, tc, f, board] = await Promise.all([
     getTranslations("ctf"),
     getTranslations("common"),
+    getLocale().then(formatters),
     load((api) => api.GET("/api/v1/leaderboard", { params: { query: { period, limit: 50 } } })),
   ]);
   const { items, me } = board;
@@ -77,8 +79,12 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
   // The order on screen: when another period changes it, the places slide (<FlipGroup>).
   const order = [...podium.map((row) => `p:${row.userId}`), ...rows.map((row) => row.userId)];
   const stats = [
-    { key: "rank", value: me?.rank ? `#${formatNumber(me.rank)}` : t("noRank"), green: false },
-    { key: "kube", value: formatNumber(me?.kube ?? 0), green: true },
+    {
+      key: "rank",
+      value: me?.rank ? t("rankValue", { rank: f.number(me.rank) }) : t("noRank"),
+      green: false,
+    },
+    { key: "kube", value: f.number(me?.kube ?? 0), green: true },
     ...(mocksEnabled
       ? ([
           { key: "flags", value: myCtfStats.flags, green: false },
@@ -205,11 +211,14 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
                           className={cn("bg-line size-[60px] rounded-full border-2", style.tone)}
                         />
                         {/* Wraps on narrow screens (the design's names overflow at 390px). */}
-                        <span className="text-16 text-fg font-semibold [overflow-wrap:anywhere]">
+                        <span
+                          lang={!row.isMe && row.displayName ? CONTENT_LANG : undefined}
+                          className="text-16 text-fg font-semibold [overflow-wrap:anywhere]"
+                        >
                           {row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))}
                         </span>
                         <span className="text-13 text-green-light font-mono font-medium">
-                          {t("kube", { n: formatNumber(row.kube) })}
+                          {t("kube", { n: row.kube })}
                         </span>
                       </li>
                     );
@@ -238,13 +247,20 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
                     {
                       key: "user",
                       header: t("cols.user"),
-                      cell: (row) => (row.isMe ? t("you") : (row.displayName ?? tc("anonymous"))),
+                      cell: (row) =>
+                        row.isMe ? (
+                          t("you")
+                        ) : row.displayName ? (
+                          <span lang={CONTENT_LANG}>{row.displayName}</span>
+                        ) : (
+                          tc("anonymous")
+                        ),
                       className: "text-fg",
                     },
                     {
                       key: "kube",
                       header: t("cols.kube"),
-                      cell: (row) => formatNumber(row.kube),
+                      cell: (row) => f.number(row.kube),
                       align: "right",
                       className: "text-green-light font-mono",
                     },

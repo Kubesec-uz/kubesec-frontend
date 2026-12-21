@@ -16,7 +16,7 @@ export async function NoAccessView({
   text: string;
   next: { href: string; label: string };
 }) {
-  const t = await getTranslations("noAccess");
+  const [t, tn] = await Promise.all([getTranslations("noAccess"), getTranslations("notFound")]);
   return (
     <>
       <PageGlow />
@@ -43,7 +43,7 @@ export async function NoAccessView({
           <Prompt>$</Prompt> kubectl auth can-i open page{"\n"}
           <Warn>no</Warn>
           {"\n\n"}
-          <Prompt>$</Prompt> kubectl get page / <Comment># bosh sahifa</Comment>
+          <Prompt>$</Prompt> kubectl get page / <Comment># {tn("terminal.home")}</Comment>
         </TerminalOutput>
       </main>
     </>

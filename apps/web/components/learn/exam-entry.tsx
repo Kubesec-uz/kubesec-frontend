@@ -8,6 +8,8 @@ import { useActionState, type ReactNode } from "react";
 import { ExamScreen } from "@/components/learn/exam-screen";
 import { FormError } from "@/components/form-error";
 import { openExam, type OpenAttempt } from "@/lib/actions/learning";
+import { contentLang } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 import type { MockShell } from "@/lib/mock/shell";
 
 /**
@@ -24,6 +26,7 @@ export function ExamEntry({
   shell?: MockShell;
 }) {
   const t = useTranslations("exam");
+  const f = useFormat();
   const [result, start, pending] = useActionState(
     openExam.bind(null, exam.id),
     null as ActionResult<OpenAttempt> | null,
@@ -40,7 +43,7 @@ export function ExamEntry({
   const facts = [
     { key: "questions", value: exam.questionCount },
     { key: "time", value: t("intro.minutes", { n: Math.round(exam.timeLimitSeconds / 60) }) },
-    { key: "passMark", value: `${exam.passMark}%` },
+    { key: "passMark", value: f.percent(exam.passMark) },
     { key: "attempts", value: `${used} / ${exam.attemptsAllowed ?? t("intro.unlimited")}` },
   ] as const;
 
@@ -52,7 +55,11 @@ export function ExamEntry({
           aria-labelledby="exam-title"
           className="max-w-page mx-auto box-content flex flex-col gap-1.5 px-6 pt-6 pb-8"
         >
-          <h1 id="exam-title" className="font-heading text-32 text-fg m-0 font-bold">
+          <h1
+            id="exam-title"
+            lang={contentLang(exam)}
+            className="font-heading text-32 text-fg m-0 font-bold"
+          >
             {exam.title}
           </h1>
         </section>

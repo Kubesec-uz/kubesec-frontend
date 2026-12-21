@@ -12,10 +12,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { courseLevel } from "@/lib/catalog";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 
 const SETS = ["active", "done", "saved"] as const;
@@ -32,6 +33,7 @@ export function DashboardCourses({
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const tEmpty = useTranslations("empty");
+  const locale = useLocale();
 
   return (
     <Tabs
@@ -81,7 +83,8 @@ export function DashboardCourses({
                     `${set === "saved" ? routes.courses : routes.learn}/${course.slug}`
                   }
                   title={course.title}
-                  plan={tc(`plans.${course.plan}`).toLocaleUpperCase("uz")}
+                  contentLang={contentLang(course)}
+                  plan={tc(`plans.${course.plan}`).toLocaleUpperCase(locale)}
                   level={courseLevel(course.level)}
                   levelLabel={tc(`levels.${courseLevel(course.level)}`)}
                   author={course.author}

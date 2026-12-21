@@ -4,7 +4,9 @@ import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, dismissToast, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useOptimistic, useRef } from "react";
+import { inLang } from "@/components/content";
 import { FormError, useProblemText } from "@/components/form-error";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 
 /**
@@ -38,7 +40,10 @@ export function EnrollButton({
     const shown = toast({
       tone: "success",
       title: t("enrolled"),
-      description: t("enrolledText", { course: course.title }),
+      description: t.rich("enrolledText", {
+        course: course.title,
+        content: inLang(contentLang(course)),
+      }),
       action: { label: t("toLesson"), href: `${routes.learn}/${course.slug}` },
     });
     // On success the action redirects to the lesson (Next settles that by itself) and the toast

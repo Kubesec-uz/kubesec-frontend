@@ -28,6 +28,7 @@ import {
   startLesson,
   updateSettings,
 } from "@/lib/actions/live";
+import { CONTENT_LANG } from "@/lib/content-lang";
 import { phaseOf } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
@@ -154,9 +155,11 @@ export function Studio({
                     className="border-line-strong bg-card flex flex-wrap items-center gap-3 rounded-md border p-3"
                   >
                     <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-                      <span className="text-14 text-fg break-words">{question.text}</span>
+                      <span lang={CONTENT_LANG} className="text-14 text-fg break-words">
+                        {question.text}
+                      </span>
                       <span className="text-12 text-subtle">
-                        {question.author.name} · ▲ {question.votes}
+                        <span lang={CONTENT_LANG}>{question.author.name}</span> · ▲ {question.votes}
                       </span>
                     </div>
                     <Button

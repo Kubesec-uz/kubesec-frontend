@@ -22,6 +22,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 import { ActiveLab } from "./active-lab";
 import {
@@ -277,10 +278,13 @@ function TrackSection({
             {section.course ? (
               <Link
                 href={`${routes.courses}/${section.course.slug}`}
-                aria-label={`${t("track.course")}: ${section.course.title}`}
                 className="touch-target text-14 text-accent-hover hover:text-accent-pale"
               >
-                {t("track.course")} <span aria-hidden="true">›</span>
+                {t("track.course")}
+                <span className="sr-only">
+                  : <span lang={contentLang(section.course)}>{section.course.title}</span>
+                </span>{" "}
+                <span aria-hidden="true">›</span>
               </Link>
             ) : null}
             {canToggle ? (
@@ -288,7 +292,7 @@ function TrackSection({
                 type="button"
                 aria-expanded={expanded}
                 aria-controls={listId}
-                aria-label={`${toggle}: ${name}`}
+                aria-label={t("track.toggleOf", { action: toggle, track: name })}
                 onClick={onToggle}
                 className="press touch-target border-line-stronger text-13 text-fg hover:border-accent rounded-pill min-h-[38px] border bg-transparent px-4 font-medium"
               >

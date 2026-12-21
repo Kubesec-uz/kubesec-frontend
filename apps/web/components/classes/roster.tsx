@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import {
   Badge,
   Button,
@@ -16,7 +15,10 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { inLang } from "@/components/content";
 import { changeRole, removeMember } from "@/lib/actions/classroom";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 
 /** The roster: the owner changes roles; teachers remove students (the owner stays). */
 export function Roster({
@@ -29,6 +31,7 @@ export function Roster({
   canChangeRoles: boolean;
 }) {
   const t = useTranslations("classes.roster");
+  const f = useFormat();
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   const [removing, setRemoving] = useState<Schemas["ClassMember"] | null>(null);
@@ -36,14 +39,18 @@ export function Roster({
     start(async () => setFailed(!(await task()).ok));
 
   const columns: Column<Schemas["ClassMember"]>[] = [
-    { key: "name", header: t("name"), cell: (m) => m.name ?? "—" },
+    {
+      key: "name",
+      header: t("name"),
+      cell: (m) => (m.name ? <span lang={CONTENT_LANG}>{m.name}</span> : "—"),
+    },
     {
       key: "role",
       header: t("role"),
       cell: (m) =>
         canChangeRoles && !m.owner ? (
           <Select
-            aria-label={`${t("role")}: ${m.name ?? ""}`}
+            aria-label={t("roleFor", { name: m.name ?? "" })}
             value={m.role}
             disabled={pending}
             onChange={(e) =>
@@ -60,7 +67,7 @@ export function Roster({
           </Badge>
         ),
     },
-    { key: "joined", header: t("joined"), cell: (m) => formatDate(m.joinedAt) },
+    { key: "joined", header: t("joined"), cell: (m) => f.date(m.joinedAt) },
     {
       key: "actions",
       header: t("actions"),
@@ -94,7 +101,9 @@ export function Roster({
       ) : null}
       <Dialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
         <DialogContent>
-          <DialogTitle>{t("removeTitle", { name: removing?.name ?? "" })}</DialogTitle>
+          <DialogTitle>
+            {t.rich("removeTitle", { name: removing?.name ?? "", content: inLang() })}
+          </DialogTitle>
           <DialogDescription>{t("removeText")}</DialogDescription>
           <div className="flex flex-wrap justify-end gap-2.5">
             <DialogClose asChild>

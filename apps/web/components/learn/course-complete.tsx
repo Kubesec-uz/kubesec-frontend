@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import {
   Badge,
   Button,
@@ -19,8 +18,11 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import { inLang } from "@/components/content";
 import { courseCertificate } from "@/lib/actions/learning";
+import { contentLang } from "@/lib/content-lang";
 import { useEventually } from "@/lib/eventually";
+import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { NEXT_LESSON_ID } from "./ids";
 
@@ -47,6 +49,7 @@ export function CourseComplete({
   const t = useTranslations("courseDone");
   const tc = useTranslations("certificates");
   const tCommon = useTranslations("common");
+  const f = useFormat();
   const finished = useBecameTrue(done);
   // Celebrated before (the course got new lessons since)? Read once; the server says no.
   const [celebrated] = useState(
@@ -78,7 +81,9 @@ export function CourseComplete({
             {t("badge")}
           </Badge>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("text", { course: course.title })}</DialogDescription>
+          <DialogDescription>
+            {t.rich("text", { course: course.title, content: inLang(contentLang(course)) })}
+          </DialogDescription>
         </div>
         {certificate === undefined ? (
           <Skeleton className="h-[150px] w-full rounded-lg" />
@@ -90,8 +95,8 @@ export function CourseComplete({
           >
             <CertificateCard
               compact
-              title={certificate.courseTitle}
-              meta={tc("meta", { id: certificate.code, date: formatDate(certificate.issuedAt) })}
+              title={<span lang={contentLang(certificate)}>{certificate.courseTitle}</span>}
+              meta={tc("meta", { id: certificate.code, date: f.date(certificate.issuedAt) })}
               verifiedLabel={tc("verified")}
               actions={
                 <Link

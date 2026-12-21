@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import {
   Button,
   DataTable,
@@ -15,6 +14,8 @@ import { useMemo, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { StatusBadge } from "@/components/classes/status-badge";
 import { filterGradebook, type GradeFilter } from "@/lib/classroom";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 /** "Baholar jurnali": the students × assignments grid, with search, filters and the CSV file. */
@@ -26,6 +27,7 @@ export function Gradebook({
   gradebook: Schemas["Gradebook"];
 }) {
   const t = useTranslations("classes.gradebook");
+  const f = useFormat();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<GradeFilter>("all");
   const rows = useMemo(
@@ -33,15 +35,19 @@ export function Gradebook({
     [gradebook.rows, query, filter],
   );
   const columns: Column<Schemas["GradebookRow"]>[] = [
-    { key: "name", header: t("student"), cell: (row) => row.name ?? "—" },
+    {
+      key: "name",
+      header: t("student"),
+      cell: (row) => (row.name ? <span lang={CONTENT_LANG}>{row.name}</span> : "—"),
+    },
     ...gradebook.columns.map((column): Column<Schemas["GradebookRow"]> => ({
       key: column.assignmentId,
       header: (
         <span className="flex flex-col gap-0.5">
-          <span>{column.target.title ?? column.target.courseTitle}</span>
+          <span lang={CONTENT_LANG}>{column.target.title ?? column.target.courseTitle}</span>
           {column.dueAt ? (
             <span className="text-11 text-subtle font-normal normal-case">
-              {formatDate(column.dueAt)}
+              {f.date(column.dueAt)}
             </span>
           ) : null}
         </span>
@@ -55,7 +61,7 @@ export function Gradebook({
       key: "progress",
       header: t("progress"),
       align: "right",
-      cell: (row) => `${row.progressPercent}%`,
+      cell: (row) => f.percent(row.progressPercent),
     },
   ];
 

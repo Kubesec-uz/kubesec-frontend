@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { deleteChatMessage, pinChatMessage } from "@/lib/actions/live";
 import { initials } from "@/lib/classroom";
 import { isMuted, type ChatState, type Line } from "@/lib/chat";
+import { CONTENT_LANG } from "@/lib/content-lang";
 import { loginHref, routes } from "@/lib/routes";
 
 type Tab = "chat" | "questions";
@@ -100,7 +101,7 @@ export function ChatPanel({
         {chat.pinned ? (
           <div className="bg-accent-soft text-13 text-body flex flex-col gap-0.5 px-4 py-3">
             <span className="text-12 text-accent-hover font-medium">📌 {t("pinned")}</span>
-            <span>{chat.pinned.text}</span>
+            <span lang={CONTENT_LANG}>{chat.pinned.text}</span>
           </div>
         ) : null}
         <TabsContent
@@ -144,9 +145,11 @@ export function ChatPanel({
                   <span>{question.votes}</span>
                 </button>
                 <div className="flex min-w-0 flex-col gap-1">
-                  <span className="text-14 text-fg break-words">{question.text}</span>
+                  <span lang={CONTENT_LANG} className="text-14 text-fg break-words">
+                    {question.text}
+                  </span>
                   <span className="text-12 text-subtle flex flex-wrap items-center gap-2">
-                    {question.author.name}
+                    <span lang={CONTENT_LANG}>{question.author.name}</span>
                     {question.status === "pending" ? (
                       <Badge tone="warning" variant="soft" size="sm">
                         {t("pending")}
@@ -238,9 +241,10 @@ function Message({
       <Avatar initials={initials(line.author.name)} size={26} />
       <div className="text-14 text-body min-w-0 flex-1 break-words">
         <b className={cn(teacher ? "text-accent-hover" : "text-fg")}>
-          {teacher ? `${line.author.name} · ${t("teacher")}` : line.author.name}
+          <span lang={CONTENT_LANG}>{line.author.name}</span>
+          {teacher ? ` · ${t("teacher")}` : null}
         </b>{" "}
-        {line.text}
+        <span lang={CONTENT_LANG}>{line.text}</span>
       </div>
       {moderate && !line.pending ? (
         <span className="flex shrink-0 gap-1">

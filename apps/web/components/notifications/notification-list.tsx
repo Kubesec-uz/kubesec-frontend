@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, cn, NotificationItem, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
@@ -15,6 +14,8 @@ import {
 } from "react";
 import { useProblemText } from "@/components/form-error";
 import { markNotificationsRead } from "@/lib/actions/account";
+import { ownLang } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 
 const TONE: Record<
   Schemas["NotificationKind"],
@@ -52,6 +53,7 @@ export function NotificationList({
   const t = useTranslations("notifications");
   const tc = useTranslations("common");
   const problemText = useProblemText();
+  const f = useFormat();
   const form = useRef<HTMLFormElement>(null);
   // Each unread one's place among the unread, for its turn to slide in.
   const order = new Map(items.filter((item) => !item.read).map((item, i) => [item.id, i]));
@@ -97,16 +99,17 @@ export function NotificationList({
                   href ? (
                     <Link
                       href={href}
+                      lang={ownLang(item)}
                       className="text-fg hover:text-accent-hover focus-visible:outline-accent rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       {item.title}
                     </Link>
                   ) : (
-                    item.title
+                    <span lang={ownLang(item)}>{item.title}</span>
                   )
                 }
-                description={item.body}
-                date={formatDate(item.createdAt)}
+                description={<span lang={ownLang(item)}>{item.body}</span>}
+                date={f.date(item.createdAt)}
                 dateTone={TONE[item.kind]}
                 unread={!item.read && !allRead}
                 unreadLabel={tc("unread")}

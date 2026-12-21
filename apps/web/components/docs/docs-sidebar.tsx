@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
+import { contentLang } from "@/lib/content-lang";
 import { docHref } from "@/lib/routes";
 
 /** Docs.dc.html left column: search, then the tutorial groups. Search filters the list. */
@@ -53,6 +54,7 @@ export function DocsSidebar({
           <div key={g.slug} className="flex flex-col gap-0.5">
             <span
               id={`docs-group-${g.slug}`}
+              lang={contentLang(g)}
               data-flip={g.slug}
               className="text-12 text-subtle px-2.5 pb-1.5 font-mono font-semibold uppercase"
             >
@@ -68,6 +70,7 @@ export function DocsSidebar({
                   <li key={item.slug} data-flip={`${g.slug}/${item.slug}`}>
                     <Link
                       href={docHref(g.slug, item.slug)}
+                      lang={contentLang(g)}
                       aria-current={current ? "page" : undefined}
                       className={cn(
                         "touch-target text-14 block rounded-sm px-2.5 py-[9px]",

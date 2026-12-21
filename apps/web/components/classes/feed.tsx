@@ -1,13 +1,16 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Avatar, Badge, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { KindBadge } from "@/components/classes/status-badge";
 import { LessonRow } from "@/components/classes/lesson-row";
+import { inLang } from "@/components/content";
 import { initials, type FeedEntry } from "@/lib/classroom";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 
 /** The class feed: announcements, new-assignment posts and the live lessons, newest first. */
 export function Feed({ entries }: { entries: FeedEntry[] }) {
   const t = useTranslations("classes.feed");
+  const f = useFormat();
   if (entries.length === 0) return <p className="text-14 text-muted m-0">{t("empty")}</p>;
   return (
     <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
@@ -21,10 +24,13 @@ export function Feed({ entries }: { entries: FeedEntry[] }) {
                 <Avatar initials={initials(announcement.author.name)} size={38} />
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="text-14 text-fg">
-                    <b>{announcement.author.name}</b>{" "}
-                    <span className="text-subtle">· {formatDate(entry.at)}</span>
+                    <b lang={CONTENT_LANG}>{announcement.author.name}</b>{" "}
+                    <span className="text-subtle">· {f.date(entry.at)}</span>
                   </span>
-                  <p className="text-15 text-body m-0 break-words whitespace-pre-line">
+                  <p
+                    lang={CONTENT_LANG}
+                    className="text-15 text-body m-0 break-words whitespace-pre-line"
+                  >
                     {announcement.body}
                   </p>
                 </div>
@@ -44,7 +50,7 @@ export function Feed({ entries }: { entries: FeedEntry[] }) {
               </span>
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="text-14 text-fg">
-                  <b>KubeSec</b> <span className="text-subtle">· {formatDate(entry.at)}</span>
+                  <b>KubeSec</b> <span className="text-subtle">· {f.date(entry.at)}</span>
                 </span>
                 <p className="text-15 text-body m-0 flex flex-wrap items-center gap-2">
                   <Badge tone="blue" variant="outline" size="sm">
@@ -52,9 +58,10 @@ export function Feed({ entries }: { entries: FeedEntry[] }) {
                   </Badge>
                   <KindBadge target={assignment.target} />
                   <span>
-                    {t("assignmentText", {
+                    {t.rich("assignmentText", {
                       title: assignment.target.title ?? assignment.target.courseTitle ?? "",
-                      date: assignment.dueAt ? formatDate(assignment.dueAt) : "—",
+                      date: assignment.dueAt ? f.date(assignment.dueAt) : "—",
+                      content: inLang(),
                     })}
                   </span>
                 </p>

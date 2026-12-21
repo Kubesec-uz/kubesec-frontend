@@ -1,11 +1,11 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import { Button, CopyButton } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { rotateCode } from "@/lib/actions/classroom";
+import { useFormat } from "@/lib/format";
 
 /** "Talabalarni taklif qilish": the code and the invite link, copy buttons, a new code. */
 export function InviteCard({
@@ -16,6 +16,7 @@ export function InviteCard({
   joinCode: Schemas["JoinCode"] | null;
 }) {
   const t = useTranslations("classes.invite");
+  const f = useFormat();
   const [code, setCode] = useState(joinCode);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -61,7 +62,7 @@ export function InviteCard({
           </div>
           {code.expiresAt ? (
             <p className="text-12 text-subtle m-0">
-              {t("expires", { date: formatDate(code.expiresAt) })}
+              {t("expires", { date: f.date(code.expiresAt) })}
             </p>
           ) : null}
         </>

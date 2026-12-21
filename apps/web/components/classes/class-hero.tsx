@@ -1,6 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Badge, Breadcrumb } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { CONTENT_LANG } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 
 /** Blue header of a class: breadcrumb, name, teacher, group, size and (when allowed) the code. */
@@ -21,9 +22,16 @@ export function ClassHero({
         <div className="flex min-w-0 flex-col gap-2">
           <Breadcrumb
             label={t("breadcrumb")}
-            items={[{ label: t("classes"), href: routes.classes }, { label: detail.name }]}
+            items={[
+              { label: t("classes"), href: routes.classes },
+              { label: <span lang={CONTENT_LANG}>{detail.name}</span> },
+            ]}
           />
-          <h1 id="class-title" className="font-heading text-40 text-fg m-0 font-bold">
+          <h1
+            id="class-title"
+            lang={CONTENT_LANG}
+            className="font-heading text-40 text-fg m-0 font-bold"
+          >
             {detail.name}
           </h1>
           <p className="text-15 text-muted m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -32,9 +40,13 @@ export function ClassHero({
                 {t("teacher")}
               </Badge>
             ) : (
-              <span>{detail.owner.name}</span>
+              <span lang={CONTENT_LANG}>{detail.owner.name}</span>
             )}
-            {detail.group ? <span>· {detail.group}</span> : null}
+            {detail.group ? (
+              <span>
+                · <span lang={CONTENT_LANG}>{detail.group}</span>
+              </span>
+            ) : null}
             <span>· {t("students", { n: detail.students })}</span>
             {detail.archivedAt ? (
               <Badge tone="muted" variant="soft" size="sm">

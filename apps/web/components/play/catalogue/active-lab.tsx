@@ -4,6 +4,8 @@ import type { Schemas } from "@kubesec/api-client";
 import { Button } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { DotList } from "@/components/content";
+import { contentLang } from "@/lib/content-lang";
 import { clock, secondsLeft, useNow } from "@/lib/lab-session";
 import { routes } from "@/lib/routes";
 
@@ -25,6 +27,7 @@ export function ActiveLab({
   const seconds = secondsLeft(session, useNow(session.expiresAt !== null));
   const checks = session.tasks.flatMap((task) => task.checks);
   const met = checks.filter((check) => check.status === "passed").length;
+  const lang = contentLang(session);
   const details = [
     track,
     checks.length > 0 ? t("checks", { met, total: checks.length }) : null,
@@ -40,11 +43,17 @@ export function ActiveLab({
       />
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-[3px]">
         <span className="text-12 tracking-8 text-accent-hover font-semibold">{t("eyebrow")}</span>
-        <h2 id="active-lab-title" className="text-16 text-fg m-0 font-semibold break-words">
+        <h2
+          id="active-lab-title"
+          lang={lang}
+          className="text-16 text-fg m-0 font-semibold break-words"
+        >
           {session.title}
         </h2>
         {details.length > 0 ? (
-          <p className="text-13 text-muted m-0">{details.join(" · ")}</p>
+          <p className="text-13 text-muted m-0">
+            <DotList items={details} />
+          </p>
         ) : null}
       </div>
       {seconds !== null ? (
@@ -59,7 +68,9 @@ export function ActiveLab({
       <Button asChild size="sm" className="min-h-11 px-[22px]">
         <Link
           href={routes.playSession(session.id)}
-          aria-label={`${t("continue")}: ${session.title}`}
+          id="active-lab-continue"
+          // "Davom etish" and the lab's title, which keeps its own language.
+          aria-labelledby="active-lab-continue active-lab-title"
         >
           {t("continue")} <span aria-hidden="true">→</span>
         </Link>

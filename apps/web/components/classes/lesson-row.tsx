@@ -1,14 +1,15 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate } from "@kubesec/api-client/format";
 import { Badge, Button, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { formatTime } from "@/lib/live";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 /** A live lesson of the class: when, what state, where to go. */
 export function LessonRow({ lesson }: { lesson: Schemas["LiveLesson"] }) {
   const t = useTranslations("classes.lesson");
+  const f = useFormat();
   const live = lesson.state === "live";
   const recording = lesson.state === "recording_ready";
   return (
@@ -19,11 +20,18 @@ export function LessonRow({ lesson }: { lesson: Schemas["LiveLesson"] }) {
     >
       <li>
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-          <span className="text-15 text-fg font-semibold">{lesson.title}</span>
+          <span lang={CONTENT_LANG} className="text-15 text-fg font-semibold">
+            {lesson.title}
+          </span>
           <span className="text-12 text-muted">
-            {formatDate(lesson.startsAt)}, {formatTime(lesson.startsAt)} ·{" "}
+            {f.date(lesson.startsAt)}, {f.time(lesson.startsAt)} ·{" "}
             {t("minutes", { n: lesson.durationMin })}
-            {lesson.teacherName ? ` · ${lesson.teacherName}` : ""}
+            {lesson.teacherName ? (
+              <>
+                {" · "}
+                <span lang={CONTENT_LANG}>{lesson.teacherName}</span>
+              </>
+            ) : null}
           </span>
         </div>
         {live ? (

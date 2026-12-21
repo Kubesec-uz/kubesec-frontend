@@ -19,6 +19,23 @@ export const homeTeams: HomeTeam[] = [
   },
 ];
 
+/**
+ * Figures the design leaves as "[N]" until the owner gives the real ones. The messages take them
+ * as arguments (`{n}`), so a real number later changes only this file (formatted with
+ * `formatNumber`), not the three catalogues.
+ */
+export const homeFigures = {
+  /** The hero's demo learner: KUBE points, weekly rank, course progress (%). */
+  demoKube: "[N]",
+  demoRank: "[N]",
+  demoProgress: "[N]",
+  /** The social-proof strip: learners and the average rating. */
+  students: "[N]",
+  rating: "[N]",
+  /** The companies table: members per team. */
+  teamMembers: "[N]",
+} as const;
+
 /** Testimonial slots; the design has three placeholders and no real reviews. */
 export const homeQuotes = [1, 2, 3] as const;
 

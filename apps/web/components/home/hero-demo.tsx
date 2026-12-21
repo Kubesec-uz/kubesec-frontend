@@ -1,6 +1,7 @@
 import { cn, Hl, Ok, Prompt, TerminalOutput, TypeLines, Warn } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
+import { homeFigures } from "@/lib/content/home";
 
 /** Inline timing for the hero utilities (--ks-delay, --ks-dur, --ks-from). */
 export const heroTiming = (delay: string, more: { dur?: string; from?: string } = {}) =>
@@ -43,7 +44,14 @@ export function HeroDemo() {
               <span className="text-warning font-mono">{t("demo.timer")}</span>
             </div>
             <div className="flex flex-col gap-3.5 px-[18px] py-5">
-              <div role="img" aria-label={t("demo.counter")} className="flex gap-[5px]">
+              <div
+                role="img"
+                aria-label={t("demo.counter", {
+                  current: STEPS.indexOf("current") + 1,
+                  total: STEPS.length,
+                })}
+                className="flex gap-[5px]"
+              >
                 {STEPS.map((step, i) => (
                   <span
                     key={i}
@@ -143,12 +151,14 @@ export function HeroDemo() {
       >
         <span className="text-12 tracking-8 text-subtle">{t("demo.kube.label")}</span>
         <span className="font-heading text-30 text-fg relative font-bold">
-          {t("demo.kube.value")}
+          {t("demo.kube.value", { n: homeFigures.demoKube })}
           <span className="hero-points rounded-pill bg-success-soft text-14 text-green-light absolute top-[-4px] left-full ml-2.5 px-2.5 py-[3px] font-bold">
             {t("demo.kube.points")}
           </span>
         </span>
-        <span className="text-13 text-muted">{t("demo.kube.rank")}</span>
+        <span className="text-13 text-muted">
+          {t("demo.kube.rank", { rank: homeFigures.demoRank })}
+        </span>
       </FloatCard>
 
       <FloatCard
@@ -162,7 +172,9 @@ export function HeroDemo() {
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-14 text-fg font-semibold">{t("demo.certificate.label")}</span>
-            <span className="text-12 text-subtle">{t("demo.certificate.text")}</span>
+            <span className="text-12 text-subtle">
+              {t("demo.certificate.text", { percent: homeFigures.demoProgress })}
+            </span>
           </span>
         </span>
       </FloatCard>
