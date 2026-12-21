@@ -22,6 +22,8 @@ export const routes = {
   live: "/live",
   youtubeCallback: "/live/youtube/callback",
   content: "/content",
+  /** "Tarjimalar" (step 19): how complete the catalogues and the content translations are. */
+  translations: "/translations",
   article: (id: string) => `/content?edit=${id}#editor`,
   payments: "/payments",
   payment: (id: string) => `/payments/${id}`,
@@ -56,7 +58,10 @@ export function withQuery(path: string, query: Record<string, string | null | un
   return entries.length ? `${path}?${new URLSearchParams(entries)}` : path;
 }
 
-/** Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). */
+/**
+ * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "Tarjimalar"
+ * (not in the design) follows the content it counts.
+ */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
   { key: "users", href: routes.users },
@@ -65,6 +70,7 @@ export const sidebarItems = [
   { key: "exams", href: routes.exams },
   { key: "live", href: routes.live },
   { key: "content", href: routes.content },
+  { key: "translations", href: routes.translations },
   { key: "payments", href: routes.payments },
   { key: "settings", href: routes.settings },
 ] as const;

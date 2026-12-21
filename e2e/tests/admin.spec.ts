@@ -3,7 +3,16 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Schemas } from "@kubesec/api-client";
 import { ADMIN_URL, API_URL } from "./env";
-import { click, drag, moving, roundTrip, signIn, signInAs, watchErrors } from "./helpers";
+import {
+  click,
+  drag,
+  expectAccessible,
+  moving,
+  roundTrip,
+  signIn,
+  signInAs,
+  watchErrors,
+} from "./helpers";
 
 /**
  * Key admin flows, clicked with the real mouse, against the fixture API (api/admin.ts). Every test
@@ -135,6 +144,59 @@ test("language: sign-in opens in it, and the profile's comes back after signing 
   await page.waitForURL("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect((await localeCookie(page))?.value).toBe("en");
+  errors.expectNone();
+});
+
+test("translations: the catalogues and the content counters, read-only", async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, "/");
+  const link = page.getByRole("link", { name: "Tarjimalar", exact: true });
+  await click(page, link);
+  await expect(page).toHaveURL("/translations");
+  await expect(link).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tarjimalar");
+
+  // The interface catalogues, counted at build time: Uzbek is the source, so it is complete.
+  const ui = page.getByRole("table", { name: "Interfeys kataloglari boʻyicha tarjimalar" });
+  await expect(ui.getByRole("columnheader")).toHaveText([
+    "Katalog",
+    "Oʻzbekcha",
+    "Русский",
+    "English",
+  ]);
+  await expect(ui.getByRole("columnheader", { name: "Русский" }).locator("[lang]")).toHaveAttribute(
+    "lang",
+    "ru",
+  );
+  for (const name of ["Sayt", "Admin panel"]) {
+    const cells = ui.getByRole("row").filter({ hasText: name }).getByRole("cell");
+    await expect(cells.nth(1)).toHaveText(/^(?<keys>[\d\s]+) \/ \k<keys>100%$/);
+    await expect(cells.nth(2)).toHaveText(/^[\d\s]+ \/ [\d\s]+\d+%$/);
+    await expect(cells.nth(2).getByRole("progressbar")).toHaveAccessibleName(`${name}: Русский`);
+  }
+
+  // The content counters from the API, per language.
+  const content = page.getByRole("table", { name: "Kontent turlari boʻyicha tarjimalar" });
+  await expect(content.locator("tbody tr td:first-child")).toHaveText([
+    "Kurslar",
+    "Modullar",
+    "Darslar",
+    "Lab shablonlari",
+  ]);
+  const modules = content.getByRole("row").filter({ hasText: "Modullar" }).getByRole("cell");
+  await expect(modules.nth(1)).toHaveText("12");
+  await expect(modules.nth(2)).toHaveText("12 / 12 tekshirilgan100%Qoralama: 0 · Tarjima yoʻq: 0");
+  await expect(modules.nth(3)).toHaveText("3 / 12 tekshirilgan25%Qoralama: 2 · Tarjima yoʻq: 7");
+  await expect(modules.nth(3).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "25");
+  const lessons = content.getByRole("row").filter({ hasText: "Darslar" }).getByRole("cell");
+  await expect(lessons.nth(1)).toHaveText(/^1\s480$/);
+  // Nothing on the page changes anything.
+  await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(0);
+
+  await expectAccessible(page, 1440);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, 390);
   errors.expectNone();
 });
 

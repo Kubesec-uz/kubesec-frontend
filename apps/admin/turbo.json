@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // "Tarjimalar" counts the keys of every interface catalogue when the admin is built
+      // (scripts/catalogue-stats.ts, D-19.25): a changed catalogue of another app is an input too.
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/web/messages/*.json"]
+    }
+  }
+}

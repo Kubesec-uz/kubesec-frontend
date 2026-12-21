@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3001",
-    "build": "next build",
+    "dev": "node scripts/catalogue-stats.ts && next dev --port 3001",
+    "build": "node scripts/catalogue-stats.ts && next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "node scripts/catalogue-stats.ts && next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "i18n:stats": "node scripts/catalogue-stats.ts"
   },
   "dependencies": {
     "@kubesec/api-client": "workspace:*",

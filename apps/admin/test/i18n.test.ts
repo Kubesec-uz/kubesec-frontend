@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { contentLang } from "../components/content";
+import { CATALOGUE_SOURCES } from "../i18n/catalogue-sources";
+import { catalogueStats } from "../i18n/catalogue-stats";
 import { chooseLocale } from "../i18n/config";
 import { formatsFor } from "../lib/format";
+import { activeSection, routes, sidebarItems } from "../lib/navigation";
+import { isContentKind } from "../lib/content-kinds";
+import uz from "../messages/uz.json";
 
 /** Intl's spaces (no-break, narrow no-break) as plain ones, to compare. */
 const plain = (text: string) => text.replace(/\s/g, " ");
@@ -42,5 +47,25 @@ describe("formats (D-19.22)", () => {
     expect(formatsFor("en").percent(1)).toBe("100%");
     expect(formatsFor("uz").month("2026-12")).toBe("dekabr, 2026");
     expect(formatsFor("en").month("2026-01")).toBe("January 2026");
+  });
+});
+
+describe("Tarjimalar (D-19.25)", () => {
+  it("counts the Uzbek keys and, per language, those with a text", () => {
+    const flat = (entries: Record<string, unknown>) => new Map(Object.entries(entries));
+    const stats = catalogueStats("admin", {
+      uz: flat({ "a.b": "Saqlash", "a.c": "Bekor qilish", "a.d": "Yopish" }),
+      ru: flat({ "a.b": "Сохранить", "a.c": " ", extra: "Лишний" }),
+      en: flat({ "a.b": "Save", "a.c": "Cancel", "a.d": "Close" }),
+    });
+    expect(stats).toEqual({ id: "admin", total: 3, present: { uz: 3, ru: 1, en: 3 } });
+  });
+
+  it("has a label for every catalogue and content kind, and a sidebar item", () => {
+    for (const { id } of CATALOGUE_SOURCES) expect(uz.translations.catalogues[id]).toBeTruthy();
+    expect(Object.keys(uz.translations.catalogues)).toEqual(["web", "admin", "signIn", "email"]);
+    for (const kind of Object.keys(uz.translations.kinds)) expect(isContentKind(kind)).toBe(true);
+    expect(sidebarItems.map(({ key }) => key)).toContain("translations");
+    expect(activeSection(routes.translations)).toBe("/translations");
   });
 });

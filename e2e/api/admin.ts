@@ -648,4 +648,32 @@ export function admin(routes: ReturnType<typeof router>) {
       },
     ]);
   });
+
+  // Translations (step 19 contract, "Counters"). The generated client has no such path until the
+  // lead regenerates it from the backend's OpenAPI document, so this one route is not typed yet.
+  const untyped = routes.get as unknown as (path: string, run: (call: Call) => unknown) => void;
+  untyped("/api/v1/admin/translations/summary", (call) => {
+    const courses = admins(call).courses.length;
+    const counts = (reviewed: number, draft: number, total: number) => ({
+      missing: total - reviewed - draft,
+      draft,
+      reviewed,
+    });
+    return {
+      items: [
+        {
+          kind: "course",
+          total: courses,
+          locales: { ru: counts(1, 1, courses), en: counts(0, 0, courses) },
+        },
+        { kind: "module", total: 12, locales: { ru: counts(12, 0, 12), en: counts(3, 2, 12) } },
+        {
+          kind: "lesson",
+          total: 1480,
+          locales: { ru: counts(0, 0, 1480), en: counts(0, 0, 1480) },
+        },
+        { kind: "labTemplate", total: 50, locales: { ru: counts(0, 5, 50), en: counts(0, 0, 50) } },
+      ],
+    };
+  });
 }

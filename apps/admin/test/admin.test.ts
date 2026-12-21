@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activeSection, sidebarItems, signInHref, withQuery } from "../lib/navigation";
 
 describe("sidebar", () => {
-  it("has the v2 order with Jonli darslar between Imtihonlar and Maqolalar", () => {
+  it("has the v2 order with Jonli darslar between Imtihonlar and Maqolalar, then Tarjimalar", () => {
     expect(sidebarItems.map((i) => i.href)).toEqual([
       "/",
       "/users",
@@ -11,6 +11,7 @@ describe("sidebar", () => {
       "/exams",
       "/live",
       "/content",
+      "/translations",
       "/payments",
       "/settings",
     ]);

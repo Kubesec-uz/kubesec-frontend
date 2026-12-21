@@ -2139,6 +2139,30 @@ them, in the same language.
 a code the catalogue does not know still gets its explanation.
 — Reverse: none needed.
 
+### D-19.25 — Admin: "Tarjimalar", counted at build time
+
+DECISION (2026-12-22, step 19, W5) — `/translations`, read-only, after "Maqolalar" in the
+sidebar (the content it counts; the admin app admits only its role, so every admin sees it, as
+with content editing).
+
+- **Interface catalogues:** `scripts/catalogue-stats.ts` reads the sources listed as data in
+  `i18n/catalogue-sources.ts` (`json`: `uz/ru/en.json`; `properties`: `messages_<locale>.properties`)
+  with `@kubesec/i18n/check`, and writes `i18n/generated/catalogues.json` (counts only, no time
+  stamp, git-ignored). `build`, `dev` and `typecheck` run it first; `apps/admin/turbo.json` adds
+  web's catalogues to the build's inputs (`$TURBO_ROOT$`). A key counts when the Uzbek source has
+  it and the language has a text for it.
+- **Content:** `GET /api/v1/admin/translations/summary` (the contract's "Counters"): per kind the
+  total and, per language, reviewed / draft / missing. No answer (an API without the endpoint
+  answers 404) shows "Kontent hisoblagichlari hozircha mavjud emas." The generated client does
+  not know the path yet: `lib/translations.ts` calls it through an untyped view of `GET`, and the
+  fixture (`e2e/api/admin.ts`) registers it the same way.
+
+— Why build time: the standalone server has only the files the build traced, so reading another
+app's catalogues at run time would need `outputFileTracingIncludes` for them; importing them
+would put every text of three web catalogues into the admin's server bundle, and could not read
+the sign-in theme's `.properties`. A generated file keeps the page to a few numbers.
+— Reverse: read the JSON at run time and list the files in `outputFileTracingIncludes`.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

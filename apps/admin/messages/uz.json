@@ -26,7 +26,8 @@
     "live": "Jonli darslar",
     "content": "Maqolalar",
     "payments": "Toʻlovlar",
-    "settings": "Sozlamalar"
+    "settings": "Sozlamalar",
+    "translations": "Tarjimalar"
   },
   "notFound": {
     "title": "Bu sahifa klasterda topilmadi",
@@ -875,6 +876,43 @@
       "last": "Oxirgi sinov: {state} · {time}",
       "none": "Hali sinov oʻtkazilmagan",
       "session": "Sessiya: {id}"
+    }
+  },
+  "translations": {
+    "title": "Tarjimalar",
+    "subtitle": "Interfeys matnlari va kontent tarjimalari qanchalik toʻliq. Bu sahifa faqat koʻrish uchun.",
+    "ui": {
+      "title": "Interfeys matnlari",
+      "text": "Har bir katalogdagi kalitlar: oʻzbekcha manba va uning tarjimalari. Raqamlar admin panel yigʻilganda hisoblanadi.",
+      "table": "Interfeys kataloglari boʻyicha tarjimalar",
+      "catalogue": "Katalog",
+      "keys": "{present, number} / {total, number}",
+      "progress": "{catalogue}: {language}"
+    },
+    "catalogues": {
+      "web": "Sayt",
+      "admin": "Admin panel",
+      "signIn": "Kirish sahifalari",
+      "email": "Email xatlar"
+    },
+    "content": {
+      "title": "Kontent tarjimalari",
+      "text": "Kurslar, darslar va lablarning rus va ingliz tilidagi matnlari. Talabalar faqat tekshirilgan tarjimani koʻradi, qolganlarida oʻzbekcha matn chiqadi.",
+      "table": "Kontent turlari boʻyicha tarjimalar",
+      "kind": "Turi",
+      "total": "Jami",
+      "reviewed": "{reviewed, number} / {total, number} tekshirilgan",
+      "rest": "Qoralama: {draft, number} · Tarjima yoʻq: {missing, number}",
+      "progress": "{kind}: {language}",
+      "unavailable": "Kontent hisoblagichlari hozircha mavjud emas.",
+      "empty": "Hozircha kontent yoʻq."
+    },
+    "kinds": {
+      "course": "Kurslar",
+      "module": "Modullar",
+      "lesson": "Darslar",
+      "labTemplate": "Lab shablonlari",
+      "visualLesson": "Vizual darslar"
     }
   }
 }
