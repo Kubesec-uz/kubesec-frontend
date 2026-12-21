@@ -41,9 +41,9 @@ test("catalogue: hero with stats and tabs, tracks in order, cards and the tracks
   );
   await expect(tabs.getByRole("link", { name: "Erkin muhitlar" })).toHaveAttribute(
     "href",
-    "/play/free",
+    "/uz/play/free",
   );
-  await expect(tabs.getByRole("link", { name: "CTF arena" })).toHaveAttribute("href", "/ctf");
+  await expect(tabs.getByRole("link", { name: "CTF arena" })).toHaveAttribute("href", "/uz/ctf");
 
   // The numbers come from the API: nothing passed yet, the whole day's limit left.
   await expect(stats(page)).toContainText(
@@ -76,7 +76,7 @@ test("catalogue: hero with stats and tabs, tracks in order, cards and the tracks
   await expect(security).toContainText("0 / 2 bajarildi");
   await expect(
     security.getByRole("link", { name: /^Kurs sifatida oʻtish.*Pod Security Standards$/ }),
-  ).toHaveAttribute("href", "/courses/pod-security-standards");
+  ).toHaveAttribute("href", "/uz/courses/pod-security-standards");
   await expect(track(page, "Bash skriptlar").getByRole("link")).toHaveCount(0);
   await expect(card(page, "Ochiq qolgan API kalit")).toContainText("50 ball");
   await expect(card(page, "Privileged podni tuzating")).toContainText("Oʻrta");
@@ -94,7 +94,7 @@ test("catalogue: hero with stats and tabs, tracks in order, cards and the tracks
   await expect(pro).toContainText("PRO");
   await expect(pro.getByRole("link", { name: /^Tariflarni koʻrish/ })).toHaveAttribute(
     "href",
-    "/pricing",
+    "/uz/pricing",
   );
   await click(page, less);
   await expect(basics.getByRole("article")).toHaveCount(4);
@@ -162,7 +162,7 @@ test("catalogue: the filters live in the address and survive a reload", async ({
   await page.reload();
   await expect(cards(page)).toHaveCount(6);
   // An address the page does not know is the whole catalogue.
-  await page.goto("/play?track=nope&difficulty=x&status=y");
+  await page.goto("/uz/play?track=nope&difficulty=x&status=y");
   await expect(cards(page)).toHaveCount(4 + 1 + 2);
   errors.expectNone();
 });
@@ -205,7 +205,7 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
   await expect(
     page.getByRole("region", { name: "Lab bajarildi — 10 daqiqadan soʻng yopiladi" }),
   ).toBeVisible();
-  await page.goto("/play");
+  await page.goto("/uz/play");
   await expect(stats(page)).toContainText(`BAJARILGAN LABLAR1 / ${LABS}`);
   await expect(stats(page)).toContainText("LABLARDAN KUBE BALL20shu oyda +20");
   await expect(stats(page)).toContainText("JARAYONDA0");
@@ -224,7 +224,7 @@ test("catalogue: a lab starts without a lesson; the banner and the card lead bac
     }),
   );
   await expect(page.getByRole("region", { name: "Sessiya yakunlandi" })).toBeVisible();
-  await page.goto("/play");
+  await page.goto("/uz/play");
   await expect(page.getByText("FAOL SESSIYA")).toHaveCount(0);
   errors.expectNone();
 });
@@ -253,13 +253,13 @@ for (const width of [1440, 390]) {
     await signIn(page, { to: "/play" });
     await click(page, page.getByRole("button", { name: `Boshlash: ${POD_LOGS}` }));
     await expect(page).toHaveURL(/\/play\/sessions\//);
-    await page.goto("/play");
+    await page.goto("/uz/play");
     await expect(banner(page, POD_LOGS)).toBeVisible();
     await click(page, page.getByRole("button", { name: "Hammasi (6): Kubernetes asoslari" }));
     await expect(track(page, "Kubernetes asoslari").getByRole("article")).toHaveCount(6);
     await expectAccessible(page, width);
     // The filtered view and its empty state.
-    await page.goto("/play?q=zzz");
+    await page.goto("/uz/play?q=zzz");
     await expect(page.getByText("Bu filtrlarga mos lab topilmadi.")).toBeVisible();
     await expectAccessible(page, width);
     errors.expectNone();
@@ -275,7 +275,7 @@ test.describe("motion on", () => {
     await signIn(page, { to: "/play" });
     await click(page, page.getByRole("button", { name: `Boshlash: ${POD_LOGS}` }));
     await expect(page).toHaveURL(/\/play\/sessions\//);
-    await page.goto("/play");
+    await page.goto("/uz/play");
     await expect(banner(page, POD_LOGS)).toBeVisible();
     await click(page, page.getByRole("radio", { name: "Oson" }));
     await expect(cards(page)).toHaveCount(4);

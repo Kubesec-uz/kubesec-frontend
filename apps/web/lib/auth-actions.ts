@@ -1,9 +1,10 @@
 "use server";
 
+import { getLocale } from "next-intl/server";
 import { signOut } from "@/auth";
-import { routes } from "@/lib/routes";
+import { localizedHref, routes } from "@/lib/routes";
 
-/** Ends the session here and in the identity server. */
+/** Ends the session here and in the identity server; the home page opens in the same language. */
 export async function signOutAction() {
-  await signOut({ redirectTo: routes.home });
+  await signOut({ redirectTo: localizedHref(await getLocale(), routes.home) });
 }

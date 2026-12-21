@@ -16,7 +16,7 @@ import {
  * timers; `labControl` moves them the rest of the way.
  */
 
-const LAB = "/learn/pod-security-standards/lab/pod-security-03";
+const LAB = "/uz/learn/pod-security-standards/lab/pod-security-03";
 const PASSED = "Lab bajarildi — 10 daqiqadan soʻng yopiladi";
 
 /** Opens the lab as a new learner (`role`: the fixture's name rules) with the fake terminal. */
@@ -366,7 +366,7 @@ test("playgrounds: a card starts its playground; the servers list leads back to 
   await expect(page.getByRole("button", { name: "Tekshirish", exact: true })).toHaveCount(0);
   const session = page.url();
 
-  await page.goto("/play/servers");
+  await page.goto("/uz/play/servers");
   const live = page.getByRole("region", { name: "Faol" });
   await expect(live).toContainText("Kubernetes 1 node");
   await expect(live).toContainText("Faol");
@@ -377,7 +377,7 @@ test("playgrounds: a card starts its playground; the servers list leads back to 
   await click(page, stop);
   await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, toʻxtatish" }));
   await expect(page.getByRole("region", { name: "Sessiya yakunlandi" })).toBeVisible();
-  await page.goto("/play/servers");
+  await page.goto("/uz/play/servers");
   await expect(page.getByRole("region", { name: "Oldingilari" })).toContainText("Toʻxtatilgan");
   errors.expectNone();
 });
@@ -399,7 +399,7 @@ test("playgrounds: the plan and the one live session are explained; the server c
   await expect(rows(page)).toContainText("student@lab:~$");
 
   // One live session per user: another start is refused with the reason.
-  await page.goto("/play/free");
+  await page.goto("/uz/play/free");
   await click(page, page.getByRole("button", { name: "KLASTERNI ISHGA TUSHIRISH" }));
   await expect(page.getByText("Sizda boshqa faol lab bor. Avval uni yakunlang.")).toBeVisible();
   errors.expectNone();
@@ -416,7 +416,7 @@ for (const width of [1440, 390]) {
     await click(page, page.getByRole("button", { name: /Ubuntu server/ }));
     await expect(rows(page)).toContainText("student@lab:~$");
     await expectAccessible(page, width);
-    await page.goto("/play/servers");
+    await page.goto("/uz/play/servers");
     await expect(page.getByRole("region", { name: "Faol" })).toBeVisible();
     await expectAccessible(page, width);
     errors.expectNone();
