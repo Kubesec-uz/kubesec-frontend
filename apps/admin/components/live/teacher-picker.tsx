@@ -4,6 +4,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { Badge, Button, RadioOption, RadioOptionGroup, SearchInput } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Content } from "@/components/content";
 import { findTeachers } from "@/lib/actions/live";
 import { appendTeachers, teacherOptions } from "@/lib/live";
 
@@ -83,7 +84,7 @@ export function TeacherPicker() {
               label={
                 <span className="flex min-w-0 flex-col">
                   <span className="flex flex-wrap items-center gap-2">
-                    {teacher.displayName}
+                    <Content of={teacher}>{teacher.displayName}</Content>
                     {teacher.status === "invited" ? (
                       <Badge tone="muted" size="sm">
                         {t("invited")}

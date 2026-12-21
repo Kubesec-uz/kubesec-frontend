@@ -2,6 +2,7 @@
 
 import { Button, Field, Input } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/select-field";
 import { createLesson } from "@/lib/actions/courses";
@@ -21,7 +22,7 @@ export function NewLessonForm({ course, module: moduleId }: { course: string; mo
       {(pending) => (
         <>
           <Field label={t("fields.title")}>
-            <Input size="md" name="title" required maxLength={200} />
+            <Input lang={SOURCE_LANG} size="md" name="title" required maxLength={200} />
           </Field>
           <SelectField
             name="kind"

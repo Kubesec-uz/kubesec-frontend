@@ -15,6 +15,7 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { scheduleLive } from "@/lib/actions/live";
 import { TeacherPicker } from "./teacher-picker";
@@ -41,7 +42,7 @@ export function ScheduleDialog({ providers }: { providers: Schemas["LiveProvider
           {(pending) => (
             <>
               <Field label={t("name")}>
-                <Input name="title" required maxLength={160} />
+                <Input lang={SOURCE_LANG} name="title" required maxLength={160} />
               </Field>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <Field label={t("startsAt")} hint={t("zone")}>

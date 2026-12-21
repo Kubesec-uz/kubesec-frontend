@@ -11,6 +11,7 @@ import {
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { contentLang } from "@/components/content";
 import { SessionList } from "@/components/labs/session-list";
 import { KillSwitch, LimitsForm } from "@/components/labs/settings-forms";
 import { Panel, PanelRow } from "@/components/panel";
@@ -148,7 +149,11 @@ async function Templates({ templates }: { templates: Schemas["TemplateSummary"][
           header: t("columns.template"),
           className: primaryCell,
           cell: (row) => (
-            <Link href={routes.labTemplate(row.id)} className="text-fg hover:text-accent-hover">
+            <Link
+              href={routes.labTemplate(row.id)}
+              lang={contentLang(row)}
+              className="text-fg hover:text-accent-hover"
+            >
               {row.title}
             </Link>
           ),

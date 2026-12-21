@@ -1,13 +1,14 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import { Badge } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { contentLang } from "@/components/content";
 import { ActionButton } from "@/components/forms/action-button";
 import { PanelRow } from "@/components/panel";
 import { stopLabSession } from "@/lib/actions/labs";
 import { outlineButton } from "@/lib/buttons";
+import { formatsFor } from "@/lib/format";
 import { sessionStateTone } from "@/lib/tones";
 
 type Session = Schemas["AdminSessionItem"];
@@ -39,16 +40,17 @@ export function StopSession({ session }: { session: Session }) {
 export function SessionList({ sessions }: { sessions: Session[] }) {
   const t = useTranslations("labs");
   const label = useSessionLabel();
+  const f = formatsFor(useLocale());
   return sessions.map((session) => (
     <PanelRow key={session.id} className="flex-wrap">
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="text-fg wrap-anywhere">{label(session)}</span>
+        <span lang={contentLang(session)} className="text-fg wrap-anywhere">
+          {label(session)}
+        </span>
         <span className="text-13 text-muted flex flex-wrap items-center gap-2">
           <Badge tone={sessionStateTone[session.state]}>{t(`state.${session.state}`)}</Badge>
           {t(`purpose.${session.purpose}`)}
-          {session.expiresAt
-            ? ` · ${t("until", { time: formatDateTime(session.expiresAt) })}`
-            : null}
+          {session.expiresAt ? ` · ${t("until", { time: f.dateTime(session.expiresAt) })}` : null}
         </span>
       </span>
       <StopSession session={session} />

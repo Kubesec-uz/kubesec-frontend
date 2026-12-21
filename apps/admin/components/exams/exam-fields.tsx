@@ -3,6 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Field, Input } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { SOURCE_LANG } from "@/components/content";
 import { number, text } from "@/lib/form";
 
 /** Name, time limit, pass mark and attempts of an exam. */
@@ -17,7 +18,14 @@ export function ExamFields({
   return (
     <>
       <Field label={t("fields.title")}>
-        <Input size="md" name="title" required maxLength={200} defaultValue={title} />
+        <Input
+          lang={SOURCE_LANG}
+          size="md"
+          name="title"
+          required
+          maxLength={200}
+          defaultValue={title}
+        />
       </Field>
       <div className="flex flex-wrap gap-3.5">
         <Field label={t("fields.timeLimit")} className="flex-[1_1_220px]">

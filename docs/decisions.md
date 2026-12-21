@@ -2051,6 +2051,94 @@ therefore also parses at run time.
 — Reverse: drop `i18n:check` from the builds. next-intl then shows `namespace.key` for a missing
 message.
 
+### D-19.20 — Admin: the profile's language, then the cookie, then the browser's
+
+DECISION (2026-12-22, step 19, worker W5) — `apps/admin/i18n/request.ts` takes the signed-in
+user's profile language (`GET /api/v1/me/settings` → `locale`), else the `NEXT_LOCALE` cookie,
+else `Accept-Language` (`negotiateLocale`), else `uz` (`chooseLocale` in `i18n/config.ts`, unit
+tested). The admin keeps addresses without a language (D-19.1).
+
+- **How the profile gets there:** read on every request with the session's token, once per
+  request (next-intl caches the request configuration), with a 5 s limit; any failure falls back
+  on the cookie. The read sends the cookie's or the browser's language as `Accept-Language`, so a
+  profile that does not exist yet starts in the language the admin sees (backend D-198). Not
+  `lib/api.ts`'s client: its language comes from the page's, which this decides.
+- **The cookie follows the profile:** written (one year, `LOCALE_COOKIE_MAX_AGE`) after every
+  sign-in, by `onSignIn` in `auth.ts` (the callback is a Route Handler, where Next.js merges
+  cookies set with `cookies()` into the answer), and by the switcher (D-19.21). The sign-in page
+  after signing out then shows the profile's language.
+- **Sign-in** sends `ui_locales` with the page's language (`signIn("keycloak", { redirectTo },
+{ ui_locales })`); `createApi({ getLocale })` sends it as `Accept-Language`; `<html lang>` is
+  the request's language. Missing ru/en keys still show the Uzbek text at run time (`merge.ts`).
+- **Browser tests** pin `NEXT_LOCALE=uz` for the admin specs: Playwright's browser asks for
+  English and the fixture's profiles start in Uzbek.
+
+— Why: the contract's order. Reading the profile on each request costs one small API call per
+page; a language changed on the site then shows on the next admin page, which a cookie set only at
+sign-in would not do until the next sign-in.
+— Reverse: drop the profile read in `request.ts`; the cookie, still written at sign-in and by the
+switcher, decides alone.
+
+### D-19.21 — Admin: the language switcher is the user menu
+
+DECISION (2026-12-22, step 19, W5) — The sidebar's user card had a "Chiqish" button; it is now a
+"•••" button (`aria-label` "Hisob menyusi") that opens the user menu, upwards: the label "Til",
+the three languages as radio items, each in its own language and marked with its `lang`
+(`localeNames`), then "Chiqish". Choosing a language runs the Server Action `changeLocale`:
+`PATCH /api/v1/me/settings { locale }`, then the cookie. Writing a cookie in a Server Action
+renders the current page again in the same answer (Next.js 16 `cookies()` docs, "Understanding
+Cookie Behavior in Server Functions"), so the address, the scroll and the page's state stay
+(browser test: same URL, same `window`). A failed save shows an error toast and changes nothing.
+
+— Why: the brief puts the switcher in the admin's user menu; the 240 px card has no room for a
+language control beside the sign-out button, and one menu holds both.
+— Reverse: `userAction` of `AdminSidebar` takes any node; a sign-out form returns the old button.
+
+### D-19.22 — Admin: dates, numbers and sums in the page's language
+
+DECISION (2026-12-22, step 19, W5) — Every value goes through `formatsFor(locale)`
+(`lib/format.ts`) over `@kubesec/i18n`: `date`, `dateTime`, `number`, `percent`, `money`, and
+`month` ("dekabr, 2026", "декабрь 2026 г.", "December 2026", for the sign-up chart; Intl with the
+package's tags and Tashkent time; the package has no month format). `@kubesec/api-client/format`
+is no longer used in admin. Counts go into messages as numbers (`{n, number} ta kurs`), so a
+translation can make a plural of them.
+
+- Sums: the API sends tiyin; `formatMoney` writes whole soʻm, so a sum with tiyin is rounded
+  (the old `formatSum` wrote "149 000,50 soʻm"). Prices are whole soʻm.
+
+— Why: the brief and the contract: numbers, dates and money never written by hand.
+— Reverse: none needed; `formatsFor` is the one place.
+
+### D-19.23 — Admin: user content keeps its own language
+
+DECISION (2026-12-22, step 19, W5) — Course, module, lesson, lab, exam, article and live-lesson
+texts, names, a user's headline, city and block reason, and the YouTube channel's name carry
+`lang` = the item's `locale` when the API sends one, else `uz` (`contentLang`, `<Content>`,
+`asContent` in `components/content.tsx`): in tables, headings, breadcrumbs, select options and
+the session list. Fields that edit content (titles, summaries, Markdown, quiz questions, the lab
+YAML) carry `lang="uz"` (`SOURCE_LANG`): the admin edits the Uzbek source, and spelling and screen
+readers follow it. The new lab template's starter YAML stays Uzbek: it is lab content.
+
+- The overview's recent events are sentences the API writes ("Uzbek sentence" in the schema);
+  they are marked as content until the API answers them in the request's language with a
+  `locale`.
+
+— Why: WCAG 3.1.2, and the contract's rule that the leftover check skips elements whose `lang`
+differs from the page's.
+— Reverse: none needed.
+
+### D-19.24 — Admin: problem texts
+
+DECISION (2026-12-22, step 19, W5) — `FormError` keeps its shape: a lab code's text from the
+catalogue (`lib/lab-errors.ts`), else the text of the problem's kind (`validation`, `conflict` …,
+by code, then by status), and under it the API's own `detail`, which now comes in the page's
+language (`Accept-Language`, D-19.20). The lab validator's messages are shown as the API writes
+them, in the same language.
+
+— Why: the catalogue's sentence says what to do; the API's detail says what exactly was wrong, and
+a code the catalogue does not know still gets its explanation.
+— Reverse: none needed.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

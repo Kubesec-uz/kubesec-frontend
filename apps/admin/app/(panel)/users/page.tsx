@@ -1,10 +1,10 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState, SearchInput } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { contentLang } from "@/components/content";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { ExportButton } from "@/components/exports/export-button";
 import { FilterLinks } from "@/components/filter-links";
@@ -12,6 +12,7 @@ import { Pager } from "@/components/pager";
 import { UserMenu } from "@/components/users/user-menu";
 import { load, loadOptional } from "@/lib/api";
 import { outlineButton } from "@/lib/buttons";
+import { formatsFor } from "@/lib/format";
 import { routes, withQuery } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { planTone, userStatusTone } from "@/lib/tones";
@@ -50,7 +51,7 @@ async function Users({ searchParams }: { searchParams: Search }) {
   const q = rawQuery?.trim() || undefined;
   const filter = filters.find((key) => key === rawFilter) ?? "all";
   const query = { q, filter: filter === "all" ? undefined : filter };
-  const [users, overview, t] = await Promise.all([
+  const [users, overview, t, locale] = await Promise.all([
     load((api) =>
       api.GET("/api/v1/admin/users", {
         params: { query: { q, ...FILTERS[filter], cursor, limit: 20 } },
@@ -58,13 +59,15 @@ async function Users({ searchParams }: { searchParams: Search }) {
     ),
     loadOptional((api) => api.GET("/api/v1/admin/overview")),
     getTranslations("users"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
 
   return (
     <>
       <AdminPageHeader
         title={t("title")}
-        subtitle={overview ? t("count", { n: formatNumber(overview.users) }) : undefined}
+        subtitle={overview ? t("count", { n: overview.users }) : undefined}
         actions={
           <>
             <ExportButton spec={{ kind: "users", q, ...FILTERS[filter] }}>
@@ -110,7 +113,11 @@ async function Users({ searchParams }: { searchParams: Search }) {
               header: t("columns.user"),
               className: primaryCell,
               cell: (row) => (
-                <Link href={routes.user(row.id)} className="text-fg hover:text-accent-hover">
+                <Link
+                  href={routes.user(row.id)}
+                  lang={contentLang(row)}
+                  className="text-fg hover:text-accent-hover"
+                >
                   {row.displayName}
                 </Link>
               ),
@@ -143,7 +150,7 @@ async function Users({ searchParams }: { searchParams: Search }) {
               key: "registered",
               header: t("columns.registered"),
               className: bodyCell,
-              cell: (row) => formatDate(row.registeredAt),
+              cell: (row) => f.date(row.registeredAt),
             },
             {
               key: "actions",

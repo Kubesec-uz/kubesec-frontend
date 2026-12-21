@@ -3,6 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button, Field, Select } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { contentLang } from "@/components/content";
 import { ExamFields, examOf } from "@/components/exams/exam-fields";
 import { ActionForm } from "@/components/forms/action-form";
 import { createExam, updateExam } from "@/lib/actions/exams";
@@ -21,7 +22,7 @@ export function NewExamForm({ courses }: { courses: Schemas["AdminCourse"][] }) 
                 {t("chooseCourse")}
               </option>
               {courses.map((course) => (
-                <option key={course.id} value={course.id}>
+                <option key={course.id} value={course.id} lang={contentLang(course)}>
                   {course.code} · {course.title}
                 </option>
               ))}

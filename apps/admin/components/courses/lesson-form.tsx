@@ -4,6 +4,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { MarkdownField } from "@/components/forms/markdown-field";
 import { Repeater } from "@/components/forms/repeater";
@@ -77,7 +78,14 @@ export function LessonForm({
     >
       <div className="flex flex-wrap gap-3.5">
         <Field label={t("fields.title")} className="flex-[2_1_300px]">
-          <Input size="md" name="title" required maxLength={200} defaultValue={lesson.title} />
+          <Input
+            lang={SOURCE_LANG}
+            size="md"
+            name="title"
+            required
+            maxLength={200}
+            defaultValue={lesson.title}
+          />
         </Field>
         <Field
           label={t("fields.shortTitle")}
@@ -85,6 +93,7 @@ export function LessonForm({
           className="flex-[1_1_220px]"
         >
           <Input
+            lang={SOURCE_LANG}
             size="md"
             name="shortTitle"
             maxLength={200}
@@ -105,10 +114,21 @@ export function LessonForm({
       {content.kind === "lab" ? (
         <>
           <Field label={t("fields.labName")} hint={t("hints.labName")}>
-            <Input size="md" name="name" maxLength={200} defaultValue={content.name ?? ""} />
+            <Input
+              lang={SOURCE_LANG}
+              size="md"
+              name="name"
+              maxLength={200}
+              defaultValue={content.name ?? ""}
+            />
           </Field>
           <Field label={t("fields.labDescription")}>
-            <Textarea name="description" rows={5} defaultValue={content.description ?? ""} />
+            <Textarea
+              lang={SOURCE_LANG}
+              name="description"
+              rows={5}
+              defaultValue={content.description ?? ""}
+            />
           </Field>
           <Repeater
             label={t("steps")}
@@ -123,6 +143,7 @@ export function LessonForm({
               <>
                 <Field label={t("fields.stepText")}>
                   <Textarea
+                    lang={SOURCE_LANG}
                     rows={2}
                     required
                     value={step.text}
@@ -172,7 +193,7 @@ export function LessonForm({
             )}
           </Repeater>
           <Field label={t("fields.hint")}>
-            <Textarea name="hint" rows={2} defaultValue={content.hint ?? ""} />
+            <Textarea lang={SOURCE_LANG} name="hint" rows={2} defaultValue={content.hint ?? ""} />
           </Field>
           <Field label={t("fields.template")} hint={t("hints.template")}>
             <Input

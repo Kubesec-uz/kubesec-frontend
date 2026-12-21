@@ -3,6 +3,7 @@
 import { Field, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useId, useRef } from "react";
+import { SOURCE_LANG } from "@/components/content";
 
 /** What the buttons write around the selection, or before its line. Only what lib/blocks.ts reads. */
 const TOOLS = {
@@ -65,6 +66,7 @@ export function MarkdownField({
       </div>
       <Field label={t("text")} hint={t("hint")}>
         <Textarea
+          lang={SOURCE_LANG}
           ref={area}
           id={id}
           name={name}

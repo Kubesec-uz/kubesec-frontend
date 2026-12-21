@@ -14,6 +14,7 @@
   "dependencies": {
     "@kubesec/api-client": "workspace:*",
     "@kubesec/auth": "workspace:*",
+    "@kubesec/i18n": "workspace:*",
     "@kubesec/tokens": "workspace:*",
     "@kubesec/ui": "workspace:*",
     "next": "16.5.1",

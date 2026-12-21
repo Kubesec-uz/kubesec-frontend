@@ -20,9 +20,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         homeLabel={t("logoHome")}
         navLabel={nav("label")}
         badgeLabel={t("badge")}
-        user={{ ...admin, role: t("role") }}
+        user={{ ...admin, name: <span lang="uz">{admin.name}</span>, role: t("role") }}
         menu={{ open: t("menuOpen"), close: t("menuClose") }}
-        signOutLabel={t("signOut")}
       />
       <main className="bg-gradient-glow-page-soft flex min-w-0 flex-1 flex-col gap-[22px] bg-no-repeat px-8 pt-7 pb-14">
         {children}

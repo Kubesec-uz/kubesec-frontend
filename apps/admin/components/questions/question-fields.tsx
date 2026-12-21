@@ -3,6 +3,7 @@
 import { Badge, Button, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
+import { SOURCE_LANG } from "@/components/content";
 import { outlineButton } from "@/lib/buttons";
 import { OPTIONS, withoutOption, type Question } from "@/lib/question";
 
@@ -23,6 +24,7 @@ export function QuestionFields({
     <>
       <Field label={t("text")}>
         <Textarea
+          lang={SOURCE_LANG}
           rows={3}
           required
           maxLength={2000}
@@ -47,6 +49,7 @@ export function QuestionFields({
               className="border-line-stronger checked:border-green-light checked:bg-green-light box-content size-4 shrink-0 cursor-pointer appearance-none rounded-full border-2"
             />
             <Input
+              lang={SOURCE_LANG}
               size="md"
               required
               maxLength={500}
@@ -77,6 +80,7 @@ export function QuestionFields({
       </fieldset>
       <Field label={t("hint")} hint={t("hintHint")}>
         <Input
+          lang={SOURCE_LANG}
           size="md"
           maxLength={2000}
           value={value.hint}

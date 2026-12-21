@@ -1,13 +1,14 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import { Badge, Button } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/forms/action-button";
+import { asContent } from "@/components/content";
 import { Panel } from "@/components/panel";
 import { connectYoutube, disconnectYoutube } from "@/lib/actions/live";
+import { formatsFor } from "@/lib/format";
 
 /**
  * The provider panel (D-76): the YouTube channel (connect with Google, disconnect) and the
@@ -46,6 +47,7 @@ export function ProviderPanel({
 
 function Youtube({ channel }: { channel: Schemas["YoutubeChannel"] }) {
   const t = useTranslations("live.providers");
+  const f = formatsFor(useLocale());
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   return (
@@ -59,9 +61,9 @@ function Youtube({ channel }: { channel: Schemas["YoutubeChannel"] }) {
             {t("connected")}
           </Badge>
           <p className="text-14 text-body m-0">
-            {channel.channelTitle}
+            {asContent(channel.channelTitle, channel)}
             {channel.connectedAt ? (
-              <span className="text-13 text-subtle"> · {formatDateTime(channel.connectedAt)}</span>
+              <span className="text-13 text-subtle"> · {f.dateTime(channel.connectedAt)}</span>
             ) : null}
           </p>
           <ActionButton

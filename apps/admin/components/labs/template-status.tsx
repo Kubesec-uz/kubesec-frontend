@@ -1,15 +1,15 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Badge, Button } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
 import { ActionButton } from "@/components/forms/action-button";
 import { setTemplateStatus, startTestRun } from "@/lib/actions/labs";
 import { outlineButton } from "@/lib/buttons";
+import { formatsFor } from "@/lib/format";
 import { sessionStateTone } from "@/lib/tones";
 
 type Template = Schemas["AdminTemplate"];
@@ -54,6 +54,7 @@ export function TemplateStatusActions({ template }: { template: Template }) {
 export function TestRun({ template }: { template: Template }) {
   const t = useTranslations("labTemplate.test");
   const tl = useTranslations("labs");
+  const f = formatsFor(useLocale());
   const [result, setResult] = useState<ActionResult<Schemas["LabSession"]> | null>(null);
   const [pending, startTransition] = useTransition();
   const started = result?.ok ? result.data : null;
@@ -87,7 +88,7 @@ export function TestRun({ template }: { template: Template }) {
           <span>
             {t("last", {
               state: tl(`state.${last.state}`),
-              time: formatDateTime(last.queuedAt),
+              time: f.dateTime(last.queuedAt),
             })}
           </span>
           <code className="text-13 text-subtle font-mono wrap-anywhere">

@@ -1,12 +1,13 @@
-import { formatDateTime, formatSum } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, DataTable } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { contentLang } from "@/components/content";
 import { Facts } from "@/components/facts";
 import { Panel } from "@/components/panel";
 import { RefundButton } from "@/components/payments/refund-button";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { uuidParam } from "@/lib/params";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
@@ -19,16 +20,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const when = (value: string | null | undefined) => (value ? formatDateTime(value) : "—");
-
 /** /payments/[id] — not designed: the order, the provider's transactions and the refunds. */
 export default async function PaymentPage({ params }: Props) {
   const id = uuidParam((await params).id);
-  const [detail, t, tp] = await Promise.all([
+  const [detail, t, tp, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/payments/{id}", { params: { path: { id } } })),
     getTranslations("payment"),
     getTranslations("payments"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
+  const when = (value: string | null | undefined) => (value ? f.dateTime(value) : "—");
   const { payment, transactions, refunds } = detail;
 
   return (
@@ -40,7 +42,7 @@ export default async function PaymentPage({ params }: Props) {
           <>
             <Badge tone={orderTone[payment.status]}>{tp(`status.${payment.status}`)}</Badge>
             {detail.refundable ? (
-              <RefundButton id={payment.id} amount={formatSum(payment.amountTiyin)} />
+              <RefundButton id={payment.id} amount={f.money(payment.amountTiyin)} />
             ) : null}
           </>
         }
@@ -53,6 +55,7 @@ export default async function PaymentPage({ params }: Props) {
               value: (
                 <Link
                   href={routes.user(payment.userId)}
+                  lang={payment.userName ? contentLang(payment) : undefined}
                   className="text-accent hover:text-accent-hover"
                 >
                   {payment.userName ?? detail.userEmail ?? payment.userId}
@@ -64,7 +67,7 @@ export default async function PaymentPage({ params }: Props) {
               value: `${tp(`plan.${payment.plan}`)} · ${tp(`period.${payment.period}`)}`,
             },
             { label: tp("columns.method"), value: tp(`provider.${payment.provider}`) },
-            { label: tp("columns.amount"), value: formatSum(payment.amountTiyin) },
+            { label: tp("columns.amount"), value: f.money(payment.amountTiyin) },
             { label: tp("columns.created"), value: when(payment.createdAt) },
             { label: t("paidAt"), value: when(detail.paidAt) },
             { label: t("cancelledAt"), value: when(detail.cancelledAt) },

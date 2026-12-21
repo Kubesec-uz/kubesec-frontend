@@ -13,6 +13,7 @@ import {
   useTransition,
   type PointerEvent,
 } from "react";
+import { contentLang } from "@/components/content";
 import { FormError } from "@/components/form-error";
 import { ConfirmDialog, TitleDialog } from "@/components/forms/ask-dialog";
 import { RowMenu } from "@/components/forms/row-menu";
@@ -166,7 +167,9 @@ export function Structure({
                       published ? undefined : () => setAsking({ what: "deleteModule", ...module })
                     }
                   />
-                  <span className="min-w-0 wrap-anywhere">{module.title}</span>
+                  <span lang={contentLang(module)} className="min-w-0 wrap-anywhere">
+                    {module.title}
+                  </span>
                 </span>
                 <Link
                   href={routes.newLesson(course, module.id)}
@@ -206,6 +209,7 @@ export function Structure({
                     />
                     <Link
                       href={routes.lesson(course, lesson.id)}
+                      lang={contentLang(lesson)}
                       className="text-body hover:text-accent-hover min-w-0 wrap-anywhere"
                     >
                       {lesson.title}

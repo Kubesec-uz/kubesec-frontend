@@ -1,8 +1,8 @@
-import { formatDate, formatDateTime } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, Field, Select, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
+import { asContent, Content, contentLang } from "@/components/content";
 import { Facts } from "@/components/facts";
 import { Panel, PanelRow } from "@/components/panel";
 import { PaymentsTable } from "@/components/payments/payments-table";
@@ -10,6 +10,7 @@ import { CompleteLessonForm, RolesForm, UserActions } from "@/components/users/u
 import { load, loadAllCourses, loadCourse } from "@/lib/api";
 import { isUuid, uuidParam } from "@/lib/params";
 import { outlineButton } from "@/lib/buttons";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { planTone, userStatusTone } from "@/lib/tones";
 
@@ -31,14 +32,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function UserPage({ params, searchParams }: Props) {
   const id = uuidParam((await params).id);
   const { invite, course: courseId } = await searchParams;
-  const [user, courses, course, t, tu] = await Promise.all([
+  const [user, courses, course, t, tu, locale] = await Promise.all([
     getUser(id),
     loadAllCourses(),
     // A course id that cannot be one is ignored: the user's page still opens.
     courseId && isUuid(courseId) ? loadCourse(courseId) : null,
     getTranslations("user"),
     getTranslations("users"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const { identity, learning } = user;
   const yes = (value: boolean) => (
     <Badge tone={value ? "green" : "muted"}>{t(value ? "yes" : "no")}</Badge>
@@ -47,7 +50,7 @@ export default async function UserPage({ params, searchParams }: Props) {
   return (
     <>
       <AdminPageHeader
-        title={user.displayName}
+        title={<Content of={user}>{user.displayName}</Content>}
         subtitle={user.email}
         actions={
           <>
@@ -74,16 +77,16 @@ export default async function UserPage({ params, searchParams }: Props) {
         <Panel id="profile" title={t("profile")} className="box-content min-w-0 flex-[1_1_360px]">
           <Facts
             rows={[
-              { label: t("headline"), value: user.headline },
-              { label: t("city"), value: user.city },
-              { label: t("registered"), value: formatDate(user.registeredAt) },
+              { label: t("headline"), value: asContent(user.headline, user) },
+              { label: t("city"), value: asContent(user.city, user) },
+              { label: t("registered"), value: f.date(user.registeredAt) },
               ...(user.invitedAt
-                ? [{ label: t("invitedAt"), value: formatDateTime(user.invitedAt) }]
+                ? [{ label: t("invitedAt"), value: f.dateTime(user.invitedAt) }]
                 : []),
               ...(user.blockedAt
                 ? [
-                    { label: t("blockedAt"), value: formatDateTime(user.blockedAt) },
-                    { label: t("blockedReason"), value: user.blockedReason },
+                    { label: t("blockedAt"), value: f.dateTime(user.blockedAt) },
+                    { label: t("blockedReason"), value: asContent(user.blockedReason, user) },
                   ]
                 : []),
             ]}
@@ -107,7 +110,7 @@ export default async function UserPage({ params, searchParams }: Props) {
                   <PanelRow key={i}>
                     <span className="font-mono">{session.ipAddress ?? "—"}</span>
                     <span className="text-14 text-subtle text-right">
-                      {formatDateTime(session.lastAccessAt)}
+                      {f.dateTime(session.lastAccessAt)}
                     </span>
                   </PanelRow>
                 ))
@@ -124,7 +127,7 @@ export default async function UserPage({ params, searchParams }: Props) {
           <Field label={t("override.course")} className="min-w-0 flex-[1_1_260px]">
             <Select key={courseId} size="md" name="course" defaultValue={courseId}>
               {courses.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item.id} value={item.id} lang={contentLang(item)}>
                   {item.title}
                 </option>
               ))}

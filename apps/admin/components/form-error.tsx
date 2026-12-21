@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import { codeText } from "@/lib/lab-errors";
 
 /**
- * Why a Server Action did not work: the code's own text when there is one (`lab-paused`), else the
- * status's. Staff also see the API's own explanation (English).
+ * Why a Server Action did not work (D-19.24): a lab code's own text from the catalogue
+ * (`lab-paused`), else the text of its kind (`validation`, `conflict` …, by code or status). Staff
+ * also see the API's own explanation under it, which the API writes in the page's language
+ * (Accept-Language, lib/api.ts); a code the catalogue does not know still says what happened.
  */
 export function FormError({
   result,

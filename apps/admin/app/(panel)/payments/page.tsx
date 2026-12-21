@@ -1,9 +1,8 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatNumber, formatSum } from "@kubesec/api-client/format";
 import { AdminPageHeader, EmptyState, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { EmptyAction } from "@/components/empty-action";
 import { ExportButton } from "@/components/exports/export-button";
@@ -11,6 +10,7 @@ import { FilterLinks } from "@/components/filter-links";
 import { Pager } from "@/components/pager";
 import { PaymentsTable } from "@/components/payments/payments-table";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes, withQuery } from "@/lib/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,18 +35,20 @@ export default function PaymentsPage(props: Parameters<typeof Payments>[0]) {
 async function Payments({ searchParams }: { searchParams: Search }) {
   const { status: wanted, cursor } = await searchParams;
   const status = STATUSES.find((key) => key === wanted);
-  const [payments, stats, t] = await Promise.all([
+  const [payments, stats, t, locale] = await Promise.all([
     load((api) =>
       api.GET("/api/v1/admin/payments", { params: { query: { status, cursor, limit: 20 } } }),
     ),
     load((api) => api.GET("/api/v1/admin/payments/stats")),
     getTranslations("payments"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const tiles = [
-    { key: "revenue", value: formatSum(stats.revenueTiyin30d) },
-    { key: "subscriptions", value: formatNumber(stats.activeSubscriptions) },
-    { key: "cancelled", value: formatNumber(stats.cancelled) },
-    { key: "refunded", value: formatNumber(stats.refunded) },
+    { key: "revenue", value: f.money(stats.revenueTiyin30d) },
+    { key: "subscriptions", value: f.number(stats.activeSubscriptions) },
+    { key: "cancelled", value: f.number(stats.cancelled) },
+    { key: "refunded", value: f.number(stats.refunded) },
   ] as const;
 
   return (

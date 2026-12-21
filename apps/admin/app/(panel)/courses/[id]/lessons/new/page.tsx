@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Content, contentLang } from "@/components/content";
 import { NewLessonForm } from "@/components/courses/new-lesson-form";
 import { Panel } from "@/components/panel";
 import { loadCourse } from "@/lib/api";
@@ -32,10 +33,14 @@ export default async function NewLessonPage({
         title={t("newTitle")}
         subtitle={
           <>
-            <Link href={routes.course(course.id)} className="text-muted hover:text-fg">
+            <Link
+              href={routes.course(course.id)}
+              lang={contentLang(course)}
+              className="text-muted hover:text-fg"
+            >
               {course.title}
             </Link>{" "}
-            / {parent.title}
+            / <Content of={parent}>{parent.title}</Content>
           </>
         }
       />

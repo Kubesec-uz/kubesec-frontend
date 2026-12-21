@@ -3,6 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { CheckboxOption, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { SOURCE_LANG } from "@/components/content";
 import { CodeField } from "@/components/courses/new-course-form";
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/select-field";
@@ -48,7 +49,14 @@ export function CourseForm({ id, course }: { id: string; course: Schemas["AdminC
       }
     >
       <Field label={t("fields.name")}>
-        <Input size="md" name="title" required maxLength={200} defaultValue={course.title} />
+        <Input
+          lang={SOURCE_LANG}
+          size="md"
+          name="title"
+          required
+          maxLength={200}
+          defaultValue={course.title}
+        />
       </Field>
       <CodeField defaultValue={course.code} />
       <SelectField
@@ -80,13 +88,26 @@ export function CourseForm({ id, course }: { id: string; course: Schemas["AdminC
         defaultValue={course.cover}
       />
       <Field label={t("fields.blurb")} hint={t("hints.blurb")}>
-        <Textarea name="blurb" rows={2} maxLength={300} defaultValue={course.blurb} />
+        <Textarea
+          lang={SOURCE_LANG}
+          name="blurb"
+          rows={2}
+          maxLength={300}
+          defaultValue={course.blurb}
+        />
       </Field>
       <Field label={t("fields.summary")} hint={t("hints.summary")}>
-        <Textarea name="summary" rows={3} maxLength={1000} defaultValue={course.summary} />
+        <Textarea
+          lang={SOURCE_LANG}
+          name="summary"
+          rows={3}
+          maxLength={1000}
+          defaultValue={course.summary}
+        />
       </Field>
       <Field label={t("fields.description")}>
         <Textarea
+          lang={SOURCE_LANG}
           name="description"
           rows={5}
           maxLength={20_000}
@@ -94,13 +115,19 @@ export function CourseForm({ id, course }: { id: string; course: Schemas["AdminC
         />
       </Field>
       <Field label={t("fields.topics")} hint={t("hints.topics")}>
-        <Input size="md" name="topics" defaultValue={course.topics.join(", ")} />
+        <Input lang={SOURCE_LANG} size="md" name="topics" defaultValue={course.topics.join(", ")} />
       </Field>
       <Field label={t("fields.outcomes")} hint={t("hints.outcomes")}>
-        <Textarea name="outcomes" rows={4} defaultValue={course.outcomes.join("\n")} />
+        <Textarea
+          lang={SOURCE_LANG}
+          name="outcomes"
+          rows={4}
+          defaultValue={course.outcomes.join("\n")}
+        />
       </Field>
       <Field label={t("fields.authors")} hint={t("hints.authors")}>
         <Textarea
+          lang={SOURCE_LANG}
           name="authors"
           rows={2}
           defaultValue={course.authors.map(authorLine).join("\n")}

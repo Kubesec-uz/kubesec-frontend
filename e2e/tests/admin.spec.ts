@@ -2,8 +2,8 @@ import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Schemas } from "@kubesec/api-client";
-import { API_URL } from "./env";
-import { click, drag, moving, roundTrip, signIn, watchErrors } from "./helpers";
+import { ADMIN_URL, API_URL } from "./env";
+import { click, drag, moving, roundTrip, signIn, signInAs, watchErrors } from "./helpers";
 
 /**
  * Key admin flows, clicked with the real mouse, against the fixture API (api/admin.ts). Every test
@@ -12,6 +12,20 @@ import { click, drag, moving, roundTrip, signIn, watchErrors } from "./helpers";
 const open = (page: Page, to: string) => signIn(page, { app: "admin", to });
 const id = (n: number) => `00000000-0000-7000-8000-${n.toString(16).padStart(12, "0")}`;
 const COURSE = `/courses/${id(0x7102)}`;
+
+/**
+ * The admin's language is the profile's, then the NEXT_LOCALE cookie's, then Accept-Language's
+ * (frontend D-19.20). The browser asks for English and the fixture's profiles start in Uzbek: the
+ * cookie keeps the signed-out pages Uzbek too, so these tests read the Uzbek texts.
+ */
+test.beforeEach(async ({ context }) => {
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "uz", url: ADMIN_URL }]);
+});
+
+/** The user menu at the foot of the sidebar (its name changes with the language, its place does not). */
+const accountMenu = (page: Page) => page.getByRole("complementary").getByRole("button");
+const localeCookie = async (page: Page) =>
+  (await page.context().cookies(ADMIN_URL)).find(({ name }) => name === "NEXT_LOCALE");
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("main").getByRole("button", { name, exact: typeof name === "string" });
@@ -29,7 +43,8 @@ test("sign-in: back to the page that was asked for, and out again", async ({ pag
   await open(page, "/users?filter=pro");
   await expect(row(page)).toHaveCount(2);
 
-  await click(page, page.getByRole("button", { name: "Chiqish" }));
+  await click(page, accountMenu(page));
+  await click(page, page.getByRole("menuitem", { name: "Chiqish" }));
   await expect(page).toHaveURL("/signin");
   await page.goto("/users");
   await expect(page).toHaveURL(/\/signin\?callbackUrl=/);
@@ -43,6 +58,84 @@ test("sign-in: a learner does not get in", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Foydalanuvchilar" })).toHaveCount(0);
   await click(page, page.getByRole("button", { name: /boshqa hisob/ }));
   await expect(page.getByRole("button", { name: "Kirish", exact: true })).toBeVisible();
+});
+
+test("language: the user menu changes it in place and saves it to the profile", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, "/courses?status=draft");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("lang", "uz");
+
+  // Each language under its own name and marked with it; Uzbek is chosen.
+  await click(page, accountMenu(page));
+  const menu = page.getByRole("menu");
+  const choice = (name: string) => menu.getByRole("menuitemradio", { name, exact: true });
+  const radios = menu.getByRole("menuitemradio");
+  await expect(radios).toHaveCount(3);
+  for (const [i, name] of ["Oʻzbekcha", "Русский", "English"].entries())
+    await expect(radios.nth(i)).toHaveAccessibleName(name);
+  await expect(choice("Oʻzbekcha")).toHaveAttribute("aria-checked", "true");
+  await expect(choice("Русский")).toHaveAttribute("lang", "ru");
+
+  // The page changes language where it is: same address, no new document.
+  await page.evaluate(() => Object.assign(window, { kept: true }));
+  await click(page, choice("Русский"));
+  await expect(html).toHaveAttribute("lang", "ru");
+  await expect(page).toHaveURL("/courses?status=draft");
+  expect(await page.evaluate(() => "kept" in window)).toBe(true);
+  // Course titles are content in Uzbek, marked as such (WCAG 3.1.2).
+  await expect(row(page).first().getByRole("link")).toHaveAttribute("lang", "uz");
+
+  // The cookie keeps it for a year …
+  const cookie = await localeCookie(page);
+  expect(cookie?.value).toBe("ru");
+  expect(cookie?.expires).toBeGreaterThan(Date.now() / 1000 + 364 * 24 * 3600);
+  // … and the profile decides while signed in: without the cookie the page stays Russian.
+  await page.context().clearCookies({ name: "NEXT_LOCALE" });
+  await page.reload();
+  await expect(html).toHaveAttribute("lang", "ru");
+
+  await click(page, accountMenu(page));
+  await expect(choice("Русский")).toHaveAttribute("aria-checked", "true");
+  await click(page, choice("Oʻzbekcha"));
+  await expect(html).toHaveAttribute("lang", "uz");
+  expect((await localeCookie(page))?.value).toBe("uz");
+  errors.expectNone();
+});
+
+test("language: sign-in opens in it, and the profile's comes back after signing in", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const user = await open(page, "/");
+  await click(page, accountMenu(page));
+  await click(page, page.getByRole("menuitemradio", { name: "English", exact: true }));
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await click(page, accountMenu(page));
+  // Signing out is the menu's only plain item; its text is the chosen language's.
+  await click(page, page.getByRole("menu").getByRole("menuitem"));
+  await expect(page).toHaveURL("/signin");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  // Someone else used Russian on this browser: the sign-in page follows the cookie …
+  await page.context().addCookies([{ name: "NEXT_LOCALE", value: "ru", url: ADMIN_URL }]);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  // … and asks the identity server for its page in Russian.
+  await signInAs(page, user);
+  const authorize = page.waitForRequest((request) =>
+    request.url().startsWith(`${API_URL}/realms/kubesec/protocol/openid-connect/auth?`),
+  );
+  await click(page, page.getByRole("main").getByRole("button"));
+  expect(new URL((await authorize).url()).searchParams.get("ui_locales")).toBe("ru");
+
+  // Signed in, the profile's language wins, and the cookie takes it.
+  await page.waitForURL("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect((await localeCookie(page))?.value).toBe("en");
+  errors.expectNone();
 });
 
 test("users: filters, search, reset and blocking from the row menu", async ({ page }) => {

@@ -224,6 +224,9 @@ importers:
       '@kubesec/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@kubesec/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@kubesec/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

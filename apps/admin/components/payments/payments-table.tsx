@@ -1,8 +1,9 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime, formatSum } from "@kubesec/api-client/format";
 import { Badge, DataTable } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { asContent } from "@/components/content";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { orderTone } from "@/lib/tones";
@@ -10,6 +11,7 @@ import { orderTone } from "@/lib/tones";
 /** The table of AdminPayments.dc.html, also used on a user's page. */
 export function PaymentsTable({ payments }: { payments: Schemas["AdminPayment"][] }) {
   const t = useTranslations("payments");
+  const f = formatsFor(useLocale());
   return (
     <DataTable
       caption={t("table")}
@@ -35,7 +37,7 @@ export function PaymentsTable({ payments }: { payments: Schemas["AdminPayment"][
           key: "user",
           header: t("columns.user"),
           className: bodyCell,
-          cell: (row) => row.userName ?? "—",
+          cell: (row) => asContent(row.userName, row) ?? "—",
         },
         {
           key: "plan",
@@ -53,13 +55,13 @@ export function PaymentsTable({ payments }: { payments: Schemas["AdminPayment"][
           key: "amount",
           header: t("columns.amount"),
           className: bodyCell,
-          cell: (row) => formatSum(row.amountTiyin),
+          cell: (row) => f.money(row.amountTiyin),
         },
         {
           key: "created",
           header: t("columns.created"),
           className: bodyCell,
-          cell: (row) => formatDateTime(row.createdAt),
+          cell: (row) => f.dateTime(row.createdAt),
         },
         {
           key: "status",

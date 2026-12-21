@@ -4,6 +4,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { Button, Field, Select } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { contentLang } from "@/components/content";
 import { ActionButton } from "@/components/forms/action-button";
 import { ActionForm } from "@/components/forms/action-form";
 import { ReasonDialog } from "@/components/forms/ask-dialog";
@@ -117,9 +118,9 @@ export function CompleteLessonForm({
           }}
         >
           {modules.map((module) => (
-            <optgroup key={module.id} label={module.title}>
+            <optgroup key={module.id} label={module.title} lang={contentLang(module)}>
               {module.lessons.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item.id} value={item.id} lang={contentLang(item)}>
                   {item.title}
                 </option>
               ))}

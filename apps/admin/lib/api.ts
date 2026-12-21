@@ -3,6 +3,7 @@ import type { ApiClient, ApiResult, Body, Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { createApi } from "@kubesec/auth/api";
 import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { getAccessToken } from "@/auth";
 import { FORBIDDEN } from "@/lib/admin";
@@ -11,6 +12,8 @@ import { templateParam, uuidParam } from "@/lib/params";
 
 export const { api, load, loadOptional, submit } = createApi({
   getAccessToken,
+  // Problem texts come back in the page's language (D-19.1).
+  getLocale: () => getLocale(),
   signInHref: routes.signIn,
   blockedHref: `${routes.signIn}?error=blocked`,
   forbiddenHref: FORBIDDEN,

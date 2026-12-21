@@ -1,12 +1,12 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, DataTable } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Facts } from "@/components/facts";
 import { Pager } from "@/components/pager";
 import { Panel, PanelRow } from "@/components/panel";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 
@@ -39,11 +39,13 @@ export default async function SettingsPage({
   searchParams: Promise<{ cursor?: string }>;
 }) {
   const { cursor } = await searchParams;
-  const [settings, audit, t] = await Promise.all([
+  const [settings, audit, t, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/settings")),
     load((api) => api.GET("/api/v1/admin/audit", { params: { query: { cursor, limit: 20 } } })),
     getTranslations("settings"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const toggle = ({ key, enabled }: Schemas["Toggle"]) => {
     const known = TOGGLES.find((name) => name === key);
     return (
@@ -110,7 +112,7 @@ export default async function SettingsPage({
               key: "at",
               header: t("columns.at"),
               className: bodyCell,
-              cell: (row) => formatDateTime(row.at),
+              cell: (row) => f.dateTime(row.at),
             },
           ]}
         />

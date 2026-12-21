@@ -1,6 +1,7 @@
 import { AdminPageHeader, Badge, Button } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Content } from "@/components/content";
 import { CourseForm } from "@/components/courses/course-form";
 import { CourseStatus } from "@/components/courses/course-status";
 import { Structure } from "@/components/courses/structure";
@@ -33,7 +34,7 @@ export default async function CourseEditorPage({ params }: Props) {
   return (
     <>
       <AdminPageHeader
-        title={course.title}
+        title={<Content of={course}>{course.title}</Content>}
         subtitle={t("breadcrumb", { code: course.code })}
         actions={
           <>

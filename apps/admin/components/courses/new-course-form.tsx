@@ -2,6 +2,7 @@
 
 import { Button, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/select-field";
 import { createCourse } from "@/lib/actions/courses";
@@ -29,7 +30,7 @@ export function NewCourseForm() {
       {(pending) => (
         <>
           <Field label={t("fields.name")}>
-            <Input size="md" name="title" required maxLength={200} />
+            <Input lang={SOURCE_LANG} size="md" name="title" required maxLength={200} />
           </Field>
           <div className="flex flex-wrap gap-3.5">
             <CodeField className="flex-[1_1_220px]" />
@@ -56,7 +57,7 @@ export function NewCourseForm() {
             />
           </div>
           <Field label={t("fields.description")}>
-            <Textarea name="description" rows={6} maxLength={20_000} />
+            <Textarea lang={SOURCE_LANG} name="description" rows={6} maxLength={20_000} />
           </Field>
           <Button type="submit" loading={pending} className="self-start">
             {t("create")}

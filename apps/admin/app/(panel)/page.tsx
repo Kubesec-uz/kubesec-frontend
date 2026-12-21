@@ -1,11 +1,12 @@
-import { formatDateTime, formatNumber, formatSum } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, DataTable, EmptyState, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Content } from "@/components/content";
 import { Panel, PanelRow } from "@/components/panel";
 import { Loading, OverviewSkeleton } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { eventTone } from "@/lib/tones";
 
@@ -35,26 +36,33 @@ export default function OverviewPage() {
 }
 
 async function Overview() {
-  const [overview, labs, t, tp] = await Promise.all([
+  const [overview, labs, t, tp, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/overview")),
     loadOptional((api) => api.GET("/api/v1/admin/labs")),
     getTranslations("overview"),
     getTranslations("pools"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const liveLabs =
     overview.labSessions ??
     labs?.sessionsByState.reduce((sum, { count }) => sum + count, 0) ??
     null;
   const tiles = [
-    { key: "users", value: formatNumber(overview.users) },
-    { key: "subscriptions", value: formatNumber(overview.activeSubscriptions) },
-    { key: "revenue", value: formatSum(overview.revenueTiyin30d) },
+    { key: "users", value: f.number(overview.users) },
+    { key: "subscriptions", value: f.number(overview.activeSubscriptions) },
+    { key: "revenue", value: f.money(overview.revenueTiyin30d) },
     {
       key: "labSessions",
-      value: liveLabs == null ? "—" : formatNumber(liveLabs),
+      value: liveLabs == null ? "—" : f.number(liveLabs),
     },
   ] as const;
-  const months = overview.signupsByMonth;
+  const months = overview.signupsByMonth.map(({ month, count }) => ({
+    month,
+    label: `${f.month(month)}: ${f.number(count)}`,
+    count,
+  }));
+  const [first, last] = [months[0], months.at(-1)];
   const most = Math.max(1, ...months.map(({ count }) => count));
 
   return (
@@ -68,22 +76,22 @@ async function Overview() {
         <Panel id="signups" title={t("signups")} className="box-content min-w-0 flex-[999_1_480px]">
           <div
             role="img"
-            aria-label={months.map(({ month, count }) => `${month}: ${count}`).join(", ")}
+            aria-label={months.map(({ label }) => label).join(", ")}
             className="flex items-end gap-2.5"
             style={{ height: CHART }}
           >
-            {months.map(({ month, count }) => (
+            {months.map(({ month, label, count }) => (
               <span
                 key={month}
-                title={`${month}: ${count}`}
+                title={label}
                 className="bg-gradient-chart-bar flex-1 rounded-t-xs"
                 style={{ height: Math.max(2, (count / most) * CHART) }}
               />
             ))}
           </div>
           <span aria-hidden="true" className="text-12 text-subtle flex justify-between">
-            <span>{months[0]?.month}</span>
-            <span>{months.at(-1)?.month}</span>
+            <span>{first ? f.month(first.month) : null}</span>
+            <span>{last ? f.month(last.month) : null}</span>
           </span>
         </Panel>
         {labs?.pools.length ? (
@@ -110,7 +118,13 @@ async function Overview() {
           rows={overview.recentEvents}
           rowKey={(_, i) => String(i)}
           columns={[
-            { key: "text", header: t("columns.event"), className: primaryCell },
+            {
+              key: "text",
+              header: t("columns.event"),
+              className: primaryCell,
+              // The API writes the sentence (in Uzbek until it says otherwise with `locale`).
+              cell: (row) => <Content of={row}>{row.text}</Content>,
+            },
             {
               key: "kind",
               header: t("columns.type"),
@@ -124,7 +138,7 @@ async function Overview() {
               key: "at",
               header: t("columns.time"),
               className: bodyCell,
-              cell: (row) => formatDateTime(row.at),
+              cell: (row) => f.dateTime(row.at),
             },
           ]}
         />

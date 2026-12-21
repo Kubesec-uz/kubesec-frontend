@@ -1,6 +1,8 @@
 /**
  * What "+ Yangi lab shabloni" opens with: a small valid `k8s` lab in the contract's format
- * (`api/lab-template.schema.json`), the shape of the seed lab `netpol-default-deny`.
+ * (`api/lab-template.schema.json`), the shape of the seed lab `netpol-default-deny`. Its texts are
+ * lab content, which is written in Uzbek (phase 2 adds translations beside it), so they stay
+ * Uzbek in every interface language and the editor marks them `lang="uz"` (D-19.23).
  */
 export const STARTER_TEMPLATE = `id: yangi-lab
 version: 1

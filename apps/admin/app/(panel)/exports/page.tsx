@@ -1,9 +1,9 @@
-import { formatDateTime, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AutoRefresh } from "@/components/exports/auto-refresh";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { exportTone } from "@/lib/tones";
@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** /exports — not designed: the CSV files this admin asked for; the API deletes them after a day. */
 export default async function ExportsPage() {
   const t = await getTranslations("exports");
+  const f = formatsFor(await getLocale());
   const files = await load((api) => api.GET("/api/v1/admin/exports"));
   const running = files.some(({ status }) => status === "queued" || status === "running");
   return (
@@ -50,19 +51,19 @@ export default async function ExportsPage() {
               key: "rows",
               header: t("columns.rows"),
               className: bodyCell,
-              cell: (row) => (row.rows == null ? "—" : formatNumber(row.rows)),
+              cell: (row) => (row.rows == null ? "—" : f.number(row.rows)),
             },
             {
               key: "created",
               header: t("columns.created"),
               className: bodyCell,
-              cell: (row) => formatDateTime(row.createdAt),
+              cell: (row) => f.dateTime(row.createdAt),
             },
             {
               key: "expires",
               header: t("columns.expires"),
               className: bodyCell,
-              cell: (row) => formatDateTime(row.expiresAt),
+              cell: (row) => f.dateTime(row.expiresAt),
             },
             {
               key: "file",

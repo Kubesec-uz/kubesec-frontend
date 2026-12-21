@@ -1,13 +1,14 @@
-import { formatDateTime } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { contentLang } from "@/components/content";
 import { TemplateEditor } from "@/components/labs/template-editor";
 import { TemplateStatusActions, TestRun } from "@/components/labs/template-status";
 import { Panel, PanelRow } from "@/components/panel";
 import { loadLabTemplate } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { templateStatusTone } from "@/lib/tones";
 
@@ -41,7 +42,12 @@ export default async function LabTemplatePage({ params, searchParams }: Props) {
     (await params).id,
     versionParam((await searchParams).version),
   );
-  const [t, tl] = await Promise.all([getTranslations("labTemplate"), getTranslations("labs")]);
+  const [t, tl, locale] = await Promise.all([
+    getTranslations("labTemplate"),
+    getTranslations("labs"),
+    getLocale(),
+  ]);
+  const f = formatsFor(locale);
   return (
     <>
       <AdminPageHeader
@@ -65,6 +71,7 @@ export default async function LabTemplatePage({ params, searchParams }: Props) {
             key={`${template.id}-${template.version}`}
             templateId={template.id}
             source={template.source}
+            lang={contentLang(template)}
           />
         </Panel>
         <div className="box-content flex min-w-0 flex-[1_1_300px] flex-col gap-[18px]">
@@ -93,7 +100,7 @@ export default async function LabTemplatePage({ params, searchParams }: Props) {
                       </Link>
                     )}
                     <span className="text-13 text-muted flex items-center gap-2">
-                      {formatDateTime(item.createdAt)}
+                      {f.dateTime(item.createdAt)}
                       <Badge tone={templateStatusTone[item.status]}>
                         {tl(`status.${item.status}`)}
                       </Badge>

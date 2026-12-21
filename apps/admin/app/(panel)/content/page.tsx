@@ -1,13 +1,14 @@
-import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { Content, contentLang } from "@/components/content";
 import { EmptyAction } from "@/components/empty-action";
 import { ArticleEditor } from "@/components/content/article-editor";
 import { Panel } from "@/components/panel";
 import { getAdmin } from "@/lib/admin";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { articleStatusTone } from "@/lib/tones";
@@ -27,14 +28,16 @@ export default async function ContentPage({
   searchParams: Promise<{ edit?: string }>;
 }) {
   const { edit } = await searchParams;
-  const [articles, editing, admin, t] = await Promise.all([
+  const [articles, editing, admin, t, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/articles")),
     edit
       ? load((api) => api.GET("/api/v1/admin/articles/{id}", { params: { path: { id: edit } } }))
       : null,
     getAdmin(),
     getTranslations("content"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const { publishedAt, status } = editing?.article ?? {};
   // A draft keeps its date when it has been public; the date of a scheduled one is still ahead.
   const slugFixed = status !== "scheduled" && !!publishedAt;
@@ -62,7 +65,11 @@ export default async function ContentPage({
               header: t("columns.title"),
               className: primaryCell,
               cell: (row) => (
-                <Link href={routes.article(row.id)} className="text-fg hover:text-accent-hover">
+                <Link
+                  href={routes.article(row.id)}
+                  lang={contentLang(row)}
+                  className="text-fg hover:text-accent-hover"
+                >
                   {row.title}
                 </Link>
               ),
@@ -77,7 +84,7 @@ export default async function ContentPage({
               key: "author",
               header: t("columns.author"),
               className: bodyCell,
-              cell: (row) => row.authorName,
+              cell: (row) => <Content of={row}>{row.authorName}</Content>,
             },
             {
               key: "status",
@@ -93,13 +100,13 @@ export default async function ContentPage({
               key: "views",
               header: t("columns.views"),
               className: bodyCell,
-              cell: (row) => (typeof row.views === "number" ? formatNumber(row.views) : "—"),
+              cell: (row) => (typeof row.views === "number" ? f.number(row.views) : "—"),
             },
             {
               key: "date",
               header: t("columns.date"),
               className: bodyCell,
-              cell: (row) => (row.publishedAt ? formatDate(row.publishedAt) : "—"),
+              cell: (row) => (row.publishedAt ? f.date(row.publishedAt) : "—"),
             },
           ]}
         />

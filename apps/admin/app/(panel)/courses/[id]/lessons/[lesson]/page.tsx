@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Content, contentLang } from "@/components/content";
 import { LessonForm } from "@/components/courses/lesson-form";
 import { Panel } from "@/components/panel";
 import { load, loadCourse } from "@/lib/api";
@@ -34,10 +35,10 @@ export default async function LessonEditorPage({ params }: Props) {
   return (
     <>
       <AdminPageHeader
-        title={lesson.title}
+        title={<Content of={lesson}>{lesson.title}</Content>}
         subtitle={
           <Link href={routes.course(course.id)} className="text-muted hover:text-fg">
-            ← {course.title}
+            ← <span lang={contentLang(course)}>{course.title}</span>
           </Link>
         }
         actions={

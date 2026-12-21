@@ -1,13 +1,14 @@
-import { formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { contentLang } from "@/components/content";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { EmptyAction } from "@/components/empty-action";
 import { FilterLinks } from "@/components/filter-links";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes, withQuery } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { contentStatusTone } from "@/lib/tones";
@@ -36,18 +37,20 @@ export default function ExamsPage(props: Parameters<typeof Exams>[0]) {
 async function Exams({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status: rawStatus } = await searchParams;
   const status = STATUSES.find((value) => value === rawStatus);
-  const [exams, t, tc] = await Promise.all([
+  const [exams, t, tc, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/exams")),
     getTranslations("exams"),
     getTranslations("courses"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const rows = status ? exams.filter((exam) => exam.status === status) : exams;
 
   return (
     <>
       <AdminPageHeader
         title={t("title")}
-        subtitle={t("count", { n: formatNumber(exams.length) })}
+        subtitle={t("count", { n: exams.length })}
         actions={
           <Button asChild>
             <Link href={routes.newExam}>{t("add")}</Link>
@@ -75,7 +78,11 @@ async function Exams({ searchParams }: { searchParams: Promise<{ status?: string
               header: t("columns.exam"),
               className: primaryCell,
               cell: (row) => (
-                <Link href={routes.exam(row.id)} className="text-fg hover:text-accent-hover">
+                <Link
+                  href={routes.exam(row.id)}
+                  lang={contentLang(row)}
+                  className="text-fg hover:text-accent-hover"
+                >
                   {row.title}
                 </Link>
               ),
@@ -90,7 +97,7 @@ async function Exams({ searchParams }: { searchParams: Promise<{ status?: string
               key: "questions",
               header: t("columns.questions"),
               className: bodyCell,
-              cell: (row) => formatNumber(row.questions),
+              cell: (row) => f.number(row.questions),
             },
             {
               key: "passMark",

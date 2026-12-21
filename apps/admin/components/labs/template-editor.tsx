@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useId, useRef, useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
 import { UnsavedGuard } from "@/components/forms/unsaved-guard";
+import { defaultLocale, type Locale } from "@/i18n/config";
 import { createTemplate, saveTemplate, validateTemplate } from "@/lib/actions/labs";
 import { outlineButton } from "@/lib/buttons";
 import { routes } from "@/lib/navigation";
@@ -26,10 +27,13 @@ const LINE = 22;
 export function TemplateEditor({
   templateId,
   source,
+  lang = defaultLocale,
 }: {
   /** Absent for a new template. */
   templateId?: string;
   source: string;
+  /** The language of the lab's texts in the YAML (user content, D-19.23): Uzbek until phase 2. */
+  lang?: Locale;
 }) {
   const t = useTranslations("labTemplate");
   const [text, setText] = useState(source);
@@ -107,6 +111,7 @@ export function TemplateEditor({
           <textarea
             ref={area}
             id={ids.editor}
+            lang={lang}
             value={text}
             spellCheck={false}
             autoCapitalize="off"
@@ -159,6 +164,7 @@ export function TemplateEditor({
                   ) : (
                     <span className="text-muted font-mono">{t("noLine")}</span>
                   )}
+                  {/* The validator's text, in the language of the request (D-19.24). */}
                   <span className="text-body wrap-anywhere">{error.message}</span>
                   {error.path ? (
                     <code className="text-13 text-subtle font-mono">{error.path}</code>

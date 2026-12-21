@@ -1,14 +1,15 @@
-import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { AdminPageHeader, Badge, Button, DataTable, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { contentLang } from "@/components/content";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { EmptyAction } from "@/components/empty-action";
 import { FilterLinks } from "@/components/filter-links";
 import { Pager } from "@/components/pager";
 import { load } from "@/lib/api";
+import { formatsFor } from "@/lib/format";
 import { routes, withQuery } from "@/lib/navigation";
 import { CONTENT_STATUSES } from "@/lib/options";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
@@ -36,12 +37,14 @@ async function Courses({
 }) {
   const { status: rawStatus, cursor } = await searchParams;
   const status = CONTENT_STATUSES.find((value) => value === rawStatus);
-  const [courses, t] = await Promise.all([
+  const [courses, t, locale] = await Promise.all([
     load((api) =>
       api.GET("/api/v1/admin/courses", { params: { query: { status, cursor, limit: 50 } } }),
     ),
     getTranslations("courses"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   // The API does not count; the number is only known when this page shows all courses.
   const countable = !status && !cursor && !courses.nextCursor;
 
@@ -49,7 +52,7 @@ async function Courses({
     <>
       <AdminPageHeader
         title={t("title")}
-        subtitle={countable ? t("count", { n: formatNumber(courses.items.length) }) : undefined}
+        subtitle={countable ? t("count", { n: courses.items.length }) : undefined}
         actions={
           <Button asChild>
             <Link href={routes.newCourse}>{t("add")}</Link>
@@ -77,7 +80,11 @@ async function Courses({
               header: t("columns.course"),
               className: primaryCell,
               cell: (row) => (
-                <Link href={routes.course(row.id)} className="text-fg hover:text-accent-hover">
+                <Link
+                  href={routes.course(row.id)}
+                  lang={contentLang(row)}
+                  className="text-fg hover:text-accent-hover"
+                >
                   {row.title}
                 </Link>
               ),
@@ -96,7 +103,7 @@ async function Courses({
               key: "students",
               header: t("columns.students"),
               className: bodyCell,
-              cell: (row) => formatNumber(row.students),
+              cell: (row) => f.number(row.students),
             },
             {
               key: "status",
@@ -111,7 +118,7 @@ async function Courses({
               key: "updated",
               header: t("columns.updated"),
               className: bodyCell,
-              cell: (row) => formatDate(row.updatedAt),
+              cell: (row) => f.date(row.updatedAt),
             },
           ]}
         />

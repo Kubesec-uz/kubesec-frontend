@@ -1,4 +1,3 @@
-import { formatDateTime, formatNumber } from "@kubesec/api-client/format";
 import {
   AdminPageHeader,
   Badge,
@@ -11,8 +10,9 @@ import {
 } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { Content } from "@/components/content";
 import { EmptyAction } from "@/components/empty-action";
 import { ActionButton } from "@/components/forms/action-button";
 import { ProviderPanel } from "@/components/live/provider-panel";
@@ -20,6 +20,7 @@ import { ScheduleDialog } from "@/components/live/schedule-dialog";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
 import { cancelLive, endLive } from "@/lib/actions/live";
+import { formatsFor } from "@/lib/format";
 import { filterLessons, LIVE_FILTERS, liveTone, parseLiveFilter } from "@/lib/live";
 import { routes, withQuery } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
@@ -44,13 +45,15 @@ export default function LivePage(props: { searchParams: Search }) {
 async function Live({ searchParams }: { searchParams: Search }) {
   const { filter: rawFilter, q = "" } = await searchParams;
   const filter = parseLiveFilter(rawFilter);
-  const [lessons, stats, providers, channel, t] = await Promise.all([
+  const [lessons, stats, providers, channel, t, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/live", { params: { query: {} } })),
     load((api) => api.GET("/api/v1/admin/live/stats")),
     load((api) => api.GET("/api/v1/admin/live/providers")),
     loadOptional((api) => api.GET("/api/v1/admin/live/youtube")),
     getTranslations("live"),
+    getLocale(),
   ]);
+  const f = formatsFor(locale);
   const rows = filterLessons(lessons, filter, q);
   const available = providers.filter(({ available: on }) => on).map(({ provider }) => provider);
 
@@ -62,11 +65,11 @@ async function Live({ searchParams }: { searchParams: Search }) {
         actions={<ScheduleDialog providers={available} />}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-        <StatTile label={t("stats.lessons")} value={formatNumber(stats.monthLessons)} />
-        <StatTile label={t("stats.watch")} value={formatNumber(stats.watchMinutes)} />
+        <StatTile label={t("stats.lessons")} value={f.number(stats.monthLessons)} />
+        <StatTile label={t("stats.watch")} value={f.number(stats.watchMinutes)} />
         <StatTile
           label={t("stats.recordings")}
-          value={t("stats.minutes", { n: formatNumber(stats.recordingMinutes) })}
+          value={t("stats.minutes", { n: stats.recordingMinutes })}
           delta={t("stats.recordingCount", { n: stats.recordings })}
         />
       </div>
@@ -106,19 +109,20 @@ async function Live({ searchParams }: { searchParams: Search }) {
                   key: "title",
                   header: t("columns.lesson"),
                   className: primaryCell,
-                  cell: (row) => row.title,
+                  cell: (row) => <Content of={row}>{row.title}</Content>,
                 },
                 {
                   key: "class",
                   header: t("columns.class"),
                   className: bodyCell,
-                  cell: (row) => row.className ?? "—",
+                  cell: (row) =>
+                    row.className ? <Content of={row}>{row.className}</Content> : "—",
                 },
                 {
                   key: "date",
                   header: t("columns.date"),
                   className: bodyCell,
-                  cell: (row) => formatDateTime(row.startsAt),
+                  cell: (row) => f.dateTime(row.startsAt),
                 },
                 {
                   key: "state",
@@ -133,7 +137,7 @@ async function Live({ searchParams }: { searchParams: Search }) {
                   key: "viewers",
                   header: t("columns.viewers"),
                   className: bodyCell,
-                  cell: (row) => (row.peakViewers ? formatNumber(row.peakViewers) : "—"),
+                  cell: (row) => (row.peakViewers ? f.number(row.peakViewers) : "—"),
                 },
                 {
                   key: "actions",

@@ -3,6 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { MarkdownField } from "@/components/forms/markdown-field";
 import { SelectField } from "@/components/forms/select-field";
@@ -79,6 +80,7 @@ export function ArticleEditor({
           <>
             <Field label={t("title")}>
               <Input
+                lang={SOURCE_LANG}
                 size="md"
                 name="title"
                 required
@@ -99,6 +101,7 @@ export function ArticleEditor({
               />
               <Field label={t("author")} className="flex-[1_1_220px]">
                 <Input
+                  lang={SOURCE_LANG}
                   size="md"
                   name="authorName"
                   required
@@ -108,7 +111,13 @@ export function ArticleEditor({
               </Field>
             </div>
             <Field label={t("excerpt")} hint={t("excerptHint")}>
-              <Textarea name="excerpt" rows={2} maxLength={500} defaultValue={existing?.excerpt} />
+              <Textarea
+                lang={SOURCE_LANG}
+                name="excerpt"
+                rows={2}
+                maxLength={500}
+                defaultValue={existing?.excerpt}
+              />
             </Field>
             <MarkdownField
               name="text"
