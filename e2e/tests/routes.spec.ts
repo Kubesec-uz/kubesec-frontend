@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LESSON } from "../api/live.ts";
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { localized, signIn } from "./helpers.ts";
+import { click, localized, signIn } from "./helpers.ts";
 
 /**
  * Addresses that once crashed (step 13 bug 1: /live/studio reached /live/[id] and its metadata
@@ -99,7 +99,8 @@ async function navigationLinks(page: Page): Promise<string[]> {
   };
   await read();
   for (const trigger of await page.locator("header button[aria-haspopup='menu']").all()) {
-    await trigger.click();
+    // Once hydrated: a menu button does nothing before React owns it.
+    await click(page, trigger);
     await expect(page.getByRole("menu")).toBeVisible();
     await read();
     await page.keyboard.press("Escape");
@@ -113,6 +114,8 @@ async function walk(page: Page, starts: string[]) {
   const links = new Set<string>();
   for (const start of starts) {
     await page.goto(start);
+    // The loading screen's header goes when the page streams in: read the page's own.
+    await expect(page.locator(".skeleton-group")).toHaveCount(0);
     for (const link of await navigationLinks(page)) links.add(link);
   }
   expect(links.size).toBeGreaterThan(3);
