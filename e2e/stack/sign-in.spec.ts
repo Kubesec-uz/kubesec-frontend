@@ -169,8 +169,8 @@ test("a user with an unconfirmed e-mail cannot start a lab; after confirming, th
 
   // Now the lab opens, without signing in again.
   await page.goto(lab);
-  // The lab can start (its template is published: the dev stack imports the seed labs as
-  // published), or says it is not ready (a stack without KUBESEC_DEV_AUTOPUBLISH_LABS).
+  // The lab can start (its template is published: labs.spec.ts publishes logs-find-crash, a
+  // catalogue draft the dev stack does not publish, backend D-188), or says it is not ready.
   await expect(
     page
       .getByRole("button", { name: "Labni boshlash" })

@@ -1,5 +1,6 @@
 import { expect, type Browser, type Page } from "@playwright/test";
-import { DEV_PASSWORD, WEB } from "./env.ts";
+import { ADMIN, DEV_PASSWORD, WEB } from "./env.ts";
+import { signInStaff } from "./people.ts";
 
 /** The lab page of the stack tests, for the seeded learner in the sample course. */
 
@@ -22,6 +23,24 @@ export async function learner(browser: Browser) {
     await page.waitForURL(new RegExp(`/learn/${COURSE}`));
   }
   return { context, page };
+}
+
+/**
+ * Publishes a seed lab's version in the admin app, as an administrator does: the stack publishes
+ * only the labs the catalogue marks `ready`, and a draft (logs-find-crash, the linux seed lab) waits
+ * for an administrator (backend D-188). Does nothing when the lab is already published.
+ */
+export async function publishSeedLab(browser: Browser, id: string) {
+  const { context, page } = await signInStaff(browser, "admin@kubesec.example", "admin");
+  await page.goto(`${ADMIN}/labs/templates/${id}`);
+  const status = page.getByText(/^(Qoralama|Sinovda|Nashr qilingan|Oʻchirilgan): /).first();
+  await expect(status).toBeVisible();
+  if (!(await status.textContent())?.startsWith("Nashr qilingan")) {
+    await page.getByRole("button", { name: "Nashr qilish", exact: true }).click();
+    await page.getByRole("button", { name: "Ha, nashr qilish" }).click();
+    await expect(page.getByText(/^Nashr qilingan: /).first()).toBeVisible();
+  }
+  await context.close();
 }
 
 export const terminal = (page: Page) => page.getByRole("region", { name: "Lab terminali" });

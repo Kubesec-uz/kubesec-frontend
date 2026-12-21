@@ -1,13 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "./env.ts";
-import { learner, startSession, stopLab, terminal, terminalRows } from "./lab-page.ts";
+import {
+  learner,
+  publishSeedLab,
+  startSession,
+  stopLab,
+  terminal,
+  terminalRows,
+} from "./lab-page.ts";
 
 /**
  * The labs against the running stack (step 13): core-api, lab-orchestrator, lab-checker and
  * terminal-gateway on the stack's fake driver (kubesec-deploy runs `KUBESEC_LABS_DRIVER: fake`,
- * backend D-129), the seed labs imported as published (`KUBESEC_DEV_AUTOPUBLISH_LABS`). The fake
- * makes environments at once, its shell echoes, and the checker's commands get empty answers; the
- * `answer` check is graded for real against the session's own seed. A stack on a lab cluster
+ * backend D-129), the catalogue's ready seed labs imported as published
+ * (`KUBESEC_DEV_AUTOPUBLISH_LABS`, D-188; the draft logs-find-crash is published here in the
+ * admin app, as an administrator would). The fake makes environments at once, its shell echoes,
+ * and the checker's commands get empty answers; the `answer` check is graded for real against the
+ * session's own seed. A stack on a lab cluster
  * (`make up LAB_KUBECONFIG=…`) has labs-real.spec.ts instead: run with KUBESEC_LABS_DRIVER=real.
  */
 
@@ -54,6 +63,7 @@ test("labs: each seed lab starts, its terminal goes through the gateway, the che
   browser,
 }) => {
   test.setTimeout(240_000);
+  await publishSeedLab(browser, "logs-find-crash");
   const { context, page } = await learner(browser);
 
   const sockets: string[] = [];
