@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { pageAlternates, siteUrl } from "@/i18n/metadata";
 import { routing } from "@/i18n/routing";
 import { UiNavigation } from "@/i18n/ui-navigation";
+import { UzbekNumbers } from "@/i18n/uzbek-numbers";
 import "../globals.css";
 
 /**
@@ -48,6 +49,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   return (
     <html lang={locale} className={fontVariables}>
       <body>
+        <UzbekNumbers />
         <NextIntlClientProvider>
           <UiNavigation>
             <TooltipProvider>{children}</TooltipProvider>

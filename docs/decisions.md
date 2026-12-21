@@ -2051,6 +2051,32 @@ therefore also parses at run time.
 — Reverse: drop `i18n:check` from the builds. next-intl then shows `namespace.key` for a missing
 message.
 
+### D-19.3 — Uzbek dates and numbers from fixed rules, the same on server and browser
+
+DECISION (2026-12-22, step 19) — `@kubesec/i18n` writes Uzbek dates, months, relative times,
+sums and percents from fixed rules, not from the runtime's Uzbek locale data:
+
+- dates `21.12.2026`, `21-dekabr, 2026`, `dekabr, 2026`; relative `3 kun oldin`,
+  `2 soatdan keyin`, `kecha`, `oʻtgan hafta`;
+- numbers as Node's full ICU writes Uzbek (no-break space between groups, decimal comma, which
+  equals Russian's), `42%`, `149 000 soʻm`.
+
+The browser side of next-intl formats `{n, number}` in messages with the browser's
+`Intl.NumberFormat`, and next-intl has no public hook for a formatter. So each app's root layout
+renders `UzbekNumbers` (a client component), which calls `installUzbekNumbers()` once:
+`Intl.NumberFormat` for an Uzbek tag and the decimal style is created as `ru-RU`. Every other
+locale and style passes through unchanged, and `instanceof` and `supportedLocalesOf` keep
+working (`packages/i18n/test/intl-uz.test.ts`).
+
+— Why: Playwright's Chromium 160 says it supports `uz-Latn-UZ` but has no Uzbek data. It writes
+`1,234,567.5`, `2026 M12 21` and `yesterday`, where Node writes `1 234 567,5`,
+`21-dekabr, 2026` and `kecha`. The server and the browser rendered different texts, and React
+failed hydration (#418) on `/uz/courses` (`1,5 soat` against `1.5 soat` from
+`common.hours: "{n, number} soat"`), on checkout and on sign-in. Fixed rules give the same text
+in every runtime. CLDR also writes ‘ (U+2018) in `o‘tgan`, and the glossary asks for ʻ (U+02BB).
+— Reverse: delete the `UzbekNumbers` component and the Uzbek branches in `format.ts`, once every
+browser we support ships Uzbek data.
+
 ### D-19.10 — Web pages under `[locale]`, the language from the address
 
 DECISION (2026-12-22, step 19, worker W1) — Every page of web lives under `app/[locale]/` (route

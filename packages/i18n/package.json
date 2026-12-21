@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./check": "./src/check.ts",
-    "./leftovers": "./src/leftovers.ts"
+    "./leftovers": "./src/leftovers.ts",
+    "./intl-uz": "./src/intl-uz.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

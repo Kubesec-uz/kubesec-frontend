@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
+import { UzbekNumbers } from "@/i18n/uzbek-numbers";
 import "./globals.css";
 
 /** Every page depends on the session, and the API's address is only known at run time. */
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} className={fontVariables}>
       <body>
+        <UzbekNumbers />
         <NextIntlClientProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster label={t("toasts")} closeLabel={t("close")} />
