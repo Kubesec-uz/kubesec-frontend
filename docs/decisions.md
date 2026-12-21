@@ -2088,6 +2088,37 @@ no "Keycloak". keycloakify's sets alone would leave Russian pages half English.
 — Reverse: remove `ru` and `en` from `withCustomTranslations` and the realm's languages (backend
 D-215). The pages then show keycloakify's sets, which the realm no longer offers.
 
+### D-19.31 — The identity e-mails in three languages; their files leave the build escaped
+
+DECISION (2026-12-22, step 19) — `src/email/messages/messages_{uz,ru,en}.properties` have the same
+93 keys in the same order, and `theme.properties` says `locales=uz,ru,en`. D-18.2's white design
+stays; `template.ftl` takes `lang` from the e-mail's `locale`, as the server's own template does.
+
+- **Subjects**: one per kind of e-mail and per language, the designed ones under "KubeSec.uz".
+  The invitation and the other action e-mails share `executeActionsSubject` ("KubeSec.uz
+  hisobingiz", «Ваш аккаунт KubeSec.uz», "Your KubeSec.uz account"): the server's e-mail theme
+  has one subject key per kind of e-mail and none in its templates (base
+  `messages_en.properties`, 26.8.2), so a subject cannot follow the requested actions.
+- **Encoding**: the sources are UTF-8. keycloakify re-writes the message files of a plain
+  FreeMarker theme with `properties-parser`, which escapes every letter outside ASCII as `\uXXXX`
+  (`generateResources.ts`, `i18n_for_spas_and_native`). In the JAR built on 2026-12-22 all 93
+  texts of each language decoded to the source text, ʻ and Cyrillic included.
+  `scripts/check-jar.sh` now checks the three files' counts and that the Uzbek and Russian
+  letters came through.
+- **MessageFormat**: the server formats every text with Java's `MessageFormat`, where `'` opens a
+  quote. No text has a straight apostrophe (a test checks it); English writes "do not".
+- **Russian units after a number**: the link lifetime reads «Ссылка действует {0}.», and the
+  unit takes the accusative through `ChoiceFormat` ranges up to 99 (1 минуту, 2 минуты, 5 минут,
+  21 минуту). From 101 on, some numbers get the wrong form; no link of the realm lives that
+  many units.
+- `test/email.test.ts` runs per language: the keys and order of the Uzbek file, its
+  placeholders, a subject for every kind of e-mail, no "Keycloak", no straight apostrophe, and
+  every subject translated.
+
+— Why: the brief asks for every e-mail and subject in the three languages, and no "Keycloak".
+— Reverse: `locales=uz` and delete the two files; the server then sends Russian and English with
+its stock texts.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

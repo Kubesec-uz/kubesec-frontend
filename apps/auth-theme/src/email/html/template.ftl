@@ -2,11 +2,12 @@
   The frame of every e-mail: site name, one card, footer. Tables and inline styles only, because
   mail programs ignore most CSS. Colours are the design tokens (packages/tokens). The e-mails are
   white, so the wordmark is the v2.4 Logo board's light version: "KubeSec" #07090F, ".uz" #078A57
-  (frontend D-18.2, which replaces the dark e-mails of D-17.1).
+  (frontend D-18.2, which replaces the dark e-mails of D-17.1). The words come from
+  messages/messages_<locale>.properties; `locale` is the language the server chose for the e-mail.
 -->
 <#macro emailLayout>
 <!DOCTYPE html>
-<html lang="uz" dir="ltr">
+<html lang="${locale.language}" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
