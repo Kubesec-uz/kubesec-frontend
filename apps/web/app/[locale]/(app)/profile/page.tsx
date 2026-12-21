@@ -57,7 +57,8 @@ export default async function ProfilePage() {
       getTranslations("empty"),
       getLocale().then(formatters),
     ]);
-  // What the learner wrote about themselves: Uzbek unless the API says otherwise (D-19.41).
+  // What the learner wrote about themselves is content in Uzbek (D-19.41); `me.locale` is the
+  // language of their interface, not of this text.
   const about = [
     me.headline ? <span lang={CONTENT_LANG}>{me.headline}</span> : null,
     me.city ? <span lang={CONTENT_LANG}>{me.city}</span> : null,
