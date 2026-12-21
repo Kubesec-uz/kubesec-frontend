@@ -1679,6 +1679,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labs/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lab catalogue for the caller. */
+        get: operations["lab_catalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/labs/playgrounds": {
         parameters: {
             query?: never;
@@ -3832,6 +3849,100 @@ export interface components {
             /** @description Role or position. */
             role: string;
         };
+        /** @description One lab of the catalogue. */
+        CatalogueLab: {
+            /** @description What the learner is asked to do. */
+            description: string;
+            /** @description Difficulty. */
+            difficulty: components["schemas"]["Difficulty"];
+            /** @description What the learner works in. */
+            environment: components["schemas"]["LabEnvironment"];
+            /**
+             * Format: int32
+             * @description About how long it takes, in minutes.
+             */
+            estimatedMinutes: number;
+            /** @description The caller's plan does not include it (starting answers 402). */
+            locked: boolean;
+            /** @description Lowest plan that may start it. */
+            plan: components["schemas"]["Plan"];
+            /**
+             * Format: int32
+             * @description KUBE points its first pass earns.
+             */
+            points: number;
+            /**
+             * Format: uuid
+             * @description The caller's live session of it, to continue.
+             */
+            sessionId?: string | null;
+            /** @description Where the caller is with it. */
+            status: components["schemas"]["CatalogueLabStatus"];
+            /** @description Topic tags. */
+            tags: string[];
+            /** @description Template id: `POST /labs/sessions` with it (no lesson) starts the lab. */
+            templateId: string;
+            /** @description Title. */
+            title: string;
+            /** @description Track. */
+            track: components["schemas"]["Track"];
+        };
+        /**
+         * @description Where the caller is with a lab, over their lesson and catalogue sessions.
+         * @enum {string}
+         */
+        CatalogueLabStatus: "passed" | "in_progress" | "new";
+        /** @description The caller's numbers on the catalogue. */
+        CatalogueStats: {
+            /**
+             * Format: int32
+             * @description Lab minutes a learner may use per day (UTC).
+             */
+            dailyMinutes: number;
+            /**
+             * Format: int32
+             * @description Catalogue labs started and not passed.
+             */
+            inProgress: number;
+            /**
+             * Format: int32
+             * @description Lab minutes the caller has left today.
+             */
+            minutesLeftToday: number;
+            /**
+             * Format: int32
+             * @description KUBE points catalogue labs earned this calendar month (UTC; D-192).
+             */
+            monthPoints: number;
+            /**
+             * Format: int32
+             * @description Catalogue labs the caller passed.
+             */
+            passed: number;
+            /**
+             * Format: int32
+             * @description Catalogue labs.
+             */
+            total: number;
+        };
+        /** @description One track of the catalogue. */
+        CatalogueTrack: {
+            course?: components["schemas"]["TrackCourse"] | null;
+            /** @description Its labs: easy first, then shorter first. */
+            labs: components["schemas"]["CatalogueLab"][];
+            /**
+             * Format: int32
+             * @description Its labs the caller passed.
+             */
+            passed: number;
+            /**
+             * Format: int32
+             * @description Its labs.
+             */
+            total: number;
+            /** @description The track. */
+            track: components["schemas"]["Track"];
+        };
         /** @description Who wrote something. */
         ChatAuthor: {
             /**
@@ -4578,6 +4689,11 @@ export interface components {
              */
             videoSeconds: number;
         };
+        /**
+         * @description How hard a lab is, for ordering and filtering the catalogue.
+         * @enum {string}
+         */
+        Difficulty: "easy" | "medium" | "hard";
         /** @description A block of a docs page. */
         DocBlock: {
             /** @description Anchor id. */
@@ -5003,6 +5119,16 @@ export interface components {
              */
             ttlMinutes: number;
         };
+        /** @description The catalogue of `/play` for the caller. */
+        LabCatalogue: {
+            active?: components["schemas"]["LabSession"] | null;
+            /** @description The caller's numbers. */
+            stats: components["schemas"]["CatalogueStats"];
+            /** @description Tracks with published labs, in track order; labs easiest first. */
+            tracks: components["schemas"]["CatalogueTrack"][];
+            /** @description Tracks with no published lab yet ("Tez orada"), in track order. */
+            upcoming: components["schemas"]["Track"][];
+        };
         /** @description Content of a lab lesson. */
         LabContent: {
             /** @description Course code for the breadcrumb. */
@@ -5031,6 +5157,11 @@ export interface components {
             /** @description Task title. */
             title: string;
         };
+        /**
+         * @description What the learner works in, as the catalogue names it (D-191).
+         * @enum {string}
+         */
+        LabEnvironment: "kubernetes" | "container" | "linux";
         /**
          * @description Why a session's environment could not be made (`errorCode`, state `error`), or why a driver
          *     call failed. A support code: never the learner's fault, never internals.
@@ -6656,7 +6787,7 @@ export interface components {
          * @description What a session is for.
          * @enum {string}
          */
-        SessionPurpose: "lesson" | "playground" | "test_run";
+        SessionPurpose: "lesson" | "playground" | "test_run" | "catalogue";
         /**
          * @description Where a session is.
          *
@@ -6693,8 +6824,9 @@ export interface components {
         StartSession: {
             /**
              * Format: uuid
-             * @description The lab lesson it is for. Required unless the template is a playground; the lesson must
-             *     be a lab of a course the caller is enrolled in, and its `templateId` must be this one.
+             * @description The lab lesson it is for. Required unless the template is a playground or a catalogue lab
+             *     (then the session counts for the catalogue, D-191); the lesson must be a lab of a course
+             *     the caller is enrolled in, and its `templateId` must be this one.
              */
             lessonId?: string | null;
             /** @description Template id. Its published version starts. */
@@ -6806,12 +6938,14 @@ export interface components {
             kind: components["schemas"]["EnvironmentKind"];
             /**
              * Format: int32
-             * @description Median minutes from ready to pass over the last 30 days, when there were passes.
+             * @description Median minutes from ready to pass (lesson and catalogue sessions) over the last 30 days,
+             *     when there were passes.
              */
             medianMinutes?: number | null;
             /**
              * Format: int32
-             * @description Percent of ended lesson sessions of the last 30 days that passed, when there were any.
+             * @description Percent of ended lesson and catalogue sessions of the last 30 days that passed, when there
+             *     were any.
              */
             passRate?: number | null;
             /** @description A playground (no tasks). */
@@ -6957,6 +7091,19 @@ export interface components {
             enabled: boolean;
             /** @description Key, e.g. `payme`. */
             key: string;
+        };
+        /**
+         * @description The ten tracks of the lab catalogue (D-181). Each lab chooses its environment kind (D-186):
+         *     bash-scripting and git labs run in `k8s` sessions as well as in `linux` machines.
+         * @enum {string}
+         */
+        Track: "linux-basics" | "bash-scripting" | "git" | "containers" | "networking" | "k8s-basics" | "k8s-security" | "ansible" | "opentofu" | "observability";
+        /** @description A course that teaches a track's labs as lessons. */
+        TrackCourse: {
+            /** @description Course slug (`/courses/{slug}`). */
+            slug: string;
+            /** @description Course title. */
+            title: string;
         };
         /**
          * @description Provider transaction state (spec §7): `created → performed | cancelled`,
@@ -13341,6 +13488,35 @@ export interface operations {
             };
         };
     };
+    lab_catalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The catalogue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCatalogue"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     lab_playgrounds: {
         parameters: {
             query?: never;
@@ -13437,7 +13613,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The lesson's lab is another template (`lab-lesson-mismatch`), or a lesson is missing (`lab-lesson-required`) */
+            /** @description The lesson's lab is another template (`lab-lesson-mismatch`), or a lesson is missing for a template that is neither a playground nor a catalogue lab (`lab-lesson-required`) */
             422: {
                 headers: {
                     [name: string]: unknown;

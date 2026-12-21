@@ -19,16 +19,24 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /**
- * A playground's session (and any session of the caller): the lab's screen without a lesson.
+ * A playground's or a catalogue lab's session (and any session of the caller): the lab's screen
+ * without a lesson.
  * Another user's session is 404, as the API answers.
  */
 export default async function PlaySessionPage({ params }: { params: Params }) {
-  const [session, user, t, tp] = await Promise.all([
+  const [session, user, t, tp, tc] = await Promise.all([
     getSession((await params).id),
     getSessionUser(),
     getTranslations("lab"),
     getTranslations("play"),
+    getTranslations("labsCatalogue"),
   ]);
+  // A playground goes back to "Serverlarim"; a catalogue lab (or a lesson's, opened from the
+  // catalogue's banner) to the catalogue.
+  const back =
+    session.purpose === "playground"
+      ? { href: routes.playServers, label: tp("serversTitle") }
+      : { href: routes.play, label: tc("title") };
   return (
     <LabWorkspace
       key={session.id}
@@ -48,7 +56,7 @@ export default async function PlaySessionPage({ params }: { params: Params }) {
       }}
       initial={session}
       crumbs={[{ label: t("practice"), href: routes.play }, { label: session.title }]}
-      back={{ href: routes.playServers, label: tp("serversTitle") }}
+      back={back}
       email={user?.email}
     />
   );

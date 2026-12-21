@@ -15,7 +15,7 @@ import {
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { routes } from "@/lib/routes";
 import { usePlayStart } from "./play-start";
@@ -52,7 +52,14 @@ type Sort = (typeof SORTS)[number];
  * categories), search, sort and pages; a card starts its playground and opens the session.
  * "Yangilari" keeps the API's order, as playgrounds carry no date.
  */
-export function PlayEnvironments({ playgrounds }: { playgrounds: Playground[] }) {
+export function PlayEnvironments({
+  playgrounds,
+  nav,
+}: {
+  playgrounds: Playground[];
+  /** Above the heading: the sub-navigation of "Erkin muhitlar". */
+  nav?: ReactNode;
+}) {
   const t = useTranslations("play");
   const tc = useTranslations("common");
   const { start, starting, error } = usePlayStart();
@@ -88,6 +95,7 @@ export function PlayEnvironments({ playgrounds }: { playgrounds: Playground[] })
       aria-labelledby="envs-title"
       className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-7 pb-16"
     >
+      {nav}
       <div className="flex flex-wrap items-center justify-between gap-3.5">
         <h2 id="envs-title" className="font-heading text-26 text-fg m-0 font-bold">
           {t("allTitle")}

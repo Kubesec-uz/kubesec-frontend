@@ -63,7 +63,8 @@
       "articles": "Maqolalar"
     },
     "practiceMenu": {
-      "labs": "Lab muhitlari",
+      "labs": "Topshiriqli lablar",
+      "free": "Erkin muhitlar",
       "servers": "Serverlarim"
     },
     "ctfMenu": {
@@ -920,8 +921,9 @@
     },
     "tabsLabel": "Amaliyot boʻlimlari",
     "tabs": {
-      "labs": "LAB MUHITLARI",
-      "servers": "SERVERLARIM"
+      "labs": "TOPSHIRIQLI LABLAR",
+      "free": "ERKIN MUHITLAR",
+      "ctf": "CTF ARENA"
     },
     "allTitle": "Barcha lab muhitlari",
     "serversTitle": "Serverlarim",
@@ -955,7 +957,13 @@
       "expired": "Muddati tugadi",
       "stopped": "Toʻxtatilgan",
       "error": "Xato"
-    }
+    },
+    "envNav": {
+      "label": "Erkin muhitlar",
+      "all": "Barcha muhitlar",
+      "servers": "Serverlarim"
+    },
+    "freeTitle": "Erkin muhitlar"
   },
   "ctf": {
     "title": "CTF va reyting",
@@ -1590,5 +1598,116 @@
       "accessPublic": "Hamma",
       "failed": "Sozlamani saqlab boʻlmadi."
     }
+  },
+  "labsCatalogue": {
+    "metaTitle": "Topshiriqli lablar",
+    "title": "Topshiriqli lablar",
+    "subtitle": "Haqiqiy muhitda vazifani bajaring: tekshiruvchi natijani baholaydi, yozilgan buyruqlarni emas.",
+    "stats": {
+      "label": "Lablardagi natijalaringiz",
+      "passed": "BAJARILGAN LABLAR",
+      "inProgress": "JARAYONDA",
+      "points": "BU OY LABLARDAN KUBE",
+      "minutes": "BUGUN QOLGAN VAQT",
+      "minutesValue": "{n} daq",
+      "minutesOf": "Kunlik limit: {n} daqiqa"
+    },
+    "active": {
+      "eyebrow": "FAOL SESSIYA",
+      "left": "{time} qoldi",
+      "continue": "Davom etish"
+    },
+    "filters": {
+      "label": "Lablarni saralash",
+      "search": "Lab qidirish",
+      "searchPlaceholder": "Lab qidirish…",
+      "difficulty": "Qiyinlik",
+      "status": "Holat",
+      "statusValue": "Holat: {value}",
+      "tracks": "Yoʻnalish",
+      "all": "Hammasi",
+      "allTracks": "Barcha yoʻnalishlar"
+    },
+    "difficulty": {
+      "easy": "Oson",
+      "medium": "Oʻrta",
+      "hard": "Qiyin"
+    },
+    "status": {
+      "new": "Yangi",
+      "in_progress": "Jarayonda",
+      "passed": "Bajarildi"
+    },
+    "environment": {
+      "kubernetes": "Kubernetes",
+      "container": "Konteyner",
+      "linux": "Linux"
+    },
+    "minutes": "{n} daq",
+    "minutesLabel": "Taxminiy vaqt",
+    "points": "+{n} KUBE",
+    "pointsLabel": "Birinchi bajarganda beriladigan ball",
+    "pro": "PRO",
+    "actions": {
+      "start": "Boshlash",
+      "continue": "Davom etish",
+      "retry": "Qayta ishlash",
+      "locked": "Tariflarni koʻrish"
+    },
+    "track": {
+      "progress": "{passed} / {total} bajarildi",
+      "progressLabel": "{track}: bajarilgan lablar",
+      "course": "Kurs sifatida oʻtish",
+      "all": "Hammasi ({n})",
+      "less": "Kamroq koʻrsatish"
+    },
+    "tracks": {
+      "linux-basics": {
+        "name": "Linux asoslari",
+        "text": "Fayllar, foydalanuvchilar, ruxsatlar va jarayonlar."
+      },
+      "bash-scripting": {
+        "name": "Bash skriptlar",
+        "text": "Argumentlar, sikllar, matn va JSON bilan ishlaydigan skriptlar."
+      },
+      "git": {
+        "name": "Git",
+        "text": "Shoxchalar, birlashtirishdagi ziddiyatlar va tarixni tuzatish."
+      },
+      "containers": {
+        "name": "Docker va Podman",
+        "text": "Imijlar, Containerfile, volume va tarmoqlar."
+      },
+      "networking": {
+        "name": "Tarmoqlar",
+        "text": "DNS, nftables va firewalld, marshrutlash, curl."
+      },
+      "k8s-basics": {
+        "name": "Kubernetes asoslari",
+        "text": "Pod, Deployment, Service, ConfigMap, probe va rollout."
+      },
+      "k8s-security": {
+        "name": "Kubernetes xavfsizligi",
+        "text": "Pod Security, RBAC, NetworkPolicy va Secret."
+      },
+      "ansible": {
+        "name": "Ansible",
+        "text": "Inventar, playbook, rollar va idempotentlik."
+      },
+      "opentofu": {
+        "name": "OpenTofu",
+        "text": "Infratuzilma kod sifatida: resurslar, modullar va holat."
+      },
+      "observability": {
+        "name": "Kuzatuv va nosozliklar",
+        "text": "journald, loglar, systemd nosozliklari va metrikalar."
+      }
+    },
+    "soon": {
+      "title": "Tez orada",
+      "text": "Bu yoʻnalishlarning lablari tayyorlanmoqda.",
+      "badge": "TEZ ORADA"
+    },
+    "empty": "Bu filtrlarga mos lab topilmadi."
   }
 }

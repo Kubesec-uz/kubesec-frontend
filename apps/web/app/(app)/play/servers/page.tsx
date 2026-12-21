@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
+import { PlayEnvNav } from "@/components/play/play-env-nav";
 import { PlayHero } from "@/components/play/play-hero";
 import { load } from "@/lib/api";
 import { routes } from "@/lib/routes";
@@ -40,7 +41,8 @@ const PAST = 10;
 
 /**
  * /play/servers — "SERVERLARIM": the learner's playground sessions (`GET /me/labs/sessions`),
- * the live ones first. No screen in the design: the Playgrounds hero and strip over a list.
+ * the live ones first, under "Erkin muhitlar". No screen in the design: the Playgrounds hero and
+ * strip over a list.
  */
 export default async function PlayServersPage() {
   const [all, playgrounds, t] = await Promise.all([
@@ -53,13 +55,14 @@ export default async function PlayServersPage() {
   const past = mine.filter((session) => !LIVE.includes(session.state)).slice(0, PAST);
   return (
     <>
-      <PlayHero active="servers" playgrounds={playgrounds} />
+      <PlayHero playgrounds={playgrounds} />
       <main className="max-w-page mx-auto box-content flex flex-col gap-[22px] px-6 pt-7 pb-16">
+        <PlayEnvNav active="servers" />
         <h2 className="font-heading text-26 text-fg m-0 font-bold">{t("serversTitle")}</h2>
         {mine.length === 0 ? (
           <EmptyResults
             title={t("servers.empty")}
-            action={<EmptyLink href={routes.play}>{t("allTitle")}</EmptyLink>}
+            action={<EmptyLink href={routes.playFree}>{t("allTitle")}</EmptyLink>}
           />
         ) : null}
         {live.length > 0 ? <SessionList title={t("servers.live")} sessions={live} /> : null}

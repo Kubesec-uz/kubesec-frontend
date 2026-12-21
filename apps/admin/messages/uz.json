@@ -251,7 +251,8 @@
     "purpose": {
       "lesson": "Dars",
       "playground": "Maydon",
-      "test_run": "Sinov"
+      "test_run": "Sinov",
+      "catalogue": "Katalog"
     },
     "templates": "Lab shablonlari",
     "noTemplates": "Hali lab shabloni yoʻq",

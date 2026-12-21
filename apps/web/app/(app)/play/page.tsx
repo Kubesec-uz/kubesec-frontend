@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PlayEnvironments } from "@/components/play/play-environments";
-import { PlayHero } from "@/components/play/play-hero";
+import { CatalogueBrowser } from "@/components/play/catalogue/catalogue-browser";
+import { CatalogueHero } from "@/components/play/catalogue/catalogue-hero";
+import { PlayTabs } from "@/components/play/play-tabs";
 import { load } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("nav");
-  return { title: t("practice") };
+  const t = await getTranslations("labsCatalogue");
+  return { title: t("metaTitle") };
 }
 
-/** Playgrounds.dc.html — /play: the playgrounds of `GET /labs/playgrounds`. */
+/**
+ * /play — "Topshiriqli lablar", the lab catalogue (`GET /labs/catalogue`, backend D-191): the
+ * learner's numbers and live session, then the labs by track with filters in the address. The
+ * playgrounds moved to /play/free ("Erkin muhitlar").
+ */
 export default async function PlayPage() {
-  const playgrounds = await load((api) => api.GET("/api/v1/labs/playgrounds"));
+  const catalogue = await load((api) => api.GET("/api/v1/labs/catalogue"));
   return (
     <>
-      <PlayHero active="labs" playgrounds={playgrounds} />
+      <CatalogueHero catalogue={catalogue} />
+      <PlayTabs active="labs" />
       <main>
-        <PlayEnvironments playgrounds={playgrounds} />
+        <CatalogueBrowser catalogue={catalogue} />
       </main>
     </>
   );

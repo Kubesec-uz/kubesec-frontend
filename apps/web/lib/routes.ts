@@ -33,7 +33,10 @@ export const routes = {
   studio: (id: string) => `/live/${id}/studio`,
   /** The teacher's gradebook as a file (a route handler streams the API's CSV). */
   gradebookCsv: (id: string) => `/classes/${id}/gradebook.csv`,
+  /** "Topshiriqli lablar": the lab catalogue, the first of /play's tabs. */
   play: "/play",
+  /** "Erkin muhitlar": the playgrounds. */
+  playFree: "/play/free",
   playServers: "/play/servers",
   /** A playground session's screen (the same screen as a lesson's lab). */
   playSession: (id: string) => `/play/sessions/${id}`,

@@ -14,7 +14,7 @@ import { routes } from "@/lib/routes";
 
 const session = (id: string) => ({ params: { path: { id } } });
 
-/** Starts a lesson's lab (`lessonId`) or a playground (no lesson). */
+/** Starts a lesson's lab (`lessonId`), or a playground or a catalogue lab (no lesson). */
 export async function startLab(
   templateId: string,
   lessonId: string | null,

@@ -30,6 +30,7 @@ export async function getPublicHeaderProps(
       match: [routes.play],
       items: [
         { label: t("nav.practiceMenu.labs"), href: routes.play },
+        { label: t("nav.practiceMenu.free"), href: routes.playFree },
         { label: t("nav.practiceMenu.servers"), href: routes.playServers },
       ],
     },

@@ -1,5 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
-import { Button, Card, TabLink } from "@kubesec/ui";
+import { Button, Card } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -8,18 +8,14 @@ import { getLearner } from "@/lib/learner";
 import { playCtf } from "@/lib/mock/play";
 import { routes } from "@/lib/routes";
 import { ClusterStart, PlayStartButton } from "./play-start";
+import { PlayTabs } from "./play-tabs";
 
 /**
- * Playgrounds.dc.html above the tab strip: greeting, the three start cards and the
- * "LAB MUHITLARI / SERVERLARIM" strip (routes /play and /play/servers).
+ * Playgrounds.dc.html above the tab strip: greeting, the three start cards and /play's strip,
+ * on "Erkin muhitlar" (/play/free and /play/servers). Its own "LAB MUHITLARI / SERVERLARIM"
+ * strip became the sub-navigation under it (`PlayEnvNav`).
  */
-export async function PlayHero({
-  active,
-  playgrounds,
-}: {
-  active: "labs" | "servers";
-  playgrounds: Schemas["PlaygroundCard"][];
-}) {
+export async function PlayHero({ playgrounds }: { playgrounds: Schemas["PlaygroundCard"][] }) {
   const [learner, t] = await Promise.all([getLearner(), getTranslations("play")]);
   const block = "w-full py-[11px] text-14";
   // The board's cluster sizes are the Kubernetes playgrounds; its server is the first Linux one.
@@ -103,20 +99,7 @@ export async function PlayHero({
           </div>
         </section>
       </div>
-      <div className="border-line border-y">
-        <nav
-          aria-label={t("tabsLabel")}
-          className="max-w-page mx-auto box-content flex justify-center gap-10 px-6"
-        >
-          {/* Drawn as 15px padding + 2px line (49px), not the 52px nav tabs of the cabinet. */}
-          <TabLink tone="green" active={active === "labs"} className="min-h-[49px]">
-            <Link href={routes.play}>{t("tabs.labs")}</Link>
-          </TabLink>
-          <TabLink tone="green" active={active === "servers"} className="min-h-[49px]">
-            <Link href={routes.playServers}>{t("tabs.servers")}</Link>
-          </TabLink>
-        </nav>
-      </div>
+      <PlayTabs active="free" />
     </>
   );
 }

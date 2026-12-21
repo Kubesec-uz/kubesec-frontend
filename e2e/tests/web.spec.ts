@@ -355,7 +355,7 @@ test("overlays: every menu and dialog gives the focus back when it closes", asyn
   // The dashboard's courses menu; the playgrounds' sort.
   await signIn(page);
   await roundTrip(page, page.getByRole("button", { name: "Kurslarim" }), menu);
-  await page.goto("/play");
+  await page.goto("/play/free");
   await roundTrip(page, page.getByRole("button", { name: /^Saralash:/ }), menu);
   // The lab's stop dialog, by Esc and by "Bekor qilish" (a session is live).
   await page.goto(`${COURSE}/lab/pod-security-03`);
@@ -455,7 +455,7 @@ test("leaderboard: another period ranks everyone again; the learner's own place 
 
 test("playgrounds: category, search, sort and the cluster choice", async ({ page }) => {
   const errors = watchErrors(page);
-  await signIn(page, { to: "/play" });
+  await signIn(page, { to: "/play/free" });
   const names = page.locator("main ul li .text-16");
   const all = await names.count();
   expect(all).toBe(3);
@@ -482,7 +482,7 @@ test("playgrounds: category, search, sort and the cluster choice", async ({ page
   await click(page, falco);
   await expect(falco).toHaveAttribute("aria-checked", "true");
 
-  await click(page, page.getByRole("link", { name: "SERVERLARIM" }));
+  await click(page, page.getByRole("link", { name: "Serverlarim" }));
   await expect(page).toHaveURL(/\/play\/servers$/);
   await expect(page.getByText("Sizda hali server yoki klaster yoʻq.")).toBeVisible();
   errors.expectNone();

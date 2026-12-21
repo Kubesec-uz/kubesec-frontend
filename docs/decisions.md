@@ -1615,6 +1615,104 @@ API sends core-api's codes; a learner named "navbat…" finds the queue full.
 — Why: the owner's request; 503 meant "paused" or "queue full" and 409 meant four things.
 — Reverse: drop the code lookups; the status texts remain.
 
+## Step 15: the learners' lab catalogue (2026-12-21)
+
+The brief asks for the page "exactly as the new Labs design board". That board was not found (see
+backend D-191 for where it was looked for), so the page follows the brief in the v2.3 design system:
+the Playgrounds board's hero, tab strip and cards, and the Dashboard board's stat tiles. Compare it
+with the board once the board is available.
+
+### D-15.1 — /play is the catalogue; the playgrounds move to /play/free
+
+DECISION (2026-12-21) — The strip under the hero has three tabs:
+
+- "Topshiriqli lablar": `/play`, the default;
+- "Erkin muhitlar": `/play/free`, the former `/play`;
+- "CTF arena": `/ctf`, its own section.
+
+Under "Erkin muhitlar" a segmented nav switches between "Barcha muhitlar" (`/play/free`) and
+"Serverlarim" (`/play/servers`); these were the Playgrounds board's two tabs. The header's
+"Amaliyot" menu lists the same three pages. A session page goes back to "Serverlarim" for a
+playground and to the catalogue for anything else. `e2e/routes.json` gives the Playgrounds design
+to `/play/free`; `/play` has no design to compare with.
+— Why: the brief names the three tabs and makes the labs the default.
+— Reverse: point `routes.play` back at the playgrounds page and drop `/play/free`.
+
+### D-15.2 — Filters live in the address, written with `history.replaceState(null, …)`
+
+DECISION (2026-12-21) — The search (`q`, at most 100 characters), difficulty, status and track are
+query parameters, so a filtered view survives a reload and can be shared. An unknown value counts
+as no filter.
+
+- One request (`GET /labs/catalogue`) sends every lab, so filtering happens in the browser. The
+  address changes with `history.replaceState`, which Next's `useSearchParams` follows without a
+  server round trip. The first argument must be `null`: Next adds its own state, and it ignores a
+  call that already carries that state (`app-router.js`, `data.__NA`). The browser tests caught
+  this.
+- The search box answers each key at once; the address follows 300 ms after the last key. Back
+  and Forward set the box from the address.
+- A track shows four cards, then "Hammasi (N)" / "Kamroq koʻrsatish" (`aria-expanded`). A chosen
+  track shows all its labs without the toggle.
+- "Tez orada" belongs to the whole catalogue, so a filtered view hides it.
+- Starting or stopping a lab does not revalidate `/play`. The page renders on each request, so it
+  is current whenever it opens. When those actions revalidated it, the page the learner was on
+  rendered again: after a stop, the lesson's lab page fell back to its start card (labs.spec "lab
+  states" failed at both widths), and web.spec's overlays test became flaky. Without it, both
+  pass.
+
+— Why: filtering 50 labs on the server would cost a request per click. Replacing history entries
+keeps Back for leaving the page.
+— Reverse: use `router.replace` (a server request per change).
+
+### D-15.3 — Card buttons follow the learner's status; names say which lab
+
+DECISION (2026-12-21) — Each status has one button:
+
+- "Yangi": "Boshlash", the gradient CTA;
+- "Jarayonda": "Davom etish", the white pill. It links to the live session when there is one;
+  otherwise it starts a new session.
+- "Bajarildi": "Qayta ishlash", outline; the status badge shows "✓ Bajarildi".
+- A lab above the learner's plan: "Tariflarni koʻrish", linking to `/pricing`.
+
+A refusal (daily limit, another live session, plan) shows under the card as its `role=alert`
+text (D-W4.23). Buttons and links carry `aria-label` "Boshlash: <lab>", whose visible text starts
+the name. A visually hidden suffix was not used: Chrome joins it with a space ("Boshlash : …").
+— Why: many cards share one verb, and a screen reader's list of buttons must tell them apart.
+— Reverse: drop the `aria-label`s.
+
+### D-15.4 — Stats, banner and motion
+
+DECISION (2026-12-21) — The motion follows step 11's rules:
+
+- the four stat tiles enter with `Stagger`, and their numbers use `CountUp` (the server renders
+  the final value);
+- the minutes tile's bar shows the minutes used today, and turns warning-coloured at 0;
+- the live-session banner rises with `motion-up`, and its dot pulses three times
+  (`motion-pulse`);
+- its countdown runs each second, with the browser's clock (`suppressHydrationWarning`);
+- filtered cards move with `useFlip` (`data-flip` on each card);
+- "Tez orada" appears with `Reveal`.
+
+Only transform and opacity move. With reduced motion nothing moves, and nothing runs longer than
+5 s (`catalogue.spec.ts`).
+— Reverse: remove the primitives; the content does not depend on them.
+
+### D-15.5 — Fixture: nine catalogue labs, awards, minutes
+
+DECISION (2026-12-21) — `e2e/api/labs.ts` answers `GET /labs/catalogue` with backend D-191's
+rules:
+
+- labs: pss-fix-privileged, plus eight catalogue-only labs that the admin fixture does not list:
+  Bash 1, Kubernetes asoslari 6 (one Pro), Kubernetes xavfsizligi 1 more;
+- status from the user's lesson and catalogue sessions;
+- `monthPoints` from the first passes (20/30/50);
+- the minutes left from the sessions' time since `ready` ("tugagan…" has 0);
+- the course link for the track that holds the fixture course's lab.
+
+Catalogue labs start without a lesson (purpose `catalogue`), and they pass when the test marks
+them solved.
+— Reverse: drop `catalogueTemplates` and the route.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

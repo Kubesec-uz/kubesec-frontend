@@ -357,7 +357,7 @@ test("playgrounds: a card starts its playground; the servers list leads back to 
 }) => {
   const errors = watchErrors(page);
   await fakeTerminal(page);
-  await signIn(page, { to: "/play" });
+  await signIn(page, { to: "/play/free" });
   await click(page, page.getByRole("button", { name: /Kubernetes 1 node/ }));
   await expect(page).toHaveURL(/\/play\/sessions\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "Kubernetes 1 node", level: 1 })).toBeVisible();
@@ -387,7 +387,7 @@ test("playgrounds: the plan and the one live session are explained; the server c
 }) => {
   const errors = watchErrors(page);
   await fakeTerminal(page);
-  await signIn(page, { to: "/play" });
+  await signIn(page, { to: "/play/free" });
   await click(page, page.getByRole("button", { name: /Falco runtime/ }));
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "Falco runtime: Bu lab Pro tarifida ochiladi.",
@@ -399,7 +399,7 @@ test("playgrounds: the plan and the one live session are explained; the server c
   await expect(rows(page)).toContainText("student@lab:~$");
 
   // One live session per user: another start is refused with the reason.
-  await page.goto("/play");
+  await page.goto("/play/free");
   await click(page, page.getByRole("button", { name: "KLASTERNI ISHGA TUSHIRISH" }));
   await expect(page.getByText("Sizda boshqa faol lab bor. Avval uni yakunlang.")).toBeVisible();
   errors.expectNone();
@@ -412,7 +412,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const errors = watchErrors(page);
     await fakeTerminal(page);
-    await signIn(page, { to: "/play" });
+    await signIn(page, { to: "/play/free" });
     await click(page, page.getByRole("button", { name: /Ubuntu server/ }));
     await expect(rows(page)).toContainText("student@lab:~$");
     await expectAccessible(page, width);

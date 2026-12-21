@@ -77,6 +77,10 @@
     },
     {
       "path": "/play",
+      "session": true
+    },
+    {
+      "path": "/play/free",
       "design": "Playgrounds",
       "session": true
     },

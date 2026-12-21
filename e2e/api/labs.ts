@@ -1,12 +1,12 @@
 import { EventEmitter } from "node:events";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Paths, Schemas } from "@kubesec/api-client";
-import { lessons } from "./course.ts";
+import { COURSE, COURSE_TITLE, lessons } from "./course.ts";
 import { Fail, id, notFound, signedIn, type Call, type router } from "./http.ts";
 
 /**
- * The labs API (step 13 contract): lesson labs, playgrounds, sessions with their event stream,
- * check runs and terminal tickets. Sessions move as the orchestrator and the checker would move
+ * The labs API (step 13 contract): lesson labs, playgrounds, the learners' catalogue (step 15),
+ * sessions with their event stream, check runs and terminal tickets. Sessions move as the orchestrator and the checker would move
  * them, on timers; tests drive the rest with `POST /e2e/labs?user=…` (see `control`), so every
  * state is reachable. Names decide a few answers, as elsewhere in the fixture: "yangi…" has no
  * confirmed e-mail (403), "band…" waits in the queue, "navbat…" finds the queue full (503),
@@ -45,6 +45,8 @@ export type Template = {
   hints: string[];
   playground: boolean;
   category: string | null;
+  /** The learners' catalogue (D-191): a published lab with this part is offered on `/play`. */
+  catalogue?: { track: Schemas["Track"]; difficulty: Schemas["Difficulty"]; minutes: number };
 };
 
 /** The value the lab's answer check expects (a seed in the real lab). */
@@ -126,6 +128,7 @@ export const templates: Template[] = [
     hints: ["kubectl get events -n team-a", "securityContext.privileged: false"],
     playground: false,
     category: null,
+    catalogue: { track: "k8s-security", difficulty: "medium", minutes: 25 },
   },
   playground(
     "k8s-playground",
@@ -151,6 +154,98 @@ export const templates: Template[] = [
   ),
 ];
 
+/** A catalogue lab with one check, which passes once the learner has solved it (`solved`). */
+const catalogueLab = (
+  templateId: string,
+  title: string,
+  description: string,
+  catalogue: NonNullable<Template["catalogue"]>,
+  plan: Schemas["Plan"] = "free",
+): Template => ({
+  id: templateId,
+  version: 1,
+  title,
+  description,
+  kind: "k8s",
+  plan,
+  ttlMinutes: 45,
+  extendMinutes: 15,
+  maxExtends: 2,
+  passPoints: 100,
+  tasks: [
+    {
+      id: "t1",
+      text: description,
+      checks: [{ id: "done", title: "Vazifa bajarildi", points: 100, fail: "Hali bajarilmagan." }],
+    },
+  ],
+  hints: [],
+  playground: false,
+  category: null,
+  catalogue,
+});
+
+/**
+ * The catalogue's other labs (not in the admin fixture's list). Kubernetes asoslari has six, so
+ * its section shows four and "Hammasi (6)"; Bash has one (a "Konteyner" lab); the seven other
+ * tracks have none ("Tez orada").
+ */
+export const catalogueTemplates: Template[] = [
+  catalogueLab(
+    "k8s-pod-logs",
+    "Pod loglarini oʻqing",
+    "Ishdan chiqqan podning loglaridan sababini toping.",
+    { track: "k8s-basics", difficulty: "easy", minutes: 10 },
+  ),
+  catalogueLab(
+    "k8s-deployment-scale",
+    "Deploymentni kengaytiring",
+    "web Deploymentini uchta replikaga oshiring va barchasi tayyor boʻlsin.",
+    { track: "k8s-basics", difficulty: "easy", minutes: 10 },
+  ),
+  catalogueLab(
+    "k8s-service-expose",
+    "Ilovani Service orqali oching",
+    "Deploymentni ClusterIP Service orqali klaster ichida oching.",
+    { track: "k8s-basics", difficulty: "easy", minutes: 15 },
+  ),
+  catalogueLab(
+    "k8s-configmap-env",
+    "ConfigMap orqali sozlang",
+    "Ilova sozlamalarini ConfigMapʼga koʻchiring va podga muhit oʻzgaruvchisi sifatida bering.",
+    { track: "k8s-basics", difficulty: "medium", minutes: 20 },
+  ),
+  catalogueLab(
+    "k8s-readiness-probe",
+    "Readiness probeni tuzating",
+    "Notoʻgʻri readiness probe tufayli trafik olmayotgan podni tuzating.",
+    { track: "k8s-basics", difficulty: "medium", minutes: 20 },
+  ),
+  catalogueLab(
+    "k8s-statefulset-headless",
+    "StatefulSet va headless Service",
+    "Har bir replikaga barqaror nom va DNS yozuvi bering.",
+    { track: "k8s-basics", difficulty: "hard", minutes: 40 },
+    "pro",
+  ),
+  catalogueLab(
+    "sec-secret-leak",
+    "Ochiq qolgan API kalit",
+    "ConfigMapʼda ochiq qolgan API kalitni Secretʼga koʻchiring va eskisini oʻchiring.",
+    { track: "k8s-security", difficulty: "hard", minutes: 30 },
+  ),
+  catalogueLab(
+    "bash-hello-args",
+    "Argumentli birinchi skript",
+    "Ismni argument sifatida olib salom beradigan skript yozing.",
+    { track: "bash-scripting", difficulty: "easy", minutes: 10 },
+  ),
+];
+
+/** Every template the learners' endpoints know (the admin fixture lists `templates` only). */
+const anyTemplate = (templateId: string) =>
+  [...templates, ...catalogueTemplates].find((item) => item.id === templateId);
+
 /** The limits and the kill switch (the admin fixture changes them). */
 export const labSettings: Schemas["LabSettings"] = {
   maxActivePerUser: 1,
@@ -172,6 +267,9 @@ type Entry = {
 };
 
 const entries = new Map<string, Entry>();
+/** The first pass of each catalogue lab per user and its KUBE points (labs.awards, D-192). */
+const awards = new Map<string, Map<string, number>>();
+const KUBE: Record<Schemas["Difficulty"], number> = { easy: 20, medium: 30, hard: 50 };
 const events = new EventEmitter();
 events.setMaxListeners(0);
 let serial = 0x9000;
@@ -366,6 +464,7 @@ function runChecks(entry: Entry, answers: Record<string, string>): Run {
     if (run.passed) {
       session.state = "passed";
       session.passed = true;
+      if (session.purpose === "catalogue" && template.catalogue) award(entry.user, template);
       const grace = Date.now() + PASSED_GRACE_MINUTES * MINUTE;
       const expires = session.expiresAt ? Date.parse(session.expiresAt) : grace;
       session.expiresAt = new Date(Math.min(expires, grace)).toISOString();
@@ -375,6 +474,12 @@ function runChecks(entry: Entry, answers: Record<string, string>): Run {
     publish(entry, "check_done", { checkRun: structuredClone(run) });
   }, 250);
   return run;
+}
+
+function award(user: string, template: Template) {
+  const own = awards.get(user) ?? new Map<string, number>();
+  if (!own.has(template.id)) own.set(template.id, KUBE[template.catalogue!.difficulty]);
+  awards.set(user, own);
 }
 
 /** A session of the caller; another's is 404, as in core-api. */
@@ -388,7 +493,7 @@ function mine(call: Call): Entry {
 const liveOf = (user: string) =>
   [...entries.values()].find((entry) => entry.user === user && isLive(entry.session));
 
-/** Starts a session as core-api would (lesson labs, playgrounds and admins' test runs). */
+/** Starts a session as core-api would (lesson and catalogue labs, playgrounds, admins' test runs). */
 export function start(
   user: string,
   template: Template,
@@ -440,6 +545,121 @@ const card = (user: string, template: Template): Schemas["LabCard"] => {
   };
 };
 
+/** D-181's order of the tracks. */
+const TRACKS: Schemas["Track"][] = [
+  "linux-basics",
+  "bash-scripting",
+  "git",
+  "containers",
+  "networking",
+  "k8s-basics",
+  "k8s-security",
+  "ansible",
+  "opentofu",
+  "observability",
+];
+const KUBERNETES_TRACKS: Schemas["Track"][] = [
+  "k8s-basics",
+  "k8s-security",
+  "opentofu",
+  "observability",
+];
+const DIFFICULTIES: Schemas["Difficulty"][] = ["easy", "medium", "hard"];
+
+/** Minutes the user's sessions ran today (from `ready` to the end, or to now). */
+function minutesUsed(user: string) {
+  let ms = 0;
+  for (const { user: owner, session } of entries.values()) {
+    if (owner !== user || !session.readyAt || session.purpose === "test_run") continue;
+    const end = session.endedAt ? Date.parse(session.endedAt) : Date.now();
+    ms += Math.max(0, end - Date.parse(session.readyAt));
+  }
+  return Math.ceil(ms / MINUTE);
+}
+
+/** `GET /api/v1/labs/catalogue` as core-api answers it (D-191). */
+function catalogueOf(user: string): Schemas["LabCatalogue"] {
+  const own = [...entries.values()].filter(
+    (entry) =>
+      entry.user === user &&
+      (entry.session.purpose === "lesson" || entry.session.purpose === "catalogue"),
+  );
+  const offered = [...templates, ...catalogueTemplates].filter(
+    (template) => template.catalogue && !template.playground,
+  );
+  const lab = (template: Template): Schemas["CatalogueLab"] => {
+    const { track, difficulty, minutes } = template.catalogue!;
+    const sessions = own.filter((entry) => entry.template.id === template.id);
+    const live = sessions.filter((entry) => isLive(entry.session)).at(-1);
+    return {
+      templateId: template.id,
+      title: template.title,
+      description: template.description,
+      track,
+      difficulty,
+      environment:
+        template.kind === "linux"
+          ? "linux"
+          : KUBERNETES_TRACKS.includes(track)
+            ? "kubernetes"
+            : "container",
+      estimatedMinutes: minutes,
+      points: KUBE[difficulty],
+      plan: template.plan,
+      locked: template.plan === "pro" && !user.startsWith("pro"),
+      status: sessions.some((entry) => entry.session.passed)
+        ? "passed"
+        : sessions.length
+          ? "in_progress"
+          : "new",
+      sessionId: live?.session.id ?? null,
+      tags: [track, template.kind],
+    };
+  };
+  const all = offered.map(lab);
+  const order = (a: Schemas["CatalogueLab"], b: Schemas["CatalogueLab"]) =>
+    DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty) ||
+    a.estimatedMinutes - b.estimatedMinutes ||
+    a.title.localeCompare(b.title);
+  const tracks = TRACKS.flatMap((track) => {
+    const labs = all.filter((item) => item.track === track).sort(order);
+    if (!labs.length) return [];
+    return [
+      {
+        track,
+        passed: labs.filter((item) => item.status === "passed").length,
+        total: labs.length,
+        // The fixture course's lab lesson runs pss-fix-privileged.
+        course: labs.some((item) => item.templateId === LAB_TEMPLATE)
+          ? { slug: COURSE, title: COURSE_TITLE }
+          : null,
+        labs,
+      },
+    ];
+  });
+  const active = [...entries.values()]
+    .filter(
+      (entry) =>
+        entry.user === user && entry.session.purpose !== "test_run" && isLive(entry.session),
+    )
+    .at(-1);
+  const daily = labSettings.dailyMinutesPerUser;
+  const monthPoints = [...(awards.get(user)?.values() ?? [])].reduce((sum, n) => sum + n, 0);
+  return {
+    stats: {
+      passed: all.filter((item) => item.status === "passed").length,
+      total: all.length,
+      inProgress: all.filter((item) => item.status === "in_progress").length,
+      monthPoints,
+      dailyMinutes: daily,
+      minutesLeftToday: user.startsWith("tugagan") ? 0 : Math.max(0, daily - minutesUsed(user)),
+    },
+    active: active ? structuredClone(active.session) : null,
+    tracks,
+    upcoming: TRACKS.filter((track) => !tracks.some((item) => item.track === track)),
+  };
+}
+
 export function labs({ get, post }: ReturnType<typeof router>) {
   get("/api/v1/lessons/{id}/labs", (call) => {
     const user = signedIn(call);
@@ -465,13 +685,19 @@ export function labs({ get, post }: ReturnType<typeof router>) {
   post("/api/v1/labs/sessions", (call) => {
     const user = signedIn(call);
     const body = call.body as Schemas["StartSession"];
-    const template = templates.find((item) => item.id === body.templateId);
+    const template = anyTemplate(body.templateId);
     if (!template) throw notFound();
-    if (!template.playground && !body.lessonId) throw refuse(422, "lab-lesson-required");
-    if (!template.playground && body.lessonId !== LAB_LESSON)
+    if (template.playground) return start(user, template, "playground");
+    if (!body.lessonId) {
+      // A catalogue lab starts on its own (D-191); any other lab needs its lesson.
+      if (template.catalogue) return start(user, template, "catalogue");
+      throw refuse(422, "lab-lesson-required");
+    }
+    if (body.lessonId !== LAB_LESSON || template.id !== LAB_TEMPLATE)
       throw refuse(422, "lab-lesson-mismatch");
-    return start(user, template, template.playground ? "playground" : "lesson");
+    return start(user, template, "lesson");
   });
+  get("/api/v1/labs/catalogue", (call) => catalogueOf(signedIn(call)));
   get("/api/v1/me/labs/sessions", (call) => {
     const user = signedIn(call);
     const live = call.query.get("live") === "true";
