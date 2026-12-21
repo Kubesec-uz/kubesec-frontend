@@ -8,8 +8,6 @@ import { routes } from "@/lib/routes";
  * e-mail and sends the link. This address only leads there.
  */
 export default async function ForgotPasswordPage() {
-  redirect({
-    href: passwordResetUrl() ?? `${routes.login}?error=Configuration`,
-    locale: await getLocale(),
-  });
+  const locale = await getLocale();
+  redirect({ href: passwordResetUrl(locale) ?? `${routes.login}?error=Configuration`, locale });
 }
