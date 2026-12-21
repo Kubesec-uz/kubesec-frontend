@@ -6,21 +6,26 @@
  * Sources (each listed in SOURCES below):
  * - an app's JSON catalogues (`messages/<locale>.json`); the screen is the app and the key's
  *   first segment (`web · courseDetail`);
+ * - the sign-in pages: the texts apps/auth-theme writes itself (`withCustomTranslations` in its
+ *   src/login/i18n.ts), not keycloakify's own Russian and English sets; the Uzbek column is the
+ *   theme's text for the key (apps/auth-theme/scripts/texts.ts reads both);
  * - Java properties files (`messages_<locale>.properties`, the sign-in theme's e-mails).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { flatten, type Catalogue } from "../check.ts";
 import { type Locale } from "../config.ts";
+import { loginTexts, uzbekDefaultSet } from "../../../../apps/auth-theme/scripts/texts.ts";
 
 type Source =
   | { app: string; kind: "json"; dir: string }
+  | { app: string; kind: "sign-in"; screen: string }
   | { app: string; kind: "properties"; dir: string; screen: string };
 
 const SOURCES: Source[] = [
   { app: "web", kind: "json", dir: "apps/web/messages" },
   { app: "admin", kind: "json", dir: "apps/admin/messages" },
-  { app: "auth-theme", kind: "json", dir: "apps/auth-theme/src/login/messages" },
+  { app: "auth-theme", kind: "sign-in", screen: "sign-in" },
   {
     app: "auth-theme",
     kind: "properties",
@@ -45,7 +50,20 @@ function readProperties(file: string): Map<string, string> {
   return out;
 }
 
+/** The sign-in pages' texts we wrote, read once (Uzbek: ours over the theme's Uzbek default set). */
+const signIn = (() => {
+  let texts: Record<Locale, Map<string, string>> | undefined;
+  return () => {
+    if (!texts) {
+      const own = loginTexts();
+      texts = { ...own, uz: new Map([...uzbekDefaultSet(), ...own.uz]) };
+    }
+    return texts;
+  };
+})();
+
 function entries(source: Source, locale: Locale): Map<string, string> {
+  if (source.kind === "sign-in") return signIn()[locale];
   if (source.kind === "json") {
     const file = join(source.dir, `${locale}.json`);
     if (!existsSync(file)) return new Map();
@@ -74,6 +92,8 @@ function review(locale: Exclude<Locale, "uz">): { markdown: string; count: numbe
     const uz = entries(source, "uz");
     if (uz.size === 0) continue;
     const translated = entries(source, locale);
+    // The sign-in pages show keycloakify's Russian and English unless we wrote a text: list ours.
+    const keys = source.kind === "sign-in" ? [...translated.keys()] : [...uz.keys()];
     const title = source.kind === "json" ? source.app : `${source.app} (${source.screen})`;
     lines.push(
       `## ${title}`,
@@ -81,10 +101,12 @@ function review(locale: Exclude<Locale, "uz">): { markdown: string; count: numbe
       `| Key | Uzbek | ${language} | Screen |`,
       "| --- | --- | --- | --- |",
     );
-    for (const [key, text] of uz) {
+    for (const key of keys) {
       const screen =
         source.kind === "json" ? `${source.app} · ${key.split(".")[0]}` : source.screen;
-      lines.push(`| \`${key}\` | ${cell(text)} | ${cell(translated.get(key))} | ${screen} |`);
+      lines.push(
+        `| \`${key}\` | ${cell(uz.get(key))} | ${cell(translated.get(key))} | ${screen} |`,
+      );
       count += 1;
     }
     lines.push("");

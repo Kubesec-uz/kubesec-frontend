@@ -2119,6 +2119,28 @@ stays; `template.ftl` takes `lang` from the e-mail's `locale`, as the server's o
 — Reverse: `locales=uz` and delete the two files; the server then sends Russian and English with
 its stock texts.
 
+### D-19.32 — The theme's texts in the review files; a stack check of the languages
+
+DECISION (2026-12-22, step 19) — `pnpm i18n:review` lists the sign-in pages' texts we wrote (all of
+`withCustomTranslations` in Russian or English, beside the theme's Uzbek for the key), not
+keycloakify's own sets, and the e-mail files as before. `apps/auth-theme/scripts/texts.ts`
+reads both sources as literals without running them; the theme's tests use the same reader.
+
+`e2e/stack/sign-in-languages.spec.ts` (against the running stack, for ru and en):
+
+- the site's `/<lang>/login` opens the sign-in page with `ui_locales`, in that language: `lang`,
+  no Uzbek left (`findUzbekLeftovers`), no "Keycloak", the switcher's three names in order;
+- a learner who picks the language on the Uzbek sign-in page's switcher and signs up becomes a
+  user of that language; a password reset then asked for from the Uzbek page arrives in that
+  language (subject, `lang`, heading, no Uzbek, no "Keycloak").
+
+It imports the leftover check from `packages/i18n/src/leftovers.ts` by path: the e2e package does
+not depend on `@kubesec/i18n`.
+
+— Why: the brief asks that sign-in opens in the chosen language and that e-mails arrive in it
+(Mailpit); the review files must hold every text we drafted.
+— Reverse: remove the source from `SOURCES` and delete the spec.
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
