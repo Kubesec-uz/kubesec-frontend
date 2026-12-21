@@ -15,7 +15,7 @@ import {
   TabsTrigger,
 } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
 import { NotAvailable } from "@/components/not-available";

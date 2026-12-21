@@ -18,7 +18,7 @@ import {
 import type { Schemas } from "@kubesec/api-client";
 import { formatHours, formatNumber } from "@kubesec/api-client/format";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { HeroDemo, heroTiming } from "@/components/home/hero-demo";
 import { loadOptional } from "@/lib/api";
 import { courseLevel, pathTag, tagColor } from "@/lib/catalog";

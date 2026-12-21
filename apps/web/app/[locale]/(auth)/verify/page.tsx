@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { ConfirmEmail } from "@/components/auth/confirm-email";
 import { loginHref, routes } from "@/lib/routes";
@@ -16,6 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function VerifyPage() {
   const user = await getSessionUser();
-  if (!user) redirect(loginHref(routes.verify));
+  if (!user) redirect({ href: loginHref(routes.verify), locale: await getLocale() });
   return <ConfirmEmail email={user.email} reason="page" />;
 }

@@ -1,4 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { load } from "@/lib/api";
 import { docHref } from "@/lib/routes";
 
@@ -7,5 +9,5 @@ export default async function DocsIndex() {
   const groups = await load((api) => api.GET("/api/v1/docs"));
   const group = groups.find(({ items }) => items.length > 0);
   if (!group) notFound();
-  redirect(docHref(group.slug, group.items[0]!.slug));
+  redirect({ href: docHref(group.slug, group.items[0]!.slug), locale: await getLocale() });
 }

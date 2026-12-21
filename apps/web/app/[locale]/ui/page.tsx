@@ -84,7 +84,7 @@ import { Comment, Cursor, Good, Hl, Ok, Prompt, Warn } from "@kubesec/ui";
 import { color } from "@kubesec/tokens";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { getAppHeaderProps, getFooterProps, getPublicHeaderProps } from "@/lib/navigation";
 import { routes } from "@/lib/routes";

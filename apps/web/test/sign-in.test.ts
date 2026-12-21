@@ -25,6 +25,12 @@ describe("returnPath", () => {
     expect(returnPath(undefined, null, null)).toBe("/learn");
   });
 
+  it("knows the landing page and the auth screens in every language", () => {
+    expect(returnPath(undefined, `http://${HOST}/ru`, HOST)).toBe("/learn");
+    expect(returnPath("/en/login?callbackUrl=%2F", null, HOST)).toBe("/learn");
+    expect(returnPath("/ru/courses/k8s", null, HOST)).toBe("/ru/courses/k8s");
+  });
+
   it("never leaves the site", () => {
     expect(returnPath("https://example.com/x", null, HOST)).toBe("/learn");
     expect(returnPath("//example.com/x", null, HOST)).toBe("/learn");
@@ -37,6 +43,12 @@ describe("startHref", () => {
       "/auth/start?mode=register&callbackUrl=%2Fcourses%2Fk8s%3Ftab%3Dplan",
     );
     expect(startHref("login")).toBe("/auth/start?mode=login");
+  });
+
+  it("carries the page's language for the sign-in page", () => {
+    expect(startHref("login", "/ru/learn", "ru")).toBe(
+      "/auth/start?mode=login&callbackUrl=%2Fru%2Flearn&locale=ru",
+    );
   });
 });
 

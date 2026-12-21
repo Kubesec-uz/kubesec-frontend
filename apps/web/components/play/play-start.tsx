@@ -3,7 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button, SegmentedControl, SegmentedControlItem } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { startLab } from "@/lib/actions/labs";
 import { labActionError } from "@/lib/lab-errors";

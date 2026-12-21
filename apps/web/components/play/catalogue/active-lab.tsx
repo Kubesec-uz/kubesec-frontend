@@ -3,7 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { clock, secondsLeft, useNow } from "@/lib/lab-session";
 import { routes } from "@/lib/routes";
 

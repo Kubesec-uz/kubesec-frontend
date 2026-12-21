@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { getLearnCourse, nextItem } from "@/lib/course";
 import { learnItemHref, routes } from "@/lib/routes";
 
@@ -6,5 +7,8 @@ import { learnItemHref, routes } from "@/lib/routes";
 export default async function ContinueCourse({ params }: { params: Promise<{ course: string }> }) {
   const course = await getLearnCourse((await params).course);
   const item = nextItem(course);
-  redirect(item ? learnItemHref(course.slug, item) : `${routes.courses}/${course.slug}`);
+  redirect({
+    href: item ? learnItemHref(course.slug, item) : `${routes.courses}/${course.slug}`,
+    locale: await getLocale(),
+  });
 }

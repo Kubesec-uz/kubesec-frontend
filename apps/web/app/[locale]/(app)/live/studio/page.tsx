@@ -1,8 +1,8 @@
 import { Button, EmptyState } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { NoAccessView } from "@/components/no-access-view";
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function StudioEntryPage() {
   const user = await getSessionUser();
-  if (!user) redirect(loginHref(routes.liveStudio));
+  if (!user) redirect({ href: loginHref(routes.liveStudio), locale: await getLocale() });
   const t = await getTranslations("studio");
   if (!canHostLive(user)) {
     return (
@@ -40,7 +40,7 @@ export default async function StudioEntryPage() {
   // The caller's own lessons, from yesterday to a month ahead, earliest first.
   const mine = await load((api) => api.GET("/api/v1/live", { params: { query: { mine: true } } }));
   const lesson = onAir(mine) ?? mine.find(({ state }) => state === "scheduled");
-  if (lesson) redirect(routes.studio(lesson.id));
+  if (lesson) redirect({ href: routes.studio(lesson.id), locale: await getLocale() });
   return (
     <>
       <div className="bg-app-hero">

@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { routing } from "@/i18n/routing";
+import { UiNavigation } from "@/i18n/ui-navigation";
 import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,11 +36,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html lang={locale} className={fontVariables}>
       <body>
         <NextIntlClientProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster label={t("toasts")} closeLabel={t("close")} />
-          <Suspense fallback={null}>
-            <RouteProgress />
-          </Suspense>
+          <UiNavigation>
+            <TooltipProvider>{children}</TooltipProvider>
+            <Toaster label={t("toasts")} closeLabel={t("close")} />
+            <Suspense fallback={null}>
+              <RouteProgress />
+            </Suspense>
+          </UiNavigation>
         </NextIntlClientProvider>
       </body>
     </html>

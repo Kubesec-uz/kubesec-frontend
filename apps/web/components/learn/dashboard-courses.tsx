@@ -13,7 +13,7 @@ import {
   TabsTrigger,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { courseLevel } from "@/lib/catalog";
 import { routes } from "@/lib/routes";

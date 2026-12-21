@@ -1,7 +1,7 @@
 import { Badge, Button, Card, SegmentedNav, SegmentedNavLink, Stagger } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ClassCard } from "@/components/classes/class-card";
 import { CreateClass } from "@/components/classes/create-class";
 import { JoinForm } from "@/components/classes/join-form";

@@ -2,7 +2,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { formatDate } from "@kubesec/api-client/format";
 import { Badge, Button, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { formatTime } from "@/lib/live";
 import { routes } from "@/lib/routes";
 

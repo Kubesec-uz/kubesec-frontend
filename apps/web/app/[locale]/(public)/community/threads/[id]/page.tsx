@@ -1,7 +1,7 @@
 import { formatDate } from "@kubesec/api-client/format";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";

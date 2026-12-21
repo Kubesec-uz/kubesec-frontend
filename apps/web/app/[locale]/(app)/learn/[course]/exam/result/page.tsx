@@ -1,9 +1,9 @@
 import { formatClock, formatNumber } from "@kubesec/api-client/format";
 import { Badge, Button, Card, cn, CountUp, Stagger, StatTile } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { load } from "@/lib/api";
 import { slugParam, uuidParam } from "@/lib/params";
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExamResultPage({ params, searchParams }: Props) {
   const [{ course: raw }, { attempt }] = await Promise.all([params, searchParams]);
   const course = slugParam(raw);
-  if (!attempt) redirect(examHref(course));
+  if (!attempt) redirect({ href: examHref(course), locale: await getLocale() });
   const id = uuidParam(attempt);
   const [result, t] = await Promise.all([
     load((api) => api.GET("/api/v1/attempts/{id}/result", { params: { path: { id } } })),

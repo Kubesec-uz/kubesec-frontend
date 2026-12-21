@@ -3,7 +3,7 @@ import { formatClock, formatHours } from "@kubesec/api-client/format";
 import { Breadcrumb, LessonListItem, ModuleAccordion, ModuleItem } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { EnrollButton } from "@/components/courses/enroll-button";

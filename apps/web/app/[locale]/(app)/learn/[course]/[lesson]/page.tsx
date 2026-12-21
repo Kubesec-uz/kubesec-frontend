@@ -1,8 +1,8 @@
 import { Avatar, Button, FocusHeader, FocusTitle } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { cache } from "react";
 import { DocBlocks } from "@/components/doc-blocks";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";
@@ -55,7 +55,9 @@ export default async function LessonPage({
   const { course: courseSlug, lesson: lessonSlug } = await params;
   const { course, view } = await getLesson(courseSlug, lessonSlug);
   const { lesson: item, module, previous, next } = view;
-  if (item.kind === "lab") redirect(learnItemHref(course.slug, item));
+  if (item.kind === "lab") {
+    redirect({ href: learnItemHref(course.slug, item), locale: await getLocale() });
+  }
   const [learner, exam, quiz, t, tc, cursor] = await Promise.all([
     getLearner(),
     loadOptional((api) =>

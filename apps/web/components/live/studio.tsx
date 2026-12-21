@@ -17,7 +17,7 @@ import {
   Switch,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useLiveChat } from "@/components/live/use-live-chat";
 import {

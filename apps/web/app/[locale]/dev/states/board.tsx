@@ -22,7 +22,7 @@ import {
   type ButtonProps,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import * as m from "@/lib/mock/showcase";
 import { routes } from "@/lib/routes";

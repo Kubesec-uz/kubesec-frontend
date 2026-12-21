@@ -17,7 +17,7 @@ import {
   useBecameTrue,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { courseCertificate } from "@/lib/actions/learning";
 import { useEventually } from "@/lib/eventually";

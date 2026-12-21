@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "./navigation";
 import type { ReactNode } from "react";
 import { UserIcon } from "../icons";
 import { cn } from "../lib/cn";
@@ -75,7 +75,7 @@ export function CatalogCourseCard({
   moreLabel: ReactNode;
 }) {
   return (
-    <Link
+    <AppLink
       href={href}
       className={cn(cardLink, "rounded-card border-line-strong bg-surface lift border", className)}
     >
@@ -110,7 +110,7 @@ export function CatalogCourseCard({
           <span className="text-accent">{moreLabel}</span>
         </div>
       </div>
-    </Link>
+    </AppLink>
   );
 }
 
@@ -143,7 +143,7 @@ export function HomeCourseCard({
       >
         {tag}
       </span>
-      <Link
+      <AppLink
         href={href}
         className={cn(
           cardLink,
@@ -169,7 +169,7 @@ export function HomeCourseCard({
           </span>
           <span className="text-accent font-medium">{moreLabel}</span>
         </div>
-      </Link>
+      </AppLink>
     </div>
   );
 }
@@ -195,7 +195,7 @@ export function DashboardCourseCard({
   progressLabel: string;
 }) {
   return (
-    <Link
+    <AppLink
       href={href}
       className={cn(cardLink, "rounded-card border-line-strong bg-surface lift border", className)}
     >
@@ -232,7 +232,7 @@ export function DashboardCourseCard({
       <div className="-mt-2.5 flex h-[15px] items-end overflow-hidden rounded-b-[15px]">
         <ProgressBar value={progress} size="sm" shape="flush" label={progressLabel} />
       </div>
-    </Link>
+    </AppLink>
   );
 }
 
@@ -249,7 +249,7 @@ export function RecommendationCard({
   kind: string;
 }) {
   return (
-    <Link
+    <AppLink
       href={href}
       className={cn(
         cardLink,
@@ -271,6 +271,6 @@ export function RecommendationCard({
         <span aria-hidden="true">{levelGlyphs(level)} </span>
         {levelLabel}
       </span>
-    </Link>
+    </AppLink>
   );
 }

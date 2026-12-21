@@ -3,7 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { SearchInput, SegmentedControl, SegmentedControlItem, useFlip } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { routes } from "@/lib/routes";

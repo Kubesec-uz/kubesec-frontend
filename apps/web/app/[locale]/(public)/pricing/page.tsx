@@ -2,7 +2,7 @@ import { formatSum } from "@kubesec/api-client/format";
 import { Button, Eyebrow, FaqItem, PricingCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { loadOptional } from "@/lib/api";
 import { billingEnabled } from "@/lib/billing";

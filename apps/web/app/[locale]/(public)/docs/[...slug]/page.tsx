@@ -1,7 +1,7 @@
 import { Breadcrumb, ReadingProgress } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Comments, commentsCursor, type CommentsSearch } from "@/components/comments";

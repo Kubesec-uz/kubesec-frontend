@@ -2,7 +2,7 @@ import { formatDate } from "@kubesec/api-client/format";
 import { Badge, Button, Card, SegmentedNav, SegmentedNavLink, Stagger } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { LiveHeader } from "@/components/live-header";
 import { EmptyResults } from "@/components/empty-results";

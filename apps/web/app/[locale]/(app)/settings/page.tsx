@@ -1,8 +1,8 @@
 import { formatDate, formatSum } from "@kubesec/api-client/format";
 import { Button, Card } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -10,7 +10,7 @@ import { SettingSwitch } from "@/components/settings/setting-switch";
 import { savePreference, setProfilePublic } from "@/lib/actions/account";
 import { load } from "@/lib/api";
 import { signOutAction } from "@/lib/auth-actions";
-import { routes } from "@/lib/routes";
+import { localizedHref, routes } from "@/lib/routes";
 import { startHref } from "@/lib/sign-in";
 
 const control = "touch-target min-h-10 px-[15px] py-0 text-14 font-medium";
@@ -27,13 +27,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * the contact section (docs/decisions.md).
  */
 export default async function SettingsPage() {
-  const [me, settings, preferences, subscription, t, tc] = await Promise.all([
+  const [me, settings, preferences, subscription, t, tc, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/me")),
     load((api) => api.GET("/api/v1/me/settings")),
     load((api) => api.GET("/api/v1/me/notification-preferences")),
     load((api) => api.GET("/api/v1/me/subscription")),
     getTranslations("settings"),
     getTranslations("common"),
+    getLocale(),
   ]);
   const { status, currentPeriodEnd, priceTiyin } = subscription;
   // An expired subscription still says which plan it was.
@@ -65,7 +66,9 @@ export default async function SettingsPage() {
             text={t("passwordText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={startHref("password", routes.settings)}>{t("change")}</a>
+                <a href={startHref("password", localizedHref(locale, routes.settings), locale)}>
+                  {t("change")}
+                </a>
               </Button>
             }
           />
@@ -74,7 +77,9 @@ export default async function SettingsPage() {
             text={t("twoFactorText")}
             action={
               <Button asChild variant="outline" className={control}>
-                <a href={startHref("two-factor", routes.settings)}>{t("enable")}</a>
+                <a href={startHref("two-factor", localizedHref(locale, routes.settings), locale)}>
+                  {t("enable")}
+                </a>
               </Button>
             }
           />

@@ -16,7 +16,7 @@ import {
 } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { ActivityCard } from "@/components/learn/activity-card";
 import { DashboardCourses } from "@/components/learn/dashboard-courses";

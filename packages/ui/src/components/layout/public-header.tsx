@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { AppLink, useAppPathname } from "../navigation";
 import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
 import { buttonVariants } from "../button";
@@ -50,15 +49,15 @@ export function PublicHeader({
   login,
   register,
 }: PublicHeaderProps) {
-  const pathname = usePathname() ?? "";
+  const pathname = useAppPathname();
   const matches = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
   const current = activeHref ?? items.find((item) => item.match?.some(matches))?.href;
   return (
     <header className="border-line bg-overlay-header border-b">
       <div className="max-w-page mx-auto box-content flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
+        <AppLink href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
           <Logo size="lg" />
-        </Link>
+        </AppLink>
         <nav aria-label={navLabel} className="text-15 flex flex-wrap items-center gap-[26px]">
           {items.map((item) => {
             const active = item.href === current;
@@ -77,7 +76,7 @@ export function PublicHeader({
                   <DropdownMenuContent>
                     {item.items.map((sub) => (
                       <DropdownMenuItem key={sub.href} asChild>
-                        <Link href={sub.href}>{sub.label}</Link>
+                        <AppLink href={sub.href}>{sub.label}</AppLink>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -85,37 +84,40 @@ export function PublicHeader({
               );
             }
             return (
-              <Link
+              <AppLink
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={color}
               >
                 {item.label}
-              </Link>
+              </AppLink>
             );
           })}
         </nav>
         {user ? (
-          <Link
+          <AppLink
             href={user.href}
             aria-label={user.label}
             className="text-body hover:text-fg flex items-center gap-1.5"
           >
             <Avatar initials={user.initials} size={38} />
             <span aria-hidden="true">▾</span>
-          </Link>
+          </AppLink>
         ) : (
           <div className="flex items-center gap-2.5">
-            <Link href={login.href} className={buttonVariants({ variant: "outline", size: "md" })}>
+            <AppLink
+              href={login.href}
+              className={buttonVariants({ variant: "outline", size: "md" })}
+            >
               {login.label}
-            </Link>
-            <Link
+            </AppLink>
+            <AppLink
               href={register.href}
               className={buttonVariants({ variant: "gradient", size: "md" })}
             >
               {register.label}
-            </Link>
+            </AppLink>
           </div>
         )}
       </div>

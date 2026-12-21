@@ -26,7 +26,7 @@ import {
   type ToastTone,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import * as m from "@/lib/mock/showcase";
 import { routes } from "@/lib/routes";

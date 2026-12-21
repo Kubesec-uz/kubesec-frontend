@@ -2,7 +2,7 @@ import { formatDate, formatDateTime } from "@kubesec/api-client/format";
 import { Button, Card, StatTile, TabLink } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { AnnouncementForm } from "@/components/classes/announcement-form";
 import { AssignmentForm } from "@/components/classes/assignment-form";

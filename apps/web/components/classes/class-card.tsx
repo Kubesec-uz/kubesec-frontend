@@ -2,7 +2,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { formatDate } from "@kubesec/api-client/format";
 import { Badge, Card, ProgressBar } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 
 /** A class in "Sinfxonalarim": name, teacher, group, progress, the next deadline. */

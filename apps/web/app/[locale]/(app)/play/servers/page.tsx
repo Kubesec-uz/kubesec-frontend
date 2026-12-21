@@ -3,7 +3,7 @@ import { formatDateTime } from "@kubesec/api-client/format";
 import { Badge, Button } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { EmptyLink, EmptyResults } from "@/components/empty-results";
 import { PlayEnvNav } from "@/components/play/play-env-nav";
 import { PlayHero } from "@/components/play/play-hero";

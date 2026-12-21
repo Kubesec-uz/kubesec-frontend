@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "../navigation";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { LogoMark, type LogoSize } from "../logo";
@@ -43,9 +43,9 @@ export function FocusTitle({
 }) {
   return (
     <>
-      <Link href={href} aria-label={linkLabel} className="flex shrink-0">
+      <AppLink href={href} aria-label={linkLabel} className="flex shrink-0">
         <LogoMark size={logoSize} />
-      </Link>
+      </AppLink>
       <span aria-hidden="true" className="bg-line-strong h-6 w-px shrink-0" />
       <h1 className="font-heading text-18 text-fg m-0 min-w-0 font-bold">{title}</h1>
     </>

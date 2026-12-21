@@ -11,7 +11,7 @@ import {
   SegmentedControlItem,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { examHref, learnItemHref, routes } from "@/lib/routes";
 

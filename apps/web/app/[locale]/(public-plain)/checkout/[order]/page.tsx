@@ -1,14 +1,14 @@
 import { formatDateTime, formatSum } from "@kubesec/api-client/format";
 import { Button, cn } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { load } from "@/lib/api";
 import { billingEnabled } from "@/lib/billing";
 import { uuidParam } from "@/lib/params";
-import { routes } from "@/lib/routes";
+import { localizedHref, routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   if (!billingEnabled()) notFound();
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OrderPage({ params }: { params: Promise<{ order: string }> }) {
   if (!billingEnabled()) notFound();
   const id = uuidParam((await params).order);
-  const t = await getTranslations("checkout");
+  const [t, locale] = await Promise.all([getTranslations("checkout"), getLocale()]);
   const orders = await load((api) => api.GET("/api/v1/me/orders"));
   const order = orders.find((item) => item.id === id);
   if (!order) notFound();
@@ -62,7 +62,9 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
           {status === "pending" ? (
             <Button asChild size="lg">
               {/* A full load: the status comes from the server. */}
-              <a href={`${routes.checkout}/${order.id}`}>{t("result.refresh")}</a>
+              <a href={localizedHref(locale, `${routes.checkout}/${order.id}`)}>
+                {t("result.refresh")}
+              </a>
             </Button>
           ) : null}
           {status === "cancelled" ? (

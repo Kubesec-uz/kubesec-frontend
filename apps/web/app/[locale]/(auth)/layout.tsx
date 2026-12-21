@@ -1,6 +1,6 @@
 import { Logo, Prompt, TerminalOutput } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 
 /** Auth.dc.html: brand panel on the left, the current form state on the right. No header. */

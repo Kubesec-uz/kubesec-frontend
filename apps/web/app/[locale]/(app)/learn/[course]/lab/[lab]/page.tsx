@@ -2,7 +2,7 @@ import { isApiError } from "@kubesec/api-client";
 import { FocusHeader, LogoMark } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { ConfirmEmail } from "@/components/auth/confirm-email";

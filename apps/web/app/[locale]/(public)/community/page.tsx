@@ -2,7 +2,7 @@ import { formatDate, formatNumber } from "@kubesec/api-client/format";
 import { Button, DataTable, TabsContent } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { CommunityTabs } from "@/components/community/community-tabs";
 import { NewThread } from "@/components/community/new-thread";

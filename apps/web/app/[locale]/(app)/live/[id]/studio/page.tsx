@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { Studio } from "@/components/live/studio";
 import { loadOptional } from "@/lib/api";
@@ -18,7 +18,7 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
   const id = uuidParam((await params).id);
   const path = { params: { path: { id } } };
   const studio = await loadOptional((api) => api.GET("/api/v1/live/{id}/studio", path));
-  if (!studio) redirect(routes.liveLesson(id));
+  if (!studio) redirect({ href: routes.liveLesson(id), locale: await getLocale() });
   const [t, questions] = await Promise.all([
     getTranslations("studio"),
     loadOptional((api) => api.GET("/api/v1/live/{id}/questions", path)),
