@@ -1,6 +1,6 @@
 import { Badge } from "@kubesec/ui";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { CommentForm } from "@/components/comment-form";
 import { HideButton } from "@/components/community/hide-button";

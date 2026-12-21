@@ -65,6 +65,13 @@ export {
   ModuleItem,
   type LessonKind,
 } from "./components/module-accordion";
+export {
+  AppLink,
+  NavigationProvider,
+  useAppPathname,
+  type AppLinkProps,
+  type Navigation,
+} from "./components/navigation";
 export { NotificationItem } from "./components/notification-item";
 export { OtpInput } from "./components/otp-input";
 export { PagerSimple, Pagination } from "./components/pagination";

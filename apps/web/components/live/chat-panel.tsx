@@ -12,7 +12,7 @@ import {
   TabsTrigger,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { deleteChatMessage, pinChatMessage } from "@/lib/actions/live";
 import { initials } from "@/lib/classroom";

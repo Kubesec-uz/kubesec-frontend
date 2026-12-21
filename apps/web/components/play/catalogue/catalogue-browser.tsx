@@ -18,7 +18,8 @@ import {
   useFlip,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+// next/navigation on purpose: history.replaceState needs the address with its language prefix.
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";

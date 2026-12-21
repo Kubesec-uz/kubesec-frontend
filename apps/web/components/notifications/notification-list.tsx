@@ -4,7 +4,7 @@ import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, cn, NotificationItem, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   useActionState,
   useOptimistic,

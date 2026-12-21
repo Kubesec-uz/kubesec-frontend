@@ -2,8 +2,8 @@
 
 import { Button, TerminalOutput, Prompt, Warn } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { startTransition } from "react";
 import { routes } from "@/lib/routes";
 

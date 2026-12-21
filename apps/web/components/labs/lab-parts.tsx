@@ -14,7 +14,7 @@ import {
   type LabConditionState,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 import { labErrorText } from "@/lib/lab-errors";

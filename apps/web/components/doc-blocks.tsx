@@ -1,5 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
 import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 

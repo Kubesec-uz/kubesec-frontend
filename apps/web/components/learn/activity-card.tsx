@@ -3,7 +3,7 @@
 import { ACTIVITY_LEVEL_CLASS, ACTIVITY_LEVELS, cn, usePlayWhenVisible } from "@kubesec/ui";
 import { motion } from "@kubesec/tokens";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState, type CSSProperties } from "react";
 import { useFormat } from "@/lib/format";
 import { HEAT_WEEKS, type HeatCell, type HeatGrid, streakOf } from "@/lib/heatmap";

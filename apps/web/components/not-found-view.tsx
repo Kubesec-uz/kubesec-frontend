@@ -1,6 +1,6 @@
 import { Button, Comment, Good, Prompt, TerminalOutput, Warn } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { routes } from "@/lib/routes";
 

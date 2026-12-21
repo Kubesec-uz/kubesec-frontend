@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "./navigation";
 import { Toast as ToastPrimitive } from "radix-ui";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "../lib/cn";
@@ -228,9 +228,9 @@ function ToastAction({ action }: { action: NonNullable<ToastOptions["action"]> }
   if ("href" in action) {
     return (
       <ToastPrimitive.Action altText={action.label} asChild>
-        <Link href={action.href} className={className}>
+        <AppLink href={action.href} className={className}>
           {action.label}
-        </Link>
+        </AppLink>
       </ToastPrimitive.Action>
     );
   }

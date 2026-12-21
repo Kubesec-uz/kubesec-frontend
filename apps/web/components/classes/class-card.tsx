@@ -2,9 +2,9 @@ import type { Schemas } from "@kubesec/api-client";
 import { Badge, Card, ProgressBar } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { DotList, inLang } from "@/components/content";
+import { Link } from "@/i18n/navigation";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { useFormat } from "@/lib/format";
-import Link from "next/link";
 import { routes } from "@/lib/routes";
 
 /** A class in "Sinfxonalarim": name, teacher, group, progress, the next deadline. */

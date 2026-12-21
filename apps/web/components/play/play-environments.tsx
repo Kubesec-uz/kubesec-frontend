@@ -14,7 +14,7 @@ import {
   useFlip,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { contentLang } from "@/lib/content-lang";

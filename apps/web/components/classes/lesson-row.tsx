@@ -1,7 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Badge, Button, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";

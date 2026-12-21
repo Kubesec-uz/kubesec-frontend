@@ -2,7 +2,7 @@
 
 import { Badge, Button, ClockIcon, cn, PracticeIcon } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 import { usePlayStart } from "../play-start";

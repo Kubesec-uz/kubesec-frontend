@@ -1,5 +1,6 @@
 import { safeRedirect } from "@kubesec/auth/tokens";
-import { routes } from "./routes";
+import type { Locale } from "../i18n/config";
+import { routes, splitLocale } from "./routes";
 
 /**
  * What `/auth/start` can open. The pages themselves are the themed pages of the identity server
@@ -28,7 +29,7 @@ export const isSignInMode = (value: string | null): value is SignInMode =>
 const NOT_A_RETURN = [routes.login, routes.register, routes.forgotPassword, "/auth"];
 
 function worthReturning(path: string) {
-  const pathname = path.split(/[?#]/)[0] ?? "";
+  const pathname = splitLocale(path.split(/[?#]/)[0] ?? "").path;
   if (pathname === routes.home) return false;
   return !NOT_A_RETURN.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 }
@@ -52,9 +53,14 @@ export function returnPath(
   return routes.learn;
 }
 
-/** The address that starts the sign-in (or an account action) and returns to `callbackUrl`. */
-export function startHref(mode: SignInMode, callbackUrl?: string) {
+/**
+ * The address that starts the sign-in (or an account action) and returns to `callbackUrl`. It has
+ * no language prefix (a route handler, not a page): `locale` asks the sign-in page for the same
+ * language (`ui_locales`).
+ */
+export function startHref(mode: SignInMode, callbackUrl?: string, locale?: Locale) {
   const query = new URLSearchParams({ mode });
   if (callbackUrl) query.set("callbackUrl", callbackUrl);
+  if (locale) query.set("locale", locale);
   return `/auth/start?${query}`;
 }

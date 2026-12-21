@@ -3,7 +3,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { cn, SearchInput, useFlip } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { contentLang } from "@/lib/content-lang";

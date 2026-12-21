@@ -2,7 +2,8 @@
 
 import type { ActionResult } from "@kubesec/api-client/result";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { submit } from "@/lib/api";
 import { normalizeTag, THREAD_LIMITS } from "@/lib/community";
 import { routes } from "@/lib/routes";
@@ -47,7 +48,7 @@ export async function createThread(
   const result = await submit((api) => api.POST("/api/v1/threads", { body: { title, tag, body } }));
   if (!result.ok) return result;
   revalidatePath(routes.community);
-  redirect(routes.thread(result.data.id));
+  redirect({ href: routes.thread(result.data.id), locale: await getLocale() });
 }
 
 /** Hides a thread (teachers and administrators, core-api D-115); the forum no longer lists it. */

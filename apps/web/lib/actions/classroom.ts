@@ -3,7 +3,8 @@
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { submit } from "@/lib/api";
 import { normalizeCode, tashkentTime } from "@/lib/classroom";
 import { routes } from "@/lib/routes";
@@ -19,7 +20,7 @@ export async function joinByCode(
   if (!code) return { ok: false, error: "validation" };
   const result = await submit((api) => api.POST("/api/v1/classes/join", { body: { code } }));
   if (!result.ok) return result;
-  redirect(routes.classPage(result.data.id));
+  redirect({ href: routes.classPage(result.data.id), locale: await getLocale() });
 }
 
 /** Creates a class (the creator becomes its teacher) and opens it. */
@@ -40,7 +41,7 @@ export async function createClass(
     }),
   );
   if (!result.ok) return result;
-  redirect(routes.classPage(result.data.id));
+  redirect({ href: routes.classPage(result.data.id), locale: await getLocale() });
 }
 
 export async function postAnnouncement(
@@ -132,7 +133,7 @@ export async function leaveClass(classId: string): Promise<ActionResult> {
     api.POST("/api/v1/classes/{id}/leave", { params: { path: { id: classId } } }),
   );
   if (!result.ok) return result;
-  redirect(routes.classes);
+  redirect({ href: routes.classes, locale: await getLocale() });
 }
 
 export async function setArchived(classId: string, archived: boolean): Promise<ActionResult> {

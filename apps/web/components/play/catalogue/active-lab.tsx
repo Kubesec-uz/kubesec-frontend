@@ -3,8 +3,8 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { DotList } from "@/components/content";
+import { Link } from "@/i18n/navigation";
 import { contentLang } from "@/lib/content-lang";
 import { clock, secondsLeft, useNow } from "@/lib/lab-session";
 import { routes } from "@/lib/routes";
