@@ -2162,6 +2162,95 @@ app's catalogues at run time would need `outputFileTracingIncludes` for them; im
 would put every text of three web catalogues into the admin's server bundle, and could not read
 the sign-in theme's `.properties`. A generated file keeps the page to a few numbers.
 — Reverse: read the JSON at run time and list the files in `outputFileTracingIncludes`.
+### D-19.30 — The sign-in pages in Uzbek, Russian and English
+
+DECISION (2026-12-22, step 19) — The sign-in theme speaks the realm's three languages (backend
+D-215). Uzbek keeps its whole default set (`i18n.uz.ts`); Russian and English start from
+keycloakify's own sets, and `withCustomTranslations` in `src/login/i18n.ts` adds ours per
+language:
+
+- **Our keys (`ks*`), 40 in each language.** New: `ksLanguage` (the switcher's name) and
+  `ksLoginCta` / `ksRegisterCta` for the two submit buttons. The tabs and titles keep `doLogIn` /
+  `doRegister`, so Russian reads «Вход» / «Регистрация» on them and «Войти» /
+  «Зарегистрироваться» on the buttons, as the glossary asks.
+- **The server's messages the sets lack.** keycloakify 11.16.7's Russian set has 221 of its 470
+  keys: without our texts, 316 of the 525 keys of the server (26.8.2) would show in English on a
+  Russian page. Russian adds 322 texts, English the 70 that are newer than keycloakify's English.
+- **Corrections of keycloakify's texts**: 137 in Russian, 265 in English. They follow the
+  glossary (аккаунт, not «учётная запись»; "email" in one spelling; ё; «ёлочки»; Sign in / Sign
+  up; sentence case) and the Uzbek meaning: Uzbek hides a lockout behind "Email yoki parol
+  notoʻgʻri.", so Russian and English do too.
+- Counts: Uzbek 110 (40 + 70), Russian 499, English 375. They are machine drafts, listed by
+  `pnpm i18n:review` (D-19.32).
+- keycloakify types every language of `withCustomTranslations` with the same keys, which
+  overrides of its sets cannot have. The build reads the argument as a literal, so a cast is not
+  possible: three `@ts-expect-error` lines, one per language.
+- **The switcher**: "Oʻzbekcha · Русский · English", top right of the form column, in this order
+  whatever order the server lists them (it sorts by name). Each link is the server's
+  `kc_locale` address and carries `lang` and `hreflang`; the current one has
+  `aria-current="true"`. With one language in the realm there is no switcher. A unit test
+  compares the order and the names with `@kubesec/i18n`'s `locales` and `localeNames`.
+- `test/wording.test.ts` runs per language: every key of the server and of keycloakify has a text,
+  our texts keep the Uzbek placeholders, no page text says "Keycloak", and the glossary checks
+  above hold for every Russian and English text a page shows.
+
+— Why: the brief asks for the three languages on the sign-in pages, with the site's switcher and
+no "Keycloak". keycloakify's sets alone would leave Russian pages half English.
+— Reverse: remove `ru` and `en` from `withCustomTranslations` and the realm's languages (backend
+D-215). The pages then show keycloakify's sets, which the realm no longer offers.
+
+### D-19.31 — The identity e-mails in three languages; their files leave the build escaped
+
+DECISION (2026-12-22, step 19) — `src/email/messages/messages_{uz,ru,en}.properties` have the same
+93 keys in the same order, and `theme.properties` says `locales=uz,ru,en`. D-18.2's white design
+stays; `template.ftl` takes `lang` from the e-mail's `locale`, as the server's own template does.
+
+- **Subjects**: one per kind of e-mail and per language, the designed ones under "KubeSec.uz".
+  The invitation and the other action e-mails share `executeActionsSubject` ("KubeSec.uz
+  hisobingiz", «Ваш аккаунт KubeSec.uz», "Your KubeSec.uz account"): the server's e-mail theme
+  has one subject key per kind of e-mail and none in its templates (base
+  `messages_en.properties`, 26.8.2), so a subject cannot follow the requested actions.
+- **Encoding**: the sources are UTF-8. keycloakify re-writes the message files of a plain
+  FreeMarker theme with `properties-parser`, which escapes every letter outside ASCII as `\uXXXX`
+  (`generateResources.ts`, `i18n_for_spas_and_native`). In the JAR built on 2026-12-22 all 93
+  texts of each language decoded to the source text, ʻ and Cyrillic included.
+  `scripts/check-jar.sh` now checks the three files' counts and that the Uzbek and Russian
+  letters came through.
+- **MessageFormat**: the server formats every text with Java's `MessageFormat`, where `'` opens a
+  quote. No text has a straight apostrophe (a test checks it); English writes "do not".
+- **Russian units after a number**: the link lifetime reads «Ссылка действует {0}.», and the
+  unit takes the accusative through `ChoiceFormat` ranges up to 99 (1 минуту, 2 минуты, 5 минут,
+  21 минуту). From 101 on, some numbers get the wrong form; no link of the realm lives that
+  many units.
+- `test/email.test.ts` runs per language: the keys and order of the Uzbek file, its
+  placeholders, a subject for every kind of e-mail, no "Keycloak", no straight apostrophe, and
+  every subject translated.
+
+— Why: the brief asks for every e-mail and subject in the three languages, and no "Keycloak".
+— Reverse: `locales=uz` and delete the two files; the server then sends Russian and English with
+its stock texts.
+
+### D-19.32 — The theme's texts in the review files; a stack check of the languages
+
+DECISION (2026-12-22, step 19) — `pnpm i18n:review` lists the sign-in pages' texts we wrote (all of
+`withCustomTranslations` in Russian or English, beside the theme's Uzbek for the key), not
+keycloakify's own sets, and the e-mail files as before. `apps/auth-theme/scripts/texts.ts`
+reads both sources as literals without running them; the theme's tests use the same reader.
+
+`e2e/stack/sign-in-languages.spec.ts` (against the running stack, for ru and en):
+
+- the site's `/<lang>/login` opens the sign-in page with `ui_locales`, in that language: `lang`,
+  no Uzbek left (`findUzbekLeftovers`), no "Keycloak", the switcher's three names in order;
+- a learner who picks the language on the Uzbek sign-in page's switcher and signs up becomes a
+  user of that language; a password reset then asked for from the Uzbek page arrives in that
+  language (subject, `lang`, heading, no Uzbek, no "Keycloak").
+
+It imports the leftover check from `packages/i18n/src/leftovers.ts` by path: the e2e package does
+not depend on `@kubesec/i18n`.
+
+— Why: the brief asks that sign-in opens in the chosen language and that e-mails arrive in it
+(Mailpit); the review files must hold every text we drafted.
+— Reverse: remove the source from `SOURCES` and delete the spec.
 
 ## Later tasks
 
