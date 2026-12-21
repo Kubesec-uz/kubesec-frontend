@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/catalogue-stats.ts && next dev --port 3001",
-    "build": "node scripts/catalogue-stats.ts && next build",
+    "build": "node scripts/catalogue-stats.ts && node ../../packages/i18n/src/cli/check-messages.ts messages && next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
     "typecheck": "node scripts/catalogue-stats.ts && next typegen && tsc --noEmit",

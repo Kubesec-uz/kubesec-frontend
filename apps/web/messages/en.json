@@ -184,11 +184,7 @@
     "lead": "Learn DevOps, Kubernetes and cloud security in a real environment. Gain hands-on skills and prepare for certification.",
     "start": "Start for free",
     "findPath": "Find your learning path →",
-    "checks": [
-      "Sign-up is free",
-      "Labs open instantly",
-      "In Uzbek"
-    ],
+    "checks": ["Sign-up is free", "Labs open instantly", "In Uzbek"],
     "demo": {
       "task": "Task",
       "hint": "Hint",

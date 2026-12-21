@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build",
+    "build": "node ../../packages/i18n/src/cli/check-messages.ts messages && next build",
     "start": "next start --port 3000",
     "dev:hls": "sh scripts/dev-hls.sh",
     "lint": "eslint .",

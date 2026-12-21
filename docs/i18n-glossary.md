@@ -69,7 +69,9 @@ text inside `<code>`, backticks or a terminal.
   infinitives («Сохранить», «Начать лабораторную»). Russian strings run about 20–30 % longer than
   Uzbek: prefer the shorter of two good wordings.
 - **English:** sentence case ("Start lab", not "Start Lab"), second person, plain words, straight
-  apostrophes in contractions are fine; quotes “curly”.
+  apostrophes in contractions are fine; quotes “curly”. American spelling (color, canceled,
+  catalog), as in the Kubernetes documentation learners read; dates stay day-first (`en-GB`:
+  21/12/2026).
 - **Plurals:** ICU messages, never concatenation. Russian needs `one`, `few`, `many` and `other`
   (1 урок, 2 урока, 5 уроков, 21 урок); English `one` and `other`; Uzbek does not inflect a noun
   after a number, so a plain argument is enough there. The argument names stay the same in every

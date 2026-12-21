@@ -2051,206 +2051,6 @@ therefore also parses at run time.
 — Reverse: drop `i18n:check` from the builds. next-intl then shows `namespace.key` for a missing
 message.
 
-### D-19.20 — Admin: the profile's language, then the cookie, then the browser's
-
-DECISION (2026-12-22, step 19, worker W5) — `apps/admin/i18n/request.ts` takes the signed-in
-user's profile language (`GET /api/v1/me/settings` → `locale`), else the `NEXT_LOCALE` cookie,
-else `Accept-Language` (`negotiateLocale`), else `uz` (`chooseLocale` in `i18n/config.ts`, unit
-tested). The admin keeps addresses without a language (D-19.1).
-
-- **How the profile gets there:** read on every request with the session's token, once per
-  request (next-intl caches the request configuration), with a 5 s limit; any failure falls back
-  on the cookie. The read sends the cookie's or the browser's language as `Accept-Language`, so a
-  profile that does not exist yet starts in the language the admin sees (backend D-198). Not
-  `lib/api.ts`'s client: its language comes from the page's, which this decides.
-- **The cookie follows the profile:** written (one year, `LOCALE_COOKIE_MAX_AGE`) after every
-  sign-in, by `onSignIn` in `auth.ts` (the callback is a Route Handler, where Next.js merges
-  cookies set with `cookies()` into the answer), and by the switcher (D-19.21). The sign-in page
-  after signing out then shows the profile's language.
-- **Sign-in** sends `ui_locales` with the page's language (`signIn("keycloak", { redirectTo },
-{ ui_locales })`); `createApi({ getLocale })` sends it as `Accept-Language`; `<html lang>` is
-  the request's language. Missing ru/en keys still show the Uzbek text at run time (`merge.ts`).
-- **Browser tests** pin `NEXT_LOCALE=uz` for the admin specs: Playwright's browser asks for
-  English and the fixture's profiles start in Uzbek.
-
-— Why: the contract's order. Reading the profile on each request costs one small API call per
-page; a language changed on the site then shows on the next admin page, which a cookie set only at
-sign-in would not do until the next sign-in.
-— Reverse: drop the profile read in `request.ts`; the cookie, still written at sign-in and by the
-switcher, decides alone.
-
-### D-19.21 — Admin: the language switcher is the user menu
-
-DECISION (2026-12-22, step 19, W5) — The sidebar's user card had a "Chiqish" button; it is now a
-"•••" button (`aria-label` "Hisob menyusi") that opens the user menu, upwards: the label "Til",
-the three languages as radio items, each in its own language and marked with its `lang`
-(`localeNames`), then "Chiqish". Choosing a language runs the Server Action `changeLocale`:
-`PATCH /api/v1/me/settings { locale }`, then the cookie. Writing a cookie in a Server Action
-renders the current page again in the same answer (Next.js 16 `cookies()` docs, "Understanding
-Cookie Behavior in Server Functions"), so the address, the scroll and the page's state stay
-(browser test: same URL, same `window`). A failed save shows an error toast and changes nothing.
-
-— Why: the brief puts the switcher in the admin's user menu; the 240 px card has no room for a
-language control beside the sign-out button, and one menu holds both.
-— Reverse: `userAction` of `AdminSidebar` takes any node; a sign-out form returns the old button.
-
-### D-19.22 — Admin: dates, numbers and sums in the page's language
-
-DECISION (2026-12-22, step 19, W5) — Every value goes through `formatsFor(locale)`
-(`lib/format.ts`) over `@kubesec/i18n`: `date`, `dateTime`, `number`, `percent`, `money`, and
-`month` ("dekabr, 2026", "декабрь 2026 г.", "December 2026", for the sign-up chart; Intl with the
-package's tags and Tashkent time; the package has no month format). `@kubesec/api-client/format`
-is no longer used in admin. Counts go into messages as numbers (`{n, number} ta kurs`), so a
-translation can make a plural of them.
-
-- Sums: the API sends tiyin; `formatMoney` writes whole soʻm, so a sum with tiyin is rounded
-  (the old `formatSum` wrote "149 000,50 soʻm"). Prices are whole soʻm.
-
-— Why: the brief and the contract: numbers, dates and money never written by hand.
-— Reverse: none needed; `formatsFor` is the one place.
-
-### D-19.23 — Admin: user content keeps its own language
-
-DECISION (2026-12-22, step 19, W5) — Course, module, lesson, lab, exam, article and live-lesson
-texts, names, a user's headline, city and block reason, and the YouTube channel's name carry
-`lang` = the item's `locale` when the API sends one, else `uz` (`contentLang`, `<Content>`,
-`asContent` in `components/content.tsx`): in tables, headings, breadcrumbs, select options and
-the session list. Fields that edit content (titles, summaries, Markdown, quiz questions, the lab
-YAML) carry `lang="uz"` (`SOURCE_LANG`): the admin edits the Uzbek source, and spelling and screen
-readers follow it. The new lab template's starter YAML stays Uzbek: it is lab content.
-
-- The overview's recent events are sentences the API writes ("Uzbek sentence" in the schema);
-  they are marked as content until the API answers them in the request's language with a
-  `locale`.
-
-— Why: WCAG 3.1.2, and the contract's rule that the leftover check skips elements whose `lang`
-differs from the page's.
-— Reverse: none needed.
-
-### D-19.24 — Admin: problem texts
-
-DECISION (2026-12-22, step 19, W5) — `FormError` keeps its shape: a lab code's text from the
-catalogue (`lib/lab-errors.ts`), else the text of the problem's kind (`validation`, `conflict` …,
-by code, then by status), and under it the API's own `detail`, which now comes in the page's
-language (`Accept-Language`, D-19.20). The lab validator's messages are shown as the API writes
-them, in the same language.
-
-— Why: the catalogue's sentence says what to do; the API's detail says what exactly was wrong, and
-a code the catalogue does not know still gets its explanation.
-— Reverse: none needed.
-
-### D-19.25 — Admin: "Tarjimalar", counted at build time
-
-DECISION (2026-12-22, step 19, W5) — `/translations`, read-only, after "Maqolalar" in the
-sidebar (the content it counts; the admin app admits only its role, so every admin sees it, as
-with content editing).
-
-- **Interface catalogues:** `scripts/catalogue-stats.ts` reads the sources listed as data in
-  `i18n/catalogue-sources.ts` (`json`: `uz/ru/en.json`; `properties`: `messages_<locale>.properties`)
-  with `@kubesec/i18n/check`, and writes `i18n/generated/catalogues.json` (counts only, no time
-  stamp, git-ignored). `build`, `dev` and `typecheck` run it first; `apps/admin/turbo.json` adds
-  web's catalogues to the build's inputs (`$TURBO_ROOT$`). A key counts when the Uzbek source has
-  it and the language has a text for it.
-- **Content:** `GET /api/v1/admin/translations/summary` (the contract's "Counters"): per kind the
-  total and, per language, reviewed / draft / missing. No answer (an API without the endpoint
-  answers 404) shows "Kontent hisoblagichlari hozircha mavjud emas." The generated client does
-  not know the path yet: `lib/translations.ts` calls it through an untyped view of `GET`, and the
-  fixture (`e2e/api/admin.ts`) registers it the same way.
-
-— Why build time: the standalone server has only the files the build traced, so reading another
-app's catalogues at run time would need `outputFileTracingIncludes` for them; importing them
-would put every text of three web catalogues into the admin's server bundle, and could not read
-the sign-in theme's `.properties`. A generated file keeps the page to a few numbers.
-— Reverse: read the JSON at run time and list the files in `outputFileTracingIncludes`.
-### D-19.30 — The sign-in pages in Uzbek, Russian and English
-
-DECISION (2026-12-22, step 19) — The sign-in theme speaks the realm's three languages (backend
-D-215). Uzbek keeps its whole default set (`i18n.uz.ts`); Russian and English start from
-keycloakify's own sets, and `withCustomTranslations` in `src/login/i18n.ts` adds ours per
-language:
-
-- **Our keys (`ks*`), 40 in each language.** New: `ksLanguage` (the switcher's name) and
-  `ksLoginCta` / `ksRegisterCta` for the two submit buttons. The tabs and titles keep `doLogIn` /
-  `doRegister`, so Russian reads «Вход» / «Регистрация» on them and «Войти» /
-  «Зарегистрироваться» on the buttons, as the glossary asks.
-- **The server's messages the sets lack.** keycloakify 11.16.7's Russian set has 221 of its 470
-  keys: without our texts, 316 of the 525 keys of the server (26.8.2) would show in English on a
-  Russian page. Russian adds 322 texts, English the 70 that are newer than keycloakify's English.
-- **Corrections of keycloakify's texts**: 137 in Russian, 265 in English. They follow the
-  glossary (аккаунт, not «учётная запись»; "email" in one spelling; ё; «ёлочки»; Sign in / Sign
-  up; sentence case) and the Uzbek meaning: Uzbek hides a lockout behind "Email yoki parol
-  notoʻgʻri.", so Russian and English do too.
-- Counts: Uzbek 110 (40 + 70), Russian 499, English 375. They are machine drafts, listed by
-  `pnpm i18n:review` (D-19.32).
-- keycloakify types every language of `withCustomTranslations` with the same keys, which
-  overrides of its sets cannot have. The build reads the argument as a literal, so a cast is not
-  possible: three `@ts-expect-error` lines, one per language.
-- **The switcher**: "Oʻzbekcha · Русский · English", top right of the form column, in this order
-  whatever order the server lists them (it sorts by name). Each link is the server's
-  `kc_locale` address and carries `lang` and `hreflang`; the current one has
-  `aria-current="true"`. With one language in the realm there is no switcher. A unit test
-  compares the order and the names with `@kubesec/i18n`'s `locales` and `localeNames`.
-- `test/wording.test.ts` runs per language: every key of the server and of keycloakify has a text,
-  our texts keep the Uzbek placeholders, no page text says "Keycloak", and the glossary checks
-  above hold for every Russian and English text a page shows.
-
-— Why: the brief asks for the three languages on the sign-in pages, with the site's switcher and
-no "Keycloak". keycloakify's sets alone would leave Russian pages half English.
-— Reverse: remove `ru` and `en` from `withCustomTranslations` and the realm's languages (backend
-D-215). The pages then show keycloakify's sets, which the realm no longer offers.
-
-### D-19.31 — The identity e-mails in three languages; their files leave the build escaped
-
-DECISION (2026-12-22, step 19) — `src/email/messages/messages_{uz,ru,en}.properties` have the same
-93 keys in the same order, and `theme.properties` says `locales=uz,ru,en`. D-18.2's white design
-stays; `template.ftl` takes `lang` from the e-mail's `locale`, as the server's own template does.
-
-- **Subjects**: one per kind of e-mail and per language, the designed ones under "KubeSec.uz".
-  The invitation and the other action e-mails share `executeActionsSubject` ("KubeSec.uz
-  hisobingiz", «Ваш аккаунт KubeSec.uz», "Your KubeSec.uz account"): the server's e-mail theme
-  has one subject key per kind of e-mail and none in its templates (base
-  `messages_en.properties`, 26.8.2), so a subject cannot follow the requested actions.
-- **Encoding**: the sources are UTF-8. keycloakify re-writes the message files of a plain
-  FreeMarker theme with `properties-parser`, which escapes every letter outside ASCII as `\uXXXX`
-  (`generateResources.ts`, `i18n_for_spas_and_native`). In the JAR built on 2026-12-22 all 93
-  texts of each language decoded to the source text, ʻ and Cyrillic included.
-  `scripts/check-jar.sh` now checks the three files' counts and that the Uzbek and Russian
-  letters came through.
-- **MessageFormat**: the server formats every text with Java's `MessageFormat`, where `'` opens a
-  quote. No text has a straight apostrophe (a test checks it); English writes "do not".
-- **Russian units after a number**: the link lifetime reads «Ссылка действует {0}.», and the
-  unit takes the accusative through `ChoiceFormat` ranges up to 99 (1 минуту, 2 минуты, 5 минут,
-  21 минуту). From 101 on, some numbers get the wrong form; no link of the realm lives that
-  many units.
-- `test/email.test.ts` runs per language: the keys and order of the Uzbek file, its
-  placeholders, a subject for every kind of e-mail, no "Keycloak", no straight apostrophe, and
-  every subject translated.
-
-— Why: the brief asks for every e-mail and subject in the three languages, and no "Keycloak".
-— Reverse: `locales=uz` and delete the two files; the server then sends Russian and English with
-its stock texts.
-
-### D-19.32 — The theme's texts in the review files; a stack check of the languages
-
-DECISION (2026-12-22, step 19) — `pnpm i18n:review` lists the sign-in pages' texts we wrote (all of
-`withCustomTranslations` in Russian or English, beside the theme's Uzbek for the key), not
-keycloakify's own sets, and the e-mail files as before. `apps/auth-theme/scripts/texts.ts`
-reads both sources as literals without running them; the theme's tests use the same reader.
-
-`e2e/stack/sign-in-languages.spec.ts` (against the running stack, for ru and en):
-
-- the site's `/<lang>/login` opens the sign-in page with `ui_locales`, in that language: `lang`,
-  no Uzbek left (`findUzbekLeftovers`), no "Keycloak", the switcher's three names in order;
-- a learner who picks the language on the Uzbek sign-in page's switcher and signs up becomes a
-  user of that language; a password reset then asked for from the Uzbek page arrives in that
-  language (subject, `lang`, heading, no Uzbek, no "Keycloak").
-
-It imports the leftover check from `packages/i18n/src/leftovers.ts` by path: the e2e package does
-not depend on `@kubesec/i18n`.
-
-— Why: the brief asks that sign-in opens in the chosen language and that e-mails arrive in it
-(Mailpit); the review files must hold every text we drafted.
-— Reverse: remove the source from `SOURCES` and delete the spec.
 ### D-19.10 — Web pages under `[locale]`, the language from the address
 
 DECISION (2026-12-22, step 19, worker W1) — Every page of web lives under `app/[locale]/` (route
@@ -2387,6 +2187,208 @@ the fixture) and the cookie (D-19.20).
 
 — Why: the brief's browser checks.
 — Reverse: the earlier specs used unprefixed addresses.
+
+### D-19.20 — Admin: the profile's language, then the cookie, then the browser's
+
+DECISION (2026-12-22, step 19, worker W5) — `apps/admin/i18n/request.ts` takes the signed-in
+user's profile language (`GET /api/v1/me/settings` → `locale`), else the `NEXT_LOCALE` cookie,
+else `Accept-Language` (`negotiateLocale`), else `uz` (`chooseLocale` in `i18n/config.ts`, unit
+tested). The admin keeps addresses without a language (D-19.1).
+
+- **How the profile gets there:** read on every request with the session's token, once per
+  request (next-intl caches the request configuration), with a 5 s limit; any failure falls back
+  on the cookie. The read sends the cookie's or the browser's language as `Accept-Language`, so a
+  profile that does not exist yet starts in the language the admin sees (backend D-198). Not
+  `lib/api.ts`'s client: its language comes from the page's, which this decides.
+- **The cookie follows the profile:** written (one year, `LOCALE_COOKIE_MAX_AGE`) after every
+  sign-in, by `onSignIn` in `auth.ts` (the callback is a Route Handler, where Next.js merges
+  cookies set with `cookies()` into the answer), and by the switcher (D-19.21). The sign-in page
+  after signing out then shows the profile's language.
+- **Sign-in** sends `ui_locales` with the page's language (`signIn("keycloak", { redirectTo },
+{ ui_locales })`); `createApi({ getLocale })` sends it as `Accept-Language`; `<html lang>` is
+  the request's language. Missing ru/en keys still show the Uzbek text at run time (`merge.ts`).
+- **Browser tests** pin `NEXT_LOCALE=uz` for the admin specs: Playwright's browser asks for
+  English and the fixture's profiles start in Uzbek.
+
+— Why: the contract's order. Reading the profile on each request costs one small API call per
+page; a language changed on the site then shows on the next admin page, which a cookie set only at
+sign-in would not do until the next sign-in.
+— Reverse: drop the profile read in `request.ts`; the cookie, still written at sign-in and by the
+switcher, decides alone.
+
+### D-19.21 — Admin: the language switcher is the user menu
+
+DECISION (2026-12-22, step 19, W5) — The sidebar's user card had a "Chiqish" button; it is now a
+"•••" button (`aria-label` "Hisob menyusi") that opens the user menu, upwards: the label "Til",
+the three languages as radio items, each in its own language and marked with its `lang`
+(`localeNames`), then "Chiqish". Choosing a language runs the Server Action `changeLocale`:
+`PATCH /api/v1/me/settings { locale }`, then the cookie. Writing a cookie in a Server Action
+renders the current page again in the same answer (Next.js 16 `cookies()` docs, "Understanding
+Cookie Behavior in Server Functions"), so the address, the scroll and the page's state stay
+(browser test: same URL, same `window`). A failed save shows an error toast and changes nothing.
+
+— Why: the brief puts the switcher in the admin's user menu; the 240 px card has no room for a
+language control beside the sign-out button, and one menu holds both.
+— Reverse: `userAction` of `AdminSidebar` takes any node; a sign-out form returns the old button.
+
+### D-19.22 — Admin: dates, numbers and sums in the page's language
+
+DECISION (2026-12-22, step 19, W5) — Every value goes through `formatsFor(locale)`
+(`lib/format.ts`) over `@kubesec/i18n`: `date`, `dateTime`, `number`, `percent`, `money`, and
+`month` ("dekabr, 2026", "декабрь 2026 г.", "December 2026", for the sign-up chart; Intl with the
+package's tags and Tashkent time; the package has no month format). `@kubesec/api-client/format`
+is no longer used in admin. Counts go into messages as numbers (`{n, number} ta kurs`), so a
+translation can make a plural of them.
+
+- Sums: the API sends tiyin; `formatMoney` writes whole soʻm, so a sum with tiyin is rounded
+  (the old `formatSum` wrote "149 000,50 soʻm"). Prices are whole soʻm.
+
+— Why: the brief and the contract: numbers, dates and money never written by hand.
+— Reverse: none needed; `formatsFor` is the one place.
+
+### D-19.23 — Admin: user content keeps its own language
+
+DECISION (2026-12-22, step 19, W5) — Course, module, lesson, lab, exam, article and live-lesson
+texts, names, a user's headline, city and block reason, and the YouTube channel's name carry
+`lang` = the item's `locale` when the API sends one, else `uz` (`contentLang`, `<Content>`,
+`asContent` in `components/content.tsx`): in tables, headings, breadcrumbs, select options and
+the session list. Fields that edit content (titles, summaries, Markdown, quiz questions, the lab
+YAML) carry `lang="uz"` (`SOURCE_LANG`): the admin edits the Uzbek source, and spelling and screen
+readers follow it. The new lab template's starter YAML stays Uzbek: it is lab content.
+
+- The overview's recent events are sentences the API writes ("Uzbek sentence" in the schema);
+  they are marked as content until the API answers them in the request's language with a
+  `locale`.
+
+— Why: WCAG 3.1.2, and the contract's rule that the leftover check skips elements whose `lang`
+differs from the page's.
+— Reverse: none needed.
+
+### D-19.24 — Admin: problem texts
+
+DECISION (2026-12-22, step 19, W5) — `FormError` keeps its shape: a lab code's text from the
+catalogue (`lib/lab-errors.ts`), else the text of the problem's kind (`validation`, `conflict` …,
+by code, then by status), and under it the API's own `detail`, which now comes in the page's
+language (`Accept-Language`, D-19.20). The lab validator's messages are shown as the API writes
+them, in the same language.
+
+— Why: the catalogue's sentence says what to do; the API's detail says what exactly was wrong, and
+a code the catalogue does not know still gets its explanation.
+— Reverse: none needed.
+
+### D-19.25 — Admin: "Tarjimalar", counted at build time
+
+DECISION (2026-12-22, step 19, W5) — `/translations`, read-only, after "Maqolalar" in the
+sidebar (the content it counts; the admin app admits only its role, so every admin sees it, as
+with content editing).
+
+- **Interface catalogues:** `scripts/catalogue-stats.ts` reads the sources listed as data in
+  `i18n/catalogue-sources.ts` (`json`: `uz/ru/en.json`; `properties`: `messages_<locale>.properties`)
+  with `@kubesec/i18n/check`, and writes `i18n/generated/catalogues.json` (counts only, no time
+  stamp, git-ignored). `build`, `dev` and `typecheck` run it first; `apps/admin/turbo.json` adds
+  web's catalogues to the build's inputs (`$TURBO_ROOT$`). A key counts when the Uzbek source has
+  it and the language has a text for it.
+- **Content:** `GET /api/v1/admin/translations/summary` (the contract's "Counters"): per kind the
+  total and, per language, reviewed / draft / missing. No answer (an API without the endpoint
+  answers 404) shows "Kontent hisoblagichlari hozircha mavjud emas." The generated client does
+  not know the path yet: `lib/translations.ts` calls it through an untyped view of `GET`, and the
+  fixture (`e2e/api/admin.ts`) registers it the same way.
+
+— Why build time: the standalone server has only the files the build traced, so reading another
+app's catalogues at run time would need `outputFileTracingIncludes` for them; importing them
+would put every text of three web catalogues into the admin's server bundle, and could not read
+the sign-in theme's `.properties`. A generated file keeps the page to a few numbers.
+— Reverse: read the JSON at run time and list the files in `outputFileTracingIncludes`.
+
+### D-19.30 — The sign-in pages in Uzbek, Russian and English
+
+DECISION (2026-12-22, step 19) — The sign-in theme speaks the realm's three languages (backend
+D-215). Uzbek keeps its whole default set (`i18n.uz.ts`); Russian and English start from
+keycloakify's own sets, and `withCustomTranslations` in `src/login/i18n.ts` adds ours per
+language:
+
+- **Our keys (`ks*`), 40 in each language.** New: `ksLanguage` (the switcher's name) and
+  `ksLoginCta` / `ksRegisterCta` for the two submit buttons. The tabs and titles keep `doLogIn` /
+  `doRegister`, so Russian reads «Вход» / «Регистрация» on them and «Войти» /
+  «Зарегистрироваться» on the buttons, as the glossary asks.
+- **The server's messages the sets lack.** keycloakify 11.16.7's Russian set has 221 of its 470
+  keys: without our texts, 316 of the 525 keys of the server (26.8.2) would show in English on a
+  Russian page. Russian adds 322 texts, English the 70 that are newer than keycloakify's English.
+- **Corrections of keycloakify's texts**: 137 in Russian, 265 in English. They follow the
+  glossary (аккаунт, not «учётная запись»; "email" in one spelling; ё; «ёлочки»; Sign in / Sign
+  up; sentence case) and the Uzbek meaning: Uzbek hides a lockout behind "Email yoki parol
+  notoʻgʻri.", so Russian and English do too.
+- Counts: Uzbek 110 (40 + 70), Russian 499, English 375. They are machine drafts, listed by
+  `pnpm i18n:review` (D-19.32).
+- keycloakify types every language of `withCustomTranslations` with the same keys, which
+  overrides of its sets cannot have. The build reads the argument as a literal, so a cast is not
+  possible: three `@ts-expect-error` lines, one per language.
+- **The switcher**: "Oʻzbekcha · Русский · English", top right of the form column, in this order
+  whatever order the server lists them (it sorts by name). Each link is the server's
+  `kc_locale` address and carries `lang` and `hreflang`; the current one has
+  `aria-current="true"`. With one language in the realm there is no switcher. A unit test
+  compares the order and the names with `@kubesec/i18n`'s `locales` and `localeNames`.
+- `test/wording.test.ts` runs per language: every key of the server and of keycloakify has a text,
+  our texts keep the Uzbek placeholders, no page text says "Keycloak", and the glossary checks
+  above hold for every Russian and English text a page shows.
+
+— Why: the brief asks for the three languages on the sign-in pages, with the site's switcher and
+no "Keycloak". keycloakify's sets alone would leave Russian pages half English.
+— Reverse: remove `ru` and `en` from `withCustomTranslations` and the realm's languages (backend
+D-215). The pages then show keycloakify's sets, which the realm no longer offers.
+
+### D-19.31 — The identity e-mails in three languages; their files leave the build escaped
+
+DECISION (2026-12-22, step 19) — `src/email/messages/messages_{uz,ru,en}.properties` have the same
+93 keys in the same order, and `theme.properties` says `locales=uz,ru,en`. D-18.2's white design
+stays; `template.ftl` takes `lang` from the e-mail's `locale`, as the server's own template does.
+
+- **Subjects**: one per kind of e-mail and per language, the designed ones under "KubeSec.uz".
+  The invitation and the other action e-mails share `executeActionsSubject` ("KubeSec.uz
+  hisobingiz", «Ваш аккаунт KubeSec.uz», "Your KubeSec.uz account"): the server's e-mail theme
+  has one subject key per kind of e-mail and none in its templates (base
+  `messages_en.properties`, 26.8.2), so a subject cannot follow the requested actions.
+- **Encoding**: the sources are UTF-8. keycloakify re-writes the message files of a plain
+  FreeMarker theme with `properties-parser`, which escapes every letter outside ASCII as `\uXXXX`
+  (`generateResources.ts`, `i18n_for_spas_and_native`). In the JAR built on 2026-12-22 all 93
+  texts of each language decoded to the source text, ʻ and Cyrillic included.
+  `scripts/check-jar.sh` now checks the three files' counts and that the Uzbek and Russian
+  letters came through.
+- **MessageFormat**: the server formats every text with Java's `MessageFormat`, where `'` opens a
+  quote. No text has a straight apostrophe (a test checks it); English writes "do not".
+- **Russian units after a number**: the link lifetime reads «Ссылка действует {0}.», and the
+  unit takes the accusative through `ChoiceFormat` ranges up to 99 (1 минуту, 2 минуты, 5 минут,
+  21 минуту). From 101 on, some numbers get the wrong form; no link of the realm lives that
+  many units.
+- `test/email.test.ts` runs per language: the keys and order of the Uzbek file, its
+  placeholders, a subject for every kind of e-mail, no "Keycloak", no straight apostrophe, and
+  every subject translated.
+
+— Why: the brief asks for every e-mail and subject in the three languages, and no "Keycloak".
+— Reverse: `locales=uz` and delete the two files; the server then sends Russian and English with
+its stock texts.
+
+### D-19.32 — The theme's texts in the review files; a stack check of the languages
+
+DECISION (2026-12-22, step 19) — `pnpm i18n:review` lists the sign-in pages' texts we wrote (all of
+`withCustomTranslations` in Russian or English, beside the theme's Uzbek for the key), not
+keycloakify's own sets, and the e-mail files as before. `apps/auth-theme/scripts/texts.ts`
+reads both sources as literals without running them; the theme's tests use the same reader.
+
+`e2e/stack/sign-in-languages.spec.ts` (against the running stack, for ru and en):
+
+- the site's `/<lang>/login` opens the sign-in page with `ui_locales`, in that language: `lang`,
+  no Uzbek left (`findUzbekLeftovers`), no "Keycloak", the switcher's three names in order;
+- a learner who picks the language on the Uzbek sign-in page's switcher and signs up becomes a
+  user of that language; a password reset then asked for from the Uzbek page arrives in that
+  language (subject, `lang`, heading, no Uzbek, no "Keycloak").
+
+It imports the leftover check from `packages/i18n/src/leftovers.ts` by path: the e2e package does
+not depend on `@kubesec/i18n`.
+
+— Why: the brief asks that sign-in opens in the chosen language and that e-mails arrive in it
+(Mailpit); the review files must hold every text we drafted.
+— Reverse: remove the source from `SOURCES` and delete the spec.
 
 ### D-19.40 — Problem texts: the catalogue first, then the API's detail
 
