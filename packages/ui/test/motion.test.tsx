@@ -149,6 +149,13 @@ describe("CountUp", () => {
     expect(formatCount(-1500)).toBe("−1 500");
   });
 
+  it("formats in the page's language when given its Intl tag", () => {
+    expect(formatCount(12400, 0, "en-GB")).toBe("12,400");
+    expect(formatCount(4.8, 1, "en-GB")).toBe("4.8");
+    expect(formatCount(12400, 0, "ru-RU")).toBe(new Intl.NumberFormat("ru-RU").format(12400));
+    expect(formatCount(4.8, 1, "ru-RU")).toBe("4,8");
+  });
+
   it("keeps the server's final value when the number was on screen at load (hydration)", async () => {
     placeAt(100);
     const node = <CountUp value={12400} suffix=" ta" />;

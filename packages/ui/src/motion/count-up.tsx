@@ -8,16 +8,27 @@ export type CountUpProps = Omit<ComponentProps<"span">, "children"> & {
   value: number;
   /** Where counting starts: a total that grows (points before and after a lesson). Default 0. */
   from?: number;
-  /** Digits after the comma (Uzbek uses a decimal comma: "4,8"). */
+  /** Digits after the decimal sign ("4,8" in Uzbek and Russian, "4.8" in English). */
   decimals?: number;
+  /**
+   * The Intl tag of the page's language ("uz-Latn-UZ", "ru-RU", "en-GB"), for the digit grouping
+   * and the decimal sign. Without it: "12 400" and "4,8", as Uzbek writes them.
+   */
+  locale?: string;
   prefix?: string;
   suffix?: string;
   /** Milliseconds; the default ends well within the entrance limit. */
   duration?: number;
 };
 
-/** "12 400", the grouping of formatNumber (@kubesec/api-client/format). */
-export function formatCount(value: number, decimals = 0): string {
+/** "12 400" (uz, ru) or "12,400" (en) with `locale`; without one, Uzbek's "12 400". */
+export function formatCount(value: number, decimals = 0, locale?: string): string {
+  if (locale) {
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+  }
   const fixed = Math.abs(value).toFixed(decimals);
   const [whole = "0", fraction] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -37,6 +48,7 @@ export function CountUp({
   prefix = "",
   suffix = "",
   duration = 900,
+  locale,
   ...props
 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -46,7 +58,7 @@ export function CountUp({
     const text = ref.current?.firstChild;
     if (!(text instanceof Text)) return;
     const show = (n: number) => {
-      text.nodeValue = prefix + formatCount(n, decimals) + suffix;
+      text.nodeValue = prefix + formatCount(n, decimals, locale) + suffix;
     };
     // The value React rendered: when the value changes, the previous run's cleanup has just
     // written the previous one back (React updates the text before it cleans up).
@@ -78,10 +90,10 @@ export function CountUp({
       cancelAnimationFrame(frame);
       show(value);
     };
-  }, [value, from, decimals, prefix, suffix, duration]);
+  }, [value, from, decimals, prefix, suffix, duration, locale]);
   return (
     <span ref={ref} {...props}>
-      {prefix + formatCount(value, decimals) + suffix}
+      {prefix + formatCount(value, decimals, locale) + suffix}
     </span>
   );
 }

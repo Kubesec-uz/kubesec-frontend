@@ -40,6 +40,12 @@ const cardLink = "group flex flex-col text-body-alt hover:text-body-alt";
 type CommonProps = {
   href: string;
   title: string;
+  /**
+   * The language of the course's own texts (title, description, author), when it differs
+   * from the page's: courses are user content, in Uzbek until they are translated (WCAG 3.1.2).
+   * The card's labels stay in the page's language.
+   */
+  contentLang?: string;
   /** Translated level name, e.g. "O'rta". */
   levelLabel: string;
   level: CourseLevel;
@@ -60,6 +66,7 @@ export function CatalogCourseCard({
   description,
   author,
   moreLabel,
+  contentLang,
   className,
 }: CommonProps & {
   code: string;
@@ -91,7 +98,12 @@ export function CatalogCourseCard({
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4">
         <div className="flex justify-between gap-2.5">
-          <h3 className="font-heading text-18 text-fg m-0 leading-[1.3] font-bold">{title}</h3>
+          <h3
+            lang={contentLang}
+            className="font-heading text-18 text-fg m-0 leading-[1.3] font-bold"
+          >
+            {title}
+          </h3>
           <PlayDisc size={34} />
         </div>
         <div className="text-12 text-muted flex gap-3.5">
@@ -101,9 +113,11 @@ export function CatalogCourseCard({
           </span>
           {hours ? <span>⏱ {hours}</span> : null}
         </div>
-        <p className="text-13 text-muted m-0 leading-[1.55]">{description}</p>
+        <p lang={contentLang} className="text-13 text-muted m-0 leading-[1.55]">
+          {description}
+        </p>
         <div className="text-13 mt-auto flex items-center justify-between pt-2">
-          <span className="text-body-alt flex items-center gap-2">
+          <span lang={contentLang} className="text-body-alt flex items-center gap-2">
             {author ? <Avatar size={24} /> : null}
             {author}
           </span>
@@ -126,6 +140,7 @@ export function HomeCourseCard({
   description,
   author,
   moreLabel,
+  contentLang,
   className,
 }: CommonProps & {
   tag: string;
@@ -151,7 +166,12 @@ export function HomeCourseCard({
         )}
       >
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-heading text-20 text-fg m-0 leading-[1.25] font-bold">{title}</h3>
+          <h3
+            lang={contentLang}
+            className="font-heading text-20 text-fg m-0 leading-[1.25] font-bold"
+          >
+            {title}
+          </h3>
           <PlayDisc size={40} />
         </div>
         <div className="text-13 text-muted flex items-center gap-4">
@@ -161,9 +181,11 @@ export function HomeCourseCard({
           </span>
           {hours ? <span>⏱ {hours}</span> : null}
         </div>
-        <p className="text-14 text-muted m-0 leading-[1.6]">{description}</p>
+        <p lang={contentLang} className="text-14 text-muted m-0 leading-[1.6]">
+          {description}
+        </p>
         <div className="text-14 mt-auto flex items-center justify-between pt-2.5">
-          <span className="text-body-alt flex items-center gap-2">
+          <span lang={contentLang} className="text-body-alt flex items-center gap-2">
             <Avatar size={26} />
             {author}
           </span>
@@ -184,6 +206,7 @@ export function DashboardCourseCard({
   author,
   progress,
   progressLabel,
+  contentLang,
   className,
 }: CommonProps & {
   /** "PRO" / "BEPUL" */
@@ -211,12 +234,15 @@ export function DashboardCourseCard({
             </span>
           </span>
         </div>
-        <h3 className="font-heading text-18 text-fg m-0 min-h-[46px] leading-[1.3] font-bold">
+        <h3
+          lang={contentLang}
+          className="font-heading text-18 text-fg m-0 min-h-[46px] leading-[1.3] font-bold"
+        >
           {title}
         </h3>
         <div className="text-13 text-muted flex flex-col gap-1.5">
           {author ? (
-            <span className="flex items-center gap-1.5">
+            <span lang={contentLang} className="flex items-center gap-1.5">
               <UserIcon className="text-subtle" />
               {author}
             </span>
@@ -243,6 +269,7 @@ export function RecommendationCard({
   kind,
   level,
   levelLabel,
+  contentLang,
   className,
 }: CommonProps & {
   /** "KURS", "LAB", "O'QUV YO'LI" */
@@ -266,7 +293,12 @@ export function RecommendationCard({
           ▶
         </span>
       </div>
-      <h3 className="text-15 text-fg m-0 min-h-[42px] leading-[1.4] font-semibold">{title}</h3>
+      <h3
+        lang={contentLang}
+        className="text-15 text-fg m-0 min-h-[42px] leading-[1.4] font-semibold"
+      >
+        {title}
+      </h3>
       <span className="text-13 text-muted">
         <span aria-hidden="true">{levelGlyphs(level)} </span>
         {levelLabel}
