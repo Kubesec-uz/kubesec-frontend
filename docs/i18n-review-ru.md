@@ -131,7 +131,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pricing.faq.3.q` | Jamoa tarifi kimlar uchun? | Для кого тариф «Команда»? | web · pricing |
 | `pricing.faq.3.a` | Xodimlarini oʻqitmoqchi boʻlgan kompaniyalar va oʻquv markazlari uchun. | Для компаний и учебных центров, которые хотят обучать своих сотрудников. | web · pricing |
 | `pricing.perMonth` | {price} / oy | {price} / мес. | web · pricing |
-| `pricing.onRequest` | Kelishuv asosida | По договорённости | web · pricing |
+| `pricing.onRequest` | Kelishuv asosida | Договорная | web · pricing |
 | `home.pill` | Oʻzbek tilidagi birinchi Kubernetes xavfsizlik platformasi | Первая платформа по безопасности Kubernetes на узбекском языке | web · home |
 | `home.titleLine1` | Klasterni buzib koʻring. | Взломайте кластер. | web · home |
 | `home.titleLine2` | Keyin himoyalang. | Потом защитите его. | web · home |
@@ -1766,6 +1766,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `userForm.emailHint` | Taklif havolasi shu manzilga boradi va 3 kun amal qiladi. | Ссылка-приглашение придёт на этот адрес и действует 3 дня. | admin · userForm |
 | `userForm.firstName` | Ism | Имя | admin · userForm |
 | `userForm.lastName` | Familiya | Фамилия | admin · userForm |
+| `userForm.locale` | Til | Язык | admin · userForm |
+| `userForm.localeHint` | Taklif xati shu tilda boradi; sayt ham shu tilda ochiladi. | На этом языке придёт письмо-приглашение и откроется сайт. | admin · userForm |
 | `userForm.roles` | Xodim rollari (talaba uchun kerak emas) | Роли сотрудника (для студента не нужны) | admin · userForm |
 | `userForm.role.kubesec-admin` | Administrator | Администратор | admin · userForm |
 | `userForm.role.teacher` | Oʻqituvchi | Преподаватель | admin · userForm |

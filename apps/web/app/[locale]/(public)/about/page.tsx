@@ -34,7 +34,9 @@ export default async function AboutPage() {
       <main className="max-w-narrow mx-auto box-content flex flex-col gap-[72px] px-6 pt-16 pb-24">
         <section className="flex max-w-[820px] flex-col gap-4">
           <span className="text-13 text-accent font-mono">{t("eyebrow")}</span>
-          <h1 className="font-heading text-52 text-fg m-0 leading-[1.1] font-bold">{t("title")}</h1>
+          <h1 className="font-heading text-52 text-fg max-sm:text-40 m-0 leading-[1.1] font-bold">
+            {t("title")}
+          </h1>
           <p className="text-18 text-subtle m-0 leading-[1.7]">{t("lead")}</p>
         </section>
 

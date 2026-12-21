@@ -44,7 +44,7 @@ export function PricingCard({
       ) : null}
       <Heading className="font-heading text-22 text-fg m-0 font-semibold">{name}</Heading>
       <div className="flex items-baseline gap-1.5">
-        <span className="font-heading text-40 text-fg font-bold">{price}</span>
+        <span className="font-heading text-40 text-fg min-w-0 font-bold break-words">{price}</span>
       </div>
       {action}
       <ul className="m-0 flex list-none flex-col gap-2.5 p-0">

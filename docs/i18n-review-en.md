@@ -1766,6 +1766,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `userForm.emailHint` | Taklif havolasi shu manzilga boradi va 3 kun amal qiladi. | The invitation link goes to this address and is valid for 3 days. | admin · userForm |
 | `userForm.firstName` | Ism | First name | admin · userForm |
 | `userForm.lastName` | Familiya | Last name | admin · userForm |
+| `userForm.locale` | Til | Language | admin · userForm |
+| `userForm.localeHint` | Taklif xati shu tilda boradi; sayt ham shu tilda ochiladi. | The invitation email and the site use this language. | admin · userForm |
 | `userForm.roles` | Xodim rollari (talaba uchun kerak emas) | Staff roles (not needed for a student) | admin · userForm |
 | `userForm.role.kubesec-admin` | Administrator | Administrator | admin · userForm |
 | `userForm.role.teacher` | Oʻqituvchi | Teacher | admin · userForm |

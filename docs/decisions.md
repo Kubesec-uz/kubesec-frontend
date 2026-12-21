@@ -2077,6 +2077,24 @@ in every runtime. CLDR also writes ‘ (U+2018) in `o‘tgan`, and the glossary 
 — Reverse: delete the `UzbekNumbers` component and the Uzbek branches in `format.ts`, once every
 browser we support ships Uzbek data.
 
+### D-19.4 — Russian at 390 px: two pages changed
+
+DECISION (2026-12-22, step 19) — The overflow tests at 390 px found two Russian pages wider than
+the window. Both were fixed in the layout, and one text was shortened:
+
+- `/about`: the 52 px heading cannot hold «безопасности» (369 px in a 342 px column). Below
+  `sm` (640 px) it is now 40 px in every language (`max-sm:text-40`, as the video player's title
+  does).
+- `/pricing`: the team plan's price «По договорённости» set at 40 px is wider than its card. The
+  Russian label is now «Договорная», the usual Russian price word for "by agreement" (Uzbek
+  «Kelishuv asosida»). The price in `PricingCard` may also wrap (`break-words`), so a longer price
+  breaks its line instead of widening the page.
+
+— Why: the brief allows nothing to overflow at 390 px. The heading's smaller size is the phone
+size for every language, so the three languages share one layout.
+— Reverse: restore `text-52` and `«По договорённости»`; the a11y overflow tests then fail at
+390 px in Russian.
+
 ### D-19.10 — Web pages under `[locale]`, the language from the address
 
 DECISION (2026-12-22, step 19, worker W1) — Every page of web lives under `app/[locale]/` (route
