@@ -1129,7 +1129,13 @@
     "forbidden": "Bu amal uchun ruxsatingiz yoʻq.",
     "notFound": "Soʻralgan maʼlumot topilmadi.",
     "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
-    "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
+    "internal": "Xatolik yuz berdi. Qayta urinib koʻring.",
+    "unauthorized": "Davom etish uchun hisobingizga qaytadan kiring.",
+    "accountBlocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
+    "emailUnverified": "Davom etish uchun avval emailingizni tasdiqlang.",
+    "gone": "Bu maʼlumot endi mavjud emas.",
+    "unprocessable": "Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshirib, qayta urinib koʻring.",
+    "notImplemented": "Bu imkoniyat hali ishga tushirilmagan."
   },
   "errorPage": {
     "title": "Sahifani ochib boʻlmadi",

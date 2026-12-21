@@ -13,6 +13,7 @@ import {
   type ComponentProps,
   type CSSProperties,
 } from "react";
+import { useProblemText } from "@/components/form-error";
 import { markNotificationsRead } from "@/lib/actions/account";
 
 const TONE: Record<
@@ -50,7 +51,7 @@ export function NotificationList({
 }) {
   const t = useTranslations("notifications");
   const tc = useTranslations("common");
-  const te = useTranslations("errors");
+  const problemText = useProblemText();
   const form = useRef<HTMLFormElement>(null);
   // Each unread one's place among the unread, for its turn to slide in.
   const order = new Map(items.filter((item) => !item.read).map((item, i) => [item.id, i]));
@@ -62,7 +63,7 @@ export function NotificationList({
       toast({
         tone: "error",
         title: t("markFailed"),
-        description: te(result.error),
+        description: problemText(result),
         action: { label: t("retry"), onClick: () => form.current?.requestSubmit() },
       });
     }

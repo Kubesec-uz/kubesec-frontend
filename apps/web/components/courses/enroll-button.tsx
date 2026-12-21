@@ -4,7 +4,7 @@ import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, dismissToast, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useOptimistic, useRef } from "react";
-import { FormError } from "@/components/form-error";
+import { FormError, useProblemText } from "@/components/form-error";
 import { routes } from "@/lib/routes";
 
 /**
@@ -29,7 +29,7 @@ export function EnrollButton({
   id?: string;
 }) {
   const t = useTranslations("courseDetail");
-  const te = useTranslations("errors");
+  const problemText = useProblemText();
   const form = useRef<HTMLFormElement>(null);
   const [enrolled, setEnrolled] = useOptimistic(false);
   const [result, submit, pending] = useActionState(async () => {
@@ -49,7 +49,7 @@ export function EnrollButton({
     toast({
       tone: "error",
       title: t("enrollFailed"),
-      description: te(next.error),
+      description: problemText(next),
       action: { label: t("retry"), onClick: () => form.current?.requestSubmit() },
     });
     return next;
