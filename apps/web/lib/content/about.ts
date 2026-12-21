@@ -1,5 +1,5 @@
-/** About.dc.html team cards: placeholders until real people are confirmed. */
-export const aboutTeam = Array.from({ length: 4 }, () => ({
-  name: "[ISM FAMILIYA]",
-  role: "[LAVOZIM]",
-}));
+/**
+ * About.dc.html team cards: four placeholders until real people are confirmed. The placeholder
+ * texts are catalogue keys (`about.memberName`, `about.memberRole`), so each language has its own.
+ */
+export const aboutTeam = [1, 2, 3, 4] as const;

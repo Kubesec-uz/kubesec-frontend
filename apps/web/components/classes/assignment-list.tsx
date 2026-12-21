@@ -1,10 +1,11 @@
 import type { Schemas } from "@kubesec/api-client";
-import { formatDateTime } from "@kubesec/api-client/format";
 import { Button, Card } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { KindBadge, StatusBadge } from "@/components/classes/status-badge";
 import { assignmentHref } from "@/lib/classroom";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 
 /** Assignments with their deadlines; a student's list shows his own status. */
 export function AssignmentList({
@@ -15,6 +16,7 @@ export function AssignmentList({
   teacher?: boolean;
 }) {
   const t = useTranslations("classes.assignments");
+  const f = useFormat();
   if (assignments.length === 0) return <p className="text-14 text-muted m-0">{t("empty")}</p>;
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -31,16 +33,16 @@ export function AssignmentList({
             <li>
               <KindBadge target={target} />
               <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-                <span className="text-15 text-fg font-semibold">
+                <span lang={CONTENT_LANG} className="text-15 text-fg font-semibold">
                   {target.title ?? target.courseTitle}
                 </span>
                 {target.kind === "lesson" && target.courseTitle ? (
-                  <span className="text-12 text-subtle">{target.courseTitle}</span>
+                  <span lang={CONTENT_LANG} className="text-12 text-subtle">
+                    {target.courseTitle}
+                  </span>
                 ) : null}
                 <span className="text-12 text-muted">
-                  {assignment.dueAt
-                    ? t("due", { date: formatDateTime(assignment.dueAt) })
-                    : t("noDue")}
+                  {assignment.dueAt ? t("due", { date: f.dateTime(assignment.dueAt) }) : t("noDue")}
                   {assignment.allowLate ? ` · ${t("late")}` : ""}
                 </span>
               </div>

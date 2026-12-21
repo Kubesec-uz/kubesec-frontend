@@ -22,7 +22,7 @@
       "2": "Oʻrta",
       "3": "Yuqori"
     },
-    "hours": "{n} soat",
+    "hours": "{n, number} soat",
     "tags": {
       "practical": "Amaliy kurs",
       "new": "Yangi",
@@ -40,7 +40,8 @@
     "text": "matn",
     "anonymous": "Foydalanuvchi",
     "noValue": "—",
-    "loading": "Yuklanmoqda…"
+    "loading": "Yuklanmoqda…",
+    "language": "Til"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -104,7 +105,11 @@
     "title": "Bu sahifa klasterda topilmadi",
     "text": "Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin.",
     "home": "Bosh sahifaga qaytish",
-    "courses": "Kurslar"
+    "courses": "Kurslar",
+    "terminal": {
+      "page": "siz-qidirgan-sahifa",
+      "home": "bosh sahifa"
+    }
   },
   "noAccess": {
     "code": "403",
@@ -184,7 +189,7 @@
       "task": "Vazifa",
       "hint": "Maslahat",
       "timer": "⏱ 59:27",
-      "counter": "3 / 8",
+      "counter": "{current} / {total}",
       "taskText": "team-a namespaceʼidagi «debug» podini Pod Security talablariga moslang.",
       "taskHint": "privileged rejimni olib tashlang va podni qayta yarating.",
       "terminal": "Terminal 1",
@@ -197,19 +202,19 @@
       },
       "kube": {
         "label": "KUBE BALL",
-        "value": "[N]",
+        "value": "{n}",
         "points": "+10",
-        "rank": "Haftalik reytingda #[N]"
+        "rank": "Haftalik reytingda #{rank}"
       },
       "certificate": {
         "label": "Sertifikat",
-        "text": "Kurs [N]% tugatildi"
+        "text": "Kurs {percent}% tugatildi"
       }
     },
     "proof": {
-      "students": "[N]+",
+      "students": "{n}+",
       "studentsText": "talaba oʻqimoqda",
-      "rating": "[N]/5 baho"
+      "rating": "{rating}/5 baho"
     },
     "courses": {
       "title": "Koʻnikma, kasb, sertifikat — bir joyda",
@@ -229,7 +234,9 @@
       "eyebrow": "KUBESEC LABS",
       "title": "Brauzerdagi haqiqiy klaster",
       "text": "Har bir lab uchun alohida Kubernetes muhiti. Hujumni takrorlang, himoyani yozing — tizim natijani avtomatik tekshiradi.",
-      "cta": "Labni sinash"
+      "cta": "Labni sinash",
+      "terminalReady": "klaster tayyor (3 node)",
+      "terminalKubeconfig": "kubeconfig ulandi"
     },
     "ctf": {
       "eyebrow": "KUBESEC CTF",
@@ -250,7 +257,25 @@
       "colName": "NOMI",
       "colMembers": "AʼZOLAR",
       "colCourses": "KURSLAR",
-      "members": "[N]"
+      "members": "{n}",
+      "sample": {
+        "pe": {
+          "name": "Platforma muhandisligi",
+          "course": "Pod Security"
+        },
+        "so": {
+          "name": "SecOps",
+          "course": "CKS tayyorgarlik"
+        },
+        "dv": {
+          "name": "DevOps jamoasi",
+          "course": "Supply chain"
+        },
+        "in": {
+          "name": "Infratuzilma",
+          "course": "RBAC va tarmoq"
+        }
+      }
     },
     "quotes": {
       "title": "Talabalarimiz nima deydi",
@@ -289,14 +314,14 @@
       "modules": "{n} ta modul",
       "lessons": "{n} ta dars",
       "certificate": "Sertifikat",
-      "video": "{n} soat video",
+      "video": "{n, number} soat video",
       "labs": "Amaliy lablar",
       "quizzes": "{n} ta test",
       "exam": "Yakuniy imtihon",
       "community": "Telegram hamjamiyat"
     },
     "enrolled": "Kursga yozildingiz",
-    "enrolledText": "{course} — birinchi dars ochildi.",
+    "enrolledText": "<content>{course}</content> — birinchi dars ochildi.",
     "toLesson": "Darsga oʻtish →",
     "enrollFailed": "Kursga yozilib boʻlmadi",
     "retry": "Qayta urinish"
@@ -316,8 +341,8 @@
     "all": "Barchasi",
     "tagsLabel": "Teglar",
     "featured": "tanlangan · {tag}",
-    "featuredMeta": "{author} · {date} · {minutes} daqiqa",
-    "cardMeta": "{author} · {date}"
+    "featuredMeta": "<content>{author}</content> · {date} · {minutes} daqiqa",
+    "cardMeta": "<content>{author}</content> · {date}"
   },
   "articleDetail": {
     "crumb": "Maqolalar",
@@ -350,6 +375,8 @@
     ],
     "teamTitle": "Jamoa",
     "photo": "Rasm",
+    "memberName": "[ISM FAMILIYA]",
+    "memberRole": "[LAVOZIM]",
     "contactEyebrow": "// aloqa",
     "contactTitle": "Biz bilan bogʻlaning",
     "contactText": "Hamkorlik, jamoa tarifi yoki savollar boʻyicha yozing.",
@@ -426,6 +453,8 @@
   "auth": {
     "panelTitle": "Klasteringiz xavfsizligi sizdan boshlanadi.",
     "copyright": "© 2026 KubeSec.uz",
+    "terminalOpening": "sessiya ochilmoqda…",
+    "terminalWelcome": "xush kelibsiz",
     "tabs": {
       "login": "Kirish",
       "register": "Roʻyxatdan oʻtish"
@@ -609,7 +638,7 @@
     },
     "report": "⚑ MUAMMO HAQIDA XABAR BERISH",
     "previous": "← Oldingi dars",
-    "next": "Keyingi: {name} →",
+    "next": "Keyingi: <content>{name}</content> →",
     "player": {
       "play": "Ijro etish",
       "pause": "Pauza",
@@ -622,15 +651,15 @@
     "exam": "Yakuniy imtihon",
     "complete": "Darsni tugatdim",
     "completed": "✓ Dars tugatildi",
-    "points": "+{n} KUBE",
-    "pointsTotal": "Jami: <count>{n}</count> KUBE",
+    "points": "+{n, number} KUBE",
+    "pointsTotal": "Jami: <count>{n, number}</count> KUBE",
     "noVideo": "Bu darsning videosi hali joylanmagan.",
     "commentPlaceholder": "Dars boʻyicha savol yoki fikringizni yozing…"
   },
   "courseDone": {
     "badge": "KURS TUGATILDI",
     "title": "Tabriklaymiz, kursni tugatdingiz!",
-    "text": "{course} kursining barcha darslari tugatildi.",
+    "text": "<content>{course}</content> kursining barcha darslari tugatildi.",
     "examNext": "Sertifikat yakuniy imtihondan oʻtgach beriladi.",
     "exam": "Yakuniy imtihonga oʻtish"
   },
@@ -931,6 +960,7 @@
     "search": "Muhit qidirish",
     "searchPlaceholder": "Muhit qidirish…",
     "sortLabel": "Saralash",
+    "sortValue": "Saralash: {value}",
     "sort": {
       "popular": "Mashhurlari",
       "newest": "Yangilari",
@@ -993,7 +1023,7 @@
       "flags": "MENING BAYROQLARIM"
     },
     "podiumLabel": "Eng yaxshi uchlik",
-    "kube": "{n} KUBE",
+    "kube": "{n, number} KUBE",
     "tableCaption": "Reyting jadvali",
     "cols": {
       "rank": "OʻRIN",
@@ -1129,7 +1159,13 @@
     "forbidden": "Bu amal uchun ruxsatingiz yoʻq.",
     "notFound": "Soʻralgan maʼlumot topilmadi.",
     "unavailable": "Xizmat hozir ishlamayapti. Keyinroq urinib koʻring.",
-    "internal": "Xatolik yuz berdi. Qayta urinib koʻring."
+    "internal": "Xatolik yuz berdi. Qayta urinib koʻring.",
+    "unauthorized": "Davom etish uchun hisobingizga qaytadan kiring.",
+    "accountBlocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
+    "emailUnverified": "Davom etish uchun avval emailingizni tasdiqlang.",
+    "gone": "Bu maʼlumot endi mavjud emas.",
+    "unprocessable": "Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshirib, qayta urinib koʻring.",
+    "notImplemented": "Bu imkoniyat hali ishga tushirilmagan."
   },
   "errorPage": {
     "title": "Sahifani ochib boʻlmadi",
@@ -1189,7 +1225,7 @@
     "retry": "Qayta urinish",
     "correct": "Toʻgʻri",
     "wrong": "Xato",
-    "hint": "Maslahat: {text}",
+    "hint": "Maslahat: <content>{text}</content>",
     "question": "{n}-savol"
   },
   "payments": {
@@ -1260,7 +1296,7 @@
       "students": "{n} talaba",
       "progress": "{n}% bajarildi",
       "archived": "Arxivlangan: {date}",
-      "due": "Muddat: {title} · {date}"
+      "due": "Muddat: <content>{title}</content> · {date}"
     },
     "status": {
       "done": "Bajarildi",
@@ -1299,7 +1335,7 @@
     "feed": {
       "empty": "Lenta hozircha boʻsh.",
       "assignment": "Yangi topshiriq",
-      "assignmentText": "«{title}». Muddat: {date}."
+      "assignmentText": "«<content>{title}</content>». Muddat: {date}."
     },
     "gradebook": {
       "title": "Baholar jurnali",
@@ -1346,6 +1382,7 @@
       "title": "Aʼzolar ({n})",
       "name": "Ism",
       "role": "Rol",
+      "roleFor": "Rol: {name}",
       "student": "Talaba",
       "teacher": "Oʻqituvchi",
       "owner": "Egasi",
@@ -1353,7 +1390,7 @@
       "actions": "Amallar",
       "remove": "Chiqarish",
       "failed": "Amal bajarilmadi.",
-      "removeTitle": "{name} sinfdan chiqarilsinmi?",
+      "removeTitle": "<content>{name}</content> sinfdan chiqarilsinmi?",
       "removeText": "Talaba sinfni koʻrmaydi; natijalari saqlanadi.",
       "cancel": "Bekor qilish"
     },
@@ -1664,7 +1701,8 @@
       "progressLabel": "{track}: bajarilgan lablar",
       "course": "Kurs sifatida oʻtish",
       "all": "Hammasi ({n})",
-      "less": "Qisqartirish"
+      "less": "Qisqartirish",
+      "toggleOf": "{action}: {track}"
     },
     "tracks": {
       "linux-basics": {
@@ -1707,5 +1745,9 @@
       "planned": "Lablar rejalashtirilmoqda"
     },
     "empty": "Bu filtrlarga mos lab topilmadi."
+  },
+  "meta": {
+    "courses": "Kubernetes va bulut xavfsizligi boʻyicha kurslar: amaliy lablar, testlar va sertifikat.",
+    "articles": "Kubernetes, DevOps va bulut xavfsizligi haqida oʻzbek tilidagi maqolalar."
   }
 }

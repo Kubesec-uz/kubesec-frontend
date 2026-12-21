@@ -5,6 +5,7 @@
  * signed-in user, in memory.
  */
 import { createServer } from "node:http";
+import { negotiateLocale } from "@kubesec/i18n";
 import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
@@ -12,7 +13,7 @@ import { forum } from "./forum.ts";
 import { Fail, readBody, router } from "./http.ts";
 import { control, labEvents, labs } from "./labs.ts";
 import { labsAdmin } from "./labs-admin.ts";
-import { checkoutCalls, learner } from "./learner.ts";
+import { checkoutCalls, learner, settingsOf } from "./learner.ts";
 import { live } from "./live.ts";
 import { oidc, subjectOf } from "./oidc.ts";
 
@@ -21,6 +22,8 @@ const origin = `http://127.0.0.1:${port}`;
 const issuer = `${origin}/realms/kubesec`;
 
 const routes = router();
+/** Users whose profile exists: the first request of a user creates it. */
+const profiles = new Set<string>();
 catalog(routes);
 learner(routes);
 forum(routes);
@@ -48,6 +51,14 @@ createServer(async (request, response) => {
   if (url.pathname === "/e2e/checkouts")
     return send(200, { calls: checkoutCalls.get(url.searchParams.get("user") ?? "") ?? 0 });
 
+  // For the tests: a user's settings, the profile language among them (not an API route).
+  // POST changes them, as another device would.
+  if (url.pathname === "/e2e/settings") {
+    const settings = settingsOf(url.searchParams.get("user") ?? "");
+    if (request.method === "POST") Object.assign(settings, JSON.parse(await readBody(request)));
+    return send(200, settings);
+  }
+
   // For the tests: moves a user's lab session as the lab services would (not an API route).
   if (url.pathname === "/e2e/labs" && request.method === "POST") {
     const text = await readBody(request);
@@ -60,9 +71,16 @@ createServer(async (request, response) => {
     const route = routes.find(request.method ?? "GET", url.pathname);
     if (!route) throw new Fail(404, "no-fixture", `${request.method} ${url.pathname}`);
     const token = request.headers.authorization?.replace(/^Bearer /, "");
+    const user = token ? subjectOf(token) : null;
+    // As core-api does (backend D-198): a new profile's language is the first request's
+    // Accept-Language (uz without a match).
+    if (user && !profiles.has(user)) {
+      profiles.add(user);
+      settingsOf(user).locale = negotiateLocale(request.headers["accept-language"]);
+    }
     const text = await readBody(request);
     const answer = route.run({
-      user: token ? subjectOf(token) : null,
+      user,
       params: route.params,
       query: url.searchParams,
       body: text ? JSON.parse(text) : undefined,

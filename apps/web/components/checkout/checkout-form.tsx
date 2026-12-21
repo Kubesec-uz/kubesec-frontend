@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatSum } from "@kubesec/api-client/format";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, EmptyState, RadioCard, RadioCardGroup } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
@@ -9,6 +8,7 @@ import { useActionState, useState } from "react";
 import { EmptyLink } from "@/components/empty-results";
 import { FormError } from "@/components/form-error";
 import { startCheckout } from "@/lib/actions/billing";
+import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 const PERIODS: Schemas["Period"][] = ["monthly", "yearly"];
@@ -28,6 +28,7 @@ export function CheckoutForm({
   attempt: string;
 }) {
   const t = useTranslations("checkout");
+  const f = useFormat();
   const onSale = PERIODS.filter((id) => prices.some((price) => price.period === id));
   const [period, setPeriod] = useState(onSale[0]);
   const [result, action, pending] = useActionState(startCheckout, null as ActionResult | null);
@@ -40,7 +41,7 @@ export function CheckoutForm({
       />
     );
   const amount = (id: Schemas["Period"]) =>
-    formatSum(prices.find((price) => price.period === id)?.amountTiyin ?? 0);
+    f.money(prices.find((price) => price.period === id)?.amountTiyin ?? 0);
 
   return (
     <form action={action} className="flex flex-wrap items-start gap-8">

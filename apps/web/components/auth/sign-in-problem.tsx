@@ -1,6 +1,6 @@
 import { Button } from "@kubesec/ui";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { authConfigured } from "@/auth";
 import { routes } from "@/lib/routes";
 import { startHref, type SignInMode } from "@/lib/sign-in";
@@ -24,7 +24,7 @@ export async function SignInProblem({
   callbackUrl?: string;
   error?: string;
 }) {
-  const t = await getTranslations("auth");
+  const [t, locale] = await Promise.all([getTranslations("auth"), getLocale()]);
   const problem = errorKey(error ?? "Configuration");
   return (
     <div className="flex flex-col gap-5">
@@ -38,7 +38,7 @@ export async function SignInProblem({
       {authConfigured && problem === "failed" ? (
         <Button asChild size="xl" className="w-full py-[14px]">
           {/* A page load, not a client-side navigation: it starts the sign-in. */}
-          <a href={startHref(mode, callbackUrl)}>{t("retry")}</a>
+          <a href={startHref(mode, callbackUrl, locale)}>{t("retry")}</a>
         </Button>
       ) : null}
       <Link

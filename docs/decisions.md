@@ -2251,6 +2251,254 @@ not depend on `@kubesec/i18n`.
 — Why: the brief asks that sign-in opens in the chosen language and that e-mails arrive in it
 (Mailpit); the review files must hold every text we drafted.
 — Reverse: remove the source from `SOURCES` and delete the spec.
+### D-19.10 — Web pages under `[locale]`, the language from the address
+
+DECISION (2026-12-22, step 19, worker W1) — Every page of web lives under `app/[locale]/` (route
+groups kept); `app/[locale]/layout.tsx` is the root layout with `<html lang={locale}>` and
+`generateStaticParams` for uz, ru and en. Route handlers stay outside: `api/`, `auth/start`,
+`labs/sessions/[id]/events` and the gradebook CSV (`app/classes/[id]/gradebook.csv`).
+
+- **Routing** (`i18n/routing.ts`): `defineRouting({ locales, defaultLocale: "uz", localePrefix:
+"always", localeCookie: { name: "NEXT_LOCALE", maxAge: 31536000 }, alternateLinks: false })`.
+  `alternateLinks` is off because the pages' metadata carries hreflang (D-19.13).
+- **The request's language** (`i18n/request.ts`): an explicit `locale`
+  (`getTranslations({ locale })`), else the `[locale]` segment through `next/root-params`, as
+  next-intl's [root params post](https://next-intl.dev/blog/nextjs-root-params) shows (Next.js
+  16.3+; `requestLocale` is marked deprecated in 4.17.2's types). Root params do not work in
+  Server Actions and Route Handlers yet
+  ([next/root-params](https://nextjs.org/docs/app/api-reference/functions/next-root-params),
+  the same text in `node_modules/next/dist/docs`); there `requestLocale`, the language the proxy
+  resolved for the request, stands in, so the API client and `redirect` work in every Server
+  Action. An unknown segment value calls `notFound()`. Time zone `Asia/Tashkent`.
+- **Not found** ([error files](https://next-intl.dev/docs/environments/error-files)):
+  `[locale]/[...rest]/page.tsx` calls `notFound()`, so `/ru/unknown` shows the Russian 404 page;
+  `app/global-not-found.tsx` (`experimental.globalNotFound`, Next.js
+  [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found)) answers
+  addresses outside the languages (`/api/…`, files) in Uzbek. An undecodable path is rewritten
+  to `/<locale>/_not-found`.
+- **proxy.ts**: the Auth.js session check stays as it was and calls next-intl's
+  `createMiddleware(routing)` inside. Route handlers, `robots.txt` and `sitemap.xml` pass
+  untouched (`isUnlocalized`). A signed-out visitor of a cabinet page goes to
+  `/<locale>/login?callbackUrl=/<locale>/…`. `lib/routes.ts` keeps paths without a language;
+  `localizedHref`, `splitLocale` and `isUnlocalized` are new, and `isProtected` takes the path
+  without the prefix.
+
+— Why: the brief asks for `/uz/…`, `/ru/…`, `/en/…`; the root layout per language gives the
+right `lang` before any JavaScript.
+— Reverse: move the pages back to `app/`, drop `[locale]` and the middleware call.
+
+### D-19.11 — Links, redirects and routers keep the language
+
+DECISION (2026-12-22, step 19, W1) — Web's `Link`, `redirect`, `useRouter` and `usePathname`
+come from `i18n/navigation.ts` (`createNavigation(routing)`,
+[navigation](https://next-intl.dev/docs/routing/navigation)): `href`s stay as in `lib/routes.ts`
+and get the current prefix. `redirect` needs `{ href, locale }`; pages and Server Actions pass
+`await getLocale()`. It is re-exported with an explicit type, so TypeScript knows the code after
+it does not run.
+
+- **packages/ui**: `NavigationProvider`, `AppLink` and `useAppPathname`. The kit's links (course
+  cards, headers, footer, focus header, toast actions) render the app's `Link`, and the headers
+  mark the current page from the app's pathname. Web passes next-intl's (`i18n/ui-navigation.tsx`);
+  admin passes nothing and keeps `next/link` and `next/navigation`. `AppLink` is a Client
+  Component, so the kit's Server Components can render it.
+- **Kept on Next.js's own API on purpose**: the catalogue's `history.replaceState` (it needs the
+  prefixed path), the payment provider's external redirect, `RouteProgress` (it compares real
+  addresses), and `/auth/start` (a route handler without a prefix; `startHref` carries
+  `locale` instead).
+- `revalidatePath` in the Server Actions still names unprefixed paths. Every page is dynamic, and
+  any `revalidatePath` call in an action makes Next.js render the current page again and drop the
+  client cache (`pathWasRevalidated`), so the effect is the same. W6 owns those files.
+
+— Why: one place adds the prefix; a hand-written `/ru` would miss pages.
+— Reverse: import from `next/link` and `next/navigation` again; the proxy then redirects every
+unprefixed link (one more hop, and the profile's language instead of the page's).
+
+### D-19.12 — The profile's language reaches the proxy in its own cookie
+
+DECISION (2026-12-22, step 19, W1) — `/` and unprefixed paths go to the signed-in user's profile
+language, kept in the `kubesec-profile-locale` cookie (httpOnly, lax, one year); without a session
+or that cookie, next-intl goes by `NEXT_LOCALE`, then `Accept-Language`, then uz. The cookie is
+written in two places:
+
+- after sign-in (`auth.ts`, Auth.js's callback route): GET `/api/v1/me/settings`. The first
+  request (`GET /api/v1/me`, which creates a new profile) carries the language of the page the
+  visitor came from (`NEXT_LOCALE`, else `Accept-Language`), so a new profile starts in it
+  (backend D-198). Cookies set through `cookies()` in a Route Handler are merged into its
+  response (Next.js `app-route` module);
+- when the switcher saves a choice (D-19.14).
+
+Not chosen: `NEXT_LOCALE` alone — next-intl rewrites it to the language of every page shown
+(`syncCookie`), so a shared `/en/…` link would replace the profile's choice; the language in the
+Auth.js session — it needs changes in `packages/auth` (the lead's) and a token update on every
+change; an API call in the proxy — it needs the access token there and costs a request per
+redirect. Limit: a change made on another device reaches this browser at its next sign-in or
+switch.
+
+— Why: the brief's order puts the saved preference first.
+— Reverse: drop the cookie and its check in `proxy.ts`; next-intl's order remains.
+
+### D-19.13 — hreflang, canonical and the sitemap
+
+DECISION (2026-12-22, step 19, W1) — The root layout's `generateMetadata` gives every page
+`metadataBase` (`AUTH_URL`, read at run time), the site's description (`home.lead`), its
+canonical address and `alternates.languages` uz, ru, en and `x-default` → `/uz/…`
+([metadata](https://next-intl.dev/docs/environments/actions-metadata-route-handlers)). The page's
+path without the prefix comes from `proxy.ts` in the `x-kubesec-pathname` request header
+(next-intl passes the request's headers on), so no page repeats its own address. Pages keep their
+titles; courses, articles, about, community and pricing add descriptions (`meta.courses`,
+`meta.articles`, and the pages' existing leads). next-intl's `Link` response header is off: its
+`x-default` would be the unprefixed address, while the contract says `/uz/…`.
+`app/sitemap.ts` lists the public pages, the courses and the articles in every language, each with
+its alternates (Next.js
+[sitemap](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap)
+`alternates.languages`); `app/robots.ts` points to it. Both are built per request.
+
+— Why: one source of hreflang, the same for every page.
+— Reverse: set `alternateLinks: true` and remove `alternates` from the layout.
+
+### D-19.14 — The language switcher
+
+DECISION (2026-12-22, step 19, W1) — `i18n/locale-switcher.tsx`, next to the notifications in the
+learner header and before the account links in the public header (`languageMenu` slot of
+`AppHeader` and `PublicHeader`). A menu button ("Til: Oʻzbekcha", the label visually hidden)
+opens a Radix radio menu (`menuitemradio`, the current one `aria-checked`) of
+"Oʻzbekcha / Русский / English", each item with its own `lang` (WCAG 3.1.2). Choosing keeps the
+page and its query (`router.replace(pathname + search, { locale })`); next-intl writes
+`NEXT_LOCALE`. Signed in, a Server Action first sends `PATCH /api/v1/me/settings { locale }`
+and stores the profile cookie (D-19.12). The sign-in carries the page's language:
+`/auth/start?locale=…` sends `ui_locales` (OpenID Connect Core 1.0 §3.1.2.1); without it, the
+cookie or `Accept-Language`. Sign-out lands on the same language's home page.
+
+— Why: the brief asks for the switcher next to the notifications, keeping the page, saved to the
+profile.
+— Reverse: remove the `languageMenu` props.
+
+### D-19.15 — Browser tests in three languages
+
+DECISION (2026-12-22, step 19, W1) — The fixture specs open web pages with their prefix
+(`localized(path, locale)`, `/uz` by default); `signIn` takes a `locale`. The browser asks for
+Uzbek (`use.locale: "uz-UZ"`), as a visitor without a choice would be served. The fixture API
+starts a profile in its first request's `Accept-Language`, stores `locale` on PATCH and has
+`/e2e/settings` to read or change it. New: `locale.spec.ts` (switcher, cookie, profile, the
+order of `/`, `ui_locales`, hreflang, sitemap) and `leftovers.spec.ts` (every web route in ru and
+en, `findUzbekLeftovers` outside user content). `a11y.spec.ts` runs every route of both apps in
+uz, ru and en at 1440 and 390, with `<html lang>` checked; admin takes the profile (set through
+the fixture) and the cookie (D-19.20).
+
+— Why: the brief's browser checks.
+— Reverse: the earlier specs used unprefixed addresses.
+
+### D-19.40 — Problem texts: the catalogue first, then the API's detail
+
+DECISION (2026-12-22, step 19, W6) — `lib/problems.ts` (`problemMessage`) picks a failed action's
+text in this order:
+
+1. one of the backend's 15 platform codes (`bad-request` … `internal`) or `unreachable` → its
+   `errors.*` key (`PROBLEM_TEXTS`; `bad-request` reads as `errors.validation`, `unreachable` as
+   `errors.unavailable`);
+2. a lab code (`lab-*`) → its `lab.*` key, as before (`labCodeText`);
+3. any other code → the problem's `detail`, which the API now writes in the page's language
+   (`Accept-Language`, D-19.1);
+4. no detail → the status text (`errors.<ErrorKey>`).
+
+`FormError` and the toasts use it through `useProblemText()`. New keys: `errors.unauthorized`,
+`accountBlocked`, `emailUnverified`, `gone`, `unprocessable`, `notImplemented`. Unit tests:
+`test/problems.test.ts`; `test/errors.test.ts` checks that `errors` holds exactly the status
+keys and the platform texts.
+
+— Why: reviewed catalogue texts exist in every language. The detail of `bad-request` and
+`internal` is technical, and the fixture API's detail is the code itself. A code the catalogue
+does not know still gets the server's own words.
+— Reverse: show `detail` first and fall back to the catalogue.
+
+### D-19.41 — User content says its language
+
+DECISION (2026-12-22, step 19, W6) — Texts that come from the API as content (course, module,
+lesson, lab, task, check, quiz, exam, article, doc, thread, comment, event, class, live lesson,
+certificate titles and bodies, achievement texts) carry `lang`: the item's `locale` when the API
+sends one, else `uz` (`contentLang(item)` in `lib/content-lang.ts`; `ownLang` for notifications,
+which get `lang` only when the API says). Rules:
+
+- `lang` goes on the element that holds only content; a region that also holds catalogue text is
+  not marked as a whole.
+- Content inside a sentence uses the `<content>` tag (`t.rich(key, { content: inLang(lang) })`,
+  `components/content.tsx`); the keys that gained it are listed in D-19.44.
+- An accessible name that joined a catalogue word and a title (`aria-label="PDF: …"`) becomes
+  visible text plus an `sr-only` part with its own `lang`, or `aria-labelledby` the title's id
+  (lab cards, the active lab). An attribute cannot carry a second language, and the leftover
+  check reads `aria-label`.
+- What learners write about themselves (headline, city) is marked `uz`, not the profile's
+  `locale`: that is their interface language, not the text's. Personal names are not marked.
+- The course's `contentLang` reaches the cards of `@kubesec/ui` (D-19.42).
+
+— Why: WCAG 3.1.2 (language of parts). Content stays Uzbek in phase 1, and a Russian page must
+say which parts are Uzbek for screen readers and for the leftover check (D-19.15).
+— Reverse: drop the `lang` attributes; `contentLang` and `inLang` can stay unused.
+
+### D-19.42 — `@kubesec/ui` has no Uzbek of its own
+
+DECISION (2026-12-22, step 19, W6) — The shared components take every text from props; their
+Uzbek appears only in tests and comments, so admin needs no labels provider. Two optional props
+were added: `contentLang` on the course cards (title, description, author; not the tag, which is
+catalogue text) and `locale` on `CountUp` (an Intl tag; without it, the earlier Uzbek grouping).
+
+— Why: one place for texts (the app's catalogue), and admin compiles unchanged.
+— Reverse: remove the two props.
+
+### D-19.43 — Dates and numbers through the page's formatters
+
+DECISION (2026-12-22, step 19, W6) — `lib/format.ts`: `formatters(locale)` (async Server
+Components: `getLocale().then(formatters)`) and `useFormat()` (the rest) wrap `@kubesec/i18n`
+in the page's language and Tashkent time: `date`, `dateTime`, `time`, `dayMonth`, `relative`,
+`number`, `percent` (70, not 0.7), `money` (the API's tiyin, whole soʻm), `hours` (seconds →
+hours with one decimal, a number) and `intl` (the Intl tag, for `CountUp`). Every page and
+component uses them; `@kubesec/api-client/format` remains only for `formatClock` and `isoDay`,
+which have no language, and `lib/live.ts` lost its own time format.
+
+A number that can be large or fractional reaches its message as a number with `{n, number}`
+(`common.hours`, `courseDetail.includes.video`, `lesson.points`, `lesson.pointsTotal`,
+`ctf.kube`): intl-messageformat writes a plain `{n}` with `String()`, without grouping and with
+a dot. Small counts stay `{n}` and are passed as numbers, so the translators can use plurals.
+
+— Why: the brief asks for every date, time, number and sum in the page's language.
+— Reverse: call `@kubesec/i18n` with a fixed `uz`.
+
+### D-19.44 — Placeholders in messages are ICU arguments
+
+DECISION (2026-12-22, step 19, W6) — Design figures that are not known yet ("[N]") are arguments
+now, given by `homeFigures` in `lib/content/home.ts`; a real number later changes that file
+only. Key names stayed. Changed placeholders or tags:
+
+- `home.demo.counter` `{current} / {total}`, `home.demo.kube.value` `{n}`,
+  `home.demo.kube.rank` `#{rank}`, `home.demo.certificate.text` `{percent}%`,
+  `home.proof.students` `{n}+`, `home.proof.rating` `{rating}/5`, `home.business.members` `{n}`;
+- `{n, number}`: `common.hours`, `courseDetail.includes.video`, `lesson.points`,
+  `lesson.pointsTotal` (also `<count>`), `ctf.kube`;
+- `<content>`: `quiz.hint`, `courseDone.text`, `courseDetail.enrolledText`, `classes.card.due`,
+  `classes.feed.assignmentText`, `classes.roster.removeTitle`, `articles.cardMeta`,
+  `articles.featuredMeta`, `lesson.next`.
+
+"[N]" inside a `t.raw` list (`pricing.plans.free.features`) stays literal text: `t.raw` does not
+format. The CTF samples' "[KUN] [SOAT]" stay in `lib/mock` until the CTF API exists.
+
+— Why: the brief asks for ICU instead of hand-made placeholders, and the translators need the
+arguments to write their own word order.
+— Reverse: put the "[N]" back into the texts.
+
+### D-19.45 — Design boards and sample data
+
+DECISION (2026-12-22, step 19, W6) — `/ui` (reachable in production, `noindex`) and
+`/dev/states` (a production build without sample data has none) are the designers' boards in
+Uzbek: their `<main>` says `lang="uz"`; their catalogue texts follow the address. The sample
+data in `lib/mock` counts as Uzbek content. Sample texts on production pages became catalogue
+keys, because they are the platform's words: the home page's sample teams
+(`home.business.sample.*`) and terminal lines (`home.labs.terminalReady`,
+`terminalKubeconfig`), the sign-in panel's terminal (`auth.terminalOpening`,
+`terminalWelcome`) and the about page's team placeholders (`about.memberName`, `memberRole`).
+
+— Why: translating the boards would cost hundreds of keys for pages no learner sees; marking
+them keeps the leftover check and screen readers right.
+— Reverse: catalogue the boards' samples and drop `lang="uz"`.
 
 ## Later tasks
 

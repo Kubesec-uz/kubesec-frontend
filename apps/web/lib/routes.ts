@@ -1,5 +1,8 @@
+import { isLocale, type Locale } from "../i18n/config";
+
 /**
- * Route map (PROMPT.md "Screens → routes"). "O'quv yo'llari" has no screen of its own yet;
+ * Route map (PROMPT.md "Screens → routes"). The paths have no language: the locale-aware `Link`
+ * and `redirect` of `@/i18n/navigation` add the current one ("/learn" → "/ru/learn"). "O'quv yo'llari" has no screen of its own yet;
  * it points at the catalog until one is designed.
  */
 export const routes = {
@@ -79,9 +82,39 @@ export const examHref = (course: string) => `${routes.learn}/${course}/exam`;
 export const examResultHref = (course: string, attempt: string) =>
   `${examHref(course)}/result?attempt=${attempt}`;
 
-/** The sign-in screen with the way back. */
+/** The sign-in screen with the way back (no language: see `localizedHref`). */
 export const loginHref = (callbackUrl: string) =>
   `${routes.login}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+
+/** A path of the route map in one language: ("ru", "/learn?x=1") → "/ru/learn?x=1". */
+export function localizedHref(locale: Locale, href: string): string {
+  return href === "/"
+    ? `/${locale}`
+    : href.startsWith("/?")
+      ? `/${locale}${href.slice(1)}`
+      : `/${locale}${href}`;
+}
+
+/** The language prefix of a path and the path without it: "/ru/learn" → ru, "/learn". */
+export function splitLocale(pathname: string): { locale: Locale | null; path: string } {
+  const [, first, ...rest] = pathname.split("/");
+  if (!isLocale(first)) return { locale: null, path: pathname };
+  return { locale: first, path: `/${rest.join("/")}` };
+}
+
+/**
+ * Addresses that are not pages and have no language: the sign-in start, a lab's event stream,
+ * the gradebook file, robots.txt and the sitemap. The proxy leaves them as they are.
+ */
+const UNLOCALIZED = [
+  /^\/auth\/start$/,
+  /^\/labs\/sessions\/[^/]+\/events$/,
+  /^\/classes\/[^/]+\/gradebook\.csv$/,
+  /^\/(robots\.txt|sitemap\.xml)$/,
+];
+
+export const isUnlocalized = (pathname: string) =>
+  UNLOCALIZED.some((pattern) => pattern.test(pathname));
 
 /** Screens that need a signed-in learner. */
 const PROTECTED = [
@@ -115,6 +148,7 @@ export function isDecodable(pathname: string): boolean {
   }
 }
 
+/** Whether a path without the language prefix needs a signed-in learner. */
 export function isProtected(pathname: string): boolean {
   return (
     PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ||

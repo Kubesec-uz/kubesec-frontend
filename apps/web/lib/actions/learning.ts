@@ -3,17 +3,21 @@
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { submit } from "@/lib/api";
 import { examResultHref, loginHref, routes } from "@/lib/routes";
 
 /** Enrols the learner (again is fine) and opens the lesson to continue with. */
 export async function enroll(courseSlug: string): Promise<ActionResult> {
-  if (!(await getSessionUser())) redirect(loginHref(`${routes.courses}/${courseSlug}`));
+  const locale = await getLocale();
+  if (!(await getSessionUser())) {
+    redirect({ href: loginHref(`${routes.courses}/${courseSlug}`), locale });
+  }
   const result = await submit((api) => api.POST("/api/v1/enrollments", { body: { courseSlug } }));
-  if (result.ok) redirect(`${routes.learn}/${courseSlug}`);
-  if (result.error === "planRequired") redirect(routes.pricing);
+  if (result.ok) redirect({ href: `${routes.learn}/${courseSlug}`, locale });
+  if (result.error === "planRequired") redirect({ href: routes.pricing, locale });
   return result;
 }
 
@@ -118,5 +122,5 @@ export async function finishExam(courseSlug: string, attemptId: string): Promise
     api.POST("/api/v1/attempts/{id}/submit", { params: { path: { id: attemptId } } }),
   );
   if (!result.ok) return result;
-  redirect(examResultHref(courseSlug, attemptId));
+  redirect({ href: examResultHref(courseSlug, attemptId), locale: await getLocale() });
 }

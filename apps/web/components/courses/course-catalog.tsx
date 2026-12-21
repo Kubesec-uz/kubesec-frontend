@@ -1,7 +1,6 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { formatHours } from "@kubesec/api-client/format";
 import {
   CatalogCourseCard,
   CheckboxOption,
@@ -15,6 +14,8 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { coverBackground, courseLevel, tagColor } from "@/lib/catalog";
+import { contentLang } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 const LEVELS: CourseLevel[] = [1, 2, 3];
@@ -34,6 +35,7 @@ export function CourseCatalog({
 }) {
   const t = useTranslations("courses");
   const tc = useTranslations("common");
+  const f = useFormat();
   const [query, setQuery] = useState(initialQuery);
   const [levels, setLevels] = useState<CourseLevel[]>([]);
   const [plan, setPlan] = useState("");
@@ -115,6 +117,7 @@ export function CourseCatalog({
                   className="flex-1"
                   href={`${routes.courses}/${course.slug}`}
                   title={course.title}
+                  contentLang={contentLang(course)}
                   code={course.code}
                   tag={tc(`tags.${course.tag}`)}
                   tagColor={tagColor[course.tag]}
@@ -122,9 +125,7 @@ export function CourseCatalog({
                   level={courseLevel(course.level)}
                   levelLabel={tc(`levels.${courseLevel(course.level)}`)}
                   hours={
-                    course.videoSeconds
-                      ? tc("hours", { n: formatHours(course.videoSeconds) })
-                      : null
+                    course.videoSeconds ? tc("hours", { n: f.hours(course.videoSeconds) }) : null
                   }
                   description={course.description}
                   author={course.author}

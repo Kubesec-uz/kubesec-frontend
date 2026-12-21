@@ -14,8 +14,9 @@ import {
   type LabConditionState,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { CSSProperties, ReactNode } from "react";
+import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 import { labErrorText } from "@/lib/lab-errors";
 import type { CheckRun, LabSession } from "@/lib/lab-session";
 import { routes } from "@/lib/routes";
@@ -37,6 +38,8 @@ export type LabInfo = {
   hints: string[];
   /** The lesson is verified by an earlier passed session. */
   passed: boolean;
+  /** The language of the title, description, tasks and hints; Uzbek when absent. */
+  lang?: ContentLang;
 };
 
 /** The last five minutes warn (LabStates board, state 5). */
@@ -262,6 +265,7 @@ export function LabStatusCards({
 }) {
   const t = useTranslations("lab");
   const labels = useConditionLabels();
+  const lang = lab.lang ?? CONTENT_LANG;
   const checks = checksOf(session.tasks);
   const title = (checkId: string) => checks.find((check) => check.id === checkId)?.title ?? checkId;
   const warning = seconds !== null && seconds <= WARN_SECONDS && session.state !== "passed";
@@ -270,7 +274,7 @@ export function LabStatusCards({
   const conditions = (items: CheckRun["results"]) =>
     items.map((result) => ({
       text: (
-        <span className="flex flex-col gap-1">
+        <span lang={lang} className="flex flex-col gap-1">
           <span>{title(result.checkId)}</span>
           {result.status !== "passed" && result.message ? (
             <span className="text-13 text-muted">{result.message}</span>
@@ -329,7 +333,7 @@ export function LabStatusCards({
               const result = current?.results.find((item) => item.checkId === check.id);
               const done = current?.results.length ?? 0;
               return {
-                text: check.title,
+                text: <span lang={lang}>{check.title}</span>,
                 state: result
                   ? result.status === "passed"
                     ? "done"
@@ -444,6 +448,7 @@ const MARK: Record<Schemas["CheckStatus"] | "running", { glyph: string; classNam
 
 /** The tasks with each check's status, and an input for every `answer` check. */
 export function LabTasks({
+  lang = CONTENT_LANG,
   tasks,
   run,
   checking,
@@ -451,6 +456,8 @@ export function LabTasks({
   onAnswer,
   answersOpen,
 }: {
+  /** The language of the tasks, checks and prompts. */
+  lang?: ContentLang;
   tasks: Schemas["SessionTask"][];
   run: CheckRun | null;
   checking: boolean;
@@ -475,7 +482,9 @@ export function LabTasks({
               {i + 1}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <span className="text-15 text-body-alt leading-[1.5]">{task.text}</span>
+              <span lang={lang} className="text-15 text-body-alt leading-[1.5]">
+                {task.text}
+              </span>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {task.checks.map((check) => {
                   const result = run?.results.find((item) => item.checkId === check.id);
@@ -495,11 +504,13 @@ export function LabTasks({
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span>
-                            {check.title}
+                            <span lang={lang}>{check.title}</span>
                             <span className="sr-only">: {t(`marks.${status}`)}</span>
                           </span>
                           {check.status === "failed" && check.message ? (
-                            <span className="text-13 text-danger-light">{check.message}</span>
+                            <span lang={lang} className="text-13 text-danger-light">
+                              {check.message}
+                            </span>
                           ) : null}
                         </span>
                         <span className="text-12 text-subtle font-mono whitespace-nowrap">
@@ -507,7 +518,10 @@ export function LabTasks({
                         </span>
                       </span>
                       {check.prompt ? (
-                        <Field label={check.prompt} className="text-13 pl-7">
+                        <Field
+                          label={<span lang={lang}>{check.prompt}</span>}
+                          className="text-13 pl-7"
+                        >
                           <Input
                             name={`answer-${check.id}`}
                             maxLength={500}

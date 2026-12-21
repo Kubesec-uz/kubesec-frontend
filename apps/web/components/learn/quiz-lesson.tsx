@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
 import { kubeTotal, submitQuiz } from "@/lib/actions/learning";
+import { contentLang } from "@/lib/content-lang";
 import { PointsEarned } from "./points-earned";
 
 /**
@@ -15,6 +16,7 @@ import { PointsEarned } from "./points-earned";
  */
 export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Schemas["Quiz"] }) {
   const t = useTranslations("quiz");
+  const lang = contentLang(quiz);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ActionResult<Schemas["QuizResult"]> | null>(null);
   // The KUBE total before the answers went: a pass shows what it really earned.
@@ -56,6 +58,7 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
                     <span className="text-13 text-accent">{t("question", { n: i + 1 })}</span>
                     <h2
                       id={heading}
+                      lang={lang}
                       className="font-body text-18 text-fg m-0 leading-[1.5] font-semibold"
                     >
                       {question.text}
@@ -76,6 +79,7 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
                   {question.options.map((option) => (
                     <QuizOption
                       key={option.id}
+                      lang={lang}
                       value={option.id}
                       result={review ? (review.correct ? "correct" : "wrong") : undefined}
                     >
@@ -84,7 +88,12 @@ export function QuizLesson({ courseSlug, quiz }: { courseSlug: string; quiz: Sch
                   ))}
                 </QuizOptions>
                 {question.hint ? (
-                  <p className="text-14 text-subtle m-0">{t("hint", { text: question.hint })}</p>
+                  <p className="text-14 text-subtle m-0">
+                    {t.rich("hint", {
+                      text: question.hint,
+                      content: (chunks) => <span lang={lang}>{chunks}</span>,
+                    })}
+                  </p>
                 ) : null}
               </Card>
             </li>

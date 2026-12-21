@@ -3,9 +3,10 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button, SegmentedControl, SegmentedControlItem } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { startLab } from "@/lib/actions/labs";
+import { contentLang } from "@/lib/content-lang";
 import { labActionError } from "@/lib/lab-errors";
 import { routes } from "@/lib/routes";
 
@@ -95,7 +96,11 @@ export function ClusterStart({
           onValueChange={setPicked}
         >
           {clusters.map((cluster) => (
-            <SegmentedControlItem key={cluster.templateId} value={cluster.templateId}>
+            <SegmentedControlItem
+              key={cluster.templateId}
+              lang={contentLang(cluster)}
+              value={cluster.templateId}
+            >
               {cluster.title}
             </SegmentedControlItem>
           ))}

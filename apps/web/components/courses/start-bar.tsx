@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 
 /**
  * The course page's start bar: the course title and its own enrol button at the bottom of the
@@ -12,12 +13,15 @@ import { useEffect, useState, type ReactNode } from "react";
 export function StartBar({
   label,
   title,
+  lang = CONTENT_LANG,
   watch,
   children,
 }: {
   /** The region's name for screen readers. */
   label: string;
   title: string;
+  /** The language of the course's title. */
+  lang?: ContentLang;
   /** Element ids: the course header and the page's own button. */
   watch: { hero: string; start: string };
   children: ReactNode;
@@ -47,7 +51,9 @@ export function StartBar({
       className="slide-bar border-line-strong bg-surface shadow-floating fixed inset-x-0 bottom-0 z-40 border-t"
     >
       <div className="max-w-page mx-auto box-content flex items-center justify-between gap-4 px-6 py-3">
-        <span className="text-16 text-fg min-w-0 truncate font-semibold">{title}</span>
+        <span lang={lang} className="text-16 text-fg min-w-0 truncate font-semibold">
+          {title}
+        </span>
         {children}
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 import { Button } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { setReminder } from "@/lib/actions/live";
 import { loginHref } from "@/lib/routes";

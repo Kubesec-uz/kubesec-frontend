@@ -1,8 +1,19 @@
-export const locales = ["uz", "ru", "en"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "uz";
-export const LOCALE_COOKIE = "NEXT_LOCALE";
+/** The languages and the cookie come from @kubesec/i18n, shared with admin and the browser tests. */
+export {
+  defaultLocale,
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_MAX_AGE,
+  localeNames,
+  locales,
+  negotiateLocale,
+  TIME_ZONE,
+  type Locale,
+} from "@kubesec/i18n";
 
-export function isLocale(value: string | undefined): value is Locale {
-  return locales.includes(value as Locale);
-}
+/**
+ * The signed-in user's profile language, kept for proxy.ts: set at sign-in from
+ * GET /api/v1/me/settings and when the switcher saves a choice (D-19.12). Only read while a
+ * session exists. NEXT_LOCALE is next-intl's: the language of the last page shown.
+ */
+export const PROFILE_LOCALE_COOKIE = "kubesec-profile-locale";

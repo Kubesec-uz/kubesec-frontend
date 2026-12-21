@@ -1,7 +1,8 @@
 import { safeRedirect } from "@kubesec/auth/tokens";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfigured, signIn } from "@/auth";
-import { routes } from "@/lib/routes";
+import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/i18n/config";
+import { localizedHref, routes } from "@/lib/routes";
 import { isSignInMode, signInParams } from "@/lib/sign-in";
 
 /**
@@ -10,16 +11,32 @@ import { isSignInMode, signInParams } from "@/lib/sign-in";
  *
  * Only a real page load may start it. The router's own requests (prefetch, client-side
  * navigation) get an empty answer; the router then loads the address as a page.
+ *
+ * The sign-in page opens in the language of the page the visitor came from (`?locale=`, else the
+ * cookie, else Accept-Language): `ui_locales` (OpenID Connect Core 1.0 §3.1.2.1).
  */
 export async function GET(request: NextRequest) {
-  const { headers, nextUrl } = request;
+  const { headers, nextUrl, cookies } = request;
   if (headers.has("rsc") || headers.has("next-router-prefetch") || headers.has("purpose")) {
     return new NextResponse(null, { status: 204, headers: { "cache-control": "no-store" } });
   }
+  const asked = nextUrl.searchParams.get("locale");
+  const cookie = cookies.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(asked)
+    ? asked
+    : isLocale(cookie)
+      ? cookie
+      : negotiateLocale(headers.get("accept-language"));
   if (!authConfigured) {
-    return NextResponse.redirect(new URL(`${routes.login}?error=Configuration`, nextUrl));
+    return NextResponse.redirect(
+      new URL(localizedHref(locale, `${routes.login}?error=Configuration`), nextUrl),
+    );
   }
   const mode = nextUrl.searchParams.get("mode");
   const redirectTo = safeRedirect(nextUrl.searchParams.get("callbackUrl"), routes.learn);
-  return signIn("keycloak", { redirectTo }, signInParams(isSignInMode(mode) ? mode : "login"));
+  return signIn(
+    "keycloak",
+    { redirectTo },
+    { ...signInParams(isSignInMode(mode) ? mode : "login"), ui_locales: locale },
+  );
 }

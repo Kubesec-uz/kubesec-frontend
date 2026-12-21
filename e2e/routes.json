@@ -333,6 +333,10 @@
       "path": "/live",
       "design": "AdminLive",
       "session": true
+    },
+    {
+      "path": "/translations",
+      "session": true
     }
   ]
 }

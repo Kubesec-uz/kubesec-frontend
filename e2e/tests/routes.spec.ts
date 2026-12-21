@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LESSON } from "../api/live.ts";
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { signIn } from "./helpers.ts";
+import { localized, signIn } from "./helpers.ts";
 
 /**
  * Addresses that once crashed (step 13 bug 1: /live/studio reached /live/[id] and its metadata
@@ -35,17 +35,17 @@ test.describe("the teacher's studio", () => {
     await expect(page.getByRole("main")).toContainText("oʻqituvchilar uchun");
     await expect(
       page.getByRole("main").getByRole("link", { name: "Jonli darslar" }),
-    ).toHaveAttribute("href", "/live");
+    ).toHaveAttribute("href", "/uz/live");
   });
 
   test("/live/studio sends a guest to sign in and back", async ({ page }) => {
-    const answer = await page.request.get("/live/studio", { maxRedirects: 0 });
+    const answer = await page.request.get("/uz/live/studio", { maxRedirects: 0 });
     expect(answer.status()).toBe(307);
-    expect(answer.headers().location).toMatch(/\/login\?callbackUrl=%2Flive%2Fstudio$/);
+    expect(answer.headers().location).toMatch(/\/uz\/login\?callbackUrl=%2Fuz%2Flive%2Fstudio$/);
   });
 
   test("/live/not-a-uuid is a 404, page and metadata", async ({ page }) => {
-    await expectNotFound(page, "/live/not-a-uuid");
+    await expectNotFound(page, "/uz/live/not-a-uuid");
     await expect(page).toHaveTitle(/Bu sahifa klasterda topilmadi/);
   });
 });
@@ -63,7 +63,7 @@ test("route parameters that cannot name anything are a 404, not a server error",
     "/verify/%3Cscript%3E",
     "/courses/%E0%A4%A",
   ])
-    await expectNotFound(page, path);
+    await expectNotFound(page, localized(path));
 
   await signIn(page);
   for (const path of [
@@ -75,7 +75,7 @@ test("route parameters that cannot name anything are a 404, not a server error",
     "/learn/pod-security-standards/lab/Not_A_Slug",
     "/learn/pod-security-standards/exam/result?attempt=not-a-uuid",
   ])
-    await expectNotFound(page, path);
+    await expectNotFound(page, localized(path));
   expect((await page.request.get("/classes/not-a-uuid/gradebook.csv")).status()).toBe(404);
 });
 
@@ -131,15 +131,15 @@ test.describe("every navigation link, as each role", () => {
   test.describe.configure({ timeout: 180_000 });
 
   test("guest", async ({ page }) => {
-    const links = await walk(page, [`${WEB_URL}/`]);
-    expect([...links]).toContain(`${WEB_URL}/courses`);
+    const links = await walk(page, [`${WEB_URL}/uz`]);
+    expect([...links]).toContain(`${WEB_URL}/uz/courses`);
   });
 
   for (const role of ["aziza", "teacher", "moderator", "admin"]) {
     test(`${role === "aziza" ? "learner" : role} in web`, async ({ page }) => {
       await signIn(page, { role });
-      const links = await walk(page, [`${WEB_URL}/`, `${WEB_URL}/learn`]);
-      expect([...links]).toContain(`${WEB_URL}/live`);
+      const links = await walk(page, [`${WEB_URL}/uz`, `${WEB_URL}/uz/learn`]);
+      expect([...links]).toContain(`${WEB_URL}/uz/live`);
     });
   }
 });

@@ -30,6 +30,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { FormError } from "@/components/form-error";
 import { answerQuestion, finishExam, type OpenAttempt } from "@/lib/actions/learning";
+import { contentLang } from "@/lib/content-lang";
 import type { MockShell } from "@/lib/mock/shell";
 import { routes } from "@/lib/routes";
 
@@ -70,6 +71,7 @@ export function ExamScreen({
 }) {
   const t = useTranslations("exam");
   const tc = useTranslations("common");
+  const lang = contentLang(attempt);
   const { questions } = attempt;
   const total = questions.length;
   // Question id → chosen option id, as saved on the server.
@@ -149,7 +151,13 @@ export function ExamScreen({
   return (
     <div className="flex min-h-screen flex-col">
       <FocusHeader
-        start={<FocusTitle href={routes.learn} linkLabel={tc("cabinet")} title={title} />}
+        start={
+          <FocusTitle
+            href={routes.learn}
+            linkLabel={tc("cabinet")}
+            title={<span lang={lang}>{title}</span>}
+          />
+        }
         end={
           <>
             <span
@@ -273,6 +281,7 @@ export function ExamScreen({
               >
                 <h2
                   id="exam-question"
+                  lang={lang}
                   className="font-body text-18 text-fg m-0 leading-[1.5] font-semibold"
                 >
                   {question?.text}
@@ -285,7 +294,7 @@ export function ExamScreen({
                   className="gap-[18px]"
                 >
                   {question?.options.map((option) => (
-                    <QuizOption key={option.id} value={option.id}>
+                    <QuizOption key={option.id} lang={lang} value={option.id}>
                       {option.text}
                     </QuizOption>
                   ))}
@@ -302,7 +311,7 @@ export function ExamScreen({
                 radius="md"
                 className="text-14 text-warning-light px-4 py-3.5 leading-[1.55]"
               >
-                {question?.hint ?? t("noHint")}
+                {question?.hint ? <span lang={lang}>{question.hint}</span> : t("noHint")}
               </Card>
             </TabsContent>
           </Tabs>

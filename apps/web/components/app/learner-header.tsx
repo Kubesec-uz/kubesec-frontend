@@ -1,5 +1,6 @@
 import { AppHeader } from "@kubesec/ui";
 import { cache } from "react";
+import { LocaleSwitcher } from "@/i18n/locale-switcher";
 import { loadOptional } from "@/lib/api";
 import { getLearner } from "@/lib/learner";
 import { getAppHeaderProps } from "@/lib/navigation";
@@ -17,5 +18,10 @@ const getUnreadCount = cache(async () => {
  */
 export async function LearnerHeader({ quick = false }: { quick?: boolean }) {
   const [{ initials }, unread] = await Promise.all([getLearner(), quick ? 0 : getUnreadCount()]);
-  return <AppHeader {...await getAppHeaderProps({ initials, unread: unread > 0 })} />;
+  return (
+    <AppHeader
+      {...await getAppHeaderProps({ initials, unread: unread > 0 })}
+      languageMenu={<LocaleSwitcher signedIn />}
+    />
+  );
 }

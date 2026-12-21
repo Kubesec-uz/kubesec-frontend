@@ -1,6 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
+import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 
 function InlineText({ content }: { content: Schemas["Inline"][] }) {
   return content.map((part, i) =>
@@ -19,8 +20,17 @@ function InlineText({ content }: { content: Schemas["Inline"][] }) {
   );
 }
 
-/** The text of a tutorial or a text lesson (Docs.dc.html). */
-export function DocBlocks({ blocks }: { blocks: Schemas["DocBlock"][] }) {
+/**
+ * The text of a tutorial or a text lesson (Docs.dc.html), user content: each block says its
+ * language (`lang`, Uzbek unless the API says otherwise).
+ */
+export function DocBlocks({
+  blocks,
+  lang = CONTENT_LANG,
+}: {
+  blocks: Schemas["DocBlock"][];
+  lang?: ContentLang;
+}) {
   return blocks.map((block, i) => {
     switch (block.type) {
       case "h2":
@@ -28,6 +38,7 @@ export function DocBlocks({ blocks }: { blocks: Schemas["DocBlock"][] }) {
           <h2
             key={i}
             id={block.id}
+            lang={lang}
             className="font-heading text-24 text-fg m-0 mt-4 scroll-mt-6 font-semibold"
           >
             {block.text}
@@ -47,7 +58,7 @@ export function DocBlocks({ blocks }: { blocks: Schemas["DocBlock"][] }) {
         );
       case "p":
         return (
-          <p key={i} className="m-0">
+          <p key={i} lang={lang} className="m-0">
             <InlineText content={block.content} />
           </p>
         );
@@ -55,6 +66,7 @@ export function DocBlocks({ blocks }: { blocks: Schemas["DocBlock"][] }) {
         return (
           <p
             key={i}
+            lang={lang}
             className="border-line-accent bg-accent-soft text-15 text-accent-pale-alt m-0 rounded-md border px-[18px] py-4"
           >
             <InlineText content={block.content} />

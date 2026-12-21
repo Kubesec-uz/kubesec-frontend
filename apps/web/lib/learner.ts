@@ -1,5 +1,6 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { cache } from "react";
 import { getSessionUser } from "@/auth";
 import { routes } from "@/lib/routes";
@@ -12,6 +13,6 @@ export type Learner = { name: string; initials: string };
  */
 export const getLearner = cache(async (): Promise<Learner> => {
   const user = await getSessionUser();
-  if (!user) redirect(routes.login);
+  if (!user) redirect({ href: routes.login, locale: await getLocale() });
   return { name: user.name?.trim() || user.email || "", initials: user.initials };
 });

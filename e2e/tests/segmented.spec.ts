@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { CLASS_TEACHER } from "../api/classroom.ts";
 import { LESSON } from "../api/live.ts";
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { fakeChat, signIn } from "./helpers.ts";
+import { fakeChat, localized, signIn } from "./helpers.ts";
 
 /**
  * The segmented control (packages/ui segmented-control.tsx, and `Tabs variant="pill"`) measured
@@ -159,7 +159,7 @@ for (const width of widths) {
     test.use({ viewport: { width, height: 900 }, baseURL: WEB_URL });
 
     test("demo: short and long labels", async ({ page }, testInfo) => {
-      await page.goto("/dev/states#segmented");
+      await page.goto("/uz/dev/states#segmented");
       await settle(page);
       for (const size of ["short", "long"]) {
         const group = page.getByTestId(`segmented-${size}`);
@@ -215,7 +215,7 @@ for (const width of widths) {
       });
       await fakeChat(page);
       await signIn(page, { app, to: app === "admin" ? "/" : "/learn" });
-      await page.goto(route.path);
+      await page.goto(app === "web" ? localized(route.path) : route.path);
       await settle(page);
       const body = page.locator("body");
       const { tracks, problems } = await measure(body, true);

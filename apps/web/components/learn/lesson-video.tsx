@@ -5,6 +5,7 @@ import { VideoPlayer } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { completeLesson, saveVideoProgress } from "@/lib/actions/learning";
+import { CONTENT_LANG, type ContentLang } from "@/lib/content-lang";
 
 /** The position is saved after this many seconds of playback. */
 const SAVE_EVERY = 15;
@@ -16,6 +17,7 @@ export function LessonVideo({
   lessonId,
   done,
   title,
+  lang = CONTENT_LANG,
   durationSeconds,
   positionSeconds,
 }: {
@@ -24,6 +26,8 @@ export function LessonVideo({
   lessonId: string;
   done: boolean;
   title: string;
+  /** The language of the lesson's title. */
+  lang?: ContentLang;
   durationSeconds: number;
   /** Where the learner stopped last time. */
   positionSeconds: number;
@@ -53,7 +57,7 @@ export function LessonVideo({
     <>
       <VideoPlayer
         src={src}
-        title={title}
+        title={<span lang={lang}>{title}</span>}
         startAt={positionSeconds}
         onTime={onTime}
         onEnded={() => {

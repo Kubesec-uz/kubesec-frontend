@@ -19,6 +19,8 @@ export default defineConfig({
     // the lesson's HLS test stream uses. Locally the bundled Chromium is used by default.
     ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
     viewport: { width: 1440, height: 900 },
+    // The browser asks for Uzbek: unprefixed addresses and new profiles start in uz (D-19.15).
+    locale: "uz-UZ",
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
@@ -31,6 +33,8 @@ export default defineConfig({
     { name: "reduced", testMatch: /reduced\.spec\.ts/ },
     { name: "segmented", testMatch: /segmented\.spec\.ts/ },
     { name: "routes", testMatch: /routes\.spec\.ts/, use: { baseURL: WEB_URL } },
+    { name: "locale", testMatch: /locale\.spec\.ts/, use: { baseURL: WEB_URL } },
+    { name: "leftovers", testMatch: /leftovers\.spec\.ts/, use: { baseURL: WEB_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

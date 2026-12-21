@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "../navigation";
 import type { ReactNode } from "react";
 import { Logo } from "../logo";
 import type { NavLink } from "./public-header";
@@ -23,22 +23,26 @@ export function PublicFooter({
     <footer className="border-line border-t">
       <div className="max-w-narrow mx-auto box-content flex flex-wrap justify-between gap-8 px-6 pt-12 pb-8">
         <div className="flex flex-[1_1_280px] flex-col gap-3">
-          <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg self-start">
+          <AppLink
+            href={homeHref}
+            aria-label={homeLabel}
+            className="text-fg hover:text-fg self-start"
+          >
             <Logo size="sm" />
-          </Link>
+          </AppLink>
           <p className="text-14 text-subtle m-0 max-w-[300px] leading-[1.6]">{tagline}</p>
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title} className="text-14 flex flex-col gap-2.5">
             <span className="text-fg font-semibold">{col.title}</span>
             {col.links.map((link) => (
-              <Link
+              <AppLink
                 key={link.href + link.label}
                 href={link.href}
                 className="text-subtle hover:text-fg"
               >
                 {link.label}
-              </Link>
+              </AppLink>
             ))}
           </nav>
         ))}

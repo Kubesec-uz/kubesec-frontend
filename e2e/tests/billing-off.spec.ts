@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { API_URL } from "./env.ts";
-import { signIn } from "./helpers.ts";
+import { localized, signIn } from "./helpers.ts";
 
 /**
  * The web app without billing, as kubesec-deploy runs it by default (step 13 bug 3; backend
@@ -25,16 +25,16 @@ test("without billing no page offers checkout and nothing calls it", async ({ pa
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: "Pro", exact: true }) });
   await expect(pro.getByRole("link")).toHaveText("Bogʻlanish");
-  await expect(pro.getByRole("link")).toHaveAttribute("href", "/about");
+  await expect(pro.getByRole("link")).toHaveAttribute("href", "/uz/about");
 
   for (const path of ["/", "/learn", "/pricing", "/settings", "/settings/payments", "/courses"]) {
-    const response = await page.goto(path);
+    const response = await page.goto(localized(path));
     expect(response?.status(), path).toBeLessThan(400);
-    const checkout = (await linkPaths(page)).filter((link) => link.startsWith("/checkout"));
+    const checkout = (await linkPaths(page)).filter((link) => link.startsWith("/uz/checkout"));
     expect(checkout, path).toEqual([]);
   }
   for (const path of ["/checkout", `/checkout/${ORDER}`]) {
-    const response = await page.goto(path);
+    const response = await page.goto(localized(path));
     expect(response?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: NOT_FOUND }), path).toBeVisible();
   }

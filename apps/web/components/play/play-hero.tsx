@@ -1,7 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { Button, Card } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { getLearner } from "@/lib/learner";

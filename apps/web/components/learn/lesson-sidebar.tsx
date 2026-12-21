@@ -11,8 +11,9 @@ import {
   SegmentedControlItem,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
+import { contentLang } from "@/lib/content-lang";
 import { examHref, learnItemHref, routes } from "@/lib/routes";
 
 /**
@@ -31,6 +32,7 @@ export function LessonSidebar({
 }) {
   const t = useTranslations("lesson");
   const tc = useTranslations("common");
+  const lang = contentLang(course);
   const [filter, setFilter] = useState("all");
   const items = course.modules.flatMap((module) => module.items);
   const detail = (item: Schemas["LearnItem"]) => {
@@ -50,7 +52,9 @@ export function LessonSidebar({
         <Link href={`${routes.courses}/${course.slug}`} className="text-14 text-body hover:text-fg">
           {t("backToCourse")}
         </Link>
-        <span className="font-heading text-19 text-fg font-bold">{course.title}</span>
+        <span lang={lang} className="font-heading text-19 text-fg font-bold">
+          {course.title}
+        </span>
         <ProgressBar value={course.progress} label={t("courseProgress")} />
         <div className="text-13 text-muted flex justify-between">
           <span>{t("progressDone", { pct: course.progress })}</span>
@@ -83,7 +87,7 @@ export function LessonSidebar({
           <ModuleItem
             key={module.id}
             value={String(i)}
-            title={module.title}
+            title={<span lang={lang}>{module.title}</span>}
             meta={t("lessons", { n: module.items.length })}
             progress={{ value: module.progress, highlighted: module.started }}
           >
@@ -95,7 +99,7 @@ export function LessonSidebar({
                   variant="sidebar"
                   asChild
                   kind={item.kind}
-                  title={item.title}
+                  title={<span lang={lang}>{item.title}</span>}
                   duration={detail(item)}
                   done={item.done}
                   current={item.slug === current}

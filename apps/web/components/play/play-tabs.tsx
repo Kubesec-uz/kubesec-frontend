@@ -1,6 +1,6 @@
 import { TabLink } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 
 export type PlayTab = "labs" | "free";

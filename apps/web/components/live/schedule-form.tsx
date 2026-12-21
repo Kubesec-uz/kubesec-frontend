@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { FormError } from "@/components/form-error";
 import { scheduleLesson } from "@/lib/actions/live";
+import { CONTENT_LANG } from "@/lib/content-lang";
 import type { Schemas } from "@kubesec/api-client";
 
 /** A teacher plans a lesson: title, time (Tashkent), length, provider, and a class if it is for one. */
@@ -55,7 +56,7 @@ export function ScheduleForm({
           <Select name="classId" defaultValue={classId ?? ""}>
             <option value="">{t("noClass")}</option>
             {classes.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item.id} lang={CONTENT_LANG} value={item.id}>
                 {item.name}
               </option>
             ))}

@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { authConfigured } from "@/auth";
 import { returnPath, startHref, type SignInMode } from "@/lib/sign-in";
@@ -12,5 +13,6 @@ export async function openSignIn(mode: SignInMode, callbackUrl?: string, error?:
   if (error || !authConfigured) return;
   const from = await headers();
   const host = from.get("x-forwarded-host") ?? from.get("host");
-  redirect(startHref(mode, returnPath(callbackUrl, from.get("referer"), host)));
+  // next/navigation's redirect: /auth/start is a route handler without a language prefix.
+  redirect(startHref(mode, returnPath(callbackUrl, from.get("referer"), host), await getLocale()));
 }

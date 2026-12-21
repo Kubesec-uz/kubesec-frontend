@@ -3,9 +3,12 @@ import {
   communityHref,
   isDecodable,
   isProtected,
+  isUnlocalized,
   learnItemHref,
+  localizedHref,
   loginHref,
   routes,
+  splitLocale,
 } from "../lib/routes";
 
 describe("routes", () => {
@@ -70,5 +73,35 @@ describe("paths the proxy lets through", () => {
     expect(isDecodable("/verify/%D0%B0")).toBe(true);
     expect(isDecodable("/join/%E0%A4%A")).toBe(false);
     expect(isDecodable("/courses/%")).toBe(false);
+  });
+});
+
+describe("languages in the address", () => {
+  it("puts a path of the route map in a language", () => {
+    expect(localizedHref("ru", routes.home)).toBe("/ru");
+    expect(localizedHref("en", "/?x=1")).toBe("/en?x=1");
+    expect(localizedHref("uz", loginHref("/uz/learn"))).toBe("/uz/login?callbackUrl=%2Fuz%2Flearn");
+  });
+
+  it("splits the prefix off, and only a language is one", () => {
+    expect(splitLocale("/ru/learn/k8s")).toEqual({ locale: "ru", path: "/learn/k8s" });
+    expect(splitLocale("/en")).toEqual({ locale: "en", path: "/" });
+    expect(splitLocale("/learn")).toEqual({ locale: null, path: "/learn" });
+    expect(splitLocale("/uzb/x")).toEqual({ locale: null, path: "/uzb/x" });
+  });
+
+  it("leaves route handlers, robots.txt and the sitemap without a language", () => {
+    for (const path of [
+      "/auth/start",
+      "/labs/sessions/abc/events",
+      "/classes/abc/gradebook.csv",
+      "/robots.txt",
+      "/sitemap.xml",
+    ]) {
+      expect(isUnlocalized(path), path).toBe(true);
+    }
+    for (const path of ["/", "/classes/abc", "/labs", "/auth", "/uz/auth/start"]) {
+      expect(isUnlocalized(path), path).toBe(false);
+    }
   });
 });

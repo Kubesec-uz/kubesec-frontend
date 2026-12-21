@@ -1,11 +1,12 @@
-import { formatDate } from "@kubesec/api-client/format";
 import { Badge } from "@kubesec/ui";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/auth";
 import { CommentForm } from "@/components/comment-form";
 import { HideButton } from "@/components/community/hide-button";
 import { loadOptional } from "@/lib/api";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { formatters } from "@/lib/format";
 import { canHideComments } from "@/lib/moderation";
 import { loginHref } from "@/lib/routes";
 
@@ -56,10 +57,11 @@ export async function Comments({
   /** No new comments (a hidden thread, which only its author still sees). */
   closed?: boolean;
 }) {
-  const [t, tc, tm, user, comments] = await Promise.all([
+  const [t, tc, tm, f, user, comments] = await Promise.all([
     getTranslations(kind),
     getTranslations("common"),
     getTranslations("moderation"),
+    getLocale().then(formatters),
     getSessionUser(),
     loadOptional((api) =>
       api.GET("/api/v1/comments", { params: { query: { target, limit: PAGE, cursor } } }),
@@ -89,16 +91,15 @@ export async function Comments({
         <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
           {items.map((comment) => {
             const author = comment.authorName ?? tc("anonymous");
+            const authorLang = comment.authorName ? CONTENT_LANG : undefined;
             return (
               <li key={comment.id} className="flex gap-3" data-hidden={comment.hidden || undefined}>
                 <span aria-hidden="true" className="bg-line size-9 flex-none rounded-full" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-14 text-fg flex flex-wrap items-center gap-x-2 font-semibold">
                     <span>
-                      {author}{" "}
-                      <span className="text-subtle font-normal">
-                        · {formatDate(comment.createdAt)}
-                      </span>
+                      <span lang={authorLang}>{author}</span>{" "}
+                      <span className="text-subtle font-normal">· {f.date(comment.createdAt)}</span>
                     </span>
                     {comment.hidden ? (
                       <Badge variant="soft" tone="warning" size="sm" className="font-normal">
@@ -110,7 +111,10 @@ export async function Comments({
                       </span>
                     ) : null}
                   </span>
-                  <span className="text-15 text-body break-words whitespace-pre-line">
+                  <span
+                    lang={CONTENT_LANG}
+                    className="text-15 text-body break-words whitespace-pre-line"
+                  >
                     {comment.text}
                   </span>
                 </div>

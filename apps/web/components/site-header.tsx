@@ -1,5 +1,6 @@
 import { PublicHeader } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
+import { LocaleSwitcher } from "@/i18n/locale-switcher";
 import { getPublicHeaderProps } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { getSessionUser } from "@/auth";
@@ -14,6 +15,7 @@ export async function SiteHeader() {
   return (
     <PublicHeader
       {...props}
+      languageMenu={<LocaleSwitcher signedIn={user !== null} />}
       user={
         user
           ? {

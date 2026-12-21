@@ -4,21 +4,16 @@ import type { Schemas } from "@kubesec/api-client";
 import { formatClock } from "@kubesec/api-client/format";
 import { Badge, Button, Spinner } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ChatPanel } from "@/components/live/chat-panel";
 import { ReminderButton } from "@/components/live/reminder-button";
 import { useLiveChat } from "@/components/live/use-live-chat";
 import { joinInfo, recordingInfo } from "@/lib/actions/live";
 import type { ChatMessage } from "@/lib/chat";
-import {
-  phaseOf,
-  recordingEmbed,
-  secondsUntil,
-  formatTime,
-  type JoinError,
-  type Phase,
-} from "@/lib/live";
+import { phaseOf, recordingEmbed, secondsUntil, type JoinError, type Phase } from "@/lib/live";
+import { CONTENT_LANG } from "@/lib/content-lang";
+import { useFormat } from "@/lib/format";
 import { loginHref, routes } from "@/lib/routes";
 
 /** Ticks every second from `start`, the server's clock: the first render is the same on both sides. */
@@ -49,6 +44,7 @@ export function LiveRoom({
   joinError?: JoinError | null;
 }) {
   const t = useTranslations("live.room");
+  const f = useFormat();
   const now = useNow(serverNow);
   const { viewer } = lesson;
   const chatEnabled = viewer.canWatch && lesson.chat && lesson.state !== "cancelled";
@@ -95,17 +91,21 @@ export function LiveRoom({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1.5">
             {lesson.className ? (
-              <span className="text-13 text-accent-hover">{lesson.className}</span>
+              <span lang={CONTENT_LANG} className="text-13 text-accent-hover">
+                {lesson.className}
+              </span>
             ) : null}
-            <h1 className="font-heading text-28 text-fg m-0 font-bold">{lesson.title}</h1>
+            <h1 lang={CONTENT_LANG} className="font-heading text-28 text-fg m-0 font-bold">
+              {lesson.title}
+            </h1>
             <p className="text-14 text-muted m-0">
-              {lesson.teacherName}
-              {lesson.startedAt
-                ? ` · ${t("startedAt", { time: formatTime(lesson.startedAt) })}`
-                : ""}
+              <span lang={CONTENT_LANG}>{lesson.teacherName}</span>
+              {lesson.startedAt ? ` · ${t("startedAt", { time: f.time(lesson.startedAt) })}` : ""}
             </p>
             {lesson.description ? (
-              <p className="text-14 text-body m-0">{lesson.description}</p>
+              <p lang={CONTENT_LANG} className="text-14 text-body m-0">
+                {lesson.description}
+              </p>
             ) : null}
           </div>
           {phase === "scheduled" && viewer.canWatch ? (
@@ -166,6 +166,7 @@ function Stage({
   reconnecting: boolean;
 }) {
   const t = useTranslations("live.room");
+  const f = useFormat();
   switch (phase) {
     case "scheduled":
       return (
@@ -179,7 +180,7 @@ function Stage({
             {formatClock(secondsUntil(lesson.startsAt, now))}
           </p>
           <p className="text-13 text-subtle m-0">
-            {t("scheduledAt", { time: formatTime(lesson.startsAt) })}
+            {t("scheduledAt", { time: f.time(lesson.startsAt) })}
           </p>
           <ReminderButton
             lessonId={lesson.id}
@@ -286,6 +287,7 @@ function Player({
       {info ? (
         <iframe
           title={lesson.title}
+          lang={CONTENT_LANG}
           src={info.url}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
@@ -319,6 +321,7 @@ function Recording({ lesson }: { lesson: Schemas["LiveLesson"] }) {
     return (
       <iframe
         title={lesson.title}
+        lang={CONTENT_LANG}
         src={embed}
         allow="encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen

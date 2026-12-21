@@ -6,12 +6,18 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
 import { courseLessons, createAssignment, type OutlineLesson } from "@/lib/actions/classroom";
+import { CONTENT_LANG } from "@/lib/content-lang";
+
+const LESSON_KINDS = ["video", "text", "lab", "quiz"] as const;
+const isLessonKind = (kind: string): kind is (typeof LESSON_KINDS)[number] =>
+  (LESSON_KINDS as readonly string[]).includes(kind);
 
 type Course = { id: string; slug: string; title: string };
 
 /** "Topshiriq berish": a course, or one lesson of a course, from the catalog; a deadline. */
 export function AssignmentForm({ classId, courses }: { classId: string; courses: Course[] }) {
   const t = useTranslations("classes.assign");
+  const tk = useTranslations("classes.kind");
   const [result, action, pending] = useActionState(
     createAssignment.bind(null, classId),
     null as ActionResult | null,
@@ -53,7 +59,7 @@ export function AssignmentForm({ classId, courses }: { classId: string; courses:
       <Field label={t("course")}>
         <Select value={slug} onChange={(e) => setSlug(e.target.value)}>
           {courses.map((item) => (
-            <option key={item.id} value={item.slug}>
+            <option key={item.id} lang={CONTENT_LANG} value={item.slug}>
               {item.title}
             </option>
           ))}
@@ -65,8 +71,8 @@ export function AssignmentForm({ classId, courses }: { classId: string; courses:
         <Field label={t("pickLesson")}>
           <Select name="targetId" required disabled={loading || lessons.length === 0}>
             {lessons.map((lesson) => (
-              <option key={lesson.id} value={lesson.id}>
-                {lesson.title} ({lesson.kind})
+              <option key={lesson.id} lang={CONTENT_LANG} value={lesson.id}>
+                {lesson.title} ({isLessonKind(lesson.kind) ? tk(lesson.kind) : lesson.kind})
               </option>
             ))}
           </Select>

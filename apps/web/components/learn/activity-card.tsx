@@ -1,11 +1,11 @@
 "use client";
 
-import { formatDate } from "@kubesec/api-client/format";
 import { ACTIVITY_LEVEL_CLASS, ACTIVITY_LEVELS, cn, usePlayWhenVisible } from "@kubesec/ui";
 import { motion } from "@kubesec/tokens";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState, type CSSProperties } from "react";
+import { useFormat } from "@/lib/format";
 import { HEAT_WEEKS, type HeatCell, type HeatGrid, streakOf } from "@/lib/heatmap";
 import { routes } from "@/lib/routes";
 
@@ -137,6 +137,7 @@ function MonthNames({ grid, names }: { grid: HeatGrid; names: string[] }) {
 /** "[N] ta faollik · [SANA]", above the day (flush left or right near the edges). */
 function Tip({ cell, index }: { cell: HeatCell; index: number }) {
   const t = useTranslations("dashboard");
+  const f = useFormat();
   const column = Math.floor(index / 7);
   const row = index % 7;
   const align =
@@ -162,7 +163,7 @@ function Tip({ cell, index }: { cell: HeatCell; index: number }) {
         top: row * PITCH - 36,
       }}
     >
-      {t("tip", { n: cell.count, date: formatDate(`${cell.date}T12:00:00+05:00`) })}
+      {t("tip", { n: cell.count, date: f.date(`${cell.date}T12:00:00+05:00`) })}
     </div>
   );
 }

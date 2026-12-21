@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { fakeChat, moving, signIn, watchErrors } from "./helpers.ts";
+import { fakeChat, localized, moving, signIn, watchErrors } from "./helpers.ts";
 
 /**
  * Every route, twice.
@@ -41,7 +41,7 @@ async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" |
   if (route.session)
     await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
   const watch = watchErrors(page);
-  const response = await page.goto(route.path);
+  const response = await page.goto(route.app === "web" ? localized(route.path) : route.path);
   expect(response?.status()).toBe(route.status ?? 200);
   // Hydrated (React's keys on the page's elements), fonts loaded, two frames drawn.
   await expect

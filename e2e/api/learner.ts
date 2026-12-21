@@ -188,6 +188,11 @@ const mailed = new Set<string>();
 /** Checkout calls per user, for the tests (GET /e2e/checkouts in server.ts). */
 export const checkoutCalls = new Map<string, number>();
 
+/** A user's settings (the profile language among them), for the tests (GET /e2e/settings). */
+export const settingsOf = (user: string) => stateOf(user).settings;
+
+const LOCALES: readonly string[] = ["uz", "ru", "en"];
+
 export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   const mine = (call: Parameters<typeof signedIn>[0]) => stateOf(signedIn(call));
 
@@ -485,7 +490,14 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     return undefined;
   });
   get("/api/v1/me/settings", (call) => mine(call).settings);
-  patch("/api/v1/me/settings", (call) => Object.assign(mine(call).settings, call.body));
+  // The profile language is stored and returned, as core-api does (uz, ru or en).
+  patch("/api/v1/me/settings", (call) => {
+    const body = call.body as Schemas["UpdateSettings"];
+    if (body.locale != null && !LOCALES.includes(body.locale)) {
+      throw new Fail(422, "validation", "locale: uz, ru or en");
+    }
+    return Object.assign(mine(call).settings, body);
+  });
   get("/api/v1/me/notification-preferences", (call) => mine(call).preferences);
   put("/api/v1/me/notification-preferences", (call) => {
     const state = mine(call);

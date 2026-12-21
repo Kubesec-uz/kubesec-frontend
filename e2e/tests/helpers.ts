@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
+import { isLocale, type Locale } from "@kubesec/i18n";
 import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { LESSON } from "../api/live.ts";
 import { API_URL } from "./env.ts";
@@ -59,7 +60,20 @@ export function watchErrors(page: Page) {
   };
 }
 
-type SignIn = { app?: string; to?: string; role?: string; lands?: string };
+/**
+ * A web path in one language: "/courses" → "/uz/courses", "/" → "/uz". A path that already has a
+ * language stays as it is. Every web page lives under /uz, /ru or /en (frontend D-19.10).
+ */
+export function localized(path: string, locale: Locale = "uz"): string {
+  if (isLocale(path.split(/[/?#]/)[1])) return path;
+  return path === "/"
+    ? `/${locale}`
+    : /^\/[?#]/.test(path)
+      ? `/${locale}${path.slice(1)}`
+      : `/${locale}${path}`;
+}
+
+type SignIn = { app?: string; to?: string; role?: string; lands?: string; locale?: Locale };
 
 /**
  * Names the person the fixture's identity server signs in (it has no login page). A cookie of that
@@ -77,17 +91,30 @@ export async function signInAs(page: Page, user: string) {
  * gives the admin role to names that start with "admin", the teacher role to names that start with
  * "teacher", the moderator role to names that start with "moderator", and an unconfirmed e-mail to
  * names that start with "yangi". `lands`: the address that opens afterwards, when it is not `to`.
+ * Web paths get the `locale` prefix (uz by default) unless they have one.
  */
-export async function signIn(page: Page, { app = "web", to = "/learn", ...more }: SignIn = {}) {
-  const { role = app === "admin" ? "admin" : "aziza", lands = to } = more;
+export async function signIn(page: Page, { app = "web", locale = "uz", ...more }: SignIn = {}) {
+  const web = (path: string) => (app === "admin" ? path : localized(path, locale));
+  const to = web(more.to ?? "/learn");
+  const lands = more.lands === undefined ? to : web(more.lands);
+  const role = more.role ?? (app === "admin" ? "admin" : "aziza");
   const user = `${role}.${randomUUID().slice(0, 8)}@example.test`;
   await signInAs(page, user);
-  const sign = app === "admin" ? "/signin" : "/login";
+  const sign = app === "admin" ? "/signin" : localized("/login", locale);
   await page.goto(`${sign}?callbackUrl=${encodeURIComponent(to)}`);
   // The web app goes to the identity server at once; the admin app shows its own button first.
   if (app === "admin") await page.getByRole("button", { name: "Kirish", exact: true }).click();
   await page.waitForURL((url) => url.pathname + url.search === lands);
   return user;
+}
+
+/** Sets a user's profile language in the fixture API, as a change on another device would. */
+export async function setProfileLocale(page: Page, user: string, locale: Locale) {
+  const answer = await page.request.post(
+    `${API_URL}/e2e/settings?user=${encodeURIComponent(user)}`,
+    { data: { locale } },
+  );
+  expect(answer.ok()).toBe(true);
 }
 
 /** The names of the CSS animations playing now ("ks-shake", "ks-wipe::after"…). */

@@ -14,9 +14,10 @@ import {
   useFlip,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 import { usePlayStart } from "./play-start";
 
@@ -63,6 +64,9 @@ export function PlayEnvironments({
   const t = useTranslations("play");
   const tc = useTranslations("common");
   const { start, starting, error } = usePlayStart();
+  const failedEnv = error
+    ? playgrounds.find((env) => env.templateId === error.templateId)
+    : undefined;
   const envTypes = [...new Set(playgrounds.map(typeOf))];
   const [types, setTypes] = useState<string[]>([]);
   const [query, setQuery] = useState("");
@@ -113,7 +117,7 @@ export function PlayEnvironments({
             wrapperClassName="min-w-[290px]"
           />
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label={`${t("sortLabel")}: ${t(`sort.${sort}`)}`}>
+            <DropdownMenuTrigger aria-label={t("sortValue", { value: t(`sort.${sort}`) })}>
               {t(`sort.${sort}`)}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -161,7 +165,7 @@ export function PlayEnvironments({
         <div ref={results} className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
           {error ? (
             <p role="alert" className="text-14 text-danger m-0">
-              {playgrounds.find((env) => env.templateId === error.templateId)?.title}: {error.text}
+              <span lang={contentLang(failedEnv)}>{failedEnv?.title}</span>: {error.text}
             </p>
           ) : null}
           {list.length > 0 ? (
@@ -186,14 +190,16 @@ export function PlayEnvironments({
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
                       <span className="text-16 text-fg flex items-center gap-2 font-bold">
-                        {env.title}
+                        <span lang={contentLang(env)}>{env.title}</span>
                         {env.plan !== "free" ? (
                           <span className="text-11 bg-warning-soft text-warning rounded-sm px-1.5 py-0.5 font-mono font-semibold">
                             {t("pro")}
                           </span>
                         ) : null}
                       </span>
-                      <span className="text-13 text-muted">{env.description}</span>
+                      <span lang={contentLang(env)} className="text-13 text-muted">
+                        {env.description}
+                      </span>
                     </span>
                     <span aria-hidden="true" className="text-body">
                       {starting === env.templateId ? "…" : "→"}

@@ -2,7 +2,8 @@
 
 import { Badge, Button, ClockIcon, cn, PracticeIcon } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
 import { usePlayStart } from "../play-start";
 import type { CatalogueLab, Difficulty, LabStatus } from "./filters";
@@ -50,10 +51,13 @@ export function LabCard({ lab }: { lab: CatalogueLab }) {
   const t = useTranslations("labsCatalogue");
   const { start, starting, error } = usePlayStart();
   const titleId = `lab-${lab.templateId}`;
+  const actionId = `lab-${lab.templateId}-action`;
+  const lang = contentLang(lab);
   const action = ACTION[lab.status];
   const label = lab.locked ? t("actions.locked") : t(`actions.${action}`);
-  // The name says which lab: "Boshlash: Pod loglarini oʻqing".
-  const name = `${label}: ${lab.title}`;
+  // The name says which lab, "Boshlash Pod loglarini oʻqing": the action and the title, which
+  // keeps its own language.
+  const name = { id: actionId, "aria-labelledby": `${actionId} ${titleId}` };
   return (
     <article
       aria-labelledby={titleId}
@@ -80,11 +84,15 @@ export function LabCard({ lab }: { lab: CatalogueLab }) {
       </div>
       <h3
         id={titleId}
+        lang={lang}
         className="font-heading text-17 text-fg m-0 leading-[1.3] font-bold break-words"
       >
         {lab.title}
       </h3>
-      <p className="text-14 text-muted m-0 line-clamp-3 flex-1 leading-normal break-words">
+      <p
+        lang={lang}
+        className="text-14 text-muted m-0 line-clamp-3 flex-1 leading-normal break-words"
+      >
         {lab.description}
       </p>
       <dl className="text-13 text-subtle m-0 flex flex-wrap items-center gap-x-3.5 gap-y-1">
@@ -111,13 +119,13 @@ export function LabCard({ lab }: { lab: CatalogueLab }) {
         </span>
         {lab.locked ? (
           <Button asChild variant="outline" className={BUTTON_SIZE}>
-            <Link href={routes.pricing} aria-label={name}>
+            <Link href={routes.pricing} {...name}>
               {label}
             </Link>
           </Button>
         ) : lab.status === "in_progress" && lab.sessionId ? (
           <Button asChild variant="gradient" className={BUTTON_SIZE}>
-            <Link href={routes.playSession(lab.sessionId)} aria-label={name}>
+            <Link href={routes.playSession(lab.sessionId)} {...name}>
               {label}
             </Link>
           </Button>
@@ -126,7 +134,7 @@ export function LabCard({ lab }: { lab: CatalogueLab }) {
             variant={BUTTON[action].variant}
             className={cn(BUTTON_SIZE, BUTTON[action].className)}
             loading={starting !== null}
-            aria-label={name}
+            {...name}
             onClick={() => start(lab.templateId)}
           >
             {label}

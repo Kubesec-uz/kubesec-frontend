@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { AppLink, useAppPathname } from "../navigation";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import {
   BellIcon,
@@ -51,6 +50,8 @@ export type AppHeaderProps = {
   navLabel: string;
   notifications: { href: string; label: string; unread?: boolean };
   user: { initials: string; href: string; label: string };
+  /** The language switcher, next to the notifications (the app renders it). */
+  languageMenu?: ReactNode;
 };
 
 /**
@@ -66,8 +67,9 @@ export function AppHeader({
   navLabel,
   notifications,
   user,
+  languageMenu,
 }: AppHeaderProps) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const current = active ?? items.find((item) => matches(item, pathname))?.id;
   const activeRef = useRef<HTMLAnchorElement>(null);
 
@@ -81,9 +83,9 @@ export function AppHeader({
   return (
     <header className="px-6 py-4">
       <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4">
-        <Link href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
+        <AppLink href={homeHref} aria-label={homeLabel} className="text-fg hover:text-fg">
           <Logo size="md" />
-        </Link>
+        </AppLink>
 
         <nav
           aria-label={navLabel}
@@ -100,15 +102,16 @@ export function AppHeader({
         </nav>
 
         <div className="flex items-center gap-3.5">
+          {languageMenu}
           <IconButton asChild aria-label={notifications.label}>
-            <Link href={notifications.href}>
+            <AppLink href={notifications.href}>
               <BellIcon />
               <Presence present={Boolean(notifications.unread)}>
                 <IndicatorDot />
               </Presence>
-            </Link>
+            </AppLink>
           </IconButton>
-          <Link
+          <AppLink
             href={user.href}
             // The name keeps the visible initials (WCAG 2.5.3 label in name).
             aria-label={`${user.label} ${user.initials}`}
@@ -116,7 +119,7 @@ export function AppHeader({
           >
             <Avatar initials={user.initials} size={36} />
             <span aria-hidden="true">▾</span>
-          </Link>
+          </AppLink>
         </div>
       </div>
     </header>
@@ -134,7 +137,7 @@ function PillLink({
 }) {
   const Icon = ICONS[item.id];
   return (
-    <Link
+    <AppLink
       ref={ref}
       href={item.href}
       aria-current={active ? "page" : undefined}
@@ -147,6 +150,6 @@ function PillLink({
     >
       <Icon size={16} />
       {item.label}
-    </Link>
+    </AppLink>
   );
 }
