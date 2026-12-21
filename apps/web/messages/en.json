@@ -40,7 +40,8 @@
     "text": "text",
     "anonymous": "User",
     "noValue": "—",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "language": "Language"
   },
   "nav": {
     "label": "Main menu",
@@ -104,7 +105,11 @@
     "title": "This page was not found in the cluster",
     "text": "The link may be outdated or the page may have moved.",
     "home": "Back to home",
-    "courses": "Courses"
+    "courses": "Courses",
+    "terminal": {
+      "page": "the-page-you-are-looking-for",
+      "home": "home"
+    }
   },
   "noAccess": {
     "code": "403",
@@ -188,7 +193,7 @@
       "task": "Task",
       "hint": "Hint",
       "timer": "⏱ 59:27",
-      "counter": "3 / 8",
+      "counter": "{current} / {total}",
       "taskText": "Make the “debug” pod in the team-a namespace meet the Pod Security requirements.",
       "taskHint": "remove privileged mode and recreate the pod.",
       "terminal": "Terminal 1",
@@ -201,19 +206,19 @@
       },
       "kube": {
         "label": "KUBE POINTS",
-        "value": "[N]",
+        "value": "{n}",
         "points": "+10",
-        "rank": "#[N] on the weekly leaderboard"
+        "rank": "#{rank} on the weekly leaderboard"
       },
       "certificate": {
         "label": "Certificate",
-        "text": "Course [N]% complete"
+        "text": "Course {percent}% complete"
       }
     },
     "proof": {
-      "students": "[N]+",
+      "students": "{n}+",
       "studentsText": "students learning",
-      "rating": "[N]/5 rating"
+      "rating": "{rating}/5 rating"
     },
     "courses": {
       "title": "Skills, career, certification — in one place",
@@ -233,7 +238,9 @@
       "eyebrow": "KUBESEC LABS",
       "title": "A real cluster in your browser",
       "text": "A separate Kubernetes environment for every lab. Replay the attack, write the defense — the system checks the result automatically.",
-      "cta": "Try a lab"
+      "cta": "Try a lab",
+      "terminalReady": "cluster ready (3 nodes)",
+      "terminalKubeconfig": "kubeconfig connected"
     },
     "ctf": {
       "eyebrow": "KUBESEC CTF",
@@ -254,7 +261,25 @@
       "colName": "NAME",
       "colMembers": "MEMBERS",
       "colCourses": "COURSES",
-      "members": "[N]"
+      "members": "{n}",
+      "sample": {
+        "pe": {
+          "name": "Platform engineering",
+          "course": "Pod Security"
+        },
+        "so": {
+          "name": "SecOps",
+          "course": "CKS preparation"
+        },
+        "dv": {
+          "name": "DevOps team",
+          "course": "Supply chain"
+        },
+        "in": {
+          "name": "Infrastructure",
+          "course": "RBAC and networking"
+        }
+      }
     },
     "quotes": {
       "title": "What our students say",
@@ -300,7 +325,7 @@
       "community": "Telegram community"
     },
     "enrolled": "You’re enrolled",
-    "enrolledText": "{course} — the first lesson is open.",
+    "enrolledText": "<content>{course}</content> — the first lesson is open.",
     "toLesson": "Go to lesson →",
     "enrollFailed": "Couldn’t enroll in the course",
     "retry": "Try again"
@@ -320,8 +345,8 @@
     "all": "All",
     "tagsLabel": "Tags",
     "featured": "featured · {tag}",
-    "featuredMeta": "{author} · {date} · {minutes} min",
-    "cardMeta": "{author} · {date}"
+    "featuredMeta": "<content>{author}</content> · {date} · {minutes} min",
+    "cardMeta": "<content>{author}</content> · {date}"
   },
   "articleDetail": {
     "crumb": "Articles",
@@ -354,6 +379,8 @@
     ],
     "teamTitle": "Team",
     "photo": "Photo",
+    "memberName": "[FULL NAME]",
+    "memberRole": "[JOB TITLE]",
     "contactEyebrow": "// contact",
     "contactTitle": "Get in touch",
     "contactText": "Write to us about partnerships, the Team plan or any questions.",
@@ -430,6 +457,8 @@
   "auth": {
     "panelTitle": "Your cluster’s security starts with you.",
     "copyright": "© 2026 KubeSec.uz",
+    "terminalOpening": "opening session…",
+    "terminalWelcome": "welcome",
     "tabs": {
       "login": "Sign in",
       "register": "Sign up"
@@ -613,7 +642,7 @@
     },
     "report": "⚑ REPORT A PROBLEM",
     "previous": "← Previous lesson",
-    "next": "Next: {name} →",
+    "next": "Next: <content>{name}</content> →",
     "player": {
       "play": "Play",
       "pause": "Pause",
@@ -626,15 +655,15 @@
     "exam": "Final exam",
     "complete": "Mark lesson complete",
     "completed": "✓ Lesson complete",
-    "points": "+{n} KUBE",
-    "pointsTotal": "Total: <count>{n}</count> KUBE",
+    "points": "+{n, number} KUBE",
+    "pointsTotal": "Total: <count>{n, number}</count> KUBE",
     "noVideo": "The video for this lesson hasn’t been posted yet.",
     "commentPlaceholder": "Write your question or comment about the lesson…"
   },
   "courseDone": {
     "badge": "COURSE COMPLETE",
     "title": "Congratulations, you finished the course!",
-    "text": "All lessons of the {course} course are complete.",
+    "text": "All lessons of the <content>{course}</content> course are complete.",
     "examNext": "You get the certificate after you pass the final exam.",
     "exam": "Go to the final exam"
   },
@@ -935,6 +964,7 @@
     "search": "Search environments",
     "searchPlaceholder": "Search environments…",
     "sortLabel": "Sort",
+    "sortValue": "Sort: {value}",
     "sort": {
       "popular": "Popular",
       "newest": "Newest",
@@ -997,7 +1027,7 @@
       "flags": "MY FLAGS"
     },
     "podiumLabel": "Top three",
-    "kube": "{n} KUBE",
+    "kube": "{n, number} KUBE",
     "tableCaption": "Leaderboard table",
     "cols": {
       "rank": "RANK",
@@ -1133,7 +1163,13 @@
     "forbidden": "You don’t have permission for this action.",
     "notFound": "The requested data was not found.",
     "unavailable": "The service isn’t working right now. Please try again later.",
-    "internal": "An error occurred. Please try again."
+    "internal": "An error occurred. Please try again.",
+    "unauthorized": "Sign in to your account again to continue.",
+    "accountBlocked": "Your account is blocked. Contact us for help.",
+    "emailUnverified": "Confirm your email first to continue.",
+    "gone": "This data no longer exists.",
+    "unprocessable": "The request couldn’t be completed. Check the data and try again.",
+    "notImplemented": "This feature isn’t available yet."
   },
   "errorPage": {
     "title": "Couldn’t open the page",
@@ -1193,7 +1229,7 @@
     "retry": "Try again",
     "correct": "Correct",
     "wrong": "Wrong",
-    "hint": "Hint: {text}",
+    "hint": "Hint: <content>{text}</content>",
     "question": "Question {n}"
   },
   "payments": {
@@ -1264,7 +1300,7 @@
       "students": "{n, plural, one {# student} other {# students}}",
       "progress": "{n}% complete",
       "archived": "Archived: {date}",
-      "due": "Due: {title} · {date}"
+      "due": "Due: <content>{title}</content> · {date}"
     },
     "status": {
       "done": "Done",
@@ -1303,7 +1339,7 @@
     "feed": {
       "empty": "The feed is empty for now.",
       "assignment": "New assignment",
-      "assignmentText": "“{title}”. Due: {date}."
+      "assignmentText": "“<content>{title}</content>”. Due: {date}."
     },
     "gradebook": {
       "title": "Gradebook",
@@ -1350,6 +1386,7 @@
       "title": "Members ({n})",
       "name": "Name",
       "role": "Role",
+      "roleFor": "Role: {name}",
       "student": "Student",
       "teacher": "Teacher",
       "owner": "Owner",
@@ -1357,7 +1394,7 @@
       "actions": "Actions",
       "remove": "Remove",
       "failed": "The action failed.",
-      "removeTitle": "Remove {name} from the class?",
+      "removeTitle": "Remove <content>{name}</content> from the class?",
       "removeText": "The student will no longer see the class; their results are kept.",
       "cancel": "Cancel"
     },
@@ -1668,7 +1705,8 @@
       "progressLabel": "{track}: completed labs",
       "course": "Take as a course",
       "all": "All ({n})",
-      "less": "Show less"
+      "less": "Show less",
+      "toggleOf": "{action}: {track}"
     },
     "tracks": {
       "linux-basics": {
@@ -1711,5 +1749,9 @@
       "planned": "Labs are being planned"
     },
     "empty": "No labs match these filters."
+  },
+  "meta": {
+    "courses": "Courses on Kubernetes and cloud security: hands-on labs, quizzes and a certificate.",
+    "articles": "Articles in Uzbek about Kubernetes, DevOps and cloud security."
   }
 }
