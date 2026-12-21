@@ -1,5 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import type { Paths, Schemas } from "@kubesec/api-client";
+import type { Locale } from "@kubesec/i18n";
 
 /** What a handler gets: the caller (Keycloak's `sub`, `null` when signed out) and the request. */
 export type Call = {
@@ -7,7 +8,15 @@ export type Call = {
   params: Record<string, string>;
   query: URLSearchParams;
   body: unknown;
+  /** The request's language (Accept-Language, else uz), as core-api negotiates it (D-198). */
+  locale: Locale;
 };
+
+/**
+ * Content (courses, lessons, labs) exists in Uzbek only until phase 2. The server sets
+ * `localeFallback` per request: true when the request asked for another language.
+ */
+export const UZBEK = { locale: "uz", localeFallback: false } as const;
 
 /** An error answer of the API (problem+json). */
 export class Fail extends Error {

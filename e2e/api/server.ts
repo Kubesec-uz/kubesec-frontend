@@ -37,6 +37,12 @@ createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
   if (url.href.startsWith(issuer)) return oidc(request, response, url, issuer);
 
+  const locale = negotiateLocale(request.headers["accept-language"]);
+  // Content answers in the language it has (Uzbek for now) and says when that is not the
+  // request's (backend contract: `locale` plus `localeFallback`).
+  function fallback(this: Record<string, unknown>, key: string, value: unknown) {
+    return key === "localeFallback" ? this.locale !== locale : value;
+  }
   const send = (status: number, value?: unknown) => {
     if (typeof value === "string") {
       response.writeHead(status, { "content-type": "text/csv; charset=utf-8" });
@@ -44,7 +50,7 @@ createServer(async (request, response) => {
     }
     const type = status >= 400 ? "application/problem+json" : "application/json";
     response.writeHead(status, { "content-type": type });
-    response.end(value === undefined ? undefined : JSON.stringify(value));
+    response.end(value === undefined ? undefined : JSON.stringify(value, fallback));
   };
   if (url.pathname === "/healthz") return send(200, { status: "ok" });
   // For the tests: how often a user's session called checkout (not an API route).
@@ -76,7 +82,7 @@ createServer(async (request, response) => {
     // Accept-Language (uz without a match).
     if (user && !profiles.has(user)) {
       profiles.add(user);
-      settingsOf(user).locale = negotiateLocale(request.headers["accept-language"]);
+      settingsOf(user).locale = locale;
     }
     const text = await readBody(request);
     const answer = route.run({
@@ -84,6 +90,7 @@ createServer(async (request, response) => {
       params: route.params,
       query: url.searchParams,
       body: text ? JSON.parse(text) : undefined,
+      locale,
     });
     send(answer === undefined ? 204 : 200, answer);
   } catch (error) {

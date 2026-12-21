@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Paths, Schemas } from "@kubesec/api-client";
 import { COURSE, COURSE_TITLE, lessons } from "./course.ts";
-import { Fail, id, notFound, signedIn, type Call, type router } from "./http.ts";
+import { Fail, UZBEK, id, notFound, signedIn, type Call, type router } from "./http.ts";
 
 /**
  * The labs API (step 13 contract): lesson labs, playgrounds, the learners' catalogue (step 15),
@@ -301,6 +301,7 @@ function newSession(template: Template, purpose: Schemas["SessionPurpose"]): Ses
     templateId: template.id,
     templateVersion: template.version,
     title: template.title,
+    ...UZBEK,
     description: template.description,
     kind: template.kind,
     purpose,
@@ -533,6 +534,7 @@ const card = (user: string, template: Template): Schemas["LabCard"] => {
     templateId: template.id,
     templateVersion: template.version,
     title: template.title,
+    ...UZBEK,
     description: template.description,
     kind: template.kind,
     plan: template.plan,
@@ -594,6 +596,7 @@ function catalogueOf(user: string): Schemas["LabCatalogue"] {
     return {
       templateId: template.id,
       title: template.title,
+      ...UZBEK,
       description: template.description,
       track,
       difficulty,
@@ -631,7 +634,7 @@ function catalogueOf(user: string): Schemas["LabCatalogue"] {
         total: labs.length,
         // The fixture course's lab lesson runs pss-fix-privileged.
         course: labs.some((item) => item.templateId === LAB_TEMPLATE)
-          ? { slug: COURSE, title: COURSE_TITLE }
+          ? { slug: COURSE, title: COURSE_TITLE, ...UZBEK }
           : null,
         labs,
       },
@@ -683,6 +686,7 @@ export function labs({ get, post }: ReturnType<typeof router>) {
         templateId,
         title,
         description,
+        ...UZBEK,
         kind,
         plan,
         ttlMinutes,

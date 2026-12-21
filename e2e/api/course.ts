@@ -1,5 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
-import { id } from "./http.ts";
+import { UZBEK, id } from "./http.ts";
 
 /** The course the design draws in full (CourseDetail, Lesson, Lab, Exam). */
 export const COURSE = "pod-security-standards";
@@ -12,13 +12,14 @@ const lesson = (
   slug: string,
   title: string,
   extra: Partial<Lesson> = {},
-): Lesson => ({ id: id(0x1000 + ++lessonNumber), kind, slug, title, ...extra });
+): Lesson => ({ id: id(0x1000 + ++lessonNumber), kind, slug, title, ...UZBEK, ...extra });
 const video = (slug: string, title: string, durationSeconds: number) =>
   lesson("video", slug, title, { durationSeconds });
 
 export const modules: Schemas["ModuleOutline"][] = [
   {
     id: id(0x901),
+    ...UZBEK,
     title: "1. Kirish: nega pod xavfsizligi muhim",
     lessons: [
       video("pod-hujum-yuzasi", "Pod hujum yuzasi", 401),
@@ -28,6 +29,7 @@ export const modules: Schemas["ModuleOutline"][] = [
   },
   {
     id: id(0x902),
+    ...UZBEK,
     title: "2. securityContext",
     lessons: [
       video("runasnonroot-va-runasuser", "runAsNonRoot va runAsUser", 313),
@@ -37,6 +39,7 @@ export const modules: Schemas["ModuleOutline"][] = [
   },
   {
     id: id(0x903),
+    ...UZBEK,
     title: "3. Pod Security Admission",
     lessons: [
       video("privileged-baseline-restricted", "privileged, baseline, restricted", 440),

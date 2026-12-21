@@ -1,6 +1,6 @@
 import type { Schemas } from "@kubesec/api-client";
 import { COURSE, COURSE_TITLE, modules } from "./course.ts";
-import { id, notFound, page, type router } from "./http.ts";
+import { UZBEK, id, notFound, page, type router } from "./http.ts";
 
 /** Public content, with the copy of the design (Courses, Docs, Articles, Pricing, Community). */
 
@@ -25,6 +25,7 @@ const course = (
   plan: "pro",
   author: "[MUALLIF]",
   videoSeconds: 5400,
+  ...UZBEK,
   ...more,
 });
 
@@ -90,6 +91,7 @@ export const courses: Schemas["CourseCard"][] = [
 
 const detail: Schemas["CourseDetail"] = {
   id: id(0x102),
+  ...UZBEK,
   slug: COURSE,
   code: "POD-210",
   title: COURSE_TITLE,

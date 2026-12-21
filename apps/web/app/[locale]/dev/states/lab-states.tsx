@@ -39,6 +39,8 @@ const BASE: Session = {
   templateVersion: 1,
   title: LAB.title,
   description: LAB.description,
+  locale: "uz",
+  localeFallback: false,
   kind: "k8s",
   purpose: "playground",
   state: "ready",

@@ -298,6 +298,10 @@ export function admin(routes: ReturnType<typeof router>) {
     if (state.users.some((item) => item.email === body.email)) {
       throw new Fail(409, "conflict", "an account with this e-mail address exists");
     }
+    // core-api refuses a language it does not know (the JSON body does not parse).
+    if (body.locale && !["uz", "ru", "en"].includes(body.locale)) {
+      throw new Fail(422, "validation");
+    }
     const created = {
       ...user(state.next++ - 0x7000, "free", "invited"),
       displayName: `${body.firstName} ${body.lastName}`,
@@ -649,10 +653,8 @@ export function admin(routes: ReturnType<typeof router>) {
     ]);
   });
 
-  // Translations (step 19 contract, "Counters"). The generated client has no such path until the
-  // lead regenerates it from the backend's OpenAPI document, so this one route is not typed yet.
-  const untyped = routes.get as unknown as (path: string, run: (call: Call) => unknown) => void;
-  untyped("/api/v1/admin/translations/summary", (call) => {
+  // Translations (step 19 contract, "Counters").
+  routes.get("/api/v1/admin/translations/summary", (call) => {
     const courses = admins(call).courses.length;
     const counts = (reviewed: number, draft: number, total: number) => ({
       missing: total - reviewed - draft,

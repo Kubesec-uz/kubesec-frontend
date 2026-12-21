@@ -22,6 +22,8 @@ const lab = (over: Partial<CatalogueLab> = {}): CatalogueLab => ({
   status: "new",
   sessionId: null,
   tags: ["rbac", "least-privilege"],
+  locale: "uz",
+  localeFallback: false,
   ...over,
 });
 

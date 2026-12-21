@@ -885,6 +885,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/translations/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Content translation counters.
+         * @description Per kind of content: how many exist (every status), and per language how many have no
+         *     translation (`missing`), an unreviewed one (`draft`) or a `reviewed` one, which learners get.
+         *     Uzbek is the source and always complete. A lab template's translation counts as reviewed only
+         *     for the version learners start now.
+         */
+        get: operations["translation_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1523,7 +1546,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published courses: featured first, then in creation order. */
+        /**
+         * Published courses: featured first, then in creation order.
+         * @description Texts come in the request's language (`Accept-Language`) when the course has a reviewed
+         *     translation into it, else in Uzbek; `locale` says which.
+         */
         get: operations["list_courses"];
         put?: never;
         post?: never;
@@ -1540,7 +1567,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A published course with its outline. */
+        /**
+         * A published course with its outline.
+         * @description Texts come in the request's language (`Accept-Language`) where a reviewed translation exists,
+         *     else in Uzbek; `locale` says which, for the course and for each module and lesson.
+         */
         get: operations["get_course"];
         put?: never;
         post?: never;
@@ -2604,7 +2635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller's notifications, newest first. */
+        /** The caller's notifications, newest first, in the request's language. */
         get: operations["list"];
         put?: never;
         post?: never;
@@ -3862,6 +3893,13 @@ export interface components {
              * @description About how long it takes, in minutes.
              */
             estimatedMinutes: number;
+            /**
+             * @description Language of `title` and `description` (D-213): the request's (`Accept-Language`) when the
+             *     published version has a reviewed translation into it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description The caller's plan does not include it (starting answers 402). */
             locked: boolean;
             /** @description Lowest plan that may start it. */
@@ -4179,7 +4217,10 @@ export interface components {
              * @description The check's points.
              */
             maxPoints: number;
-            /** @description For the learner (Uzbek): what is wrong, never the solution; empty when passed. */
+            /**
+             * @description For the learner, in the request's language: what is wrong, never the solution; empty when
+             *     passed. A template's own failure message is shown as written.
+             */
             message: string;
             /**
              * Format: int32
@@ -4473,6 +4514,13 @@ export interface components {
              * @description Level 1–3.
              */
             level: number;
+            /**
+             * @description Language of `title`, `description` and `author` (D-211): the request's (`Accept-Language`)
+             *     when the course has a reviewed translation into it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Plan needed to open the course. */
             plan: components["schemas"]["Plan"];
             /** @description URL slug. */
@@ -4509,6 +4557,10 @@ export interface components {
              * @description Level 1–3.
              */
             level: number;
+            /** @description Language of the course's own texts (D-211); each module and lesson says its own. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Modules and lessons. */
             modules: components["schemas"]["ModuleOutline"][];
             /** @description What the learner will be able to do. */
@@ -4634,6 +4686,7 @@ export interface components {
             firstName: string;
             /** @description Last name (1–100 characters). */
             lastName: string;
+            locale?: components["schemas"]["Locale"] | null;
             /** @description Extra roles; every account is a student. */
             roles?: components["schemas"]["Role"][];
         };
@@ -4659,6 +4712,13 @@ export interface components {
              * @description Level 1–3.
              */
             level: number;
+            /**
+             * @description Language of `title` and `author` (D-211): the request's (`Accept-Language`) when the course
+             *     has a reviewed translation into it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Plan needed. */
             plan: components["schemas"]["Plan"];
             /**
@@ -4970,13 +5030,13 @@ export interface components {
             /** @description Cursor of the next page; `null` at the end. */
             nextCursor?: string | null;
         };
-        /** @description One invalid field. */
+        /** @description One invalid field, as the response carries it. */
         FieldError: {
             /** @description Machine-readable reason, e.g. `length` or `required`. */
             code: string;
             /** @description JSON path of the field, e.g. `items[0].title` or `limit`. */
             field: string;
-            /** @description Human-readable message (English). */
+            /** @description Human-readable message, in the request's language (`Accept-Language`, else Uzbek). */
             message: string;
         };
         /** @description The progress of every student of a class, from verified completions only. */
@@ -5093,6 +5153,14 @@ export interface components {
             /** @description Environment kind. */
             kind: components["schemas"]["EnvironmentKind"];
             /**
+             * @description Language of the template's texts (`title`, `description`, tasks; D-213): the request's
+             *     (`Accept-Language`) when the published version has a reviewed translation into it, else
+             *     `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
+            /**
              * Format: int32
              * @description Sum of the checks' points.
              */
@@ -5151,6 +5219,10 @@ export interface components {
              * @description Lesson id.
              */
             lessonId: string;
+            /** @description Language of the lesson's texts (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Breadcrumb name. */
             name: string;
             /** @description Lesson slug of the lab. */
@@ -5244,6 +5316,15 @@ export interface components {
              * @description The lab lesson it counts for (`purpose: lesson`).
              */
             lessonId?: string | null;
+            /**
+             * @description Language of the template's texts (`title`, `description`, tasks, check names, `hints`;
+             *     D-213): the request's (`Accept-Language`) when the session's template version has a
+             *     reviewed translation into it, else `uz`. Check results' messages stay as the checker wrote
+             *     them.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /**
              * Format: int32
              * @description Sum of all checks' points.
@@ -5400,6 +5481,10 @@ export interface components {
         LearnCourse: {
             /** @description Course code. */
             code: string;
+            /** @description Language of `title` (D-211); each module and lesson says its own. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Modules. */
             modules: components["schemas"]["LearnModule"][];
             /**
@@ -5428,6 +5513,10 @@ export interface components {
             id: string;
             /** @description Kind. */
             kind: components["schemas"]["LessonKind"];
+            /** @description Language of `title` and `short` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /**
              * @description The caller reported it finished, but the server has not verified that (a lab or quiz). It
              *     does not count towards progress.
@@ -5454,6 +5543,10 @@ export interface components {
             id: string;
             /** @description Lessons in order. */
             items: components["schemas"]["LearnItem"][];
+            /** @description Language of `title` (D-211); each lesson says its own. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /**
              * Format: int32
              * @description Completion 0–100.
@@ -5560,6 +5653,10 @@ export interface components {
             id: string;
             /** @description Kind. */
             kind: components["schemas"]["LessonKind"];
+            /** @description Language of `title` and `short` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /**
              * Format: int32
              * @description Number of questions (quiz lessons).
@@ -5601,7 +5698,7 @@ export interface components {
         };
         /** @description A lesson page. */
         LessonView: {
-            /** @description Content of a text lesson; empty for other kinds. */
+            /** @description Content of a text lesson, in the language of `lesson.locale`; empty for other kinds. */
             blocks: components["schemas"]["DocBlock"][];
             /** @description The lesson. */
             lesson: components["schemas"]["LearnItem"];
@@ -5839,6 +5936,10 @@ export interface components {
             id: string;
             /** @description Lessons in order. */
             lessons: components["schemas"]["LessonOutline"][];
+            /** @description Language of `title` (D-211); each lesson has its own. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Title. */
             title: string;
         };
@@ -5849,6 +5950,10 @@ export interface components {
              * @description Module id.
              */
             id: string;
+            /** @description Language of `title` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Title. */
             title: string;
         };
@@ -6004,6 +6109,12 @@ export interface components {
             courseSlug: string;
             /** @description Lesson slug. */
             lessonSlug: string;
+            /** @description Language of `title` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
+            /** @description Language of `moduleTitle`. */
+            moduleLocale: components["schemas"]["Locale"];
             /** @description Module title. */
             moduleTitle: string;
             /** @description Lesson title. */
@@ -6011,7 +6122,10 @@ export interface components {
         };
         /** @description A notification. */
         NotificationItem: {
-            /** @description Body. */
+            /**
+             * @description Body, in the request's language. Course, class and thread titles and people's names in it
+             *     are as their authors wrote them.
+             */
             body: string;
             /** @description Creation time (RFC 3339). */
             createdAt: string;
@@ -6026,7 +6140,7 @@ export interface components {
             link?: string | null;
             /** @description Whether the user has read it. */
             read: boolean;
-            /** @description Title. */
+            /** @description Title, in the request's language (`Accept-Language`, else Uzbek). */
             title: string;
         };
         /**
@@ -6283,6 +6397,13 @@ export interface components {
                  * @description Level 1–3.
                  */
                 level: number;
+                /**
+                 * @description Language of `title`, `description` and `author` (D-211): the request's (`Accept-Language`)
+                 *     when the course has a reviewed translation into it, else `uz`.
+                 */
+                locale: components["schemas"]["Locale"];
+                /** @description True when `locale` is not the language the request asked for. */
+                localeFallback: boolean;
                 /** @description Plan needed to open the course. */
                 plan: components["schemas"]["Plan"];
                 /** @description URL slug. */
@@ -6480,6 +6601,10 @@ export interface components {
             description: string;
             /** @description Kind (`linux` ones are the board's "servers"). */
             kind: components["schemas"]["EnvironmentKind"];
+            /** @description Language of `title`, `description` and `category` (D-213). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Lowest plan that may start it. */
             plan: components["schemas"]["Plan"];
             /** @description Template id. */
@@ -6529,9 +6654,9 @@ export interface components {
         };
         /** @description RFC 9457 problem details. */
         Problem: {
-            /** @description Stable machine-readable code (same as the last segment of `type`). */
+            /** @description Stable machine-readable code (same as the last segment of `type`). Never translated. */
             code: string;
-            /** @description Explanation of this occurrence. */
+            /** @description Explanation of this occurrence, in the request's language. */
             detail?: string | null;
             /** @description Invalid fields, for validation problems. */
             errors?: components["schemas"]["FieldError"][];
@@ -6540,7 +6665,10 @@ export interface components {
              * @description HTTP status code.
              */
             status: number;
-            /** @description Short summary of the problem type. */
+            /**
+             * @description Short summary of the problem type, in the request's language (`Accept-Language`, else
+             *     Uzbek; the response's `Content-Language` says which).
+             */
             title: string;
             /** @description URI that identifies the problem type. */
             type: string;
@@ -6713,7 +6841,10 @@ export interface components {
             at: string;
             /** @description Kind. */
             kind: components["schemas"]["RecentKind"];
-            /** @description Uzbek sentence. */
+            /**
+             * @description What happened, in the request's language (`Accept-Language`, else Uzbek). Names of
+             *     people stay as they are stored.
+             */
             text: string;
         };
         /**
@@ -6730,6 +6861,10 @@ export interface components {
              * @description Level 1–3.
              */
             level: number;
+            /** @description Language of `title` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Course slug. */
             slug?: string | null;
             /** @description Title. */
@@ -6771,7 +6906,10 @@ export interface components {
         SessionCheck: {
             /** @description Check id. */
             id: string;
-            /** @description Message of the latest run when it failed (Uzbek). */
+            /**
+             * @description Message of the latest run when it failed: the checker's in the request's language, a
+             *     template's own `fail_message` as written.
+             */
             message?: string | null;
             /**
              * Format: int32
@@ -6785,7 +6923,10 @@ export interface components {
             prompt?: string | null;
             /** @description Result of the latest run; `pending` before the first. */
             status: components["schemas"]["CheckStatus"];
-            /** @description Short name (Uzbek). */
+            /**
+             * @description Short name: the template's title for the check as written, else a name for its type in
+             *     the request's language.
+             */
             title: string;
         };
         /**
@@ -7105,10 +7246,61 @@ export interface components {
         Track: "linux-basics" | "bash-scripting" | "git" | "containers" | "networking" | "k8s-basics" | "k8s-security" | "ansible" | "opentofu" | "observability";
         /** @description A course that teaches a track's labs as lessons. */
         TrackCourse: {
+            /** @description Language of `title` (D-211). */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Course slug (`/courses/{slug}`). */
             slug: string;
             /** @description Course title. */
             title: string;
+        };
+        /**
+         * @description Content with texts per language (the kinds of the translation counters, D-214).
+         * @enum {string}
+         */
+        TranslatableKind: "course" | "module" | "lesson" | "labTemplate";
+        /** @description How many entities of a kind are `missing`, `draft` and `reviewed` in one language. */
+        TranslationCounts: {
+            /**
+             * Format: int64
+             * @description Translated, not reviewed (or, for lab templates, reviewed for an older version).
+             */
+            draft: number;
+            /**
+             * Format: int64
+             * @description Without a translation.
+             */
+            missing: number;
+            /**
+             * Format: int64
+             * @description Reviewed: learners asking for the language get it.
+             */
+            reviewed: number;
+        };
+        /** @description The translation counters of one kind of content (D-214). */
+        TranslationKindCounts: {
+            /** @description Kind of content. */
+            kind: components["schemas"]["TranslatableKind"];
+            /** @description Per language. */
+            locales: components["schemas"]["TranslationLocales"];
+            /**
+             * Format: int64
+             * @description How many exist (every status).
+             */
+            total: number;
+        };
+        /** @description The counts per language (Uzbek is the source and always complete). */
+        TranslationLocales: {
+            /** @description English. */
+            en: components["schemas"]["TranslationCounts"];
+            /** @description Russian. */
+            ru: components["schemas"]["TranslationCounts"];
+        };
+        /** @description How far the content is translated into Russian and English. */
+        TranslationSummary: {
+            /** @description Courses, modules, lessons and lab templates, in that order. */
+            items: components["schemas"]["TranslationKindCounts"][];
         };
         /**
          * @description Provider transaction state (spec §7): `created → performed | cancelled`,
@@ -10846,6 +11038,44 @@ export interface operations {
             };
         };
     };
+    translation_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Counters */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationSummary"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_users: {
         parameters: {
             query?: {
@@ -13103,7 +13333,10 @@ export interface operations {
                 track?: string;
                 /** @description Certification facet. */
                 cert?: string;
-                /** @description Text search in title and code (1–100 characters). */
+                /**
+                 * @description Text search in the title (Uzbek, or the reviewed translation the reader gets) and the code
+                 *     (1–100 characters).
+                 */
                 q?: string;
                 /** @description Only featured courses (home page "top" tab), in featured order. */
                 featured?: boolean;

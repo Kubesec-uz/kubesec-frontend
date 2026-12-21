@@ -1,7 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { board } from "./catalog.ts";
 import { COURSE, COURSE_TITLE, grade, lessons, modules, questions } from "./course.ts";
-import { Fail, id, notFound, page, perUser, signedIn, type router } from "./http.ts";
+import { Fail, UZBEK, id, notFound, page, perUser, signedIn, type router } from "./http.ts";
 
 /**
  * The signed-in learner's data, halfway through the design's course. Accounts whose name starts
@@ -31,18 +31,66 @@ const stateOf = perUser((email) => ({
   quizAttempts: 0,
   quizBest: null as number | null,
   exam: { answers: new Map<string, string>(), startedAt: 0, submittedAt: 0 },
+  // core-api renders a notification in the request's language when it is read (backend D-203);
+  // the texts are its own (crates/notifications/src/texts.rs). Titles and names stay as written.
   notifications: (
     [
-      ["certificate_issued", "Sertifikat tayyor", "RBAC va ServiceAccount", false],
-      ["welcome", "Xush kelibsiz", "Birinchi kursingizni tanlang", false],
-      ["payment_succeeded", "Toʻlov qabul qilindi", "Pro · oylik", true],
-      ["forum_reply", "Forumda javob", "[FOYDALANUVCHI] savolingizga javob berdi", true],
+      [
+        "certificate_issued",
+        false,
+        {
+          uz: [
+            "Sertifikat berildi",
+            "«RBAC va ServiceAccount» kursi uchun sertifikat tayyor. Kod: KS-E2E1-TEST",
+          ],
+          ru: [
+            "Сертификат выдан",
+            "Сертификат за курс «RBAC va ServiceAccount» готов. Код: KS-E2E1-TEST",
+          ],
+          en: [
+            "Certificate issued",
+            "Your certificate for the “RBAC va ServiceAccount” course is ready. Code: KS-E2E1-TEST",
+          ],
+        },
+      ],
+      [
+        "welcome",
+        false,
+        {
+          uz: ["Xush kelibsiz!", "Hisobingiz yaratildi. Oʻqishni kurslar boʻlimidan boshlang."],
+          ru: ["Добро пожаловать!", "Аккаунт создан. Начните обучение в разделе курсов."],
+          en: ["Welcome!", "Your account has been created. Start learning in the courses section."],
+        },
+      ],
+      [
+        "payment_succeeded",
+        true,
+        {
+          uz: [
+            "Toʻlov qabul qilindi",
+            "«Pro» tarifi (oylik) faollashtirildi. Summa: 149\u00a0000\u00a0soʻm.",
+          ],
+          ru: [
+            "Платёж получен",
+            "Тариф «Pro» (на месяц) активирован. Сумма: 149\u00a0000\u00a0сум.",
+          ],
+          en: ["Payment received", "The Pro plan (monthly) is now active. Amount: UZS 149,000."],
+        },
+      ],
+      [
+        "forum_reply",
+        true,
+        {
+          uz: ["Forumda javob", "[FOYDALANUVCHI] savolingizga javob berdi"],
+          ru: ["Ответ на форуме", "[FOYDALANUVCHI] ответил(а) на ваш вопрос"],
+          en: ["Reply in the forum", "[FOYDALANUVCHI] replied to your question"],
+        },
+      ],
     ] as const
-  ).map(([kind, title, body, read], i) => ({
+  ).map(([kind, read, texts], i) => ({
     id: id(0x610 + i),
     kind,
-    title,
-    body,
+    texts,
     read,
     // core-api links a reply to its thread (notifications::domain::Message::link).
     link: kind === "forum_reply" ? `/community/threads/${id(0x311)}` : null,
@@ -75,12 +123,13 @@ function learnCourse(state: State): Schemas["LearnCourse"] {
   const all = modules.map((module) => {
     const items = module.lessons.map((lesson) => itemOf(state, lesson));
     const progress = percent(items);
-    return { id: module.id, title: module.title, items, progress, started: progress > 0 };
+    return { id: module.id, title: module.title, ...UZBEK, items, progress, started: progress > 0 };
   });
   return {
     slug: COURSE,
     code: "POD-210",
     title: COURSE_TITLE,
+    ...UZBEK,
     progress: percent(all.flatMap((module) => module.items)),
     modules: all,
   };
@@ -92,7 +141,15 @@ const dashboardCourse = (
   level: number,
   plan: Schemas["Plan"],
   progress: number,
-): Schemas["DashboardCourse"] => ({ slug, title, level, plan, progress, author: "[MUALLIF]" });
+): Schemas["DashboardCourse"] => ({
+  slug,
+  title,
+  level,
+  plan,
+  progress,
+  author: "[MUALLIF]",
+  ...UZBEK,
+});
 
 const certificate = (n: number, courseTitle: string): Schemas["MyCertificate"] => ({
   id: id(0x700 + n),
@@ -276,6 +333,8 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
         lessonSlug: "enforce-audit-warn-rejimlari",
         title: "enforce, audit, warn rejimlari",
         moduleTitle: "3. Pod Security Admission",
+        ...UZBEK,
+        moduleLocale: "uz",
       },
       stats: { courses: 4, certificates: 2, videoSeconds: 43_200, labSeconds: 21_600 },
     };
@@ -286,9 +345,10 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       title: "Supply chain xavfsizligi",
       level: 2,
       slug: "supply-chain-xavfsizligi",
+      ...UZBEK,
     },
-    { kind: "lab", title: "Lab: NetworkPolicy default-deny", level: 2, slug: null },
-    { kind: "path", title: "CKS tayyorgarlik yoʻli", level: 3, slug: null },
+    { kind: "lab", title: "Lab: NetworkPolicy default-deny", level: 2, slug: null, ...UZBEK },
+    { kind: "path", title: "CKS tayyorgarlik yoʻli", level: 3, slug: null, ...UZBEK },
   ]);
   get("/api/v1/me/learning/courses/{slug}", (call) => {
     inCourse(call.params.slug);
@@ -305,7 +365,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       other ? itemOf(state, other) : null;
     return {
       lesson: itemOf(state, lesson),
-      module: { id: parent.id, title: parent.title },
+      module: { id: parent.id, title: parent.title, ...UZBEK },
       previous: neighbour(lessons[index - 1]),
       next: neighbour(lessons[index + 1]),
       positionSeconds: 0,
@@ -387,6 +447,7 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       courseCode: "POD-210",
       name: "Lab 03 · Privileged podni bloklash",
       title: "Privileged podni bloklang",
+      ...UZBEK,
       description:
         "team-a namespaceʼida hozir har qanday pod ishga tushadi. Pod Security Admission yordamida uni restricted rejimga oʻtkazing.",
       steps: [
@@ -479,8 +540,12 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
   });
   get("/api/v1/me/notifications", (call) => {
     const { notifications } = mine(call);
+    const shown = notifications.map(({ texts, ...item }) => {
+      const [title, body] = texts[call.locale];
+      return { ...item, title, body };
+    });
     return {
-      ...page(notifications),
+      ...page(shown),
       unreadCount: notifications.filter((item) => !item.read).length,
     };
   });
