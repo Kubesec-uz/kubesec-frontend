@@ -38,6 +38,11 @@ export const MAIL = { url: `http://127.0.0.1:${port}`, host: `mail.${domain}:${p
 export const DEV_PASSWORD = setting("KUBESEC_DEV_PASSWORD");
 /** core-api through the proxy, by address as the mail catcher. */
 export const API = { url: `http://127.0.0.1:${port}`, host: `api.${domain}:${port}` };
+/** The proxy on `localhost`, which serves only Google's YouTube return (backend D-219). */
+export const LOCALHOST = `http://localhost:${port}`;
+/** Where Google returns after the YouTube consent; compose's default when .env leaves it empty. */
+export const YOUTUBE_REDIRECT_URI =
+  settings.get("KUBESEC_YOUTUBE_REDIRECT_URI") || `${LOCALHOST}/api/v1/youtube/oauth/callback`;
 /** Billing is off unless the stack's .env says "true", as in its compose file (backend D-118). */
 export const BILLING = settings.get("KUBESEC_BILLING_ENABLED") === "true";
 
