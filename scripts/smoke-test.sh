@@ -2,7 +2,7 @@
 # Smoke test for a running app (CI runs it against the freshly built container):
 #   scripts/smoke-test.sh <web|admin> <base-url> [timeout-seconds]
 # Waits until the server answers, then checks GET /:
-#   web:   200
+#   web:   a redirect to a language (/uz, /ru or /en: step 19, next-intl), whose page answers 200
 #   admin: a redirect to /signin
 set -eu
 
@@ -36,6 +36,19 @@ location="${result#* }"
 if [ "$status" = "200" ]; then
   echo "OK $app: GET / -> 200 (after ${elapsed}s)"
   exit 0
+fi
+if [ "$app" = "web" ] && [ "${status#3}" != "$status" ]; then
+  case "${location#"$base"}" in
+    /uz | /ru | /en)
+      page="$(curl -s -o /dev/null -w '%{http_code}' "$location")"
+      if [ "$page" = "200" ]; then
+        echo "OK $app: GET / -> $status $location -> 200 (after ${elapsed}s)"
+        exit 0
+      fi
+      echo "FAIL $app: GET / -> $status $location -> $page" >&2
+      exit 1
+      ;;
+  esac
 fi
 if [ "$app" = "admin" ] && [ "${status#3}" != "$status" ]; then
   case "$location" in
