@@ -2544,6 +2544,10 @@ keys, because they are the platform's words: the home page's sample teams
 
 — Why: translating the boards would cost hundreds of keys for pages no learner sees; marking
 them keeps the leftover check and screen readers right.
+— Confirmed by the owner (2026-12-22, step 19 follow-ups): the boards stay Uzbek only; no
+translation is planned. Their headings, sample data and notes are not in the review files, and a
+new board text needs no ru or en entry (the catalogue keys the boards share with the app's pages
+still do).
 — Reverse: catalogue the boards' samples and drop `lang="uz"`.
 
 ## Later tasks

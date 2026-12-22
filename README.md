@@ -3,8 +3,10 @@
 [![CI](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kubesec-uz/kubesec-frontend/actions/workflows/ci.yml)
 
 The KubeSec.uz learning site (`apps/web`) and its admin (`apps/admin`), built 1:1 from the design
-package `kubesec-ui-design`. The UI is in Uzbek (Latin). Data and sign-in come from the backend
-(`kubesec-backend`: core-api and Keycloak).
+package `kubesec-ui-design`. The UI speaks Uzbek (Latin script, the source language), Russian and
+English; the texts live in `apps/*/messages` and `docs/i18n-glossary.md` lists the terms. The design
+boards `/ui` and `/dev/states` in web stay Uzbek only (D-19.45). Data and sign-in come from the
+backend (`kubesec-backend`: core-api and Keycloak).
 
 | Folder                | Package               | What it is                                               |
 | --------------------- | --------------------- | -------------------------------------------------------- |
@@ -21,8 +23,8 @@ package `kubesec-ui-design`. The UI is in Uzbek (Latin). Data and sign-in come f
 ## Sign-in pages
 
 Visitors never see a page of the identity server as such: `apps/auth-theme` gives its pages and
-e-mails the product's look and Uzbek texts. `/login` and `/register` of the web app lead straight
-there.
+e-mails the product's look and texts in the three languages. `/login` and `/register` of the web
+app lead straight there.
 
 ```sh
 pnpm --filter @kubesec/auth-theme dev         # the pages with sample data, http://localhost:3002
