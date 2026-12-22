@@ -738,6 +738,12 @@
       "requested": "Soʻralgan",
       "done": "Bajarilgan",
       "failed": "Xato"
+    },
+    "refundFailure": {
+      "insufficient-funds": "Provayderdagi hisobda mablagʻ yetarli emas",
+      "too-late": "Qaytarish muddati oʻtgan",
+      "not-refundable": "Bu toʻlovni qaytarib boʻlmaydi",
+      "other": "Sabab nomaʼlum (server jurnalida)"
     }
   },
   "live": {

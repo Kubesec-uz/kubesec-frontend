@@ -1,4 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
+import type { Locale } from "@kubesec/i18n";
 import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } from "./http.ts";
 
 /** The admin API with the copy of the design (Admin*.dc.html). Every admin changes their own copy. */
@@ -243,7 +244,7 @@ const stateOf = perUser(() => ({
     payment(3, "monthly", "payme", "cancelled"),
     payment(4, "monthly", "payme", "refunded"),
   ],
-  refunds: new Map<string, string>(),
+  refunds: new Map<string, Schemas["PaymentRefund"][]>(),
   exports: [] as Schemas["Export"][],
 }));
 type State = ReturnType<typeof stateOf>;
@@ -547,7 +548,6 @@ export function admin(routes: ReturnType<typeof router>) {
   const paymentOf = (call: Call): Schemas["AdminPaymentDetail"] => {
     const state = admins(call);
     const found = find(state.payments, call.params.id, (item) => item.id);
-    const reason = state.refunds.get(found.id);
     const paid = found.status === "paid" || found.status === "refunded";
     return {
       payment: found,
@@ -566,9 +566,7 @@ export function admin(routes: ReturnType<typeof router>) {
             },
           ]
         : [],
-      refunds: reason
-        ? [{ id: id(0x7520), reason, requestedBy: id(1), status: "done", createdAt: AT }]
-        : [],
+      refunds: state.refunds.get(found.id) ?? [],
     };
   };
   routes.get("/api/v1/admin/payments", (call) => {
@@ -587,11 +585,33 @@ export function admin(routes: ReturnType<typeof router>) {
     };
   });
   routes.get("/api/v1/admin/payments/{id}", paymentOf);
+  // The reason "Sinov: rad etish" plays a provider that refuses: core-api keeps the attempt as
+  // failed, with our key for the provider's answer (D-217), and answers in the reader's language.
+  const REFUSED = "Sinov: rad etish";
+  const refusedDetail: Record<Locale, string> = {
+    uz: "Provayder qaytarishni rad etdi: provayderdagi hisobda mablagʻ yetarli emas.",
+    ru: "Провайдер отклонил возврат: на счёте у провайдера недостаточно средств.",
+    en: "The provider refused the refund: the balance at the provider is too low.",
+  };
   routes.post("/api/v1/admin/payments/{id}/refund", (call) => {
     const { payment: found, refundable } = paymentOf(call);
     if (!refundable) throw new Fail(409, "conflict", "the payment cannot be refunded");
+    const { reason } = call.body as Schemas["Reason"];
+    const refunds = admins(call).refunds;
+    const before = refunds.get(found.id) ?? [];
+    const refused = reason === REFUSED;
+    const attempt: Schemas["PaymentRefund"] = {
+      id: id(0x7520 + before.length),
+      reason,
+      requestedBy: id(1),
+      status: refused ? "failed" : "done",
+      createdAt: AT,
+      finishedAt: AT,
+      failure: refused ? "insufficient-funds" : null,
+    };
+    refunds.set(found.id, [attempt, ...before]);
+    if (refused) throw new Fail(409, "conflict", refusedDetail[call.locale]);
     found.status = "refunded";
-    admins(call).refunds.set(found.id, (call.body as Schemas["Reason"]).reason);
     return paymentOf(call);
   });
 

@@ -738,6 +738,12 @@
       "requested": "Requested",
       "done": "Completed",
       "failed": "Error"
+    },
+    "refundFailure": {
+      "insufficient-funds": "The balance at the provider is too low",
+      "too-late": "Too old to refund",
+      "not-refundable": "This payment cannot be refunded",
+      "other": "Unknown reason (see the server log)"
     }
   },
   "live": {

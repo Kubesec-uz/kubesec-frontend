@@ -142,7 +142,7 @@ export default async function PaymentPage({ params }: Props) {
               key: "failure",
               header: t("columns.failure"),
               className: bodyCell,
-              cell: (row) => row.failure ?? "—",
+              cell: (row) => (row.failure ? t(`refundFailure.${row.failure}`) : "—"),
             },
           ]}
         />

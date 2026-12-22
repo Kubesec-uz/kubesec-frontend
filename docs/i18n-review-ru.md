@@ -1873,6 +1873,10 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `payment.refundStatus.requested` | Soʻralgan | Запрошен | admin · payment |
 | `payment.refundStatus.done` | Bajarilgan | Выполнен | admin · payment |
 | `payment.refundStatus.failed` | Xato | Ошибка | admin · payment |
+| `payment.refundFailure.insufficient-funds` | Provayderdagi hisobda mablagʻ yetarli emas | Недостаточно средств на счёте у провайдера | admin · payment |
+| `payment.refundFailure.too-late` | Qaytarish muddati oʻtgan | Срок возврата истёк | admin · payment |
+| `payment.refundFailure.not-refundable` | Bu toʻlovni qaytarib boʻlmaydi | Этот платёж нельзя вернуть | admin · payment |
+| `payment.refundFailure.other` | Sabab nomaʼlum (server jurnalida) | Причина неизвестна (в журнале сервера) | admin · payment |
 | `live.title` | Jonli darslar | Живые уроки | admin · live |
 | `live.subtitle` | Efirlar, yozuvlar va video provayder sozlamalari | Эфиры, записи и настройки видеосервисов | admin · live |
 | `live.search` | Dars yoki sinf qidirish | Поиск урока или класса | admin · live |

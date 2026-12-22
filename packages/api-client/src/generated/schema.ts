@@ -1418,7 +1418,8 @@ export interface paths {
         };
         /**
          * The gradebook as CSV (RFC 4180, UTF-8 with a byte order mark so spreadsheets read the
-         *     Uzbek letters).
+         *     Uzbek letters). Headers and statuses are in the teacher's profile language (D-216): the file
+         *     is for people; programs read `GET …/gradebook`.
          */
         get: operations["export_class_gradebook"];
         put?: never;
@@ -6483,8 +6484,7 @@ export interface components {
         PaymentRefund: {
             /** @description Start (RFC 3339). */
             createdAt: string;
-            /** @description Why the provider refused it. */
-            failure?: string | null;
+            failure?: components["schemas"]["RefundRefusal"] | null;
             /** @description End (RFC 3339). */
             finishedAt?: string | null;
             /**
@@ -6875,6 +6875,12 @@ export interface components {
          * @enum {string}
          */
         RecommendationKind: "course" | "lab" | "path";
+        /**
+         * @description Why a provider refused a refund, in our words (D-217). A gateway maps the provider's answer
+         *     onto one of these and logs the provider's own text; readers get ours, in their language.
+         * @enum {string}
+         */
+        RefundRefusal: "insufficient-funds" | "too-late" | "not-refundable" | "other";
         /**
          * @description State of a refund that an administrator started: `requested → done | failed`.
          * @enum {string}
@@ -12896,7 +12902,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description CSV: name, progress, then one column per assignment */
+            /** @description CSV: name, progress, then one column per assignment; headers and statuses in the teacher's profile language */
             200: {
                 headers: {
                     [name: string]: unknown;

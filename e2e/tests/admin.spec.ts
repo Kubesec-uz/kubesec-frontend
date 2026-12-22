@@ -951,6 +951,19 @@ test("payments: filter, details and a refund with a reason", async ({ page }) =>
   await click(page, page.getByRole("link", { name: "Toʻlangan" }));
   await expect(row(page)).toHaveCount(1);
   await click(page, row(page).getByRole("link"));
+  // The provider refuses (the fixture's "Sinov: rad etish"): the reason is ours, in the page's
+  // language, in the dialog and in the refunds table.
+  await click(page, button(page, "Pulni qaytarish"));
+  await page.getByRole("dialog").getByRole("textbox").fill("Sinov: rad etish");
+  await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, qaytarish" }));
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "provayderdagi hisobda mablagʻ yetarli emas",
+  );
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.getByRole("table", { name: "Qaytarishlar" })).toContainText(
+    "Provayderdagi hisobda mablagʻ yetarli emas",
+  );
   await click(page, button(page, "Pulni qaytarish"));
   await page.getByRole("dialog").getByRole("textbox").fill("Xato toʻlov");
   await click(page, page.getByRole("dialog").getByRole("button", { name: "Ha, qaytarish" }));
