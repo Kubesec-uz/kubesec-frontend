@@ -64,7 +64,7 @@ export default async function TranslationsPage() {
                   total={row.total}
                   label={t("ui.progress", {
                     catalogue: t(`catalogues.${row.id}`),
-                    language: localeNames[language],
+                    language: t(`languages.${language}`),
                   })}
                   f={f}
                 >
@@ -118,7 +118,7 @@ async function ContentCounters({ summary, f }: { summary: TranslationSummary | n
                 total={row.total}
                 label={t("content.progress", {
                   kind: kindName(row.kind),
-                  language: localeNames[language],
+                  language: t(`languages.${language}`),
                 })}
                 f={f}
                 detail={t("content.rest", { draft: counts.draft, missing: counts.missing })}

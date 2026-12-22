@@ -2014,6 +2014,9 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `translations.kinds.lesson` | Darslar | Lessons | admin · translations |
 | `translations.kinds.labTemplate` | Lab shablonlari | Lab templates | admin · translations |
 | `translations.kinds.visualLesson` | Vizual darslar | Visual lessons | admin · translations |
+| `translations.languages.uz` | oʻzbekcha | Uzbek | admin · translations |
+| `translations.languages.ru` | ruscha | Russian | admin · translations |
+| `translations.languages.en` | inglizcha | English | admin · translations |
 
 ## auth-theme (sign-in)
 

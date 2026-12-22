@@ -172,7 +172,7 @@ test("translations: the catalogues and the content counters, read-only", async (
     const cells = ui.getByRole("row").filter({ hasText: name }).getByRole("cell");
     await expect(cells.nth(1)).toHaveText(/^(?<keys>[\d\s]+) \/ \k<keys>100%$/);
     await expect(cells.nth(2)).toHaveText(/^[\d\s]+ \/ [\d\s]+\d+%$/);
-    await expect(cells.nth(2).getByRole("progressbar")).toHaveAccessibleName(`${name}: Русский`);
+    await expect(cells.nth(2).getByRole("progressbar")).toHaveAccessibleName(`${name}: ruscha`);
   }
 
   // The content counters from the API, per language.

@@ -2014,6 +2014,9 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `translations.kinds.lesson` | Darslar | Уроки | admin · translations |
 | `translations.kinds.labTemplate` | Lab shablonlari | Шаблоны лабораторных | admin · translations |
 | `translations.kinds.visualLesson` | Vizual darslar | Визуальные уроки | admin · translations |
+| `translations.languages.uz` | oʻzbekcha | узбекский | admin · translations |
+| `translations.languages.ru` | ruscha | русский | admin · translations |
+| `translations.languages.en` | inglizcha | английский | admin · translations |
 
 ## auth-theme (sign-in)
 
@@ -2059,8 +2062,6 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `ksLanguage` | Til | Язык | sign-in |
 | `ksLoginCta` | Kirish | Войти | sign-in |
 | `ksRegisterCta` | Roʻyxatdan oʻtish | Зарегистрироваться | sign-in |
-| `doLogIn` | Kirish | Войти | sign-in |
-| `doRegister` | Roʻyxatdan oʻtish | Зарегистрироваться | sign-in |
 | `doRegisterSecurityKey` | Roʻyxatdan oʻtkazish | Зарегистрировать | sign-in |
 | `doCancel` | Bekor qilish | Отменить | sign-in |
 | `doSubmit` | Yuborish | Отправить | sign-in |
