@@ -154,6 +154,18 @@ async function settle(page: Page) {
   await expect(page.locator(".skeleton-group")).toHaveCount(0);
 }
 
+/**
+ * `measure` again until it finds nothing; after 15 s the last problems fail the test. A track
+ * that scrolls gets `data-overflow` from a layout effect, which runs only once React has hydrated
+ * the page: on a busy machine that can be seconds after the fonts and the streamed parts are in
+ * (measured: 6 to 7 s with the CPU throttled 30 times; one failure in a full local run).
+ */
+async function expectNoProblems(scope: Locator, wholePage: boolean, message: string) {
+  await expect
+    .poll(async () => (await measure(scope, wholePage)).problems, { message, timeout: 15_000 })
+    .toEqual([]);
+}
+
 for (const width of widths) {
   test.describe(`@${width}`, () => {
     test.use({ viewport: { width, height: 900 }, baseURL: WEB_URL });
@@ -163,9 +175,9 @@ for (const width of widths) {
       await settle(page);
       for (const size of ["short", "long"]) {
         const group = page.getByTestId(`segmented-${size}`);
-        const { tracks, problems } = await measure(group, false);
+        const { tracks } = await measure(group, false);
         expect(tracks, `${size}: controls`).toBe(4);
-        expect(problems, `${size} labels`).toEqual([]);
+        await expectNoProblems(group, false, `${size} labels`);
         // At rest, before the focus checks scroll the rows.
         await testInfo.attach(`segmented-${size}-${width}.png`, {
           body: await group.screenshot({ animations: "disabled" }),
@@ -218,9 +230,9 @@ for (const width of widths) {
       await page.goto(app === "web" ? localized(route.path) : route.path);
       await settle(page);
       const body = page.locator("body");
-      const { tracks, problems } = await measure(body, true);
+      const { tracks } = await measure(body, true);
       expect(tracks, "segmented controls on the page").toBeGreaterThanOrEqual(route.min);
-      expect(problems).toEqual([]);
+      await expectNoProblems(body, true, "segmented controls");
       const first = page.locator('[data-slot="segmented"]').filter({ visible: true }).first();
       await testInfo.attach(`${app}${route.path.replaceAll("/", "_")}-${width}.png`, {
         body: await first.screenshot({ animations: "disabled" }),
