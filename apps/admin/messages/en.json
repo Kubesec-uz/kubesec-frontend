@@ -767,7 +767,7 @@
       "actions": "Actions"
     },
     "state": {
-      "live": "ON AIR",
+      "live": "LIVE",
       "scheduled": "Scheduled",
       "ended": "Recording is being prepared",
       "recording_ready": "Recording ready",

@@ -1176,7 +1176,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `studio.none` | Efirda yoki rejalashtirilgan darsingiz yoʻq | You have no live or scheduled lessons | web · studio |
 | `studio.noneText` | Darsni rejalashtiring: studiya oʻsha dars uchun ochiladi. | Schedule a lesson: the studio opens for that lesson. | web · studio |
 | `studio.schedule` | Jonli dars rejalashtirish | Schedule a live lesson | web · studio |
-| `studio.status.live` | EFIRDA | ON AIR | web · studio |
+| `studio.status.live` | EFIRDA | LIVE | web · studio |
 | `studio.status.over` | TUGAGAN | ENDED | web · studio |
 | `studio.status.waitingSignal` | SIGNAL KUTILMOQDA | WAITING FOR SIGNAL | web · studio |
 | `studio.status.scheduled` | REJALASHTIRILGAN | SCHEDULED | web · studio |
@@ -1892,7 +1892,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.columns.state` | HOLAT | STATUS | admin · live |
 | `live.columns.viewers` | TOMOSHABINLAR | VIEWERS | admin · live |
 | `live.columns.actions` | Amallar | Actions | admin · live |
-| `live.state.live` | EFIRDA | ON AIR | admin · live |
+| `live.state.live` | EFIRDA | LIVE | admin · live |
 | `live.state.scheduled` | Rejalashtirilgan | Scheduled | admin · live |
 | `live.state.ended` | Yozuv tayyorlanmoqda | Recording is being prepared | admin · live |
 | `live.state.recording_ready` | Yozuv tayyor | Recording ready | admin · live |

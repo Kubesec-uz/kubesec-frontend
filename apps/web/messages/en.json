@@ -1565,7 +1565,7 @@
     "noneText": "Schedule a lesson: the studio opens for that lesson.",
     "schedule": "Schedule a live lesson",
     "status": {
-      "live": "ON AIR",
+      "live": "LIVE",
       "over": "ENDED",
       "waitingSignal": "WAITING FOR SIGNAL",
       "scheduled": "SCHEDULED"
