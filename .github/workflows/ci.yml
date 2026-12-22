@@ -1,15 +1,15 @@
-# CI for KubeSec.uz UI (GitHub is the source of truth; .gitlab-ci.yml is kept for later
-# self-hosting, see docs/decisions.md).
+# Images for the KubeSec.uz UI (GitHub is the source of truth; .gitlab-ci.yml is kept for later
+# self-hosting, see docs/decisions.md). On every push to main and on v* tags the web, admin and
+# sign-in theme images are built, smoke-tested, checked by Trivy (fail on CRITICAL) and pushed to
+# GHCR, where the production server's Watchtower follows `main`.
 #
-#   checks ─┬─ e2e
-#           ├─ auth-theme (the sign-in theme JAR, kept as an artifact)
-#           └─ image (web, admin, auth-theme) ── scan (each) ── code-scanning (if enabled)
+# The tests do not run here: the organisation's Actions minutes ran out on 2026-12-23, so they run
+# on a developer's machine before every push (`scripts/check.sh [--e2e]`), and tests.yml keeps them
+# for a run by hand (D-19.53). A push that changes only text, docs or tests builds no image.
 #
 # Security: every third-party action is pinned to a full commit SHA (version in the comment;
-# Dependabot keeps both up to date). The only credential is GITHUB_TOKEN, read-only by default.
-# Only the image job may write packages, and it pushes only on main and v* tags, never on pull
-# requests (fork pull requests get a read-only token anyway). Only the code-scanning job may write
-# security events, and it runs only when the repository variable CODE_SCANNING_ENABLED is "true".
+# Dependabot keeps both up to date). The only credential is GITHUB_TOKEN; this workflow may write
+# packages, and it runs only on pushes to main and v* tags, never on pull requests.
 
 name: CI
 
@@ -17,14 +17,21 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-  pull_request:
+    # Path filters are not evaluated for tag pushes: a v* tag always builds.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "e2e/**"
+      - "apps/*/test/**"
+      - "packages/*/test/**"
+      - ".github/workflows/tests.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # A release tag always finishes; branch and pull request runs are replaced by newer pushes.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A release tag always finishes; a newer push to main replaces the running build.
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 env:
@@ -32,111 +39,8 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
-  checks:
-    name: Lint, typecheck, unit tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # No version input: pnpm comes from package.json "packageManager".
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Prettier
-        run: pnpm format:check
-      - name: Lint, typecheck, test
-        run: pnpm exec turbo run lint typecheck test
-
-  e2e:
-    name: Browser tests (Playwright)
-    needs: checks
-    runs-on: ubuntu-24.04
-    # 890 tests since step 19, one Playwright worker on the 2-core runner: 30 minutes ran out
-    # at test 788 (D-19.52).
-    timeout-minutes: 60
-    env:
-      # Google Chrome plays the H.264/AAC test stream; Playwright's Linux Chromium cannot.
-      PLAYWRIGHT_CHANNEL: chrome
-      # Built into the web bundle, so the lesson-player flow plays the local stream.
-      NEXT_PUBLIC_LESSON_HLS_URL: /dev-hls/lesson.m3u8
-      # The suite also covers the screens that have no API yet (README).
-      NEXT_PUBLIC_USE_MOCKS: "true"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install ffmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-      - name: Generate the dev HLS stream
-        run: pnpm --filter @kubesec/web dev:hls
-      # --force: the runner image may already have Chrome, which Playwright otherwise refuses
-      # to replace. --with-deps installs the system libraries.
-      - name: Install Google Chrome and Playwright system dependencies
-        run: pnpm --filter @kubesec/e2e exec playwright install --with-deps --force chrome
-      - name: Build web and admin
-        run: pnpm --filter @kubesec/web --filter @kubesec/admin build
-      - name: Run Playwright
-        run: pnpm e2e
-      - name: Upload the Playwright report and traces
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report
-          path: |
-            e2e/playwright-report/
-            e2e/test-results/
-          retention-days: 7
-          if-no-files-found: ignore
-
-  auth-theme:
-    name: Sign-in theme (JAR)
-    needs: checks
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Maven puts the JAR together. Java and Maven are part of the runner image; this step fails
-      # first, and clearly, if a later image drops them.
-      - name: Java and Maven of the runner
-        run: |
-          java -version
-          mvn -version
-      - name: Build the theme JAR
-        run: pnpm --filter @kubesec/auth-theme build:jar
-      - name: Check the JAR
-        run: sh apps/auth-theme/scripts/check-jar.sh apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar
-      - name: Keep the JAR
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: kubesec-auth-theme
-          path: apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar
-          retention-days: 30
-          if-no-files-found: error
-
   image:
     name: Image (${{ matrix.app }})
-    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -207,15 +111,18 @@ jobs:
           docker run --rm --volume "$PWD/out:/out" kubesec-auth-theme:ci
           test -s out/kubesec-auth-theme.jar
           unzip -l out/kubesec-auth-theme.jar | tail -n 1
-      - name: Save the image for the scan job
+      # The security gate, before anything is pushed: an image with a CRITICAL finding stops here.
+      - name: Save the image for Trivy
         run: docker save --output "kubesec-${APP}.tar" "kubesec-${APP}:ci"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Fail on CRITICAL
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          name: image-${{ matrix.app }}
-          path: kubesec-${{ matrix.app }}.tar
-          retention-days: 1
+          scan-type: image
+          input: kubesec-${{ matrix.app }}.tar
+          format: table
+          severity: CRITICAL
+          exit-code: "1"
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -223,7 +130,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # Same inputs and cache as the tested build, so every layer comes from the cache.
       - name: Push
-        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -233,87 +139,3 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=image-${{ matrix.app }}
-
-  scan:
-    name: Scan (${{ matrix.app }})
-    needs: image
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [web, admin, auth-theme]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: image-${{ matrix.app }}
-      - name: Trivy report (HIGH, CRITICAL)
-        id: report
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          input: kubesec-${{ matrix.app }}.tar
-          format: sarif
-          output: trivy-${{ matrix.app }}.sarif
-          severity: HIGH,CRITICAL
-          limit-severities-for-sarif: true
-          exit-code: "0"
-      # The security gate: right after the report, independent of code scanning.
-      - name: Fail on CRITICAL
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          input: kubesec-${{ matrix.app }}.tar
-          format: table
-          severity: CRITICAL
-          exit-code: "1"
-          skip-setup-trivy: true
-      # Kept also when the gate fails, so the findings can be read without code scanning.
-      - name: Save the SARIF report
-        if: ${{ !cancelled() && steps.report.outcome == 'success' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: trivy-${{ matrix.app }}
-          path: trivy-${{ matrix.app }}.sarif
-          if-no-files-found: error
-          retention-days: 14
-
-  # GitHub code scanning needs a public repository or GitHub Code Security. Off unless the
-  # repository variable CODE_SCANNING_ENABLED is "true" (see README, CI). A separate job so that
-  # only the upload holds security-events: write. Fork pull requests get a read-only token and
-  # cannot upload. The same as kubesec-backend's workflow.
-  code-scanning:
-    name: Code scanning upload (${{ matrix.app }})
-    needs: scan
-    if: >-
-      ${{ !cancelled() && needs.scan.result != 'skipped' && vars.CODE_SCANNING_ENABLED == 'true' &&
-      (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      security-events: write
-      # Needed by upload-sarif in private repositories.
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [web, admin, auth-theme]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: trivy-${{ matrix.app }}
-      - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          sarif_file: trivy-${{ matrix.app }}.sarif
-          category: trivy-${{ matrix.app }}

@@ -2624,3 +2624,33 @@ DECISION (2026-12-23) — CI's `e2e` job has `timeout-minutes: 60` (was 30).
 limit costs no extra minutes; shards would build web and admin once per shard, and more workers
 on two cores would slow the Next servers the tests use.
 — Reverse: shard the suite (`--shard`) over a matrix, or set `workers` for CI after measuring it.
+
+### D-19.53 — The tests run on the developer's machine, CI builds the images
+
+DECISION (2026-12-23) — GitHub Actions no longer runs the tests on a push.
+
+- `ci.yml` keeps one job, `image` (web, admin, auth-theme): build, smoke test, a Trivy scan of the
+  image's `docker save` archive that fails on CRITICAL, push to GHCR. It runs on pushes to main
+  and v* tags; pull requests start nothing. A push that changes only `**.md`, `docs/**`, `e2e/**`,
+  `apps/*/test/**`, `packages/*/test/**` or `tests.yml` builds no image (`paths-ignore`).
+- The test jobs (checks, e2e with D-19.52's 60 minutes, auth-theme) moved unchanged to
+  `tests.yml`, which runs only by hand (`workflow_dispatch`).
+- Before every push: `scripts/check.sh` (Prettier, lint, typecheck, unit tests), with `--e2e`
+  also the browser tests: the HLS stream when missing, web and admin built in mock mode, the
+  Playwright suite on a quarter of the logical cores (`E2E_WORKERS` overrides). Measured
+  2026-12-23 on the 22-core laptop: 26 of 26 Turbo tasks; with `--e2e` 890 of 890 in 7.2 min on 5
+  workers. Playwright's default, half the cores (11), took 7.9 to 8.3 min and failed 1 or 2 tests
+  per run: the browsers share the machine with the web, admin and mock API servers, long admin
+  flows took 26 to 33 s instead of 9 to 11 s and ran past the 30 s test timeout, and the
+  segmented-control check measured before React had hydrated `/ui` (that test now measures again
+  until it passes, up to 15 s).
+- The separate `scan` job, its SARIF artifacts and `code-scanning` are gone, so is the
+  `CODE_SCANNING_ENABLED` variable; the CRITICAL gate stays, before the push.
+
+— Why: the owner, 2026-12-23: the organisation's Actions minutes ran out; the tests should run on
+the developer's machine. The images stay in Actions because the production server's Watchtower
+follows the `main` images in GHCR (kubesec-deploy docs/production.md); one job instead of three
+saves the runner start, checkout and image download the scan job needed. Backend D-225 does the
+same.
+— Reverse: restore `.github/workflows/ci.yml` from before this commit (checks → e2e, image →
+scan → code-scanning, on pull requests too) and delete `tests.yml`.
