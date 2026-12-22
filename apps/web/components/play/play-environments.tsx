@@ -13,9 +13,9 @@ import {
   SearchInput,
   useFlip,
 } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { contentLang } from "@/lib/content-lang";
 import { routes } from "@/lib/routes";
@@ -51,7 +51,8 @@ type Sort = (typeof SORTS)[number];
 /**
  * "Barcha lab muhitlari": the playgrounds (`GET /labs/playgrounds`) with the type filter (their
  * categories), search, sort and pages; a card starts its playground and opens the session.
- * "Yangilari" keeps the API's order, as playgrounds carry no date.
+ * "Yangilari" keeps the API's order, as playgrounds carry no date. "A–Z" orders the titles as
+ * the page shows them (each in the page's language, or its Uzbek source) by the page's collation.
  */
 export function PlayEnvironments({
   playgrounds,
@@ -63,6 +64,8 @@ export function PlayEnvironments({
 }) {
   const t = useTranslations("play");
   const tc = useTranslations("common");
+  const locale = useLocale();
+  const collator = useMemo(() => new Intl.Collator(locale), [locale]);
   const { start, starting, error } = usePlayStart();
   const failedEnv = error
     ? playgrounds.find((env) => env.templateId === error.templateId)
@@ -73,14 +76,14 @@ export function PlayEnvironments({
   const [sort, setSort] = useState<Sort>("popular");
   const [page, setPage] = useState(1);
 
-  const needle = query.trim().toLocaleLowerCase("uz");
+  const needle = query.trim().toLocaleLowerCase(locale);
   const filtered = playgrounds.filter(
     (env) =>
       (types.length === 0 || types.includes(typeOf(env))) &&
-      (!needle || `${env.title} ${env.description}`.toLocaleLowerCase("uz").includes(needle)),
+      (!needle || `${env.title} ${env.description}`.toLocaleLowerCase(locale).includes(needle)),
   );
   const sorted =
-    sort === "az" ? [...filtered].sort((a, b) => a.title.localeCompare(b.title, "uz")) : filtered;
+    sort === "az" ? [...filtered].sort((a, b) => collator.compare(a.title, b.title)) : filtered;
   const narrowed = types.length > 0 || needle !== "";
   const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const list = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
