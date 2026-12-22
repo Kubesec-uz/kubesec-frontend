@@ -2605,3 +2605,22 @@ the `completeYoutube` action are removed (D-79 in the backend is replaced).
 admin in their language, so core-api sends codes, not texts.
 — Reverse: with an https admin origin registered at Google, the callback page and the
 bearer-authenticated `POST` can come back (backend D-219's reverse).
+
+### D-19.52 — The browser tests get 60 minutes in CI
+
+DECISION (2026-12-23) — CI's `e2e` job has `timeout-minutes: 60` (was 30).
+
+- The owner's log of the run after the step 19 push: 788 tests passed, then "The operation was
+  canceled". The suite has 890 tests since step 19 (a11y 462, reduced 154, leftovers 94, …).
+- The job runs one Playwright worker: Playwright's default is half the logical cores, and the
+  standard Linux runner for private repositories has 2. The log's tests take about 1.5 to 2 s
+  each, one after another, after about 6 to 8 minutes of install and build: 30 minutes end near
+  test 800.
+- Not measured: the run page's own reason. "has exceeded the maximum execution time" confirms
+  this; "Canceling since a higher priority waiting request" would mean a newer push replaced the
+  run (`cancel-in-progress`), and the limit would not be the cause.
+
+— Why: the image job needs only `checks`, so images were published, but main stayed red. A longer
+limit costs no extra minutes; shards would build web and admin once per shard, and more workers
+on two cores would slow the Next servers the tests use.
+— Reverse: shard the suite (`--shard`) over a matrix, or set `workers` for CI after measuring it.
