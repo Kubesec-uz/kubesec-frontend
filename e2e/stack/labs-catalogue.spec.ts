@@ -33,7 +33,7 @@ async function fraction(target: Locator, pattern: RegExp) {
 async function stopLiveSession(page: Page) {
   if ((await banner(page).count()) === 0) return;
   await banner(page)
-    .getByRole("link", { name: /^Davom etish: / })
+    .getByRole("link", { name: /^Davom etish / })
     .click();
   await page.waitForURL(/\/play\/sessions\//);
   await stopLab(page);
@@ -60,8 +60,8 @@ test("catalogue: the learner sees core-api's numbers and tracks, starts a lab, a
   ];
   for (const name of tracks) await expect(section(page, name)).toBeVisible();
   await expect(
-    section(page, "Kubernetes xavfsizligi").getByRole("link", { name: /^Kurs sifatida oʻtish: / }),
-  ).toHaveAttribute("href", `/courses/${COURSE}`);
+    section(page, "Kubernetes xavfsizligi").getByRole("link", { name: /^Kurs sifatida oʻtish/ }),
+  ).toHaveAttribute("href", `/uz/courses/${COURSE}`);
   await expect(section(page, "Tez orada")).toContainText("Linux asoslari");
 
   // The stats tile agrees with the tracks: passed and total are the sums of theirs.
@@ -94,7 +94,8 @@ test("catalogue: the learner sees core-api's numbers and tracks, starts a lab, a
   // The first lab of the track starts without a lesson.
   const card = basics.getByRole("article").first();
   const title = ((await card.getByRole("heading", { level: 3 }).textContent()) ?? "").trim();
-  await card.getByRole("button", { name: new RegExp(`: ${literal(title)}$`) }).click();
+  // "Boshlash <title>": the button is named by its word and the card's title (D-19.41).
+  await card.getByRole("button", { name: new RegExp(` ${literal(title)}$`) }).click();
   await page.waitForURL(/\/play\/sessions\/[0-9a-f-]{36}$/, { timeout: 30_000 });
   const session = new URL(page.url()).pathname;
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
@@ -108,12 +109,12 @@ test("catalogue: the learner sees core-api's numbers and tracks, starts a lab, a
   );
   const own = section(page, "Kubernetes asoslari").getByRole("article", { name: title });
   await expect(own).toContainText("Jarayonda");
-  await expect(own.getByRole("link", { name: `Davom etish: ${title}` })).toHaveAttribute(
+  await expect(own.getByRole("link", { name: `Davom etish ${title}` })).toHaveAttribute(
     "href",
     session,
   );
   await banner(page)
-    .getByRole("link", { name: `Davom etish: ${title}` })
+    .getByRole("link", { name: `Davom etish ${title}` })
     .click();
   await page.waitForURL((url) => url.pathname === session);
 

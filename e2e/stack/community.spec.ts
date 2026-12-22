@@ -128,7 +128,7 @@ test("lesson comments: a teacher hides them only on the lesson their class has",
     .selectOption({ label: COURSE_TITLE });
   const lessonSelect = teacher.page.getByRole("combobox", { name: "Dars tanlang" });
   await expect(lessonSelect).toBeEnabled();
-  await lessonSelect.selectOption({ label: "[DARS] Matn (text)" });
+  await lessonSelect.selectOption({ label: "[DARS] Matn (Matn)" });
   await teacher.page.getByRole("button", { name: "Topshiriqni yuborish" }).click();
   await expect(teacher.page.getByText("Topshiriq yuborildi").first()).toBeVisible();
 

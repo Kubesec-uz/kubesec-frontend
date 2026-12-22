@@ -15,7 +15,9 @@ export async function learner(browser: Browser) {
   await page.getByLabel("Email").fill(LEARNER);
   await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await page.waitForURL((url) => url.origin === WEB && !url.pathname.startsWith("/login"));
+  await page.waitForURL(
+    (url) => url.origin === WEB && !/^(\/(uz|ru|en))?\/login/.test(url.pathname),
+  );
   await page.goto(`${WEB}/courses/${COURSE}`);
   const enrol = page.getByRole("button", { name: "Kursga yozilish" }).first();
   if (await enrol.isVisible()) {

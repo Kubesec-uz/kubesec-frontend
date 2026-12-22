@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { collectPageText, findUzbekLeftovers } from "../../packages/i18n/src/leftovers.ts";
-import { AUTH, MAIL, WEB } from "./env.ts";
+import { AUTH, WEB } from "./env.ts";
+import { mailTo } from "./mail.ts";
 
 /**
  * The sign-in pages and the identity server's e-mails in Russian and English (step 19, frontend
@@ -26,6 +27,7 @@ const LANGUAGES = {
     password: "Пароль",
     signUp: "Зарегистрироваться",
     resetSubject: "Восстановление пароля — KubeSec.uz",
+    welcomeSubject: "Добро пожаловать!",
     resetTitle: "Восстановление пароля",
   },
   en: {
@@ -38,6 +40,7 @@ const LANGUAGES = {
     password: "Password",
     signUp: "Sign up",
     resetSubject: "Reset your password — KubeSec.uz",
+    welcomeSubject: "Welcome!",
     resetTitle: "Reset your password",
   },
 } as const;
@@ -51,42 +54,6 @@ async function expectSpoken(page: Page, language: Language) {
   expect(findUzbekLeftovers(await page.evaluate(collectPageText)), page.url()).toEqual([]);
   expect(await page.title()).not.toMatch(SERVER_NAME);
   expect(await page.locator("body").innerText()).not.toMatch(SERVER_NAME);
-}
-
-type Mail = {
-  ID: string;
-  Subject: string;
-  From: { Name: string; Address: string };
-  HTML: string;
-  Text: string;
-};
-
-/** The message to `address` with this subject, from the mail catcher; waits for it. */
-async function mailTo(request: APIRequestContext, address: string, subject: string) {
-  const headers = { host: MAIL.host };
-  let found: Mail | undefined;
-  await expect
-    .poll(
-      async () => {
-        const answer = await request.get(`${MAIL.url}/api/v1/search`, {
-          headers,
-          params: { query: `to:${address}` },
-        });
-        const { messages } = (await answer.json()) as { messages: { ID: string }[] };
-        for (const { ID } of messages) {
-          const message = await request.get(`${MAIL.url}/api/v1/message/${ID}`, { headers });
-          const mail = (await message.json()) as Mail;
-          if (mail.Subject === subject) {
-            found = mail;
-            return true;
-          }
-        }
-        return false;
-      },
-      { message: `an e-mail to ${address}: “${subject}”`, timeout: 30_000 },
-    )
-    .toBe(true);
-  return found!;
 }
 
 /**
@@ -149,6 +116,9 @@ for (const language of ["ru", "en"] as const) {
     request,
   }) => {
     const email = await registerChoosing(browser, language);
+    // core-api's welcome follows the same choice: the new profile took the token's language
+    // (backend D-199), not the Uzbek page's.
+    await mailTo(request, email, words.welcomeSubject);
 
     // A fresh browser, the Uzbek sign-in page: the e-mail follows the user, not the page.
     const context = await browser.newContext();

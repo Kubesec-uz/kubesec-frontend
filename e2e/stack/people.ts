@@ -19,7 +19,7 @@ export async function register(browser: Browser, name: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Parol", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Roʻyxatdan oʻtish" }).click();
-  await page.waitForURL(`${WEB}/learn`);
+  await page.waitForURL(`${WEB}/uz/learn`);
   return { context, page, email, password };
 }
 
@@ -50,8 +50,8 @@ export async function signInStaff(browser: Browser, email: string, app: "web" | 
   await page.waitForURL(
     (url) =>
       url.origin === home &&
-      !url.pathname.startsWith("/login") &&
-      !url.pathname.startsWith("/signin"),
+      // web's pages are under /uz, /ru or /en since step 19 (D-19.10); admin's are not.
+      !/^(\/(uz|ru|en))?\/(login|signin)(\/|$)/.test(url.pathname),
   );
   return { context, page };
 }

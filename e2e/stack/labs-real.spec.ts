@@ -218,7 +218,7 @@ test("lab-01 logs-find-crash: a wrong ID is graded wrong, then solved two ways",
   await startMachine();
   await page.getByLabel("Xato ID").fill("ERR-00000");
   const wrong = await check(page, FAILED);
-  await expect(wrong).toContainText("«Xato ID» uchun javob noto'g'ri.");
+  await expect(wrong).toContainText("«Xato ID» uchun javob notoʻgʻri.");
   await expect(wrong).toContainText("payment-api xizmati ishlamayapti.");
 
   // Right, one way: the ID from the journal, the service started.

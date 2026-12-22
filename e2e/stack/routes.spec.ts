@@ -16,9 +16,9 @@ test("/live/studio: a guest signs in first, a learner sees no access, a teacher 
   request,
 }) => {
   test.setTimeout(120_000);
-  const guest = await request.get(`${WEB}/live/studio`, { maxRedirects: 0 });
+  const guest = await request.get(`${WEB}/uz/live/studio`, { maxRedirects: 0 });
   expect(guest.status()).toBe(307);
-  expect(guest.headers().location).toContain("/login?callbackUrl=%2Flive%2Fstudio");
+  expect(guest.headers().location).toMatch(/\/uz\/login\?callbackUrl=%2Fuz%2Flive%2Fstudio$/);
 
   const learner = await register(browser, "Studiya");
   const answer = await learner.page.goto(`${WEB}/live/studio`);

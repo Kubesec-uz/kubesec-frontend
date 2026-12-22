@@ -52,8 +52,9 @@ test("a class: the teacher creates it, a student joins by code, the teacher assi
   await teacher.page.locator("form select").nth(1).selectOption({ index: 0 });
   const lessonSelect = teacher.page.getByLabel("Dars tanlang");
   await expect(lessonSelect).toBeEnabled();
-  const option = lessonSelect.locator("option", { hasText: /\((text|video)\)/ }).first();
-  const lesson = (await option.textContent())!.replace(/\s*\((text|video)\)$/, "");
+  // The kind is named in the page's language since step 19: "(Matn)", "(Video)".
+  const option = lessonSelect.locator("option", { hasText: /\((Matn|Video)\)/ }).first();
+  const lesson = (await option.textContent())!.replace(/\s*\((Matn|Video)\)$/, "");
   await lessonSelect.selectOption({ label: (await option.textContent())! });
   await teacher.page.getByRole("button", { name: "Topshiriqni yuborish" }).click();
   await expect(teacher.page.getByText("Topshiriq yuborildi").first()).toBeVisible();

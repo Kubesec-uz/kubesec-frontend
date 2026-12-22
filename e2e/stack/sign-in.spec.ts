@@ -104,7 +104,7 @@ test("a new user registers and lands signed in on the dashboard, with no page of
   await register(page, "Sinov Foydalanuvchi", email);
 
   // Signed in at once, on the dashboard: no "confirm your e-mail first" in between.
-  await page.waitForURL(`${WEB}/learn`);
+  await page.waitForURL(`${WEB}/uz/learn`);
   await expect(page.getByRole("heading", { name: /Xush kelibsiz, Sinov/ })).toBeVisible();
   const session = await (await page.request.get(`${WEB}/api/auth/session`)).text();
   expect(session).toContain(email);
@@ -132,7 +132,7 @@ test("a user with an unconfirmed e-mail cannot start a lab; after confirming, th
   await page.goto(`${WEB}/courses/namuna-kurs-1`);
   await page.getByRole("banner").getByRole("link", { name: "Roʻyxatdan oʻtish" }).click();
   await register(page, "Lab Sinovchi", email);
-  await page.waitForURL(`${WEB}/courses/namuna-kurs-1`);
+  await page.waitForURL(`${WEB}/uz/courses/namuna-kurs-1`);
   await page.getByRole("button", { name: "Kursga yozilish" }).first().click();
   await page.waitForURL(/\/learn\/namuna-kurs-1/);
 
@@ -207,7 +207,7 @@ test("staff sign in with a one-time code; a learner is not asked for one", async
   await learner.getByLabel("Email").fill("learner@kubesec.example");
   await learner.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
   await learner.getByRole("button", { name: "Kirish", exact: true }).click();
-  await learner.waitForURL(`${WEB}/learn`);
+  await learner.waitForURL(`${WEB}/uz/learn`);
   await context.close();
 });
 

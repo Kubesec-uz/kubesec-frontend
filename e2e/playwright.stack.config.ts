@@ -16,6 +16,9 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
+    // The browser asks for Uzbek, as in the fixture suite (D-19.15): unprefixed addresses and new
+    // profiles start in uz. The language specs give their contexts other languages.
+    locale: "uz-UZ",
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },

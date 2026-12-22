@@ -89,7 +89,8 @@ test("labs: each seed lab starts, its terminal goes through the gateway, the che
   await page.getByRole("button", { name: "Tekshirish", exact: true }).click();
   const run = page.getByRole("region", { name: /^\d+ \/ 3 shart bajarildi$/ });
   await expect(run).toBeVisible({ timeout: 30_000 });
-  await expect(run).toContainText("«Xato ID» uchun javob noto'g'ri.");
+  // core-api's text (crates/labs/src/texts.rs), in the learner's language.
+  await expect(run).toContainText("«Xato ID» uchun javob notoʻgʻri.");
   await expect(run).toContainText("payment-api xizmati ishlamayapti.");
   await stopLab(page);
 
