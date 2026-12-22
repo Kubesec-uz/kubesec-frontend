@@ -1946,12 +1946,16 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.providers.disconnectTitle` | YouTube kanali uzilsinmi? | Отключить канал YouTube? | admin · live |
 | `live.providers.disconnectText` | Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi. | Новые уроки на YouTube запланировать будет нельзя; существующие записи сохранятся. | admin · live |
 | `live.providers.failed` | Ulanishni boshlab boʻlmadi. | Не удалось начать подключение. | admin · live |
-| `live.youtube.title` | YouTube kanalini ulash | Подключение канала YouTube | admin · live |
-| `live.youtube.subtitle` | Google ruxsatni tasdiqladi | Google подтвердил разрешение | admin · live |
+| `live.youtube.connected` | YouTube kanali ulandi. | Канал YouTube подключён. | admin · live |
 | `live.youtube.denied` | Ruxsat berilmadi. Kanal ulanmadi. | Разрешение не дано. Канал не подключён. | admin · live |
-| `live.youtube.incomplete` | Havola toʻliq emas yoki eskirgan. | Ссылка неполная или устарела. | admin · live |
-| `live.youtube.back` | Jonli darslarga qaytish | Вернуться к живым урокам | admin · live |
-| `live.youtube.connecting` | Kanal ulanmoqda… | Подключаем канал… | admin · live |
+| `live.youtube.expired` | Ulash havolasi eskirgan yoki allaqachon ishlatilgan. Qaytadan ulang. | Ссылка для подключения устарела или уже использована. Подключите заново. | admin · live |
+| `live.youtube.unavailable` | Google bilan bogʻlanib boʻlmadi. Keyinroq urinib koʻring. | Не удаётся связаться с Google. Попробуйте позже. | admin · live |
+| `live.youtube.failed` | Kanalni ulab boʻlmadi. Qaytadan urinib koʻring. | Не удалось подключить канал. Попробуйте ещё раз. | admin · live |
+| `live.youtube.refused.code` | Google ruxsat kodini qabul qilmadi. Qaytadan ulang. | Google не принял код авторизации. Подключите заново. | admin · live |
+| `live.youtube.refused.scope` | Google sahifasida YouTube ruxsati berilmadi. Qaytadan ulang va ruxsatni belgilang. | На странице Google не дано разрешение для YouTube. Подключите заново и отметьте его. | admin · live |
+| `live.youtube.refused.noRefreshToken` | Google doimiy ruxsat bermadi. Google hisobingizdagi KubeSec ruxsatini oʻchirib, qaytadan ulang. | Google не выдал постоянный доступ. Удалите доступ KubeSec в аккаунте Google и подключите заново. | admin · live |
+| `live.youtube.refused.noChannel` | Bu Google hisobida YouTube kanali yoʻq. | У этого аккаунта Google нет канала YouTube. | admin · live |
+| `live.youtube.refused.api` | YouTube kanal maʼlumotlarini bermadi. Keyinroq urinib koʻring. | YouTube не отдал данные канала. Попробуйте позже. | admin · live |
 | `labTemplate.newTitle` | Yangi lab shabloni | Новый шаблон лабораторной | admin · labTemplate |
 | `labTemplate.title` | Lab shabloni | Шаблон лабораторной | admin · labTemplate |
 | `labTemplate.breadcrumbNew` | Lablar va klasterlar / Shablonlar / Yangi | Лабораторные и кластеры / Шаблоны / Новый | admin · labTemplate |

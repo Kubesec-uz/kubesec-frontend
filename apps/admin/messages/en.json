@@ -823,12 +823,18 @@
       "failed": "Couldn’t start the connection."
     },
     "youtube": {
-      "title": "Connect the YouTube channel",
-      "subtitle": "Google confirmed the permission",
+      "connected": "The YouTube channel is connected.",
       "denied": "Permission wasn’t granted. The channel wasn’t connected.",
-      "incomplete": "The link is incomplete or has expired.",
-      "back": "Back to live lessons",
-      "connecting": "Connecting the channel…"
+      "expired": "The connection link has expired or was already used. Connect again.",
+      "unavailable": "Google can’t be reached. Try again later.",
+      "failed": "The channel couldn’t be connected. Try again.",
+      "refused": {
+        "code": "Google didn’t accept the authorization code. Connect again.",
+        "scope": "The YouTube permission wasn’t granted on Google’s page. Connect again and allow it.",
+        "noRefreshToken": "Google didn’t grant lasting access. Remove KubeSec’s access in the Google account and connect again.",
+        "noChannel": "This Google account has no YouTube channel.",
+        "api": "YouTube didn’t return the channel. Try again later."
+      }
     }
   },
   "labTemplate": {

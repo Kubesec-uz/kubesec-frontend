@@ -21,7 +21,13 @@ import { ListSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
 import { cancelLive, endLive } from "@/lib/actions/live";
 import { formatsFor } from "@/lib/format";
-import { filterLessons, LIVE_FILTERS, liveTone, parseLiveFilter } from "@/lib/live";
+import {
+  filterLessons,
+  LIVE_FILTERS,
+  liveTone,
+  parseLiveFilter,
+  parseYoutubeReturn,
+} from "@/lib/live";
 import { routes, withQuery } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 
@@ -30,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-type Search = Promise<{ filter?: string; q?: string }>;
+type Search = Promise<{ filter?: string; q?: string; youtube?: string; reason?: string }>;
 
 /** AdminLive.dc.html — /live: lessons with their state, the provider panel; no cost (D-76). */
 export default function LivePage(props: { searchParams: Search }) {
@@ -43,7 +49,7 @@ export default function LivePage(props: { searchParams: Search }) {
 }
 
 async function Live({ searchParams }: { searchParams: Search }) {
-  const { filter: rawFilter, q = "" } = await searchParams;
+  const { filter: rawFilter, q = "", youtube, reason } = await searchParams;
   const filter = parseLiveFilter(rawFilter);
   const [lessons, stats, providers, channel, t, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/live", { params: { query: {} } })),
@@ -180,7 +186,11 @@ async function Live({ searchParams }: { searchParams: Search }) {
             />
           )}
         </div>
-        <ProviderPanel providers={providers} channel={channel} />
+        <ProviderPanel
+          providers={providers}
+          channel={channel}
+          returned={parseYoutubeReturn(youtube, reason)}
+        />
       </div>
     </>
   );

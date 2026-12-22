@@ -5,6 +5,7 @@ import {
   filterLessons,
   liveTone,
   parseLiveFilter,
+  parseYoutubeReturn,
   teacherOptions,
 } from "../lib/live";
 
@@ -65,5 +66,28 @@ describe("teacher picker", () => {
     const [one, two, three] = [teacher(1), teacher(2), teacher(3)];
     expect(appendTeachers([one, two], [two, three])).toEqual([one, two, three]);
     expect(appendTeachers([], [one])).toEqual([one]);
+  });
+});
+
+describe("Google's round trip (D-19.51)", () => {
+  it("reads the outcome and the refusal's reason", () => {
+    expect(parseYoutubeReturn("connected", undefined)).toBe("connected");
+    expect(parseYoutubeReturn("denied", "code")).toBe("denied");
+    expect(parseYoutubeReturn("expired", undefined)).toBe("expired");
+    expect(parseYoutubeReturn("unavailable", undefined)).toBe("unavailable");
+    expect(parseYoutubeReturn("failed", undefined)).toBe("failed");
+    expect(parseYoutubeReturn("refused", "code")).toBe("refused.code");
+    expect(parseYoutubeReturn("refused", "scope")).toBe("refused.scope");
+    expect(parseYoutubeReturn("refused", "no-refresh-token")).toBe("refused.noRefreshToken");
+    expect(parseYoutubeReturn("refused", "no-channel")).toBe("refused.noChannel");
+    expect(parseYoutubeReturn("refused", "api")).toBe("refused.api");
+  });
+
+  it("treats an unknown reason as a failure and anything else as no return", () => {
+    expect(parseYoutubeReturn("refused", undefined)).toBe("failed");
+    expect(parseYoutubeReturn("refused", "toString")).toBe("failed");
+    expect(parseYoutubeReturn("refused.code", undefined)).toBeNull();
+    expect(parseYoutubeReturn("toString", undefined)).toBeNull();
+    expect(parseYoutubeReturn(undefined, undefined)).toBeNull();
   });
 });

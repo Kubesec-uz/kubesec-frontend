@@ -18,9 +18,11 @@ export const routes = {
   exams: "/exams",
   newExam: "/exams/new",
   exam: (id: string) => `/exams/${id}`,
-  /** AdminLive (design v2); `/live/youtube/callback` is where Google sends the admin back. */
+  /**
+   * AdminLive (design v2). After Google, core-api's callback sends the admin here with
+   * `?youtube=<outcome>` (D-19.51).
+   */
   live: "/live",
-  youtubeCallback: "/live/youtube/callback",
   content: "/content",
   /** "Tarjimalar" (step 19): how complete the catalogues and the content translations are. */
   translations: "/translations",

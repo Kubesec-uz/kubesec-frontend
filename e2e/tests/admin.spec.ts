@@ -1085,7 +1085,7 @@ test.describe("live lessons", () => {
     errors.expectNone();
   });
 
-  test("providers: the YouTube channel is connected through Google's return page and disconnected", async ({
+  test("providers: the YouTube channel is connected through Google's round trip and disconnected", async ({
     page,
   }) => {
     const errors = watchErrors(page);
@@ -1093,24 +1093,40 @@ test.describe("live lessons", () => {
     const panel = page.getByRole("region", { name: "Efir provayderi" });
     await expect(panel.getByText("Kanal ulanmagan")).toBeVisible();
     await expect(panel.getByText("Ulangan")).toBeVisible(); // BigBlueButton
-    // The fixture's "Google" sends the admin straight back with a code and a state.
+    // The fixture's "Google" and core-api's callback send the admin straight back with the result.
     await click(page, panel.getByRole("button", { name: "YouTube kanalini ulash" }));
+    await expect(panel.getByRole("status")).toHaveText("YouTube kanali ulandi.");
+    // Shown once: the address loses the result.
     await expect(page).toHaveURL(/\/live$/);
     await expect(panel.getByText("Kanal ulangan")).toBeVisible();
     await expect(panel.getByText("KubeSec.uz")).toBeVisible();
     await click(page, panel.getByRole("button", { name: "Uzish" }));
     await click(page, page.getByRole("dialog").getByRole("button", { name: "Uzish" }));
     await expect(panel.getByText("Kanal ulanmagan")).toBeVisible();
+    await expect(panel.getByRole("status")).toHaveCount(0);
     errors.expectNone();
   });
 
-  test("the return page of Google explains a missing code and a refusal", async ({ page }) => {
-    await open(page, "/live/youtube/callback");
-    await expect(page.getByRole("alert").filter({ hasText: "Havola toʻliq emas" })).toBeVisible();
-    await page.goto("/live/youtube/callback?error=access_denied");
-    await expect(page.getByRole("alert").filter({ hasText: "Ruxsat berilmadi" })).toBeVisible();
-    await click(page, page.getByRole("link", { name: "Jonli darslarga qaytish" }));
-    await expect(page).toHaveURL(/\/live$/);
+  test("the live page explains how Google's round trip ended", async ({ page }) => {
+    const panel = page.getByRole("region", { name: "Efir provayderi" });
+    const cases: [string, string][] = [
+      ["youtube=denied", "Ruxsat berilmadi. Kanal ulanmadi."],
+      ["youtube=expired", "Ulash havolasi eskirgan yoki allaqachon ishlatilgan. Qaytadan ulang."],
+      ["youtube=refused&reason=no-channel", "Bu Google hisobida YouTube kanali yoʻq."],
+      ["youtube=refused&reason=scope", "Google sahifasida YouTube ruxsati berilmadi."],
+      ["youtube=refused&reason=fake-reason", "Kanalni ulab boʻlmadi."],
+      ["youtube=unavailable", "Google bilan bogʻlanib boʻlmadi."],
+    ];
+    await open(page, "/live");
+    for (const [query, text] of cases) {
+      await page.goto(`/live?filter=scheduled&${query}`);
+      await expect(panel.getByRole("alert")).toContainText(text);
+      // The filter stays; the result leaves the address.
+      await expect(page).toHaveURL(/\/live\?filter=scheduled$/);
+    }
+    await page.goto("/live?youtube=fake-outcome");
+    await expect(panel.getByText("Kanal ulanmagan")).toBeVisible();
+    await expect(panel.getByRole("alert")).toHaveCount(0);
   });
 });
 

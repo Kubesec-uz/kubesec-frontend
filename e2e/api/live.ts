@@ -330,15 +330,11 @@ export function live(routes: ReturnType<typeof router>) {
     channelId: null,
     connectedAt: null,
   }));
-  post("/api/v1/admin/live/youtube/connect", () => ({
-    authorizeUrl:
-      "http://localhost:3101/live/youtube/callback?code=fixture-code&state=fixture-state",
-  }));
-  post("/api/v1/admin/live/youtube/callback", (call) => {
-    const { code } = call.body as Schemas["YoutubeCallback"];
-    if (code !== "fixture-code") throw new Fail(422, "validation");
+  // Google's consent and core-api's callback in one step (D-219): the channel is connected and the
+  // "authorization address" is already the admin page that the callback sends the browser to.
+  post("/api/v1/admin/live/youtube/connect", (call) => {
     Object.assign(mine(call).channel, { connected: true, channelTitle: "KubeSec.uz" });
-    return { ...mine(call).channel, channelId: "UC-fixture", connectedAt: at(0) };
+    return { authorizeUrl: "http://localhost:3101/live?youtube=connected" };
   });
   remove("/api/v1/admin/live/youtube", (call) => {
     Object.assign(mine(call).channel, { connected: false, channelTitle: null });

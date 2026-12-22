@@ -603,23 +603,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/live/youtube/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Finishes connecting: exchanges the code, seals the refresh token, reads the channel. */
-        post: operations["admin_youtube_callback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/live/youtube/connect": {
         parameters: {
             query?: never;
@@ -2875,6 +2858,31 @@ export interface paths {
          *     `result` or `error` (see the Payme docs); 503 when Payme is not configured.
          */
         post: operations["payme_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/youtube/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google's return from the YouTube consent page (D-219).
+         * @description No session: the sealed `state` says who started. Exchanges the code with the state's PKCE
+         *     verifier, seals the refresh token, reads the channel, then sends the
+         *     browser to the admin app's live page with `?youtube=connected`, or `denied`, `expired`,
+         *     `refused&reason=<code|scope|no-refresh-token|no-channel|api>`, `unavailable` or `failed`.
+         *     Google adds other parameters (`scope`, `authuser`, `prompt`…): they are ignored. Not served
+         *     (404) when YouTube is not configured.
+         */
+        get: operations["youtube_oauth_callback"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7424,13 +7432,6 @@ export interface components {
             /** @description Google's authorization address (with `state`; valid for 10 minutes). */
             authorizeUrl: string;
         };
-        /** @description What Google sent back to the callback page. */
-        YoutubeCallback: {
-            /** @description The authorization code. */
-            code: string;
-            /** @description The `state` from the authorization address. */
-            state: string;
-        };
         /** @description The platform's YouTube channel. */
         YoutubeChannel: {
             /** @description The channel's id. */
@@ -10005,75 +10006,6 @@ export interface operations {
             };
             /** @description Not an administrator */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    admin_youtube_callback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["YoutubeCallback"];
-            };
-        };
-        responses: {
-            /** @description Connected */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["YoutubeChannel"];
-                };
-            };
-            /** @description No or invalid token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Not an administrator, or another administrator's state */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description YouTube is not configured on this server */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Unknown or expired state, or Google refused the code */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Google is not reachable */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17218,6 +17150,38 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
+            };
+        };
+    };
+    youtube_oauth_callback: {
+        parameters: {
+            query?: {
+                /** @description The authorization code (on consent) */
+                code?: string;
+                /** @description The sealed state from the authorization address */
+                state?: string;
+                /** @description Google's error, e.g. `access_denied` */
+                error?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description To `<KUBESEC_ADMIN_URL>/live?youtube=<outcome>` */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description YouTube is not configured on this server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

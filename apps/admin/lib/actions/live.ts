@@ -64,10 +64,3 @@ export async function connectYoutube(): Promise<ActionResult<Schemas["YoutubeAut
 export async function disconnectYoutube(): Promise<ActionResult> {
   return change((api) => api.DELETE("/api/v1/admin/live/youtube"));
 }
-
-/** Google sent the admin back with `code` and `state`: the API trades them for the channel. */
-export async function completeYoutube(code: string, state: string): Promise<ActionResult> {
-  return change((api) =>
-    api.POST("/api/v1/admin/live/youtube/callback", { body: { code, state } }),
-  );
-}

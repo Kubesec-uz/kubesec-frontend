@@ -823,12 +823,18 @@
       "failed": "Ulanishni boshlab boʻlmadi."
     },
     "youtube": {
-      "title": "YouTube kanalini ulash",
-      "subtitle": "Google ruxsatni tasdiqladi",
+      "connected": "YouTube kanali ulandi.",
       "denied": "Ruxsat berilmadi. Kanal ulanmadi.",
-      "incomplete": "Havola toʻliq emas yoki eskirgan.",
-      "back": "Jonli darslarga qaytish",
-      "connecting": "Kanal ulanmoqda…"
+      "expired": "Ulash havolasi eskirgan yoki allaqachon ishlatilgan. Qaytadan ulang.",
+      "unavailable": "Google bilan bogʻlanib boʻlmadi. Keyinroq urinib koʻring.",
+      "failed": "Kanalni ulab boʻlmadi. Qaytadan urinib koʻring.",
+      "refused": {
+        "code": "Google ruxsat kodini qabul qilmadi. Qaytadan ulang.",
+        "scope": "Google sahifasida YouTube ruxsati berilmadi. Qaytadan ulang va ruxsatni belgilang.",
+        "noRefreshToken": "Google doimiy ruxsat bermadi. Google hisobingizdagi KubeSec ruxsatini oʻchirib, qaytadan ulang.",
+        "noChannel": "Bu Google hisobida YouTube kanali yoʻq.",
+        "api": "YouTube kanal maʼlumotlarini bermadi. Keyinroq urinib koʻring."
+      }
     }
   },
   "labTemplate": {

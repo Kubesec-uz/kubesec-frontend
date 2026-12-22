@@ -1946,12 +1946,16 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.providers.disconnectTitle` | YouTube kanali uzilsinmi? | Disconnect the YouTube channel? | admin · live |
 | `live.providers.disconnectText` | Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi. | New YouTube lessons can’t be scheduled; existing recordings are kept. | admin · live |
 | `live.providers.failed` | Ulanishni boshlab boʻlmadi. | Couldn’t start the connection. | admin · live |
-| `live.youtube.title` | YouTube kanalini ulash | Connect the YouTube channel | admin · live |
-| `live.youtube.subtitle` | Google ruxsatni tasdiqladi | Google confirmed the permission | admin · live |
+| `live.youtube.connected` | YouTube kanali ulandi. | The YouTube channel is connected. | admin · live |
 | `live.youtube.denied` | Ruxsat berilmadi. Kanal ulanmadi. | Permission wasn’t granted. The channel wasn’t connected. | admin · live |
-| `live.youtube.incomplete` | Havola toʻliq emas yoki eskirgan. | The link is incomplete or has expired. | admin · live |
-| `live.youtube.back` | Jonli darslarga qaytish | Back to live lessons | admin · live |
-| `live.youtube.connecting` | Kanal ulanmoqda… | Connecting the channel… | admin · live |
+| `live.youtube.expired` | Ulash havolasi eskirgan yoki allaqachon ishlatilgan. Qaytadan ulang. | The connection link has expired or was already used. Connect again. | admin · live |
+| `live.youtube.unavailable` | Google bilan bogʻlanib boʻlmadi. Keyinroq urinib koʻring. | Google can’t be reached. Try again later. | admin · live |
+| `live.youtube.failed` | Kanalni ulab boʻlmadi. Qaytadan urinib koʻring. | The channel couldn’t be connected. Try again. | admin · live |
+| `live.youtube.refused.code` | Google ruxsat kodini qabul qilmadi. Qaytadan ulang. | Google didn’t accept the authorization code. Connect again. | admin · live |
+| `live.youtube.refused.scope` | Google sahifasida YouTube ruxsati berilmadi. Qaytadan ulang va ruxsatni belgilang. | The YouTube permission wasn’t granted on Google’s page. Connect again and allow it. | admin · live |
+| `live.youtube.refused.noRefreshToken` | Google doimiy ruxsat bermadi. Google hisobingizdagi KubeSec ruxsatini oʻchirib, qaytadan ulang. | Google didn’t grant lasting access. Remove KubeSec’s access in the Google account and connect again. | admin · live |
+| `live.youtube.refused.noChannel` | Bu Google hisobida YouTube kanali yoʻq. | This Google account has no YouTube channel. | admin · live |
+| `live.youtube.refused.api` | YouTube kanal maʼlumotlarini bermadi. Keyinroq urinib koʻring. | YouTube didn’t return the channel. Try again later. | admin · live |
 | `labTemplate.newTitle` | Yangi lab shabloni | New lab template | admin · labTemplate |
 | `labTemplate.title` | Lab shabloni | Lab template | admin · labTemplate |
 | `labTemplate.breadcrumbNew` | Lablar va klasterlar / Shablonlar / Yangi | Labs and clusters / Templates / New | admin · labTemplate |

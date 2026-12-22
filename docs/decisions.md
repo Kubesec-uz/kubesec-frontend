@@ -2582,3 +2582,26 @@ changes nothing for an existing account (as before).
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.
+
+### D-19.51 — Google's YouTube round trip ends on the admin's live page
+
+DECISION (2026-12-22, YouTube redirect) — Google returns to core-api's
+`/api/v1/youtube/oauth/callback` on `localhost` (backend D-219: Google refuses plain http on
+`*.localhost`, where the admin app's session lives), and core-api sends the browser to the admin
+app's `/live?youtube=<outcome>`. The admin app's `/live/youtube/callback` page, its component and
+the `completeYoutube` action are removed (D-79 in the backend is replaced).
+
+- `parseYoutubeReturn` (`lib/live.ts`) reads `youtube` (`connected`, `denied`, `expired`,
+  `unavailable`, `failed`) and, for `refused`, `reason` (`code`, `scope`, `no-refresh-token`,
+  `no-channel`, `api`); a refusal with another reason is `failed`, any other value is nothing.
+  Each is a message under `live.youtube` in uz, ru and en.
+- The provider panel shows it in the YouTube section: `connected` as a status, the others as an
+  alert. It is shown once: the page removes `youtube` and `reason` from the address
+  (`history.replaceState`, other parameters stay), and connecting or disconnecting again hides it.
+- Fixture: `POST /admin/live/youtube/connect` connects the channel and answers with
+  `/live?youtube=connected` as the authorization address, Google and the callback in one step.
+
+— Why: the callback cannot be in the admin app on the local stack; the outcome has to reach the
+admin in their language, so core-api sends codes, not texts.
+— Reverse: with an https admin origin registered at Google, the callback page and the
+bearer-authenticated `POST` can come back (backend D-219's reverse).
