@@ -1,7 +1,8 @@
 import "server-only";
 import { createAuth } from "@kubesec/auth";
 import { createApiClient, unwrap } from "@kubesec/api-client";
-import { rememberProfileLocale, visitorLocale } from "@/i18n/profile-locale";
+import { tokenLocale } from "@kubesec/auth/tokens";
+import { rememberLocaleOffer, rememberProfileLocale, visitorLocale } from "@/i18n/profile-locale";
 
 /**
  * core-api creates a learner's profile, and sends the "confirm your e-mail" message, at their
@@ -10,7 +11,8 @@ import { rememberProfileLocale, visitorLocale } from "@/i18n/profile-locale";
  *
  * The request carries the language of the page the visitor signed in from, so a new profile
  * starts in it (backend D-198). The profile's language is then kept in a cookie for proxy.ts,
- * which sends `/` there first (D-19.12).
+ * which sends `/` there first (D-19.12). A language picked on the sign-in page that the profile
+ * does not have is offered, not applied (D-19.50).
  */
 async function openProfile(token: string) {
   const api = createApiClient({
@@ -21,6 +23,7 @@ async function openProfile(token: string) {
   await unwrap(api.GET("/api/v1/me"));
   const { locale } = await unwrap(api.GET("/api/v1/me/settings"));
   await rememberProfileLocale(locale);
+  await rememberLocaleOffer(locale, tokenLocale(token));
 }
 
 /** Sign-in with Keycloak (see .env.example and packages/auth). */

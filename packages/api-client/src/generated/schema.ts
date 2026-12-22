@@ -2714,7 +2714,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Updates the caller's settings. */
+        /**
+         * Updates the caller's settings. A language goes on to the identity provider when it changes the
+         *     profile's, or when the token's `locale` says another (D-218).
+         */
         patch: operations["patch_settings"];
         trace?: never;
     };

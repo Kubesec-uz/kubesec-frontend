@@ -1305,6 +1305,14 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `labsCatalogue.empty` | Bu filtrlarga mos lab topilmadi. | По этим фильтрам лабораторных не найдено. | web · labsCatalogue |
 | `meta.courses` | Kubernetes va bulut xavfsizligi boʻyicha kurslar: amaliy lablar, testlar va sertifikat. | Курсы по безопасности Kubernetes и облаков: практические лабораторные, тесты и сертификат. | web · meta |
 | `meta.articles` | Kubernetes, DevOps va bulut xavfsizligi haqida oʻzbek tilidagi maqolalar. | Статьи о Kubernetes, DevOps и безопасности облаков на узбекском языке. | web · meta |
+| `localeOffer.title` | Bundan keyin oʻzbek tilida davom etasizmi? | Перейти на русский язык? | web · localeOffer |
+| `localeOffer.text` | Kirish sahifasida oʻzbek tilini tanladingiz, profilingiz esa {profile}da. | На странице входа вы выбрали русский. Язык вашего профиля — {profile}. | web · localeOffer |
+| `localeOffer.accept` | Ha, oʻzbek tilida | Да, на русском | web · localeOffer |
+| `localeOffer.keep` | Yoʻq, {profile} qolsin | Нет, оставить {profile} | web · localeOffer |
+| `localeOffer.failed` | Saqlab boʻlmadi. Qayta urinib koʻring. | Не удалось сохранить. Попробуйте ещё раз. | web · localeOffer |
+| `localeOffer.language.uz` | oʻzbek tili | узбекский | web · localeOffer |
+| `localeOffer.language.ru` | rus tili | русский | web · localeOffer |
+| `localeOffer.language.en` | ingliz tili | английский | web · localeOffer |
 
 ## admin
 

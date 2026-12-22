@@ -10,6 +10,20 @@ import { readBody } from "./http.ts";
  */
 export const USER_COOKIE = "e2e_user";
 
+/**
+ * A language picked on the "sign-in page" (this server has none, so a cookie of this server says
+ * it): as in Keycloak, it becomes the account's `locale` attribute at sign-in, and the tokens'
+ * `locale` claim says the attribute (backend D-199, D-215).
+ */
+export const PICKED_LOCALE_COOKIE = "e2e_picked_locale";
+
+/** The accounts' `locale` attributes. core-api's fixture sets them as core-api sets Keycloak's. */
+const accountLocales = new Map<string, string>();
+export const accountLocale = (user: string) => accountLocales.get(user);
+export const setAccountLocale = (user: string, locale: string) => {
+  accountLocales.set(user, locale);
+};
+
 function cookie(request: IncomingMessage, name: string) {
   for (const part of (request.headers.cookie ?? "").split(";")) {
     const [key, ...value] = part.trim().split("=");
@@ -33,7 +47,8 @@ type Grant = { user: string; client: string; challenge: string; nonce?: string }
 const codes = new Map<string, Grant>();
 
 function tokens(issuer: string, { user, client, nonce }: Grant) {
-  const common = { iss: issuer, sub: user };
+  const locale = accountLocales.get(user);
+  const common = { iss: issuer, sub: user, ...(locale ? { locale } : {}) };
   const [first = "", last = ""] = (user.split("@")[0] ?? "").split(".");
   const name = [first, last].filter(Boolean).join(" ");
   return {
@@ -58,14 +73,24 @@ export function rolesOf(user: string): string[] {
   return ["student"];
 }
 
+/** The `sub` and `locale` of an access token this issuer signed. */
+function claimsOf(token: string): { sub?: string; locale?: string } {
+  const payload = token.split(".")[1];
+  if (!payload) return {};
+  return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+    sub?: string;
+    locale?: string;
+  };
+}
+
 /** The `sub` of an access token this issuer signed. */
 export function subjectOf(token: string): string | null {
-  const payload = token.split(".")[1];
-  if (!payload) return null;
-  const { sub } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-    sub?: string;
-  };
-  return sub ?? null;
+  return claimsOf(token).sub ?? null;
+}
+
+/** The `locale` of an access token this issuer signed: the account's language, when it has one. */
+export function localeClaimOf(token: string): string | null {
+  return claimsOf(token).locale ?? null;
 }
 
 /** Answers a request below `/realms/kubesec`. */
@@ -108,9 +133,12 @@ export async function oidc(
         return json(400, { error: "invalid_request" });
       }
       const code = randomUUID();
+      const user =
+        query.get("login_hint") || cookie(request, USER_COOKIE) || "aziza.namuna@example.test";
+      const picked = cookie(request, PICKED_LOCALE_COOKIE);
+      if (picked) accountLocales.set(user, picked);
       codes.set(code, {
-        user:
-          query.get("login_hint") || cookie(request, USER_COOKIE) || "aziza.namuna@example.test",
+        user,
         client: query.get("client_id") ?? "",
         challenge,
         nonce: query.get("nonce") ?? undefined,

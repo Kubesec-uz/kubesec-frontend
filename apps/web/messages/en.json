@@ -1749,5 +1749,17 @@
   "meta": {
     "courses": "Courses on Kubernetes and cloud security: hands-on labs, quizzes and a certificate.",
     "articles": "Articles in Uzbek about Kubernetes, DevOps and cloud security."
+  },
+  "localeOffer": {
+    "title": "Use English from now on?",
+    "text": "You chose English on the sign-in page. Your profile is in {profile}.",
+    "accept": "Yes, use English",
+    "keep": "No, keep {profile}",
+    "failed": "Could not save. Please try again.",
+    "language": {
+      "uz": "Uzbek",
+      "ru": "Russian",
+      "en": "English"
+    }
   }
 }

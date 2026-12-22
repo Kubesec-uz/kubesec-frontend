@@ -115,17 +115,39 @@ export async function endSession(
   await send(endpoint(client, "logout"), form(client, { refresh_token: tokens.refreshToken }));
 }
 
-/** Realm roles from a Keycloak access token (`realm_access.roles`). Empty when absent. */
-export function realmRoles(accessToken: string): string[] {
+/**
+ * The claims of an access token, unverified: the token came straight from Keycloak's token
+ * endpoint, and core-api checks it on every call. `{}` when it cannot be read.
+ */
+function claimsOf(accessToken: string): Record<string, unknown> {
   try {
-    const payload = JSON.parse(
+    const payload: unknown = JSON.parse(
       Buffer.from(accessToken.split(".")[1] ?? "", "base64url").toString(),
     );
-    const roles = payload?.realm_access?.roles;
-    return Array.isArray(roles) ? roles.filter((r): r is string => typeof r === "string") : [];
+    return typeof payload === "object" && payload !== null
+      ? (payload as Record<string, unknown>)
+      : {};
   } catch {
-    return [];
+    return {};
   }
+}
+
+/** Realm roles from a Keycloak access token (`realm_access.roles`). Empty when absent. */
+export function realmRoles(accessToken: string): string[] {
+  const access = claimsOf(accessToken).realm_access;
+  const roles =
+    typeof access === "object" && access !== null && "roles" in access ? access.roles : undefined;
+  return Array.isArray(roles) ? roles.filter((r): r is string => typeof r === "string") : [];
+}
+
+/**
+ * The account's language as Keycloak knows it (the `locale` claim of the `profile` scope): the
+ * language picked on the sign-in page, or the one core-api last gave Keycloak. `undefined` when
+ * absent.
+ */
+export function tokenLocale(accessToken: string): string | undefined {
+  const locale = claimsOf(accessToken).locale;
+  return typeof locale === "string" && locale !== "" ? locale : undefined;
 }
 
 /** A same-app path to return to after sign-in; anything else (another origin) becomes `fallback`. */

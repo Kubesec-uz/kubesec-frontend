@@ -5,6 +5,7 @@ import {
   isFresh,
   realmRoles,
   safeRedirect,
+  tokenLocale,
   tokensOf,
   validTokens,
   type TokenSet,
@@ -122,6 +123,15 @@ describe("helpers", () => {
     ]);
     expect(realmRoles(jwt({}))).toEqual([]);
     expect(realmRoles("not-a-token")).toEqual([]);
+    expect(realmRoles(jwt({ realm_access: "x" }))).toEqual([]);
+  });
+
+  it("reads the account's language from a token", () => {
+    expect(tokenLocale(jwt({ locale: "en" }))).toBe("en");
+    expect(tokenLocale(jwt({ locale: "" }))).toBeUndefined();
+    expect(tokenLocale(jwt({ locale: 3 }))).toBeUndefined();
+    expect(tokenLocale(jwt({}))).toBeUndefined();
+    expect(tokenLocale("not-a-token")).toBeUndefined();
   });
 
   it("returns only to same-app paths after sign-in", () => {

@@ -2550,6 +2550,35 @@ new board text needs no ru or en entry (the catalogue keys the boards share with
 still do).
 — Reverse: catalogue the boards' samples and drop `lang="uz"`.
 
+### D-19.50 — A language picked on the sign-in page is offered once
+
+DECISION (2026-12-22, step 19 follow-ups) — When an existing account signs in after picking a
+language on Keycloak's sign-in page that its profile does not have, the web app asks once, in the
+picked language: "Use English from now on?" (ru «Перейти на русский язык?», uz "Bundan keyin
+oʻzbek tilida davom etasizmi?"). Nothing changes until the user answers.
+
+- At sign-in (`auth.ts`) the access token's `locale` claim (Keycloak's `profile` scope; the
+  account's attribute, which a pick on the sign-in page sets, backend D-199 and D-215) is
+  compared with the profile's language from `GET /api/v1/me/settings`. When they differ, the
+  picked language goes into the `kubesec-locale-offer` cookie (httpOnly, lax, for the browser
+  session). A new profile starts in the picked language (backend D-199), so it is never asked.
+- `LocaleOffer` (server) in the public and learner layouts reads the cookie and renders the card
+  with `getTranslations({ locale: picked })`, marked `lang`; the page keeps its own language. The
+  card is a region named by its question, fixed at the bottom of the window.
+- Yes: `answerLocaleOffer(true)` saves the picked language (`PATCH /api/v1/me/settings`), keeps
+  it for the proxy (D-19.12) and moves the page to it, as the switcher does (D-19.14). No:
+  `answerLocaleOffer(false)` saves the profile's language again; core-api then gives it back to
+  Keycloak (backend D-218), so the next sign-in's token agrees and nothing is asked again. Both
+  remove the cookie; so does a choice in the switcher.
+- The fixture identity server keeps a `locale` per account (picked through its cookie
+  `e2e_picked_locale`) and puts it in the tokens; the fixture core-api follows D-199 and D-218.
+  `e2e/tests/locale.spec.ts` and the stack's `sign-in-languages.spec.ts` cover both answers.
+
+— Why: the owner asked that a sign-in page choice never change the profile silently, and for a
+one-time question instead.
+— Reverse: drop `LocaleOffer`, the cookie and `answerLocaleOffer`; a sign-in page choice then
+changes nothing for an existing account (as before).
+
 ## Later tasks
 
 - **A session list for learners** ("Faol sessiyalar" in Settings) needs an API.

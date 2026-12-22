@@ -2,6 +2,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { board } from "./catalog.ts";
 import { COURSE, COURSE_TITLE, grade, lessons, modules, questions } from "./course.ts";
 import { Fail, UZBEK, id, notFound, page, perUser, signedIn, type router } from "./http.ts";
+import { accountLocale, setAccountLocale } from "./oidc.ts";
 
 /**
  * The signed-in learner's data, halfway through the design's course. Accounts whose name starts
@@ -555,11 +556,18 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
     return undefined;
   });
   get("/api/v1/me/settings", (call) => mine(call).settings);
-  // The profile language is stored and returned, as core-api does (uz, ru or en).
+  // The profile language is stored and returned, as core-api does (uz, ru or en). It goes on to
+  // the account's `locale` when it changes the profile's or the account says another (D-218).
   patch("/api/v1/me/settings", (call) => {
     const body = call.body as Schemas["UpdateSettings"];
     if (body.locale != null && !LOCALES.includes(body.locale)) {
       throw new Fail(422, "validation", "locale: uz, ru or en");
+    }
+    const user = signedIn(call);
+    const before = mine(call).settings.locale;
+    const said = accountLocale(user);
+    if (body.locale != null && (body.locale !== before || (said && said !== body.locale))) {
+      setAccountLocale(user, body.locale);
     }
     return Object.assign(mine(call).settings, body);
   });

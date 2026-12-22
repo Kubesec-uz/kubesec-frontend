@@ -1749,5 +1749,17 @@
   "meta": {
     "courses": "Kubernetes va bulut xavfsizligi boʻyicha kurslar: amaliy lablar, testlar va sertifikat.",
     "articles": "Kubernetes, DevOps va bulut xavfsizligi haqida oʻzbek tilidagi maqolalar."
+  },
+  "localeOffer": {
+    "title": "Bundan keyin oʻzbek tilida davom etasizmi?",
+    "text": "Kirish sahifasida oʻzbek tilini tanladingiz, profilingiz esa {profile}da.",
+    "accept": "Ha, oʻzbek tilida",
+    "keep": "Yoʻq, {profile} qolsin",
+    "failed": "Saqlab boʻlmadi. Qayta urinib koʻring.",
+    "language": {
+      "uz": "oʻzbek tili",
+      "ru": "rus tili",
+      "en": "ingliz tili"
+    }
   }
 }

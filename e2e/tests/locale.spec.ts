@@ -93,6 +93,74 @@ test("signed in: the choice is saved to the profile, and the profile comes befor
   await other.close();
 });
 
+/**
+ * Signs `user` in again in a new browser, picking `picked` on the sign-in page first (the fixture's
+ * identity server reads the pick from its cookie `e2e_picked_locale`, api/oidc.ts).
+ */
+async function signInPicking(browser: Browser, user: string, picked?: string) {
+  const page = await freshPage(browser);
+  await signInAs(page, user);
+  if (picked) {
+    await page.context().addCookies([{ name: "e2e_picked_locale", value: picked, url: API_URL }]);
+  }
+  await page.goto("/uz/login?callbackUrl=%2Fuz%2Flearn");
+  await page.waitForURL(/\/uz\/learn$/);
+  return page;
+}
+
+test("a language picked on the sign-in page is offered, not applied; keeping the profile's ends it", async ({
+  page,
+  browser,
+}) => {
+  const user = await signIn(page);
+  const other = await signInPicking(browser, user, "en");
+  const errors = watchErrors(other);
+  // Asked in the picked language, on a page that stays in the profile's.
+  const offer = other.getByRole("region", { name: "Use English from now on?" });
+  await expect(offer).toHaveAttribute("lang", "en");
+  await expect(offer).toContainText("Your profile is in Uzbek.");
+  await expect(other.locator("html")).toHaveAttribute("lang", "uz");
+  expect(await profileLocale(other, user)).toBe("uz");
+  // Until answered it stays.
+  await other.reload();
+  await expect(offer).toBeVisible();
+
+  await click(other, offer.getByRole("button", { name: "No, keep Uzbek" }));
+  await expect(offer).toHaveCount(0);
+  await expect(other).toHaveURL(/\/uz\/learn$/);
+  expect(await profileLocale(other, user)).toBe("uz");
+  await other.reload();
+  await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  errors.expectNone();
+  await other.close();
+
+  // "Keep" gave the account its language back (backend D-218): the next sign-in does not ask.
+  const later = await signInPicking(browser, user);
+  await expect(later.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(later.getByRole("region", { name: "Use English from now on?" })).toHaveCount(0);
+  await later.close();
+});
+
+test("saying yes to the offered language moves the profile and the page", async ({
+  page,
+  browser,
+}) => {
+  const user = await signIn(page);
+  const other = await signInPicking(browser, user, "ru");
+  const errors = watchErrors(other);
+  const offer = other.getByRole("region", { name: "Перейти на русский язык?" });
+  await expect(offer).toContainText("Язык вашего профиля — узбекский.");
+  await click(other, offer.getByRole("button", { name: "Да, на русском" }));
+  await expect(other).toHaveURL(/\/ru\/learn$/);
+  await expect(other.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(other.getByRole("region", { name: "Перейти на русский язык?" })).toHaveCount(0);
+  await expect.poll(() => profileLocale(other, user)).toBe("ru");
+  expect(await home(other)).toBe("/ru");
+  errors.expectNone();
+  await other.close();
+});
+
 test("without a profile: the cookie, then Accept-Language, then Uzbek", async ({ browser }) => {
   const byCookie = await freshPage(browser, { locale: "ru-RU" });
   await byCookie.context().addCookies([{ name: LOCALE_COOKIE, value: "en", url: WEB_URL }]);

@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { collectPageText, findUzbekLeftovers } from "../../packages/i18n/src/leftovers.ts";
 import { AUTH, WEB } from "./env.ts";
 import { mailTo } from "./mail.ts";
+import { register } from "./people.ts";
 
 /**
  * The sign-in pages and the identity server's e-mails in Russian and English (step 19, frontend
@@ -25,6 +26,7 @@ const LANGUAGES = {
     signUpTitle: "Создайте аккаунт",
     fullName: "Имя и фамилия",
     password: "Пароль",
+    signIn: "Войти",
     signUp: "Зарегистрироваться",
     resetSubject: "Восстановление пароля — KubeSec.uz",
     welcomeSubject: "Добро пожаловать!",
@@ -38,6 +40,7 @@ const LANGUAGES = {
     signUpTitle: "Create an account",
     fullName: "Full name",
     password: "Password",
+    signIn: "Sign in",
     signUp: "Sign up",
     resetSubject: "Reset your password — KubeSec.uz",
     welcomeSubject: "Welcome!",
@@ -142,3 +145,70 @@ for (const language of ["ru", "en"] as const) {
     expect(mail.HTML.replace(/https?:\/\/[^"'\s<]+/g, "")).not.toMatch(SERVER_NAME);
   });
 }
+
+/**
+ * Signs an existing learner in from the site's Uzbek page; `picked` is chosen on the sign-in
+ * page's switcher first. Returns their page on the site.
+ */
+async function signInPicking(
+  browser: Browser,
+  { email, password }: { email: string; password: string },
+  picked?: Language,
+) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(`${WEB}/uz/login`);
+  const words = picked ? LANGUAGES[picked] : { password: "Parol", signIn: "Kirish" };
+  if (picked) {
+    await page
+      .getByRole("navigation", { name: "Til" })
+      .getByRole("link", { name: LANGUAGES[picked].name })
+      .click();
+    await expect(page.getByRole("heading", { name: LANGUAGES[picked].welcome })).toBeVisible();
+  }
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(words.password, { exact: true }).fill(password);
+  await page.getByRole("button", { name: words.signIn, exact: true }).click();
+  await page.waitForURL(`${WEB}/uz/learn`);
+  return page;
+}
+
+test("an existing account that picks English on the sign-in page is asked once, and keeping Uzbek sticks", async ({
+  browser,
+}) => {
+  const learner = await register(browser, "Taklif");
+  await learner.context.close();
+
+  // Frontend D-19.50: asked in English, on the Uzbek page; nothing changed yet.
+  const picked = await signInPicking(browser, learner, "en");
+  const offer = picked.getByRole("region", { name: "Use English from now on?" });
+  await expect(offer).toHaveAttribute("lang", "en");
+  await expect(picked.locator("html")).toHaveAttribute("lang", "uz");
+  await offer.getByRole("button", { name: "No, keep Uzbek" }).click();
+  await expect(offer).toHaveCount(0);
+  await picked.reload();
+  await expect(picked.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await picked.context().close();
+
+  // Keeping Uzbek gave Keycloak the profile's language back (backend D-218): the next sign-in's
+  // token agrees, so nothing is asked.
+  const later = await signInPicking(browser, learner);
+  await expect(later.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(later.getByRole("region", { name: /English/ })).toHaveCount(0);
+  await later.context().close();
+});
+
+test("an existing account that picks Russian and says yes moves to Russian", async ({
+  browser,
+}) => {
+  const learner = await register(browser, "Rozi");
+  await learner.context.close();
+  const page = await signInPicking(browser, learner, "ru");
+  const offer = page.getByRole("region", { name: "Перейти на русский язык?" });
+  await offer.getByRole("button", { name: "Да, на русском" }).click();
+  await page.waitForURL(`${WEB}/ru/learn`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(offer).toHaveCount(0);
+  await page.context().close();
+});

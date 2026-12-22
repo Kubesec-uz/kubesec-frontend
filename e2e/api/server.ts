@@ -5,7 +5,7 @@
  * signed-in user, in memory.
  */
 import { createServer } from "node:http";
-import { negotiateLocale } from "@kubesec/i18n";
+import { isLocale, negotiateLocale } from "@kubesec/i18n";
 import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
@@ -15,7 +15,7 @@ import { control, labEvents, labs } from "./labs.ts";
 import { labsAdmin } from "./labs-admin.ts";
 import { checkoutCalls, learner, settingsOf } from "./learner.ts";
 import { live } from "./live.ts";
-import { oidc, subjectOf } from "./oidc.ts";
+import { localeClaimOf, oidc, subjectOf } from "./oidc.ts";
 
 const port = Number(process.argv[2] ?? 4010);
 const origin = `http://127.0.0.1:${port}`;
@@ -78,11 +78,13 @@ createServer(async (request, response) => {
     if (!route) throw new Fail(404, "no-fixture", `${request.method} ${url.pathname}`);
     const token = request.headers.authorization?.replace(/^Bearer /, "");
     const user = token ? subjectOf(token) : null;
-    // As core-api does (backend D-198): a new profile's language is the first request's
+    // As core-api does (backend D-198, D-199): a new profile's language is the token's `locale`
+    // (picked on the sign-in page) when it is one of ours, else the first request's
     // Accept-Language (uz without a match).
-    if (user && !profiles.has(user)) {
+    if (user && token && !profiles.has(user)) {
       profiles.add(user);
-      settingsOf(user).locale = locale;
+      const claim = localeClaimOf(token)?.split(/[-_]/)[0];
+      settingsOf(user).locale = claim && isLocale(claim) ? claim : locale;
     }
     const text = await readBody(request);
     const answer = route.run({

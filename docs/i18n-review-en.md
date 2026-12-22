@@ -1305,6 +1305,14 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `labsCatalogue.empty` | Bu filtrlarga mos lab topilmadi. | No labs match these filters. | web · labsCatalogue |
 | `meta.courses` | Kubernetes va bulut xavfsizligi boʻyicha kurslar: amaliy lablar, testlar va sertifikat. | Courses on Kubernetes and cloud security: hands-on labs, quizzes and a certificate. | web · meta |
 | `meta.articles` | Kubernetes, DevOps va bulut xavfsizligi haqida oʻzbek tilidagi maqolalar. | Articles in Uzbek about Kubernetes, DevOps and cloud security. | web · meta |
+| `localeOffer.title` | Bundan keyin oʻzbek tilida davom etasizmi? | Use English from now on? | web · localeOffer |
+| `localeOffer.text` | Kirish sahifasida oʻzbek tilini tanladingiz, profilingiz esa {profile}da. | You chose English on the sign-in page. Your profile is in {profile}. | web · localeOffer |
+| `localeOffer.accept` | Ha, oʻzbek tilida | Yes, use English | web · localeOffer |
+| `localeOffer.keep` | Yoʻq, {profile} qolsin | No, keep {profile} | web · localeOffer |
+| `localeOffer.failed` | Saqlab boʻlmadi. Qayta urinib koʻring. | Could not save. Please try again. | web · localeOffer |
+| `localeOffer.language.uz` | oʻzbek tili | Uzbek | web · localeOffer |
+| `localeOffer.language.ru` | rus tili | Russian | web · localeOffer |
+| `localeOffer.language.en` | ingliz tili | English | web · localeOffer |
 
 ## admin
 
