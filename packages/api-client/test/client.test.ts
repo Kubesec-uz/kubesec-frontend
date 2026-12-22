@@ -28,7 +28,9 @@ const problem = {
 };
 
 describe("generated types", () => {
-  it("match openapi.json", async () => {
+  // Generating from the 650 kB document takes 0.4 s on a laptop, and took 5.2 s on a CI runner
+  // busy with the other packages' tasks (run of 2026-12-23), past vitest's default of 5 s.
+  it("match openapi.json", { timeout: 60_000 }, async () => {
     const ast = await openapiTS(file("openapi.json"));
     const generated = readFileSync(file("src/generated/schema.ts"), "utf8");
     expect(generated.endsWith(astToString(ast))).toBe(true);
