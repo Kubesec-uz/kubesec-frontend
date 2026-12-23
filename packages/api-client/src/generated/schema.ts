@@ -188,6 +188,475 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/ctf/challenge-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The challenge file format as JSON Schema (`api/ctf-challenge.schema.json`), for the editor. */
+        get: operations["ctf_challenge_schema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every challenge, newest change first. No flag, hash or pattern is ever returned. */
+        get: operations["list_ctf_challenges"];
+        put?: never;
+        /** Creates a challenge (draft). The flag is stored as a keyed hash (a pattern: sealed). */
+        post: operations["create_ctf_challenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Imports a challenge from YAML: replaces the one with its `id` (else its slug), else creates it. */
+        post: operations["import_ctf_challenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/import/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validates a challenge file without saving: every error with its line and column. */
+        post: operations["validate_ctf_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One challenge with its translations, hints and attachments. */
+        get: operations["ctf_challenge_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a challenge. A new flag replaces the stored hash; the old one is gone. */
+        patch: operations["update_ctf_challenge"];
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a file to a challenge: the raw body, at most 20 MiB, its name in `?name=`. */
+        post: operations["add_ctf_attachment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/attachments/{attId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a file of a challenge. */
+        delete: operations["remove_ctf_attachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The challenge as YAML. The flag leaves only as its keyed hash (a pattern: sealed), so the file
+         *     imports back only on a server with the same keys.
+         */
+        get: operations["export_ctf_challenge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the whole hint list of a challenge (a hint with an `id` keeps it). */
+        put: operations["set_ctf_challenge_hints"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a learner would get for this challenge, in a language. */
+        get: operations["preview_ctf_challenge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changes the status of a challenge (`draft`, `ready`, `archived`). */
+        post: operations["set_ctf_challenge_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/challenges/{id}/translations/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves the Russian or English text of a challenge (Uzbek is the challenge itself). */
+        put: operations["set_ctf_challenge_translation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every event, newest first, with its derived state. */
+        get: operations["list_ctf_events"];
+        put?: never;
+        /** Creates an event (draft). */
+        post: operations["create_ctf_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One event with its challenges. */
+        get: operations["ctf_event_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes an event. What a running event no longer lets change answers 409. */
+        patch: operations["update_ctf_event"];
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the challenges of an event, in order. */
+        put: operations["set_ctf_event_challenges"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/challenges/{cid}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hides a challenge of a running event (or shows it again). Hidden: no tries, no points. */
+        post: operations["hide_ctf_challenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/challenges/{cid}/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a hint to a challenge for this event only. */
+        post: operations["add_ctf_event_hint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/disqualify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disqualifies a participant or a team: off the board of the learners, no further tries. */
+        post: operations["ctf_disqualify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves the end of an event later. */
+        post: operations["extend_ctf_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/invite-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a new invite code for an event. It is shown once; only its hash is kept. */
+        post: operations["new_ctf_invite_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/monitor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The monitor of an event: counts, wrong rates, recent tries and incidents. */
+        get: operations["ctf_event_monitor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publishes an event: learners see it from now on (its challenges only from its start). */
+        post: operations["publish_ctf_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a disqualification back. */
+        post: operations["ctf_reinstate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/scoreboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The full scoreboard of an event: never frozen, with the disqualified. */
+        get: operations["ctf_event_scoreboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The submission log of an event, newest first. A try is its hash and length in storage; the
+         *     answer carries neither the flag nor the hash.
+         */
+        get: operations["ctf_event_submissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a published event a draft again; only before it starts. */
+        post: operations["unpublish_ctf_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ctf/events/{id}/writeups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opens or closes write-ups for a finished event. */
+        post: operations["set_ctf_writeups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/exams": {
         parameters: {
             query?: never;
@@ -1736,6 +2205,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ctf/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The published events, newest first. */
+        get: operations["ctf_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One event. Its challenges are listed only for a participant once it has started. */
+        get: operations["ctf_event"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/challenges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A challenge of an event, for a participant once the event has started. */
+        get: operations["ctf_challenge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/challenges/{id}/attachments/{attId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A file of a challenge, for a participant once the event has started. */
+        get: operations["ctf_attachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/challenges/{id}/hints/{hintId}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlocks a hint for the caller (their team): its cost comes off the event score. Unlocking it
+         *     again returns the text and costs nothing.
+         */
+        post: operations["unlock_ctf_hint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/challenges/{id}/instance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starts the caller's lab session of an instance challenge. It is a lab session like any other
+         *     (purpose `ctf`): the same queue, isolation and limits; follow it with the lab session routes.
+         */
+        post: operations["start_ctf_instance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/challenges/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checks a flag. A wrong one is answered `{"correct": false}` whatever it was; a right one
+         *     scores once per participant (per team in a team event).
+         */
+        post: operations["submit_ctf_flag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Joins an event: `everyone` needs a confirmed e-mail address, `class` membership of the
+         *     event's class, `invite` the code. Joining again changes nothing.
+         */
+        post: operations["join_ctf_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/scoreboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The scoreboard. From the freeze, and after the end until the final board is revealed,
+         *     learners get it as it was at the freeze.
+         */
+        get: operations["ctf_scoreboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The event's nudges (Server-Sent Events): `event: scoreboard` or `event: event` with
+         *     `data: {"kind": …}`, never the data itself; the client reads the scoreboard or the event
+         *     again. The first message is `event` (read everything). A comment line every 15 s keeps the
+         *     connection open. Browsers reach it through the web app's server, which holds the token.
+         */
+        get: operations["ctf_event_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Creates a team in a team event; the caller is its first member. The answer has the team's
+         *     join code.
+         */
+        post: operations["create_ctf_team"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ctf/events/{slug}/teams/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Joins a team by its code, while it has room and has not solved anything. */
+        post: operations["join_ctf_team"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/docs": {
         parameters: {
             query?: never;
@@ -3139,6 +3835,128 @@ export interface components {
              */
             readMinutes: number;
         };
+        /** @description A file of a challenge, for an administrator. */
+        AdminAttachment: {
+            /** @description Content type. */
+            contentType: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description File name. */
+            name: string;
+            /** @description SHA-256 of the content, hex. */
+            sha256: string;
+            /**
+             * Format: int64
+             * @description Size in bytes.
+             */
+            sizeBytes: number;
+        };
+        /** @description A challenge, for its editor. It never has the flag: only its kind and whether one is set. */
+        AdminChallenge: {
+            /** @description Files. */
+            attachments: components["schemas"]["AdminAttachment"][];
+            /** @description Author. */
+            author: string;
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /** @description When created (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description Decay.
+             */
+            decay: number;
+            /** @description Description (Uzbek). */
+            description: components["schemas"]["RichNode"][];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            /** @description Compared with case. */
+            flagCaseSensitive: boolean;
+            /** @description How the flag is checked. */
+            flagKind: components["schemas"]["FlagKind"];
+            /** @description Whether a flag is set (a `dynamic` flag always is). */
+            flagSet: boolean;
+            /** @description Spaces around the typed flag are ignored. */
+            flagTrim: boolean;
+            /** @description Hints, in order. */
+            hints: components["schemas"]["AdminHint"][];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["ChallengeKind"];
+            /**
+             * Format: int32
+             * @description Lowest value.
+             */
+            minPoints: number;
+            /**
+             * Format: int32
+             * @description Points.
+             */
+            points: number;
+            /** @description Scoring. */
+            scoring: components["schemas"]["Scoring"];
+            /** @description Slug. */
+            slug: string;
+            /** @description Status. */
+            status: components["schemas"]["ChallengeStatus"];
+            /** @description Tags. */
+            tags: string[];
+            /** @description Lab template of an `instance` challenge. */
+            templateId?: string | null;
+            /** @description Title (Uzbek). */
+            title: string;
+            /** @description Translations. */
+            translations: components["schemas"]["TranslationView"][];
+            /** @description When changed (RFC 3339). */
+            updatedAt: string;
+        };
+        /** @description A challenge in the admin list. */
+        AdminChallengeSummary: {
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            /**
+             * Format: int32
+             * @description Events that have it.
+             */
+            events: number;
+            /** @description How the flag is checked. */
+            flagKind: components["schemas"]["FlagKind"];
+            /** @description Whether a flag is set. */
+            flagSet: boolean;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["ChallengeKind"];
+            /**
+             * Format: int32
+             * @description Points.
+             */
+            points: number;
+            /** @description Scoring. */
+            scoring: components["schemas"]["Scoring"];
+            /** @description Slug. */
+            slug: string;
+            /** @description Status. */
+            status: components["schemas"]["ChallengeStatus"];
+            /** @description Title (Uzbek). */
+            title: string;
+            /** @description Languages it is translated into. */
+            translations: components["schemas"]["Locale"][];
+            /** @description When changed (RFC 3339). */
+            updatedAt: string;
+        };
         /** @description A course in the admin list. */
         AdminCourse: {
             /** @description Code. */
@@ -3224,6 +4042,85 @@ export interface components {
             /** @description Last change (RFC 3339). */
             updatedAt: string;
         };
+        /** @description An event, for an administrator. */
+        AdminEvent: {
+            /** @description Who may join. */
+            access: components["schemas"]["EventAccess"];
+            /** @description Challenges, in order. */
+            challenges: components["schemas"]["AdminEventChallenge"][];
+            /**
+             * Format: uuid
+             * @description The class.
+             */
+            classId?: string | null;
+            /** @description When created (RFC 3339). */
+            createdAt: string;
+            /** @description Rules and description. */
+            description?: components["schemas"]["RichNode"][] | null;
+            /** @description End (RFC 3339, UTC). */
+            endsAt: string;
+            /** @description Freeze (RFC 3339, UTC). */
+            freezeAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Whether an invite code is set (the code itself is shown once, when it is made). */
+            inviteCodeSet: boolean;
+            /**
+             * Format: int32
+             * @description Most members of a team.
+             */
+            maxTeamSize?: number | null;
+            /** @description Solo or teams. */
+            mode: components["schemas"]["EventMode"];
+            /**
+             * Format: int32
+             * @description Participants.
+             */
+            participants: number;
+            /** @description When published (RFC 3339). */
+            publishedAt?: string | null;
+            /** @description Learners see the final scoreboard after the end. */
+            scoreboardRevealed: boolean;
+            /** @description Slug. */
+            slug: string;
+            /** @description Start (RFC 3339, UTC). */
+            startsAt: string;
+            /** @description State now. */
+            state: components["schemas"]["EventState"];
+            /** @description Title (Uzbek). */
+            title: string;
+            /** @description Title (English). */
+            titleEn?: string | null;
+            /** @description Title (Russian). */
+            titleRu?: string | null;
+            /** @description When changed (RFC 3339). */
+            updatedAt: string;
+            /** @description Write-ups may be shared. */
+            writeupsOpen: boolean;
+        };
+        /** @description A challenge of an event, for an administrator. */
+        AdminEventChallenge: {
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            /** @description Hidden from the learners of this event. */
+            hidden: boolean;
+            /**
+             * Format: uuid
+             * @description Challenge id.
+             */
+            id: string;
+            /** @description Slug. */
+            slug: string;
+            /** @description Status of the challenge. */
+            status: components["schemas"]["ChallengeStatus"];
+            /** @description Title (Uzbek). */
+            title: string;
+        };
         /** @description An exam with questions and answers (exam builder). */
         AdminExamDetail: {
             /**
@@ -3273,6 +4170,30 @@ export interface components {
             status: components["schemas"]["ExamStatus"];
             /** @description Title. */
             title: string;
+        };
+        /** @description A hint, for an administrator. */
+        AdminHint: {
+            /** @description Text (Uzbek). */
+            body: string;
+            /** @description Text (English). */
+            bodyEn?: string | null;
+            /** @description Text (Russian). */
+            bodyRu?: string | null;
+            /**
+             * Format: int32
+             * @description Cost.
+             */
+            cost: number;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Delay in minutes.
+             */
+            unlockAfterMinutes?: number | null;
         };
         /** @description A lab. */
         AdminLabContent: {
@@ -3559,6 +4480,56 @@ export interface components {
             passMark: number;
             /** @description Questions in order. */
             questions: components["schemas"]["QuestionDraft"][];
+        };
+        /** @description A row of the administrators' scoreboard (never frozen). */
+        AdminScoreRow: {
+            /** @description Disqualified. */
+            disqualified: boolean;
+            /** @description Why. */
+            disqualifiedReason?: string | null;
+            /**
+             * Format: int32
+             * @description First solves of a challenge.
+             */
+            firstBloods: number;
+            /**
+             * Format: int64
+             * @description Points spent on hints.
+             */
+            hintCost: number;
+            /**
+             * Format: uuid
+             * @description The participant's or the team's id.
+             */
+            id: string;
+            /** @description Participant or team. */
+            kind: components["schemas"]["ScorerKind"];
+            /** @description The latest solve (RFC 3339). */
+            lastSolveAt?: string | null;
+            /** @description Name. */
+            name: string;
+            /**
+             * Format: int64
+             * @description Points: the solved challenges' values less the hints' costs.
+             */
+            points: number;
+            /**
+             * Format: int32
+             * @description Place, from 1; `null` for a disqualified scorer.
+             */
+            rank?: number | null;
+            /**
+             * Format: int32
+             * @description Solved challenges.
+             */
+            solves: number;
+        };
+        /** @description The administrators' scoreboard. */
+        AdminScoreboard: {
+            /** @description Rows: by points, then by the earlier last solve; disqualified scorers last. */
+            rows: components["schemas"]["AdminScoreRow"][];
+            /** @description State now. */
+            state: components["schemas"]["EventState"];
         };
         /** @description A session in the admin list. */
         AdminSessionItem: {
@@ -3920,6 +4891,21 @@ export interface components {
             /** @description Title of the course or lesson; `null` if it was deleted. */
             title?: string | null;
         };
+        /** @description A file of a challenge. */
+        AttachmentView: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description File name. */
+            name: string;
+            /**
+             * Format: int64
+             * @description Size in bytes.
+             */
+            sizeBytes: number;
+        };
         /** @description An exam attempt. */
         Attempt: {
             /** @description Answers given so far. */
@@ -4173,6 +5159,201 @@ export interface components {
             total: number;
             /** @description The track. */
             track: components["schemas"]["Track"];
+        };
+        /**
+         * @description Subject of a challenge.
+         * @enum {string}
+         */
+        Category: "web" | "crypto" | "forensics" | "pwn" | "reverse" | "osint" | "k8s" | "linux" | "misc";
+        /** @description A challenge on the board of an event. */
+        ChallengeCard: {
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["ChallengeKind"];
+            /** @description The caller (or their team) solved it. */
+            solvedByMe: boolean;
+            /**
+             * Format: int32
+             * @description Scorers that solved it.
+             */
+            solves: number;
+            /** @description Tags. */
+            tags: string[];
+            /** @description Title. */
+            title: string;
+            /**
+             * Format: int32
+             * @description What it is worth on the scoreboard now.
+             */
+            value: number;
+        };
+        /** @description A challenge, for a participant. */
+        ChallengeDetail: {
+            /** @description Files. */
+            attachments: components["schemas"]["AttachmentView"][];
+            /** @description Author. */
+            author: string;
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /** @description Description. */
+            description: components["schemas"]["RichNode"][];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            /** @description Hints. */
+            hints: components["schemas"]["HintView"][];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            instance?: components["schemas"]["InstanceView"] | null;
+            /** @description Kind. */
+            kind: components["schemas"]["ChallengeKind"];
+            /**
+             * @description Language of `title` and `description`: the request's when the challenge is translated
+             *     into it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
+            /** @description The caller (or their team) solved it. */
+            solvedByMe: boolean;
+            /**
+             * Format: int32
+             * @description Scorers that solved it.
+             */
+            solves: number;
+            /** @description Tags. */
+            tags: string[];
+            /** @description Title. */
+            title: string;
+            /**
+             * Format: int32
+             * @description What it is worth on the scoreboard now.
+             */
+            value: number;
+        };
+        /**
+         * @description How hard a challenge is.
+         * @enum {string}
+         */
+        ChallengeDifficulty: "easy" | "medium" | "hard" | "insane";
+        /** @description A new challenge (a draft). */
+        ChallengeDraft: {
+            /** @description Author, as shown to learners. */
+            author?: string | null;
+            /** @description Category. */
+            category: components["schemas"]["Category"];
+            /**
+             * Format: int32
+             * @description Dynamic scoring: the number of solves at which the value reaches `minPoints` (default 10).
+             */
+            decay?: number | null;
+            /** @description Description (Uzbek). */
+            description?: components["schemas"]["RichNode"][];
+            /** @description ChallengeDifficulty. */
+            difficulty: components["schemas"]["ChallengeDifficulty"];
+            flag?: components["schemas"]["FlagInput"] | null;
+            /** @description Kind. */
+            kind: components["schemas"]["ChallengeKind"];
+            /**
+             * Format: int32
+             * @description Dynamic scoring: the lowest value (default: `points`).
+             */
+            minPoints?: number | null;
+            /**
+             * Format: int32
+             * @description Points (the starting value with dynamic scoring).
+             */
+            points: number;
+            /** @description Scoring. */
+            scoring: components["schemas"]["Scoring"];
+            /** @description Slug: lower-case words joined by hyphens, unique. */
+            slug: string;
+            /** @description Tags (at most 10). */
+            tags?: string[];
+            /** @description `instance`: the lab template. */
+            templateId?: string | null;
+            /** @description Title (Uzbek). */
+            title: string;
+        };
+        /** @description A challenge as YAML (the export). */
+        ChallengeExport: {
+            /** @description File name to save it under. */
+            fileName: string;
+            /**
+             * @description The YAML. It has the flag's hash (or the sealed pattern), never the flag, and imports
+             *     back only on a server with the same keys.
+             */
+            source: string;
+        };
+        /**
+         * @description How a challenge is played.
+         * @enum {string}
+         */
+        ChallengeKind: "static" | "instance";
+        /** @description Changes to a challenge: only the fields given. */
+        ChallengePatch: {
+            /** @description Author. */
+            author?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            /**
+             * Format: int32
+             * @description Decay.
+             */
+            decay?: number | null;
+            /** @description Description (Uzbek). */
+            description?: components["schemas"]["RichNode"][] | null;
+            difficulty?: components["schemas"]["ChallengeDifficulty"] | null;
+            flag?: components["schemas"]["FlagInput"] | null;
+            kind?: components["schemas"]["ChallengeKind"] | null;
+            /**
+             * Format: int32
+             * @description Lowest value.
+             */
+            minPoints?: number | null;
+            /**
+             * Format: int32
+             * @description Points.
+             */
+            points?: number | null;
+            scoring?: components["schemas"]["Scoring"] | null;
+            /** @description Tags. */
+            tags?: string[] | null;
+            /** @description Lab template; `null` removes it (a `static` challenge). */
+            templateId?: string | null;
+            /** @description Title (Uzbek). */
+            title?: string | null;
+        };
+        /** @description A challenge as YAML (D-232), to validate or import. */
+        ChallengeSource: {
+            /** @description One YAML document (at most 200 000 characters). */
+            source: string;
+        };
+        /**
+         * @description Where a challenge is in its life.
+         * @enum {string}
+         */
+        ChallengeStatus: "draft" | "published" | "archived";
+        /** @description A new status of a challenge. */
+        ChallengeStatusChange: {
+            /** @description The status. */
+            status: components["schemas"]["ChallengeStatus"];
+        };
+        /** @description A challenge's texts in Russian or English. */
+        ChallengeTranslation: {
+            /** @description Description. */
+            description?: components["schemas"]["RichNode"][];
+            /** @description Title. */
+            title: string;
         };
         /** @description Who wrote something. */
         ChatAuthor: {
@@ -4866,6 +6047,11 @@ export interface components {
          * @enum {string}
          */
         Cover: "navy" | "blue" | "cyan" | "green" | "amber" | "rust";
+        /** @description Creates a team. */
+        CreateTeam: {
+            /** @description Name (1 to 40 characters), unique in the event. */
+            name: string;
+        };
         /** @description Body of `POST /admin/users`. */
         CreateUser: {
             /** @description E-mail; also the sign-in name. */
@@ -4947,6 +6133,21 @@ export interface components {
          * @enum {string}
          */
         Difficulty: "easy" | "medium" | "hard";
+        /** @description Whom to disqualify: a participant, or in a team event a team. */
+        Disqualify: {
+            /** @description Why (1 to 500 characters). */
+            reason: string;
+            /**
+             * Format: uuid
+             * @description A team.
+             */
+            teamId?: string | null;
+            /**
+             * Format: uuid
+             * @description A participant.
+             */
+            userId?: string | null;
+        };
         /** @description A block of a docs page. */
         DocBlock: {
             /** @description Anchor id. */
@@ -5036,10 +6237,168 @@ export interface components {
          */
         EnvironmentKind: "k8s" | "linux";
         /**
+         * @description Who may join an event.
+         * @enum {string}
+         */
+        EventAccess: "everyone" | "class" | "invite";
+        /** @description An event in the learners' list. */
+        EventCard: {
+            /** @description Who may join. */
+            access: components["schemas"]["EventAccess"];
+            /** @description End (RFC 3339, UTC). */
+            endsAt: string;
+            /** @description Freeze (RFC 3339, UTC). */
+            freezeAt?: string | null;
+            /** @description The caller has joined. */
+            joined: boolean;
+            /** @description Solo or teams. */
+            mode: components["schemas"]["EventMode"];
+            /**
+             * Format: int32
+             * @description Participants.
+             */
+            participants: number;
+            /** @description Slug. */
+            slug: string;
+            /** @description Start (RFC 3339, UTC). */
+            startsAt: string;
+            /** @description State now (`scheduled` to `finished`). */
+            state: components["schemas"]["EventState"];
+            /** @description Title, in the request's language when the event has it, else Uzbek. */
+            title: string;
+        };
+        /** @description The challenges of an event, in order. */
+        EventChallengeList: {
+            /**
+             * @description Challenge ids (at most 100). Once the event has started a challenge can be added or moved
+             *     but not removed (hide it instead).
+             */
+            challengeIds: string[];
+        };
+        /** @description An event, for a learner. Before the start: its title, times and rules only. */
+        EventDetail: {
+            /** @description Who may join. */
+            access: components["schemas"]["EventAccess"];
+            /** @description The challenges: only for a participant once the event has started. */
+            challenges?: components["schemas"]["ChallengeCard"][] | null;
+            /** @description Rules and description. */
+            description?: components["schemas"]["RichNode"][] | null;
+            /** @description End (RFC 3339, UTC). */
+            endsAt: string;
+            /** @description Freeze (RFC 3339, UTC). */
+            freezeAt?: string | null;
+            /**
+             * Format: int32
+             * @description Most members of a team.
+             */
+            maxTeamSize?: number | null;
+            /** @description The caller. */
+            me: components["schemas"]["EventMe"];
+            /** @description Solo or teams. */
+            mode: components["schemas"]["EventMode"];
+            /**
+             * Format: int32
+             * @description Participants.
+             */
+            participants: number;
+            /** @description Slug. */
+            slug: string;
+            /** @description Start (RFC 3339, UTC). */
+            startsAt: string;
+            /** @description State now. */
+            state: components["schemas"]["EventState"];
+            /** @description Title. */
+            title: string;
+            /** @description Write-ups may be shared. */
+            writeupsOpen: boolean;
+        };
+        /** @description A new event (a draft). */
+        EventDraft: {
+            /** @description Who may join. */
+            access: components["schemas"]["EventAccess"];
+            /**
+             * Format: uuid
+             * @description `class`: the class.
+             */
+            classId?: string | null;
+            /** @description Rules and description. */
+            description?: components["schemas"]["RichNode"][] | null;
+            /** @description End (RFC 3339). */
+            endsAt: string;
+            /** @description From when the learners' scoreboard stands still (RFC 3339), between the start and the end. */
+            freezeAt?: string | null;
+            /**
+             * Format: int32
+             * @description `teams`: most members of a team (2 to 20).
+             */
+            maxTeamSize?: number | null;
+            /** @description Solo or teams. */
+            mode: components["schemas"]["EventMode"];
+            /** @description Slug: lower-case words joined by hyphens, unique; `competitions` is reserved. */
+            slug: string;
+            /** @description Start (RFC 3339; stored in UTC). */
+            startsAt: string;
+            /** @description Title (Uzbek). */
+            title: string;
+            /** @description Title (English). */
+            titleEn?: string | null;
+            /** @description Title (Russian). */
+            titleRu?: string | null;
+        };
+        /**
          * @description Kind of a community event.
          * @enum {string}
          */
         EventKind: "meetup" | "ctf" | "workshop";
+        /** @description The caller in an event. */
+        EventMe: {
+            /** @description Disqualified (they or their team): no more flags are taken. */
+            disqualified: boolean;
+            /** @description Joined. */
+            joined: boolean;
+            team?: components["schemas"]["TeamView"] | null;
+        };
+        /**
+         * @description Who scores in an event.
+         * @enum {string}
+         */
+        EventMode: "solo" | "teams";
+        /** @description Changes to an event: only the fields given. */
+        EventPatch: {
+            access?: components["schemas"]["EventAccess"] | null;
+            /**
+             * Format: uuid
+             * @description The class.
+             */
+            classId?: string | null;
+            /** @description Rules and description; `null` removes them. */
+            description?: components["schemas"]["RichNode"][] | null;
+            /** @description End. */
+            endsAt?: string | null;
+            /** @description Freeze; `null` removes it. */
+            freezeAt?: string | null;
+            /**
+             * Format: int32
+             * @description Most members of a team; only before the event has started.
+             */
+            maxTeamSize?: number | null;
+            mode?: components["schemas"]["EventMode"] | null;
+            /** @description Learners see the final scoreboard after the end (else the one at the freeze). */
+            scoreboardRevealed?: boolean | null;
+            /** @description Start; only before the event has started. */
+            startsAt?: string | null;
+            /** @description Title (Uzbek). */
+            title?: string | null;
+            /** @description Title (English); `null` removes it. */
+            titleEn?: string | null;
+            /** @description Title (Russian); `null` removes it. */
+            titleRu?: string | null;
+        };
+        /**
+         * @description Where an event is now. Derived from its times, never stored.
+         * @enum {string}
+         */
+        EventState: "draft" | "scheduled" | "running" | "frozen" | "finished";
         /** @description An exam to create; it starts as a draft without questions. */
         ExamDraft: {
             /**
@@ -5189,6 +6548,11 @@ export interface components {
          * @enum {string}
          */
         ExportStatus: "queued" | "running" | "done" | "failed";
+        /** @description A later end of an event. */
+        ExtendEvent: {
+            /** @description The new end (RFC 3339), after the current one. */
+            endsAt: string;
+        };
         /**
          * @description One item of the class feed, newest first. Live lessons are not in it: the page adds them from
          *     `GET /api/v1/live?classId=`.
@@ -5227,6 +6591,28 @@ export interface components {
             /** @description Human-readable message, in the request's language (`Accept-Language`, else Uzbek). */
             message: string;
         };
+        /**
+         * @description A flag, as an administrator sets it. The value is hashed (or, for a pattern, sealed) at once
+         *     and never returned.
+         */
+        FlagInput: {
+            /** @description Compare with case (default `true`). */
+            caseSensitive?: boolean | null;
+            /** @description How the flag is checked. `dynamic` needs an `instance` challenge. */
+            kind: components["schemas"]["FlagKind"];
+            /** @description Ignore spaces around the typed flag (default `true`). */
+            trim?: boolean | null;
+            /**
+             * @description `static`: the flag; `regex`: the pattern (it must match the whole flag; at most 500
+             *     characters). Not used for `dynamic`.
+             */
+            value?: string | null;
+        };
+        /**
+         * @description How a flag is checked.
+         * @enum {string}
+         */
+        FlagKind: "static" | "regex" | "dynamic";
         /** @description The progress of every student of a class, from verified completions only. */
         Gradebook: {
             /** @description Assignments, oldest first. */
@@ -5300,6 +6686,75 @@ export interface components {
              */
             students: number;
         };
+        /** @description Hides or shows a challenge of an event. */
+        HideChallenge: {
+            /** @description Hidden. */
+            hidden: boolean;
+        };
+        /** @description An unlocked hint. */
+        HintBody: {
+            /** @description The text. */
+            body: string;
+            /**
+             * Format: int32
+             * @description Points it cost.
+             */
+            cost: number;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+        };
+        /** @description A hint, as an administrator writes it. */
+        HintDraft: {
+            /** @description Text (Uzbek). */
+            body: string;
+            /** @description Text (English). */
+            bodyEn?: string | null;
+            /** @description Text (Russian). */
+            bodyRu?: string | null;
+            /**
+             * Format: int32
+             * @description Points it costs the scorer (0 or more).
+             */
+            cost: number;
+            /**
+             * Format: uuid
+             * @description An existing hint to keep (its unlocks stay); absent for a new one.
+             */
+            id?: string | null;
+            /**
+             * Format: int32
+             * @description Minutes after the event's start (an event's extra hint: after it was added) before it can
+             *     be unlocked; absent: at once.
+             */
+            unlockAfterMinutes?: number | null;
+        };
+        /** @description The whole list of a challenge's hints, in order. */
+        HintList: {
+            /** @description Hints (at most 10). */
+            hints: components["schemas"]["HintDraft"][];
+        };
+        /** @description A hint of a challenge, for a learner. */
+        HintView: {
+            /** @description From when it can be unlocked (RFC 3339), while that is in the future. */
+            availableAt?: string | null;
+            /** @description The text, once unlocked. */
+            body?: string | null;
+            /**
+             * Format: int32
+             * @description Points it costs.
+             */
+            cost: number;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Not unlocked by the caller (or their team). */
+            locked: boolean;
+        };
         /**
          * Format: binary
          * @description The bytes of an image file, as the body of a request or an answer.
@@ -5310,6 +6765,44 @@ export interface components {
          * @enum {string}
          */
         ImageKind: "image/png" | "image/jpeg" | "image/webp";
+        /**
+         * @description What the engine noticed.
+         * @enum {string}
+         */
+        IncidentKind: "shared_flag" | "wrong_burst";
+        /** @description Something the engine noticed. */
+        IncidentView: {
+            /** @description When (RFC 3339). */
+            at: string;
+            /** @description Its title (Uzbek). */
+            challenge?: string | null;
+            /**
+             * Format: uuid
+             * @description The challenge.
+             */
+            challengeId?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description What. */
+            kind: components["schemas"]["IncidentKind"];
+            /** @description Their name. */
+            otherUser?: string | null;
+            /**
+             * Format: uuid
+             * @description `shared_flag`: whose flag it was.
+             */
+            otherUserId?: string | null;
+            /** @description Their name. */
+            user: string;
+            /**
+             * Format: uuid
+             * @description Who did it.
+             */
+            userId: string;
+        };
         /** @description Text inside a docs paragraph or callout: plain text, inline code or a link. */
         Inline: string | {
             /** @description Code text. */
@@ -5319,6 +6812,28 @@ export interface components {
             href: string;
             /** @description Link text. */
             text: string;
+        };
+        /** @description The lab session started for an instance challenge. */
+        InstanceStarted: {
+            /**
+             * Format: uuid
+             * @description The session (`/api/v1/labs/sessions/{id}` and its other routes).
+             */
+            sessionId: string;
+        };
+        /** @description The caller's lab session of an instance challenge. */
+        InstanceView: {
+            /**
+             * Format: uuid
+             * @description The latest session they started for it, if any (read it with the lab session routes).
+             */
+            sessionId?: string | null;
+            state?: components["schemas"]["SessionState"] | null;
+        };
+        /** @description A new invite code. It is shown this once; only its keyed hash is stored. */
+        InviteCode: {
+            /** @description The code. */
+            inviteCode: string;
         };
         /** @description The join code of a class and the invite link that carries it. */
         JoinCode: {
@@ -5334,6 +6849,11 @@ export interface components {
          * @enum {string}
          */
         JoinDenial: "sign_in" | "class_only";
+        /** @description Joins an event. */
+        JoinEvent: {
+            /** @description `invite` events: the code. */
+            inviteCode?: string | null;
+        };
         /**
          * @description How the browser uses the address.
          * @enum {string}
@@ -5342,6 +6862,11 @@ export interface components {
         /** @description Joining by code. */
         JoinRequest: {
             /** @description The code, any case; spaces and dashes are ignored. */
+            code: string;
+        };
+        /** @description Joins a team. */
+        JoinTeam: {
+            /** @description The team's code. */
             code: string;
         };
         /** @description A lab of a lesson, before or with a session. */
@@ -6187,6 +7712,54 @@ export interface components {
             /** @description Title (1–200 characters). */
             title: string;
         };
+        /** @description The monitor of an event. */
+        Monitor: {
+            /** @description Challenges, in order. */
+            challenges: components["schemas"]["MonitorChallenge"][];
+            /** @description Incidents, newest first (at most 100). */
+            incidents: components["schemas"]["IncidentView"][];
+            /**
+             * Format: int32
+             * @description Lab sessions started for instance challenges.
+             */
+            instancesStarted: number;
+            /**
+             * Format: int32
+             * @description Participants.
+             */
+            participants: number;
+            /** @description The latest tries, newest first (at most 50). */
+            recentSubmissions: components["schemas"]["SubmissionView"][];
+            /** @description State now. */
+            state: components["schemas"]["EventState"];
+        };
+        /** @description A challenge in the monitor. */
+        MonitorChallenge: {
+            /** @description Hidden from the learners. */
+            hidden: boolean;
+            /**
+             * Format: uuid
+             * @description Challenge id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Scorers that solved it.
+             */
+            solves: number;
+            /** @description Title (Uzbek). */
+            title: string;
+            /**
+             * Format: int32
+             * @description Wrong flags.
+             */
+            wrong: number;
+            /**
+             * Format: double
+             * @description Wrong flags among all tries, 0 to 1 (0 without tries).
+             */
+            wrongRate: number;
+        };
         /** @description Sign-ups in one month. */
         MonthCount: {
             /**
@@ -6880,6 +8453,47 @@ export interface components {
             nextCursor?: string | null;
         };
         /** @description One page of results. */
+        Page_SubmissionView: {
+            /** @description Items of this page. */
+            items: {
+                /** @description When (RFC 3339). */
+                at: string;
+                /** @description Its title (Uzbek). */
+                challenge: string;
+                /**
+                 * Format: uuid
+                 * @description The challenge.
+                 */
+                challengeId: string;
+                /** @description Whether the flag was right. */
+                correct: boolean;
+                /**
+                 * Format: uuid
+                 * @description Id.
+                 */
+                id: string;
+                /**
+                 * Format: int32
+                 * @description Length of the typed value, in characters.
+                 */
+                length: number;
+                /**
+                 * Format: uuid
+                 * @description Their team, in a team event.
+                 */
+                teamId?: string | null;
+                /** @description Their name. */
+                user: string;
+                /**
+                 * Format: uuid
+                 * @description Who.
+                 */
+                userId: string;
+            }[];
+            /** @description Cursor for the next page; `null` on the last page. */
+            nextCursor?: string | null;
+        };
+        /** @description One page of results. */
         Page_ThreadCard: {
             /** @description Items of this page. */
             items: {
@@ -7366,6 +8980,19 @@ export interface components {
          * @enum {string}
          */
         RefundStatus: "requested" | "done" | "failed";
+        /** @description Whom to reinstate. */
+        Reinstate: {
+            /**
+             * Format: uuid
+             * @description A team.
+             */
+            teamId?: string | null;
+            /**
+             * Format: uuid
+             * @description A participant.
+             */
+            userId?: string | null;
+        };
         /** @description One question in the result. */
         ReviewItem: {
             /** @description Whether the caller's answer was correct (correct options are not revealed). */
@@ -7400,6 +9027,25 @@ export interface components {
             /** @description `published` or `superseded`. */
             state: components["schemas"]["PageRevisionState"];
         };
+        /** @description Text inside a paragraph or list item. */
+        RichInline: string | components["schemas"]["Span"];
+        /** @description One paragraph or list of a description. No HTML is stored or accepted: text is always text. */
+        RichNode: {
+            /** @description Its text. */
+            content: components["schemas"]["RichInline"][];
+            /** @enum {string} */
+            kind: "p";
+        } | {
+            /** @description Its items. */
+            items: components["schemas"]["RichInline"][][];
+            /** @enum {string} */
+            kind: "ul";
+        } | {
+            /** @description Its items. */
+            items: components["schemas"]["RichInline"][][];
+            /** @enum {string} */
+            kind: "ol";
+        };
         /**
          * @description Realm roles an admin can give. `student` is not here: every account has it.
          * @enum {string}
@@ -7410,6 +9056,59 @@ export interface components {
             /** @description The new role. A co-teacher must have the realm role `teacher`. */
             role: components["schemas"]["MemberRole"];
         };
+        /** @description A row of the learners' scoreboard. */
+        ScoreRow: {
+            /**
+             * Format: int32
+             * @description First solves of a challenge.
+             */
+            firstBloods: number;
+            /** @description The caller's row (or their team's). */
+            isMe: boolean;
+            /** @description Participant or team. */
+            kind: components["schemas"]["ScorerKind"];
+            /** @description The latest solve (RFC 3339). */
+            lastSolveAt?: string | null;
+            /**
+             * @description Name; `null` for a participant whose profile is private (the caller always sees their
+             *     own).
+             */
+            name?: string | null;
+            /**
+             * Format: int64
+             * @description Points.
+             */
+            points: number;
+            /**
+             * Format: int32
+             * @description Place, from 1.
+             */
+            rank: number;
+            /**
+             * Format: int32
+             * @description Solved challenges.
+             */
+            solves: number;
+        };
+        /** @description The learners' scoreboard. */
+        Scoreboard: {
+            /** @description The rows are as they were at `frozenAt`. */
+            frozen: boolean;
+            /** @description When the board froze (RFC 3339). */
+            frozenAt?: string | null;
+            /** @description Rows: by points, then by the earlier last solve. */
+            rows: components["schemas"]["ScoreRow"][];
+        };
+        /**
+         * @description Whose row a scoreboard row is.
+         * @enum {string}
+         */
+        ScorerKind: "user" | "team";
+        /**
+         * @description How a challenge's value is decided.
+         * @enum {string}
+         */
+        Scoring: "static" | "dynamic";
         /** @description A check as the learner sees it: never its expected values. */
         SessionCheck: {
             /** @description Check id. */
@@ -7441,7 +9140,7 @@ export interface components {
          * @description What a session is for.
          * @enum {string}
          */
-        SessionPurpose: "lesson" | "playground" | "test_run" | "catalogue";
+        SessionPurpose: "lesson" | "playground" | "test_run" | "catalogue" | "ctf";
         /**
          * @description Where a session is.
          *
@@ -7473,6 +9172,19 @@ export interface components {
             locale: components["schemas"]["Locale"];
             /** @description Whether other users may see the profile. */
             profilePublic: boolean;
+        };
+        /** @description Marked text. */
+        Span: {
+            /** @description Bold. */
+            bold?: boolean | null;
+            /** @description RichInline code. */
+            code?: boolean | null;
+            /** @description Link target: http, https, mailto, an anchor or a path on the site. */
+            href?: string | null;
+            /** @description Italic. */
+            italic?: boolean | null;
+            /** @description The text (1 to 2000 characters). */
+            text: string;
         };
         /** @description Starts a session. */
         StartSession: {
@@ -7506,6 +9218,16 @@ export interface components {
          * @enum {string}
          */
         StepState: "pending" | "active" | "done" | "failed";
+        /** @description One message of `GET /ctf/events/{slug}/stream`: what to read again, never the data itself. */
+        StreamEvent: {
+            /** @description What changed. */
+            kind: components["schemas"]["StreamEventKind"];
+        };
+        /**
+         * @description What a nudge of the event stream says changed.
+         * @enum {string}
+         */
+        StreamEventKind: "scoreboard" | "event";
         /** @description A stream key. Never cache, log or store it in the browser. */
         StreamKey: {
             /** @description Backup server address. */
@@ -7525,6 +9247,62 @@ export interface components {
             keyAvailableFrom: string;
             /** @description Server address for the streaming software, e.g. `rtmps://…`. */
             serverUrl: string;
+        };
+        /**
+         * @description A try in the monitor and in the submission log: who, what, when and whether it was right. The
+         *     typed value is not stored anywhere (D-236).
+         */
+        SubmissionView: {
+            /** @description When (RFC 3339). */
+            at: string;
+            /** @description Its title (Uzbek). */
+            challenge: string;
+            /**
+             * Format: uuid
+             * @description The challenge.
+             */
+            challengeId: string;
+            /** @description Whether the flag was right. */
+            correct: boolean;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Length of the typed value, in characters.
+             */
+            length: number;
+            /**
+             * Format: uuid
+             * @description Their team, in a team event.
+             */
+            teamId?: string | null;
+            /** @description Their name. */
+            user: string;
+            /**
+             * Format: uuid
+             * @description Who.
+             */
+            userId: string;
+        };
+        /** @description A flag to check. */
+        SubmitFlag: {
+            /** @description The flag (at most 512 characters). */
+            flag: string;
+        };
+        /** @description The result of a try. A wrong flag is `{"correct": false}` and nothing else, whatever it was. */
+        SubmitResult: {
+            /** @description Whether the flag was right. */
+            correct: boolean;
+            /** @description Right: whether it was the first solve of the challenge in the event. */
+            firstBlood?: boolean | null;
+            /**
+             * Format: int32
+             * @description Right: the points the scorer got.
+             */
+            pointsAwarded?: number | null;
         };
         /** @description The caller's subscription. */
         Subscription: {
@@ -7552,6 +9330,34 @@ export interface components {
          * @enum {string}
          */
         TargetKind: "course" | "lesson";
+        /** @description A member of the caller's team. */
+        TeamMember: {
+            /** @description The team's captain (who created it). */
+            captain: boolean;
+            /** @description Name. */
+            name: string;
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            userId: string;
+        };
+        /** @description The caller's team. */
+        TeamView: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description The code others join it with. */
+            joinCode: string;
+            /** @description No more members: the team is full or has solved a challenge. */
+            locked: boolean;
+            /** @description Members. */
+            members: components["schemas"]["TeamMember"][];
+            /** @description Name. */
+            name: string;
+        };
         /** @description One error of a template, for the editor. */
         TemplateError: {
             /**
@@ -7810,6 +9616,17 @@ export interface components {
             /** @description Courses, modules, lessons and lab templates, in that order. */
             items: components["schemas"]["TranslationKindCounts"][];
         };
+        /** @description A stored translation. */
+        TranslationView: {
+            /** @description Description. */
+            description: components["schemas"]["RichNode"][];
+            /** @description `ru` or `en`. */
+            locale: components["schemas"]["Locale"];
+            /** @description Title. */
+            title: string;
+            /** @description When saved (RFC 3339). */
+            updatedAt: string;
+        };
         /**
          * @description Provider transaction state (spec §7): `created → performed | cancelled`,
          *     `performed → refunded`.
@@ -7917,6 +9734,11 @@ export interface components {
             issuedAt: string;
             /** @description `false` when the certificate was revoked. */
             valid: boolean;
+        };
+        /** @description Opens or closes write-ups. */
+        Writeups: {
+            /** @description Open. */
+            open: boolean;
         };
         /** @description Where to send the administrator's browser. */
         YoutubeAuthorization: {
@@ -8729,6 +10551,2085 @@ export interface operations {
             };
             /** @description The order misses, repeats or adds a module or lesson */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_challenge_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JSON Schema (draft-07) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_ctf_challenges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Challenges */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallengeSummary"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeSource"];
+            };
+        };
+        responses: {
+            /** @description Replaced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid file (POST …/import/validate lists every error) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    validate_ctf_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeSource"];
+            };
+        };
+        responses: {
+            /** @description Validation result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateValidation"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_challenge_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Challenge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengePatch"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_ctf_attachment: {
+        parameters: {
+            query: {
+                /** @description File name as learners see it (1–120 characters, no path). */
+                name: string;
+            };
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The file */
+        requestBody: {
+            content: {
+                "application/octet-stream": number[];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAttachment"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Larger than 20 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_ctf_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+                /** @description Attachment id */
+                attId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge or attachment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeExport"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_ctf_challenge_hints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HintList"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_ctf_challenge: {
+        parameters: {
+            query?: {
+                /** @description `uz`, `ru` or `en`; the request's language when absent. */
+                locale?: components["schemas"]["Locale"];
+            };
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_ctf_challenge_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeStatusChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_ctf_challenge_translation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Challenge id */
+                id: string;
+                /** @description `ru` or `en` */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeTranslation"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminChallenge"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such challenge */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_ctf_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Events */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventPatch"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_ctf_event_challenges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChallengeList"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hide_ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+                /** @description Challenge id */
+                cid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideChallenge"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event or challenge in it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_ctf_event_hint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+                /** @description Challenge id */
+                cid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HintDraft"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHint"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event or challenge in it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_disqualify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Disqualify"];
+            };
+        };
+        responses: {
+            /** @description Disqualified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event, participant or team */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    extend_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtendEvent"];
+            };
+        };
+        responses: {
+            /** @description Extended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    new_ctf_invite_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteCode"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event_monitor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Monitor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Monitor"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publish_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_reinstate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reinstate"];
+            };
+        };
+        responses: {
+            /** @description Reinstated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event, participant or team */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event_scoreboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoreboard */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminScoreboard"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event_submissions: {
+        parameters: {
+            query?: {
+                /** @description `nextCursor` of the page before. */
+                cursor?: string;
+                /** @description Page size, 1–200 (50 when absent). */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of tries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SubmissionView"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unpublish_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_ctf_writeups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Writeups"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Refused in this state (the problem's `code` says why) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CTF is not set up on this server (`ctf-off`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14412,6 +18313,777 @@ export interface operations {
             };
             /** @description No such course or lab, or not enrolled */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Events */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventCard"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Challenge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event, or no such visible challenge (also before the start) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+                /** @description Challenge id */
+                id: string;
+                /** @description Attachment id */
+                attId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file, as a download */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": number[];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event, visible challenge or file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Object storage is not configured (`storage-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unlock_ctf_hint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+                /** @description Challenge id */
+                id: string;
+                /** @description Hint id */
+                hintId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The hint */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HintBody"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event, visible challenge or hint */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `ctf-not-running`, `ctf-disqualified`, `ctf-team-required` or `ctf-hint-not-yet` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_ctf_instance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session queued */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstanceStarted"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's plan does not include the lab template */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`), or the e-mail is not confirmed (`email-unverified`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event or visible challenge, or its lab template is not published (`lab-template-unpublished`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `ctf-not-running`, `ctf-disqualified`, or the caller already has a live lab session (`lab-active-exists`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The challenge has no lab environment */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's lab minutes for today are used up (`lab-daily-limit`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `ctf-off`, `ctf-instances-off`, new lab sessions are paused (`lab-paused`) or the queue is full (`lab-queue-full`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submit_ctf_flag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+                /** @description Challenge id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitFlag"];
+            };
+        };
+        responses: {
+            /** @description Checked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitResult"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such event or challenge in it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Before the start or after the end (`ctf-not-running`), `ctf-challenge-hidden`, `ctf-disqualified`, `ctf-team-required` or `ctf-already-solved` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The flag is empty or longer than 512 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description More than 10 tries a minute, or 5 a minute for one challenge (`rate-limited`, with `Retry-After`); the try was not checked */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The flag key is not configured (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    join_ctf_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinEvent"];
+            };
+        };
+        responses: {
+            /** @description Joined */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The e-mail is not confirmed (`email-unverified`), the caller is not in the class (`ctf-not-in-class`), or the invite code is wrong (`ctf-invite-wrong`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The event has ended (`ctf-finished`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An invite event without a code */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many wrong codes (`rate-limited`, with `Retry-After`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An invite event while the flag key is not configured (`ctf-off`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_scoreboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoreboard */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scoreboard"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A `class` or `invite` event, and the caller is not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ctf_event_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream: `event: <kind>`, `data: <StreamEvent>` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["StreamEvent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A `class` or `invite` event, and the caller is not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_ctf_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTeam"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `ctf-solo-event`, `ctf-finished`, `ctf-in-team` or `ctf-team-name-taken` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    join_ctf_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Event slug */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinTeam"];
+            };
+        };
+        responses: {
+            /** @description Joined */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a participant (`ctf-not-joined`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published event, or no team with this code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `ctf-solo-event`, `ctf-finished`, `ctf-in-team`, `ctf-team-full` or `ctf-team-locked` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many wrong codes (`rate-limited`, with `Retry-After`) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
