@@ -155,6 +155,12 @@ It has these projects (and `routes` and `billing-off`):
   the rest of the way (`e2e/api/labs.ts`), and the tests play the terminal gateway's socket
   (`fakeTerminal` in `e2e/tests/helpers.ts`).
 
+- **pages:** the editor of the About page in uz, ru and en (blocks, rich text, image upload,
+  draft, preview, publish, history, restore) and the public page before and after publishing,
+  with axe and overflow checks at 1440px and 390px. The fixture keeps a copy of the page per
+  signed-in person, so the test signs one administrator in to both apps;
+  `POST /e2e/pages?user=<name>` takes a language of that person's page away (`e2e/api/pages.ts`).
+
 Run one project with `pnpm e2e --project=web`. The lesson's playback check runs only when the
 test stream exists and the web build has `NEXT_PUBLIC_LESSON_HLS_URL`.
 

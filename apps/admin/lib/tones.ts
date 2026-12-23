@@ -20,6 +20,13 @@ export const articleStatusTone = {
   scheduled: "blue",
   draft: "muted",
 } as const satisfies Record<Schemas["ArticleStatus"], string>;
+/** A page in one language; a revision in the history adds `superseded`. */
+export const pageStateTone = {
+  published: "green",
+  draft: "blue",
+  missing: "muted",
+  superseded: "muted",
+} as const satisfies Record<Schemas["PageLocaleState"] | Schemas["PageRevisionState"], string>;
 export const lessonKindTone = {
   video: "muted",
   text: "muted",

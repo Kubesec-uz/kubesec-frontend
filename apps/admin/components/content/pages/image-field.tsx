@@ -5,7 +5,8 @@ import { Button } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { FormError } from "@/components/form-error";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES, type BlockTools } from "./tools";
+import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "@/lib/page-blocks";
+import type { BlockTools } from "./tools";
 
 /**
  * Chooses, shows and removes one uploaded image. The file goes to the API as soon as it is

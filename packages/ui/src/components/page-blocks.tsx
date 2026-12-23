@@ -74,15 +74,16 @@ function Inline({ content }: { content: PageInline[] }) {
   });
 }
 
-function Hero({ block }: { block: PageHeroBlock }) {
+function Hero({ block, level }: { block: PageHeroBlock; level: 1 | 2 }) {
+  const Title = level === 2 ? "h2" : "h1";
   return (
     <section className="flex max-w-[820px] flex-col gap-4">
       {block.eyebrow ? (
         <span className="text-13 text-accent font-mono">{block.eyebrow}</span>
       ) : null}
-      <h1 className="font-heading text-52 text-fg max-sm:text-40 m-0 leading-[1.1] font-bold">
+      <Title className="font-heading text-52 text-fg max-sm:text-40 m-0 leading-[1.1] font-bold">
         {block.title}
-      </h1>
+      </Title>
       {block.lead ? <p className="text-18 text-subtle m-0 leading-[1.7]">{block.lead}</p> : null}
     </section>
   );
@@ -131,7 +132,7 @@ function RichText({ block }: { block: PageRichTextBlock }) {
 }
 
 function Picture({ block, mediaUrl }: { block: PageImageBlock; mediaUrl?: MediaUrl }) {
-  const src = block.mediaUrl ?? mediaUrl?.(block.mediaId);
+  const src = mediaUrl ? mediaUrl(block.mediaId) : block.mediaUrl;
   if (!src) return null;
   return (
     <figure className="m-0 flex flex-col gap-3">
@@ -217,7 +218,11 @@ function TeamMember({
   labels: PageBlocksLabels;
   mediaUrl?: MediaUrl;
 }) {
-  const photo = block.photoUrl ?? (block.photoMediaId ? mediaUrl?.(block.photoMediaId) : undefined);
+  const photo = !block.photoMediaId
+    ? undefined
+    : mediaUrl
+      ? mediaUrl(block.photoMediaId)
+      : block.photoUrl;
   const links = block.links?.filter((link) => isSafeHref(link.href)) ?? [];
   return (
     <li className={`flex flex-col items-center gap-3 text-center ${card}`}>
@@ -263,13 +268,19 @@ export function PageBlocks({
   labels,
   mediaUrl,
   lang,
+  heroLevel = 1,
   idPrefix = "page-block",
   className,
 }: {
   blocks: readonly PageBlock[];
   labels: PageBlocksLabels;
-  /** The address of an uploaded image, for blocks that carry only its id (admin drafts). */
+  /**
+   * Where the app serves an uploaded image. Without it the block's own `mediaUrl` is used, which
+   * is a path on the API's origin.
+   */
   mediaUrl?: MediaUrl;
+  /** 2 where the page around has its own `h1` (the admin preview). */
+  heroLevel?: 1 | 2;
   /** The language of the content, when it is not the page's (the Uzbek fallback). */
   lang?: string;
   idPrefix?: string;
@@ -316,7 +327,7 @@ export function PageBlocks({
         const { block } = group;
         switch (block.type) {
           case "hero":
-            return <Hero key={key} block={block} />;
+            return <Hero key={key} block={block} level={heroLevel} />;
           case "cards":
             return <Cards key={key} block={block} />;
           case "stats":

@@ -34,6 +34,7 @@ export function PagePreview({
             mediaUrl={mediaUrl}
             // The word in the empty photo circle is the public site's, in the page's language.
             labels={{ photo: t(`photo.${lang}`) }}
+            heroLevel={2}
             idPrefix="preview-block"
           />
         </div>

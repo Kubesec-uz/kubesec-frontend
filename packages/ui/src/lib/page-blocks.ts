@@ -23,12 +23,13 @@ export type PageHeroBlock = {
   title: string;
   lead?: string | null;
 };
-export type PageHeadingBlock = { type: "heading"; level: 2 | 3; text: string };
+/** `level` is 2 or 3; any other number is drawn as 2. */
+export type PageHeadingBlock = { type: "heading"; level: number; text: string };
 export type PageRichTextBlock = { type: "richText"; nodes: PageRichTextNode[] };
 export type PageImageBlock = {
   type: "image";
   mediaId: string;
-  /** Added by the public API; the admin preview resolves the id itself. */
+  /** The address on the API's origin, which answers carry; the apps serve the image themselves. */
   mediaUrl?: string | null;
   alt: string;
   caption?: string | null;
@@ -39,7 +40,7 @@ export type PageTeamMemberBlock = {
   role: string;
   bio?: string | null;
   photoMediaId?: string | null;
-  /** Added by the public API. */
+  /** As `mediaUrl` of an image. */
   photoUrl?: string | null;
   photoAlt?: string | null;
   links?: PageLink[] | null;

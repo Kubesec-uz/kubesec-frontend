@@ -2741,8 +2741,10 @@ rendering makes stored content harmless whatever reaches the database.
   meant as text. `lib/page-blocks.ts` turns it into the API's nodes and back without loss (tested
   both ways). A WYSIWYG editor would need a new dependency and its own accessibility work; the
   preview under the form shows the result with the public renderer.
-- Known limit: an underscore opens italic text when a second one follows in the same paragraph
-  (`a_b_c`). Names such as `kube_system` belong in `` `code` ``, or are written `kube\_system`.
+- An underscore inside a word is a letter of the word: italic text starts after, and ends before,
+  something that is not a letter or a digit, so `kube_system` and `a_b_c` stay as written. The
+  price: half a word in italics cannot be written. Such text (possible only through the API) keeps
+  its letters and loses the italics when it goes through the form.
 - The form keeps optional texts as strings and sends them only when they are not empty. A
   member's photo description is sent only with a photo.
 - `checkPage` checks the contract's limits, required fields (image and photo alt text among
@@ -2753,3 +2755,46 @@ rendering makes stored content harmless whatever reaches the database.
 — Why: the same structured approach as the article editor, with no new dependency.
 — Reverse: delete `apps/admin/components/content/pages`, `apps/admin/lib/page-blocks.ts` and the
 `pages` messages.
+
+### D-19.57 — The About page comes from the pages API; where the pieces are wired
+
+- Web `/[locale]/about` asks `GET /api/v1/pages/about` on every request (no cache in the web app;
+  core-api caches, backend D-229) and draws the blocks with `PageBlocks`. Title and description
+  go to the metadata. When the API has no page or does not answer, the page is drawn from the
+  catalogue (`aboutBlocks` in `lib/content/about.ts` builds the same blocks core-api seeds), so
+  an empty database still shows the page. The contact section stays a fixed part of the route.
+- `localeFallback`: the step-19 pages have no notice, they only mark content with its language
+  (D-19.41). This page does both: the blocks carry `lang="uz"`, and a short note above them says
+  that the page is not translated yet (`about.fallback`, new in the three catalogues). A whole
+  page in another language without a word about it would look like a fault.
+- Images: core-api answers a path on its own origin (`/api/v1/media/{id}`), and the browser only
+  reaches the apps. Both apps therefore pass the bytes on at `/api/media/[id]` (outside the
+  session proxy, public like the API route; one year of caching, `nosniff`, only PNG, JPEG and
+  WebP types are passed). `PageBlocks` takes the app's address (`mediaUrl` prop) before the
+  block's own.
+- Admin: `/content/pages` lists the pages with a state per language (`missing` is shown), and
+  `/content/pages/[slug]/[locale]` is the editor: title and description, the block list, the
+  preview, and the history with View (`?revision=<id>`, drawn with `PageBlocks`) and Restore.
+  "Sahifalar" is a sidebar item after "Maqolalar"; `activeSection` now takes the longest matching
+  section, because `/content/pages` lies inside `/content`.
+- Saving, publishing, discarding, restoring and uploading are Server Actions
+  (`lib/actions/pages.ts`). Publish asks first, and saves the form as the draft before it
+  publishes when the form has changes, so what is published is what is on the screen. Restore
+  copies a revision into the draft and resets the form; it publishes nothing.
+- The upload goes through a Server Action as a form, so `serverActions.bodySizeLimit` is 3 MB in
+  the admin app (the API takes 2 MiB; the default is 1 MB).
+- What the API refuses comes with JSON pointers (`/blocks/2/href`); `issuesFromPointers` shows
+  each at its block and field, next to the form's own findings. `no-draft`, `storage-off`, 413
+  and 415 have texts of their own (`errors.codes`).
+- In the preview and in a viewed revision the hero's title is an `h2` (`heroLevel`): the admin
+  page has its own `h1`.
+- Fixture API (`e2e/api/pages.ts`): every route of the contract, a copy of the page per signed-in
+  person, uploads kept for everyone. `server.ts` now passes a request body with an image type on
+  as bytes and can answer bytes (`Binary`).
+
+— Why: the owner wants the About text edited without a deployment, per language, with drafts and
+a history (step 20).
+— Reverse: restore `app/[locale]/(public)/about/page.tsx` from before this step, delete both
+`app/api/media` routes, `apps/admin/app/(panel)/content/pages`, `lib/actions/pages.ts`, the
+sidebar item and the `pages` messages, and the fixture file with its project in
+`e2e/playwright.config.ts`.

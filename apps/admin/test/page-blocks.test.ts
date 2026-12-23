@@ -1,12 +1,18 @@
-import type { PageBlock, PageRichTextNode } from "@kubesec/ui/page-blocks";
+import type { Schemas } from "@kubesec/api-client";
+import type { PageBlock as RenderedBlock } from "@kubesec/ui/page-blocks";
 import { describe, expect, it } from "vitest";
+type PageBlock = Schemas["PageBlock"];
+type PageRichTextNode = Schemas["PageNode"];
+
 import {
   applyTool,
+  blocksWithIssues,
   checkPage,
   emptyBlock,
   freeKey,
   fromEditor,
   isBlank,
+  issuesFromPointers,
   LIMITS,
   moveBlock,
   removeBlock,
@@ -54,14 +60,17 @@ describe("rich text", () => {
 
   it("keeps signs that are text, not formatting", () => {
     const tricky: PageRichTextNode[] = [
-      { kind: "p", content: ["- bu roʻyxat emas, 2 * 3 * 4, kube_system va my_var, [qavs] \\ `"] },
+      {
+        kind: "p",
+        content: ["- bu roʻyxat emas, 2 * 3 * 4, _kube_system_ va my_var, [qavs] \\ `"],
+      },
       { kind: "p", content: ["1. bu ham roʻyxat emas"] },
       {
         kind: "p",
         content: [
           { text: "a_b `c` \\", code: true },
           { text: "x", italic: true },
-          "y",
+          " y",
           { text: "**", bold: true },
           { text: "z", bold: true, italic: true, code: true, href: "https://a.uz/x_y_(1) 2" },
         ],
@@ -97,6 +106,36 @@ describe("rich text", () => {
       { kind: "p", content: ["a ** b _ c ` d [e] f [g](h i)"] },
     ]);
     expect(sourceToRichText("kube_system")).toEqual([{ kind: "p", content: ["kube_system"] }]);
+  });
+
+  it("takes an underscore inside a word as a letter", () => {
+    const names = "kube_system va pod_security_policy, a_b_c, 1_000_000";
+    expect(sourceToRichText(names)).toEqual([{ kind: "p", content: [names] }]);
+    // Written back without a backslash: nothing in it could be read as italics.
+    expect(richTextToSource([{ kind: "p", content: [names] }])).toBe(names);
+    expect(sourceToRichText("_kube_system_ va _oʻzbekcha_, (_qavs ichida_).")).toEqual([
+      {
+        kind: "p",
+        content: [
+          { text: "kube_system", italic: true },
+          " va ",
+          { text: "oʻzbekcha", italic: true },
+          ", (",
+          { text: "qavs ichida", italic: true },
+          ").",
+        ],
+      },
+    ]);
+    expect(sourceToRichText("snake_case_ va _yarim")).toEqual([
+      { kind: "p", content: ["snake_case_ va _yarim"] },
+    ]);
+  });
+
+  it("keeps the text when half a word is italic, which underscores cannot say", () => {
+    const half: PageRichTextNode[] = [
+      { kind: "p", content: ["yarim", { text: "kursiv", italic: true, bold: true }, " soʻz"] },
+    ];
+    expect(richTextToSource(half)).toBe("yarim**kursiv** soʻz");
   });
 
   it("reads lines, lists and empty lines", () => {
@@ -150,6 +189,29 @@ describe("blocks of a page", () => {
 
   it("go through the form unchanged", () => {
     expect(fromEditor(toEditor(blocks))).toEqual(blocks);
+  });
+
+  it("are what the renderer takes", () => {
+    const rendered: RenderedBlock[] = fromEditor(toEditor(blocks));
+    expect(rendered).toHaveLength(blocks.length);
+  });
+
+  it("drop the addresses the API adds to its answers", () => {
+    const answered: PageBlock[] = [
+      { type: "image", mediaId: "m", mediaUrl: "/api/v1/media/m", alt: "Sxema" },
+      {
+        type: "teamMember",
+        name: "A",
+        role: "B",
+        photoMediaId: "p",
+        photoUrl: "/x",
+        photoAlt: "P",
+      },
+    ];
+    expect(fromEditor(toEditor(answered))).toEqual([
+      { type: "image", mediaId: "m", alt: "Sxema" },
+      { type: "teamMember", name: "A", role: "B", photoMediaId: "p", photoAlt: "P" },
+    ]);
   });
 
   it("leave out empty optional fields and trim texts", () => {
@@ -394,5 +456,41 @@ describe("the rich text toolbar", () => {
   it("marks the line of the cursor", () => {
     expect(applyTool("ul", { value: "bir\nikki", start: 5, end: 5 }).value).toBe("bir\n- ikki");
     expect(applyTool("ul", { value: "", start: 0, end: 0 }).value).toBe("- ");
+  });
+});
+
+describe("what the API refused", () => {
+  it("is shown at the block and field its JSON pointer names", () => {
+    expect(
+      issuesFromPointers([
+        "/title",
+        "/blocks/0/href",
+        "/blocks/2/items/1/title",
+        "/blocks/3/nodes/0/content/2/href",
+        "/blocks/3/nodes/1/items/0/0",
+        "/blocks/4/links/0/href",
+        "/blocks/5",
+        "/blocks",
+      ]),
+    ).toEqual([
+      { block: null, field: "title", problem: "invalid" },
+      { block: 0, field: "href", problem: "invalid" },
+      { block: 2, field: "items.1.title", problem: "invalid" },
+      { block: 3, field: "source", problem: "invalid" },
+      { block: 4, field: "links.0.href", problem: "invalid" },
+      { block: 5, field: "type", problem: "invalid" },
+      { block: null, field: "blocks", problem: "invalid" },
+    ]);
+  });
+
+  it("lists the blocks that have a finding", () => {
+    expect(
+      blocksWithIssues([
+        { block: 3, field: "a", problem: "required" },
+        { block: null, field: "title", problem: "required" },
+        { block: 1, field: "a", problem: "required" },
+        { block: 3, field: "b", problem: "tooLong" },
+      ]),
+    ).toEqual([1, 3]);
   });
 });

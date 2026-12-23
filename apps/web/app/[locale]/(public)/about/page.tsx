@@ -1,13 +1,28 @@
-import { Button, Field, Input, Textarea } from "@kubesec/ui";
+import { Button, cardVariants, cn, Field, Input, PageBlocks, Textarea } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { cache } from "react";
 import { PageGlow } from "@/components/page-glow";
-import { aboutTeam } from "@/lib/content/about";
+import { loadOptional } from "@/lib/api";
+import { aboutBlocks } from "@/lib/content/about";
 import { contact } from "@/lib/content/contact";
 import { mocksEnabled } from "@/lib/mocks";
 
+/**
+ * The page as the admin app published it (step 20): in the page's language, or the Uzbek one
+ * with `localeFallback`. `null` when the API has no such page or does not answer; the page is
+ * then drawn from the catalogue. Asked for once per request (metadata and page).
+ */
+const loadAbout = cache(() =>
+  loadOptional((api) => api.GET("/api/v1/pages/{slug}", { params: { path: { slug: "about" } } })),
+);
+
+/** Where this app serves an uploaded image (app/api/media/[id]/route.ts). */
+const mediaUrl = (id: string) => `/api/media/${id}`;
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("about");
+  const [page, t] = await Promise.all([loadAbout(), getTranslations("about")]);
+  if (page) return { title: page.title, description: page.description || undefined };
   return { title: t("title"), description: t("lead") };
 }
 
@@ -16,55 +31,58 @@ async function sendMessage() {
   "use server";
 }
 
-const card = "rounded-card border border-line bg-card p-6";
-
-/** About.dc.html — mission, values, team, contact (#contact). */
+/**
+ * About.dc.html: the content (hero, values, team, whatever the admin app publishes) as blocks,
+ * then the contact section (#contact), which is a fixed part of the page and not content.
+ */
 export default async function AboutPage() {
-  const t = await getTranslations("about");
-  const values = t.raw("values") as { title: string; text: string }[];
+  const [page, t] = await Promise.all([loadAbout(), getTranslations("about")]);
   const contacts = [
     t("contacts.email", { value: contact.email }),
     t("contacts.telegram", { value: contact.telegram }),
     t("contacts.address"),
   ];
+  const blocks = (
+    <PageBlocks
+      blocks={
+        page?.blocks ??
+        aboutBlocks({
+          eyebrow: t("eyebrow"),
+          title: t("title"),
+          lead: t("lead"),
+          values: t.raw("values") as { title: string; text: string }[],
+          teamTitle: t("teamTitle"),
+          memberName: t("memberName"),
+          memberRole: t("memberRole"),
+        })
+      }
+      labels={{ photo: t("photo") }}
+      mediaUrl={mediaUrl}
+      // Published content says its language when it is not the page's (D-19.41).
+      lang={page?.localeFallback ? page.locale : undefined}
+    />
+  );
 
   return (
     <>
       <PageGlow />
       <main className="max-w-narrow mx-auto box-content flex flex-col gap-[72px] px-6 pt-16 pb-24">
-        <section className="flex max-w-[820px] flex-col gap-4">
-          <span className="text-13 text-accent font-mono">{t("eyebrow")}</span>
-          <h1 className="font-heading text-52 text-fg max-sm:text-40 m-0 leading-[1.1] font-bold">
-            {t("title")}
-          </h1>
-          <p className="text-18 text-subtle m-0 leading-[1.7]">{t("lead")}</p>
-        </section>
-
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-5 p-0">
-          {values.map((value) => (
-            <li key={value.title} className={`flex flex-col gap-2.5 ${card}`}>
-              <h2 className="font-heading text-20 text-fg m-0 font-semibold">{value.title}</h2>
-              <p className="text-15 text-subtle m-0 leading-[1.6]">{value.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <section aria-labelledby="team" className="flex flex-col gap-6">
-          <h2 id="team" className="font-heading text-32 text-fg m-0 font-bold">
-            {t("teamTitle")}
-          </h2>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-5 p-0">
-            {aboutTeam.map((slot) => (
-              <li key={slot} className={`flex flex-col items-center gap-3 text-center ${card}`}>
-                <span className="bg-line-accent text-12 text-accent-pale flex size-24 items-center justify-center rounded-full">
-                  {t("photo")}
-                </span>
-                <span className="text-17 text-fg font-semibold">{t("memberName")}</span>
-                <span className="text-14 text-subtle">{t("memberRole")}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {page?.localeFallback ? (
+          <div className="flex flex-col gap-8">
+            <p
+              role="note"
+              className={cn(
+                cardVariants({ tone: "warning", radius: "md" }),
+                "text-14 text-body m-0 self-start px-4 py-3",
+              )}
+            >
+              {t("fallback")}
+            </p>
+            {blocks}
+          </div>
+        ) : (
+          blocks
+        )}
 
         <section
           id="contact"

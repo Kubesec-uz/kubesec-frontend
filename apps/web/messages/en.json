@@ -384,6 +384,7 @@
     "photo": "Photo",
     "memberName": "[FULL NAME]",
     "memberRole": "[JOB TITLE]",
+    "fallback": "This page hasn’t been translated into English yet, so it’s shown in Uzbek.",
     "contactEyebrow": "// contact",
     "contactTitle": "Get in touch",
     "contactText": "Write to us about partnerships, the Team plan or any questions.",

@@ -27,6 +27,11 @@ export const routes = {
   /** "Tarjimalar" (step 19): how complete the catalogues and the content translations are. */
   translations: "/translations",
   article: (id: string) => `/content?edit=${id}#editor`,
+  /** Editable pages of the public site (step 20): "about", per language. */
+  pages: "/content/pages",
+  page: (slug: string, locale: string) => `/content/pages/${slug}/${locale}`,
+  pageRevision: (slug: string, locale: string, revision: string) =>
+    `/content/pages/${slug}/${locale}?revision=${revision}#revision`,
   payments: "/payments",
   payment: (id: string) => `/payments/${id}`,
   /** The CSV files asked for on /users and /payments. */
@@ -61,8 +66,8 @@ export function withQuery(path: string, query: Record<string, string | null | un
 }
 
 /**
- * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "Tarjimalar"
- * (not in the design) follows the content it counts.
+ * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "Sahifalar"
+ * (step 20) and "Tarjimalar" (step 19), neither in the design, follow the content.
  */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
@@ -72,14 +77,21 @@ export const sidebarItems = [
   { key: "exams", href: routes.exams },
   { key: "live", href: routes.live },
   { key: "content", href: routes.content },
+  { key: "pages", href: routes.pages },
   { key: "translations", href: routes.translations },
   { key: "payments", href: routes.payments },
   { key: "settings", href: routes.settings },
 ] as const;
 
-/** The sidebar item for a path: exact for "/", otherwise the section prefix. */
+/**
+ * The sidebar item for a path: exact for "/", otherwise the section prefix; the longest one when
+ * a section lies inside another ("/content/pages" inside "/content").
+ */
 export function activeSection(pathname: string): string | undefined {
-  return sidebarItems.find(({ href }) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`),
-  )?.href;
+  return sidebarItems
+    .map(({ href }) => href)
+    .filter((href) =>
+      href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`),
+    )
+    .sort((a, b) => b.length - a.length)[0];
 }

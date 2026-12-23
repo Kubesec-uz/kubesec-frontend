@@ -187,7 +187,6 @@ describe("PageBlocks", () => {
           },
           { type: "heading", level: 3, text: "Uchinchi" },
           { type: "image", mediaId: "m1", alt: "Klaster sxemasi", caption: "Izoh" },
-          { type: "image", mediaId: "m2", mediaUrl: "/api/v1/media/ready", alt: "Tayyor" },
           { type: "cards", title: "Qadriyatlar", items: [{ title: "Bir", text: "Matn" }] },
           { type: "stats", items: [{ value: "50", label: "lab" }] },
           {
@@ -216,10 +215,6 @@ describe("PageBlocks", () => {
       "src",
       "/api/v1/media/m1",
     );
-    expect(screen.getByRole("img", { name: "Tayyor" })).toHaveAttribute(
-      "src",
-      "/api/v1/media/ready",
-    );
     expect(screen.getByRole("img", { name: "Portret" })).toHaveAttribute("src", "/api/v1/media/p1");
     expect(screen.getByText("qalin").tagName).toBe("STRONG");
     expect(screen.getByText("ikki").tagName).toBe("EM");
@@ -227,6 +222,24 @@ describe("PageBlocks", () => {
     expect(screen.getByText("lab").tagName).toBe("DT");
     expect(screen.queryByText("Rasm")).toBeNull();
     await expectNoAxeViolations(container);
+  });
+
+  it("takes the block's own address when the app gives none, and can draw the hero as h2", () => {
+    render(
+      <PageBlocks
+        labels={labels}
+        heroLevel={2}
+        blocks={[
+          { type: "hero", title: "Sarlavha" },
+          { type: "image", mediaId: "m2", mediaUrl: "/api/v1/media/m2", alt: "Tayyor" },
+          { type: "teamMember", name: "A", role: "B", photoUrl: "/api/v1/media/x" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Sarlavha" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Tayyor" })).toHaveAttribute("src", "/api/v1/media/m2");
+    // An address without the photo's id is not a photo.
+    expect(screen.getAllByRole("img")).toHaveLength(1);
   });
 
   it("leaves out an image whose address is not known", () => {

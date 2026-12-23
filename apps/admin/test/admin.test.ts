@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activeSection, sidebarItems, signInHref, withQuery } from "../lib/navigation";
 
 describe("sidebar", () => {
-  it("has the v2 order with Jonli darslar between Imtihonlar and Maqolalar, then Tarjimalar", () => {
+  it("has the v2 order with Jonli darslar between Imtihonlar and Maqolalar, then Sahifalar and Tarjimalar", () => {
     expect(sidebarItems.map((i) => i.href)).toEqual([
       "/",
       "/users",
@@ -11,6 +11,7 @@ describe("sidebar", () => {
       "/exams",
       "/live",
       "/content",
+      "/content/pages",
       "/translations",
       "/payments",
       "/settings",
@@ -22,6 +23,10 @@ describe("sidebar", () => {
     expect(activeSection("/courses/pod-210")).toBe("/courses");
     expect(activeSection("/exams")).toBe("/exams");
     expect(activeSection("/users-old")).toBeUndefined();
+    // A section inside another: the longer one wins.
+    expect(activeSection("/content")).toBe("/content");
+    expect(activeSection("/content/pages")).toBe("/content/pages");
+    expect(activeSection("/content/pages/about/ru")).toBe("/content/pages");
   });
 });
 

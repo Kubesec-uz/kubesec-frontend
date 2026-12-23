@@ -1,11 +1,10 @@
-import {
-  isSafeHref,
-  type PageBlock,
-  type PageBlockType,
-  type PageInline,
-  type PageLink,
-  type PageRichTextNode,
-} from "@kubesec/ui/page-blocks";
+import type { Schemas } from "@kubesec/api-client";
+import { isSafeHref, type PageBlockType } from "@kubesec/ui/page-blocks";
+
+type PageBlock = Schemas["PageBlock"];
+type PageInline = Schemas["PageInline"];
+type PageLink = Schemas["PageLink"];
+type PageRichTextNode = Schemas["PageNode"];
 
 /**
  * The editor of an editable page (step 20 contract, 2.3). The API stores a list of typed blocks
@@ -17,7 +16,9 @@ import {
  *   1. item    a numbered list
  *
  * Everything else is a paragraph; an empty line ends it. A backslash before one of these signs
- * writes the sign itself (`\_`).
+ * writes the sign itself (`\_`). An underscore inside a word is a letter of the word
+ * (`kube_system`): italic text starts after, and ends before, something that is not a letter or
+ * a digit.
  */
 
 /** The limits of contract 2.3, checked before saving so the form can name the field. */
@@ -30,6 +31,10 @@ export const LIMITS = {
   lead: 600,
   headingText: 200,
   nodes: 100,
+  /** Items of one list. */
+  listItems: 100,
+  /** Pieces of differently formatted text in one paragraph or list item. */
+  inlines: 200,
   inlineText: 2000,
   alt: 300,
   caption: 300,
@@ -37,8 +42,7 @@ export const LIMITS = {
   role: 160,
   bio: 1000,
   links: 5,
-  /** Not in the contract; the form's own bound for a link's text and address. */
-  linkLabel: 120,
+  linkLabel: 60,
   href: 2000,
   cards: 12,
   cardTitle: 120,
@@ -49,6 +53,10 @@ export const LIMITS = {
   ctaText: 600,
   buttonLabel: 60,
 } as const;
+
+/** Images the API takes (backend D-228): PNG, JPEG or WebP of at most 2 MiB. */
+export const IMAGE_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/webp"];
+export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 
 export type CardItem = { title: string; text: string };
 export type StatItem = { value: string; label: string };
@@ -112,14 +120,18 @@ export function isBlank(block: EditorBlock): boolean {
 type Marks = { bold?: true; italic?: true; code?: true; href?: string };
 type Span = Marks & { text: string };
 
-const SIGNS = /[\\`*_[\]]/g;
+/** A letter or a digit: an underscore between two of them is part of the word. */
+const WORD = /[\p{L}\p{N}]/u;
+const isWord = (char: string | undefined) => char !== undefined && WORD.test(char);
+/** The signs a backslash goes before in plain text; an underscore only outside a word. */
+const SIGNS = /[\\`*[\]]|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu;
 /** ASCII punctuation: a backslash before one of these writes the sign itself. */
 const PUNCTUATION = /[!-/:-@[-`{-~]/;
 
 function closing(text: string, marker: string, from: number): number {
   for (let i = from; i < text.length; i++) {
     if (text[i] === "\\") i++;
-    else if (text.startsWith(marker, i)) return i;
+    else if (text.startsWith(marker, i) && !(marker === "_" && isWord(text[i + 1]))) return i;
     else if (text[i] === "`" && marker !== "`") {
       const end = closing(text, "`", i + 1);
       if (end !== -1) i = end;
@@ -171,7 +183,7 @@ function spans(text: string, marks: Marks): Span[] {
       ]);
     } else if (char === "*" && next === "*" && !marks.bold) {
       after = marked(i, "**", (inner) => spans(inner, { ...marks, bold: true }));
-    } else if (char === "_" && !marks.italic) {
+    } else if (char === "_" && !marks.italic && !isWord(text[i - 1])) {
       after = marked(i, "_", (inner) => spans(inner, { ...marks, italic: true }));
     } else if (char === "[" && marks.href === undefined) {
       const link = linkAt(text, i);
@@ -210,14 +222,20 @@ function toInline(text: string): PageInline[] {
 
 const percent = (char: string) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`;
 
+const textOf = (part: PageInline | undefined) => (typeof part === "string" ? part : part?.text);
+
 function fromInline(content: PageInline[]): string {
   return content
-    .map((part) => {
+    .map((part, i) => {
       if (typeof part === "string") return part.replace(SIGNS, "\\$&");
       let text = part.code
         ? `\`${part.text.replace(/[\\`]/g, "\\$&")}\``
         : part.text.replace(SIGNS, "\\$&");
-      if (part.italic) text = `_${text}_`;
+      // Italic text that touches a letter outside it (half a word in italics) cannot be written
+      // with underscores: the text stays, the italics do not. This editor never produces it.
+      const insideWord =
+        isWord(textOf(content[i - 1])?.at(-1)) || isWord(textOf(content[i + 1])?.[0]);
+      if (part.italic && !insideWord) text = `_${text}_`;
       if (part.bold) text = `**${text}**`;
       // A space or a bracket would end the address early.
       if (part.href) text = `[${text}](${part.href.replace(/[\s()]/g, percent)})`;
@@ -489,7 +507,7 @@ export function freeKey(blocks: readonly { key: string }[]): string {
 // ---------------------------------------------------------------------------------------------
 // Checks
 
-export type Problem = "required" | "tooLong" | "unsafeHref" | "tooMany" | "none";
+export type Problem = "required" | "tooLong" | "unsafeHref" | "tooMany" | "none" | "invalid";
 /**
  * What is wrong and where. `block` is the block's place (null: the page's own fields) and
  * `field` the path inside it, as the form names its fields (`alt`, `items.1.title`).
@@ -518,6 +536,7 @@ export function checkPage(page: PageDraft): Issue[] {
     else if (length > max) add(field, "tooMany");
   };
   const inline = (content: PageInline[]) => {
+    if (content.length > LIMITS.inlines) add("source", "tooLong");
     for (const part of content) {
       const partText = typeof part === "string" ? part : part.text;
       if ([...partText].length > LIMITS.inlineText) add("source", "tooLong");
@@ -547,7 +566,10 @@ export function checkPage(page: PageDraft): Issue[] {
         count("source", nodes.length, LIMITS.nodes);
         for (const node of nodes) {
           if (node.kind === "p") inline(node.content);
-          else node.items.forEach(inline);
+          else {
+            if (node.items.length > LIMITS.listItems) add("source", "tooMany");
+            node.items.forEach(inline);
+          }
         }
         break;
       }
@@ -607,3 +629,32 @@ export const problemOf = (
   field: string,
 ): Problem | undefined =>
   issues.find((issue) => issue.block === block && issue.field === field)?.problem;
+
+/**
+ * What the API refused, as the form's own findings. The API names a value by its JSON pointer
+ * (`/blocks/2/items/0/title`, `/title`); inside a rich text every pointer is the one text field.
+ */
+export function issuesFromPointers(pointers: readonly string[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const pointer of pointers) {
+    const [, first, index, ...rest] = pointer.split("/");
+    const inBlock = first === "blocks" && index !== undefined && /^\d+$/.test(index);
+    const issue: Issue = inBlock
+      ? {
+          block: Number(index),
+          field: rest[0] === "nodes" ? "source" : rest.join(".") || "type",
+          problem: "invalid",
+        }
+      : { block: null, field: first ?? "", problem: "invalid" };
+    if (!issues.some((known) => known.block === issue.block && known.field === issue.field)) {
+      issues.push(issue);
+    }
+  }
+  return issues;
+}
+
+/** The places of the blocks that have a finding, for the summary above the buttons. */
+export const blocksWithIssues = (issues: readonly Issue[]): number[] =>
+  [...new Set(issues.flatMap((issue) => (issue.block === null ? [] : [issue.block])))].sort(
+    (a, b) => a - b,
+  );

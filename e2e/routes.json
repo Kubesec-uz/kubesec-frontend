@@ -256,6 +256,14 @@
       "session": true
     },
     {
+      "path": "/content/pages",
+      "session": true
+    },
+    {
+      "path": "/content/pages/about/ru",
+      "session": true
+    },
+    {
       "path": "/payments",
       "design": "AdminPayments",
       "session": true

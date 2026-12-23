@@ -8,6 +8,10 @@ export type Call = {
   params: Record<string, string>;
   query: URLSearchParams;
   body: unknown;
+  /** The body as it came, for a route that takes a file (`POST /admin/media`). */
+  bytes: Buffer;
+  /** The request's `Content-Type`, without parameters. */
+  contentType: string;
   /** The request's language (Accept-Language, else uz), as core-api negotiates it (D-198). */
   locale: Locale;
 };
@@ -17,6 +21,16 @@ export type Call = {
  * `localeFallback` per request: true when the request asked for another language.
  */
 export const UZBEK = { locale: "uz", localeFallback: false } as const;
+
+/** An answer that is a file (an uploaded image), sent with its own content type. */
+export class Binary {
+  readonly contentType: string;
+  readonly bytes: Buffer;
+  constructor(contentType: string, bytes: Buffer) {
+    this.contentType = contentType;
+    this.bytes = bytes;
+  }
+}
 
 /** An error answer of the API (problem+json). */
 export class Fail extends Error {
@@ -39,7 +53,9 @@ type Json<R> = R extends { content: { "application/json": infer B } }
   ? B
   : R extends { content: { "text/csv": infer B } }
     ? B
-    : void;
+    : R extends { content: { "image/*": unknown } }
+      ? Binary
+      : void;
 type Answer<O> = O extends { responses: infer R }
   ? { [S in keyof R]: S extends 200 | 201 | 202 | 204 ? Json<R[S]> : never }[keyof R]
   : never;
@@ -94,11 +110,14 @@ export function router() {
   };
 }
 
-export async function readBody(request: IncomingMessage): Promise<string> {
+export async function readBytes(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
 }
+
+export const readBody = async (request: IncomingMessage) =>
+  (await readBytes(request)).toString("utf8");
 
 /** A stable UUID for a fixture. */
 export const id = (n: number) =>

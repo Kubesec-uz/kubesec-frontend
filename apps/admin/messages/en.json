@@ -25,6 +25,7 @@
     "exams": "Exams",
     "live": "Live lessons",
     "content": "Articles",
+    "pages": "Pages",
     "payments": "Payments",
     "settings": "Settings",
     "translations": "Translations"
@@ -524,7 +525,11 @@
       "labTemplateTransition": "This version can’t be moved from its current state to this state.",
       "labActiveExists": "You have an active lab session. Finish it before testing.",
       "labQueueFull": "The lab queue is full. Try again in a moment.",
-      "labPaused": "New lab sessions are paused. Enable them before testing."
+      "labPaused": "New lab sessions are paused. Enable them before testing.",
+      "pageNoDraft": "There is no draft in this language. Save your changes as a draft first.",
+      "storageOff": "File storage isn’t connected, so images can’t be uploaded. The rest of the page works without images.",
+      "imageTooLarge": "The image is larger than 2 MB.",
+      "imageType": "This file isn’t a PNG, JPEG or WebP image."
     }
   },
   "form": {
@@ -935,6 +940,84 @@
     }
   },
   "pages": {
+    "title": "Pages",
+    "subtitle": "The texts of the site’s pages, separately in each language",
+    "names": {
+      "about": "About"
+    },
+    "state": {
+      "missing": "Not written",
+      "draft": "Draft",
+      "published": "Published",
+      "superseded": "Replaced"
+    },
+    "list": {
+      "table": "Pages and their state in each language",
+      "page": "PAGE",
+      "edit": "Edit",
+      "editName": "Edit: {page}, {language}",
+      "unpublished": "Has an unpublished draft",
+      "published": "Version {number} · {date}",
+      "empty": "There are no pages to edit"
+    },
+    "editor": {
+      "heading": "{page}: {language}",
+      "back": "All pages",
+      "languages": "Page language",
+      "openSite": "Open on the site",
+      "meta": "Title and description",
+      "pageTitle": "Page title",
+      "pageTitleHint": "Shown in the browser’s window title and in search results.",
+      "description": "Short description (meta description)",
+      "descriptionHint": "Shown in search results, up to 300 characters.",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "discard": "Discard draft",
+      "saved": "Draft saved",
+      "published": "Published",
+      "discarded": "Draft discarded",
+      "restored": "Version {number} was copied into the draft. It isn’t published yet.",
+      "fix": "Not saved. Fix the marked fields.",
+      "fixBlocks": "Blocks with problems: {blocks}.",
+      "nothing": "There are no changes to publish.",
+      "status": {
+        "missing": "There is no text in this language yet. Readers see the Uzbek text.",
+        "draft": "This language has only a draft. Until it’s published, readers see the Uzbek text.",
+        "published": "Readers see version {number}.",
+        "publishedDraft": "Readers see version {number}. There is an unpublished draft."
+      },
+      "publishConfirm": {
+        "title": "Publish this page?",
+        "text": "The text in the form will be saved and the site’s readers will see it right away. The previous version stays in the history.",
+        "action": "Publish"
+      },
+      "discardConfirm": {
+        "title": "Discard the draft?",
+        "text": "The unpublished changes will be lost. The published text doesn’t change.",
+        "action": "Discard"
+      }
+    },
+    "history": {
+      "title": "Publishing history",
+      "table": "Published versions",
+      "empty": "Nothing has been published in this language yet.",
+      "number": "VERSION",
+      "state": "STATE",
+      "date": "PUBLISHED AT",
+      "actions": "ACTIONS",
+      "revision": "Version {number}",
+      "view": "View",
+      "viewName": "View: version {number}",
+      "restore": "Restore",
+      "restoreName": "Restore: version {number}",
+      "viewing": "Version {number}, {date}",
+      "close": "Close",
+      "restoreConfirm": {
+        "title": "Restore version {number}?",
+        "text": "Its text will be copied into the draft and replace the current draft. Nothing changes on the site: publishing is a separate step.",
+        "action": "Restore"
+      }
+    },
     "blocks": {
       "title": "Blocks",
       "empty": "The page has no blocks yet. Add the first one below.",
@@ -1027,7 +1110,8 @@
       "tooLong": "The text is too long.",
       "unsafeHref": "This address isn’t allowed. Use https://…, mailto:…, #section or a path that starts with /.",
       "tooMany": "Too many. Delete some.",
-      "none": "At least one is needed."
+      "none": "At least one is needed.",
+      "invalid": "The server didn’t accept this value."
     },
     "preview": {
       "title": "Preview",

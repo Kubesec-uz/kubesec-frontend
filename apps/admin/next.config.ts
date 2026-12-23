@@ -19,7 +19,12 @@ const config: NextConfig = {
   poweredByHeader: false,
   // `next dev` writes no AGENTS.md: neither the docs block nor the upgrade block (D-18.3).
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // An image for a page goes through a Server Action (lib/actions/pages.ts): the API takes
+    // 2 MiB, the default limit here is 1 MB.
+    serverActions: { bodySizeLimit: "3mb" },
+  },
 };
 
 export default withNextIntl(config);

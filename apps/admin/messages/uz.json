@@ -25,6 +25,7 @@
     "exams": "Imtihonlar",
     "live": "Jonli darslar",
     "content": "Maqolalar",
+    "pages": "Sahifalar",
     "payments": "Toʻlovlar",
     "settings": "Sozlamalar",
     "translations": "Tarjimalar"
@@ -524,7 +525,11 @@
       "labTemplateTransition": "Bu versiyani hozirgi holatidan bu holatga oʻtkazib boʻlmaydi.",
       "labActiveExists": "Sizda faol lab sessiyasi bor. Test uchun avval uni yakunlang.",
       "labQueueFull": "Lab navbati toʻla. Birozdan soʻng urinib koʻring.",
-      "labPaused": "Yangi lab sessiyalari toʻxtatilgan. Test uchun avval ularni yoqing."
+      "labPaused": "Yangi lab sessiyalari toʻxtatilgan. Test uchun avval ularni yoqing.",
+      "pageNoDraft": "Bu tilda qoralama yoʻq. Avval oʻzgarishlarni qoralama sifatida saqlang.",
+      "storageOff": "Fayl ombori ulanmagan, shuning uchun rasm yuklab boʻlmaydi. Sahifaning qolgan qismi rasmsiz ishlaydi.",
+      "imageTooLarge": "Rasm 2 MB dan katta.",
+      "imageType": "Bu fayl PNG, JPEG yoki WebP rasm emas."
     }
   },
   "form": {
@@ -935,6 +940,84 @@
     }
   },
   "pages": {
+    "title": "Sahifalar",
+    "subtitle": "Sayt sahifalarining matni, har bir tilda alohida",
+    "names": {
+      "about": "Biz haqimizda"
+    },
+    "state": {
+      "missing": "Yozilmagan",
+      "draft": "Qoralama",
+      "published": "Nashr qilingan",
+      "superseded": "Almashtirilgan"
+    },
+    "list": {
+      "table": "Sahifalar va ularning tillardagi holati",
+      "page": "SAHIFA",
+      "edit": "Tahrirlash",
+      "editName": "Tahrirlash: {page}, {language}",
+      "unpublished": "Nashr qilinmagan qoralama bor",
+      "published": "{number}-nashr · {date}",
+      "empty": "Tahrirlanadigan sahifa yoʻq"
+    },
+    "editor": {
+      "heading": "{page}: {language}",
+      "back": "Barcha sahifalar",
+      "languages": "Sahifa tili",
+      "openSite": "Saytda ochish",
+      "meta": "Sarlavha va tavsif",
+      "pageTitle": "Sahifa sarlavhasi",
+      "pageTitleHint": "Brauzer oynasi sarlavhasi va qidiruv natijalarida koʻrinadi.",
+      "description": "Qisqa tavsif (meta description)",
+      "descriptionHint": "Qidiruv natijalarida koʻrinadi, 300 belgigacha.",
+      "saveDraft": "Qoralamani saqlash",
+      "publish": "Nashr qilish",
+      "discard": "Qoralamani oʻchirish",
+      "saved": "Qoralama saqlandi",
+      "published": "Nashr qilindi",
+      "discarded": "Qoralama oʻchirildi",
+      "restored": "{number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan.",
+      "fix": "Saqlanmadi. Belgilangan maydonlarni tuzating.",
+      "fixBlocks": "Xato bor bloklar: {blocks}.",
+      "nothing": "Nashr qilinadigan oʻzgarish yoʻq.",
+      "status": {
+        "missing": "Bu tilda hali matn yoʻq. Oʻquvchilar oʻzbekcha matnni koʻradi.",
+        "draft": "Bu tilda faqat qoralama bor. Nashr qilinmaguncha oʻquvchilar oʻzbekcha matnni koʻradi.",
+        "published": "Oʻquvchilar {number}-nashrni koʻradi.",
+        "publishedDraft": "Oʻquvchilar {number}-nashrni koʻradi. Nashr qilinmagan qoralama bor."
+      },
+      "publishConfirm": {
+        "title": "Sahifa nashr qilinsinmi?",
+        "text": "Formadagi matn saqlanadi va sayt oʻquvchilari uni darhol koʻradi. Avvalgi nashr tarixda qoladi.",
+        "action": "Nashr qilish"
+      },
+      "discardConfirm": {
+        "title": "Qoralama oʻchirilsinmi?",
+        "text": "Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingan matn oʻzgarmaydi.",
+        "action": "Oʻchirish"
+      }
+    },
+    "history": {
+      "title": "Nashrlar tarixi",
+      "table": "Nashr qilingan versiyalar",
+      "empty": "Bu tilda hali hech narsa nashr qilinmagan.",
+      "number": "NASHR",
+      "state": "HOLAT",
+      "date": "NASHR VAQTI",
+      "actions": "AMALLAR",
+      "revision": "{number}-nashr",
+      "view": "Koʻrish",
+      "viewName": "Koʻrish: {number}-nashr",
+      "restore": "Tiklash",
+      "restoreName": "Tiklash: {number}-nashr",
+      "viewing": "{number}-nashr, {date}",
+      "close": "Yopish",
+      "restoreConfirm": {
+        "title": "{number}-nashr tiklansinmi?",
+        "text": "Uning matni qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Saytda hech narsa oʻzgarmaydi: nashr qilish alohida qadam.",
+        "action": "Tiklash"
+      }
+    },
     "blocks": {
       "title": "Bloklar",
       "empty": "Sahifada hali blok yoʻq. Birinchisini pastda qoʻshing.",
@@ -1027,7 +1110,8 @@
       "tooLong": "Matn juda uzun.",
       "unsafeHref": "Bu manzilga ruxsat yoʻq. https://…, mailto:…, #boʻlim yoki / bilan boshlanadigan yoʻl yozing.",
       "tooMany": "Juda koʻp. Bir nechtasini oʻchiring.",
-      "none": "Kamida bittasi kerak."
+      "none": "Kamida bittasi kerak.",
+      "invalid": "Server bu qiymatni qabul qilmadi."
     },
     "preview": {
       "title": "Koʻrinishi",

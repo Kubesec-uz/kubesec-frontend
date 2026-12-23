@@ -10,12 +10,13 @@ import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
 import { catalog } from "./catalog.ts";
 import { forum } from "./forum.ts";
-import { Fail, readBody, router } from "./http.ts";
+import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
 import { control, labEvents, labs } from "./labs.ts";
 import { labsAdmin } from "./labs-admin.ts";
 import { checkoutCalls, learner, settingsOf } from "./learner.ts";
 import { live } from "./live.ts";
 import { localeClaimOf, oidc, subjectOf } from "./oidc.ts";
+import { forgetPage, pages } from "./pages.ts";
 
 const port = Number(process.argv[2] ?? 4010);
 const origin = `http://127.0.0.1:${port}`;
@@ -32,6 +33,7 @@ classroom(routes);
 live(routes);
 labs(routes);
 labsAdmin(routes);
+pages(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -44,6 +46,15 @@ createServer(async (request, response) => {
     return key === "localeFallback" ? this.locale !== locale : value;
   }
   const send = (status: number, value?: unknown) => {
+    if (value instanceof Binary) {
+      // As core-api serves an upload: its stored type, never sniffed, cacheable for good.
+      response.writeHead(status, {
+        "content-type": value.contentType,
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff",
+      });
+      return response.end(value.bytes);
+    }
     if (typeof value === "string") {
       response.writeHead(status, { "content-type": "text/csv; charset=utf-8" });
       return response.end(value);
@@ -70,6 +81,15 @@ createServer(async (request, response) => {
     const text = await readBody(request);
     return send(200, control(url.searchParams.get("user") ?? "", text ? JSON.parse(text) : {}));
   }
+  // For the tests: takes one language of a user's About page away (not an API route).
+  if (url.pathname === "/e2e/pages" && request.method === "POST") {
+    const { locale: language } = JSON.parse(await readBody(request)) as { locale?: unknown };
+    try {
+      return send(200, forgetPage(url.searchParams.get("user") ?? "", language));
+    } catch (error) {
+      return send(400, error instanceof Fail ? error.problem : undefined);
+    }
+  }
   const bearer = request.headers.authorization?.replace(/^Bearer /, "");
   if (labEvents(request, response, url.pathname, bearer ? subjectOf(bearer) : null)) return;
 
@@ -86,12 +106,17 @@ createServer(async (request, response) => {
       const claim = localeClaimOf(token)?.split(/[-_]/)[0];
       settingsOf(user).locale = claim && isLocale(claim) ? claim : locale;
     }
-    const text = await readBody(request);
+    const bytes = await readBytes(request);
+    const contentType = (request.headers["content-type"] ?? "").split(";")[0]?.trim() ?? "";
+    // A file is passed on as it came; everything else the API takes is JSON.
+    const json = !contentType.startsWith("image/") && bytes.length > 0;
     const answer = route.run({
       user,
       params: route.params,
       query: url.searchParams,
-      body: text ? JSON.parse(text) : undefined,
+      body: json ? JSON.parse(bytes.toString("utf8")) : undefined,
+      bytes,
+      contentType,
       locale,
     });
     send(answer === undefined ? 204 : 200, answer);
