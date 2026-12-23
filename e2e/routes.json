@@ -204,6 +204,34 @@
       "path": "/live/00000000-0000-7000-8000-00000000b008/studio",
       "design": "LiveStudio",
       "session": true
+    },
+    {
+      "path": "/ctf/running-ctf",
+      "session": true
+    },
+    {
+      "path": "/ctf/frozen-ctf",
+      "session": true
+    },
+    {
+      "path": "/ctf/teams-ctf",
+      "session": true
+    },
+    {
+      "path": "/ctf/invite-ctf",
+      "session": true
+    },
+    {
+      "path": "/ctf/finished-ctf",
+      "session": true
+    },
+    {
+      "path": "/ctf/frozen-ctf/challenges/00000000-0000-7000-8000-00000000c702",
+      "session": true
+    },
+    {
+      "path": "/ctf/frozen-ctf/challenges/00000000-0000-7000-8000-00000000c703",
+      "session": true
     }
   ],
   "admin": [
@@ -344,6 +372,46 @@
     },
     {
       "path": "/translations",
+      "session": true
+    },
+    {
+      "path": "/ctf/challenges",
+      "session": true
+    },
+    {
+      "path": "/ctf/challenges/new",
+      "session": true
+    },
+    {
+      "path": "/ctf/challenges/import",
+      "session": true
+    },
+    {
+      "path": "/ctf/challenges/00000000-0000-7000-8000-00000000c702",
+      "session": true
+    },
+    {
+      "path": "/ctf/challenges/00000000-0000-7000-8000-00000000c701?preview=ru",
+      "session": true
+    },
+    {
+      "path": "/ctf/events",
+      "session": true
+    },
+    {
+      "path": "/ctf/events/new",
+      "session": true
+    },
+    {
+      "path": "/ctf/events/00000000-0000-7000-8000-00000000c7e2",
+      "session": true
+    },
+    {
+      "path": "/ctf/events/00000000-0000-7000-8000-00000000c7e4",
+      "session": true
+    },
+    {
+      "path": "/ctf/events/00000000-0000-7000-8000-00000000c7e2/monitor",
       "session": true
     }
   ]

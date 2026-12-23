@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { isLocale, negotiateLocale } from "@kubesec/i18n";
 import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
+import { ctf, ctfControl, ctfStream } from "./ctf.ts";
 import { catalog } from "./catalog.ts";
 import { forum } from "./forum.ts";
 import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
@@ -34,6 +35,7 @@ live(routes);
 labs(routes);
 labsAdmin(routes);
 pages(routes);
+ctf(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -45,7 +47,17 @@ createServer(async (request, response) => {
   function fallback(this: Record<string, unknown>, key: string, value: unknown) {
     return key === "localeFallback" ? this.locale !== locale : value;
   }
-  const send = (status: number, value?: unknown) => {
+  const send = (status: number, value?: unknown, headers: Record<string, string> = {}) => {
+    if (value instanceof Binary && value.download !== undefined) {
+      // As core-api serves a CTF attachment (D-237): a download, whatever the file is.
+      response.writeHead(status, {
+        "content-type": "application/octet-stream",
+        "content-disposition": `attachment; filename="${value.download.replace(/["\\]/g, "_")}"`,
+        "content-length": String(value.bytes.length),
+        "x-content-type-options": "nosniff",
+      });
+      return response.end(value.bytes);
+    }
     if (value instanceof Binary) {
       // As core-api serves an upload: its stored type, never sniffed, cacheable for good.
       response.writeHead(status, {
@@ -60,7 +72,7 @@ createServer(async (request, response) => {
       return response.end(value);
     }
     const type = status >= 400 ? "application/problem+json" : "application/json";
-    response.writeHead(status, { "content-type": type });
+    response.writeHead(status, { "content-type": type, ...headers });
     response.end(value === undefined ? undefined : JSON.stringify(value, fallback));
   };
   if (url.pathname === "/healthz") return send(200, { status: "ok" });
@@ -90,8 +102,18 @@ createServer(async (request, response) => {
       return send(400, error instanceof Fail ? error.problem : undefined);
     }
   }
+  // For the tests: moves a user's CTF event as other people and time would (not an API route).
+  if (url.pathname === "/e2e/ctf" && request.method === "POST") {
+    try {
+      const body = JSON.parse(await readBody(request)) as Parameters<typeof ctfControl>[1];
+      return send(200, ctfControl(url.searchParams.get("user") ?? "", body));
+    } catch (error) {
+      return send(error instanceof Fail ? error.problem.status : 400);
+    }
+  }
   const bearer = request.headers.authorization?.replace(/^Bearer /, "");
   if (labEvents(request, response, url.pathname, bearer ? subjectOf(bearer) : null)) return;
+  if (ctfStream(request, response, url.pathname, bearer ? subjectOf(bearer) : null)) return;
 
   try {
     const route = routes.find(request.method ?? "GET", url.pathname);
@@ -109,7 +131,8 @@ createServer(async (request, response) => {
     const bytes = await readBytes(request);
     const contentType = (request.headers["content-type"] ?? "").split(";")[0]?.trim() ?? "";
     // A file is passed on as it came; everything else the API takes is JSON.
-    const json = !contentType.startsWith("image/") && bytes.length > 0;
+    const file = contentType.startsWith("image/") || contentType === "application/octet-stream";
+    const json = !file && bytes.length > 0;
     const answer = route.run({
       user,
       params: route.params,
@@ -124,6 +147,6 @@ createServer(async (request, response) => {
     if (!(error instanceof Fail)) console.error(error);
     const { problem } = error instanceof Fail ? error : new Fail(500, "internal");
     if (problem.code === "no-fixture") console.error("no fixture:", problem.detail);
-    send(problem.status, problem);
+    send(problem.status, problem, error instanceof Fail ? error.headers : undefined);
   }
 }).listen(port, "127.0.0.1", () => console.log(`fixture API on ${origin}`));

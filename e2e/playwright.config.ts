@@ -36,6 +36,8 @@ export default defineConfig({
     { name: "locale", testMatch: /locale\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "leftovers", testMatch: /leftovers\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "pages", testMatch: /pages\.spec\.ts/, use: { baseURL: ADMIN_URL } },
+    { name: "ctf", testMatch: /ctf\.spec\.ts/, use: { baseURL: WEB_URL } },
+    { name: "ctf-admin", testMatch: /ctf-admin\.spec\.ts/, use: { baseURL: ADMIN_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

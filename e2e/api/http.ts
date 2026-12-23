@@ -26,15 +26,20 @@ export const UZBEK = { locale: "uz", localeFallback: false } as const;
 export class Binary {
   readonly contentType: string;
   readonly bytes: Buffer;
-  constructor(contentType: string, bytes: Buffer) {
+  /** Set for a file that is always a download (a CTF attachment): its name. */
+  readonly download?: string;
+  constructor(contentType: string, bytes: Buffer, download?: string) {
     this.contentType = contentType;
     this.bytes = bytes;
+    this.download = download;
   }
 }
 
 /** An error answer of the API (problem+json). */
 export class Fail extends Error {
   readonly problem: Schemas["Problem"];
+  /** Headers of the answer besides the problem, such as `Retry-After` of a 429. */
+  headers?: Record<string, string>;
   constructor(status: number, code: string, detail = code) {
     super(detail);
     this.problem = { type: "about:blank", title: code, status, code, detail };
@@ -53,7 +58,7 @@ type Json<R> = R extends { content: { "application/json": infer B } }
   ? B
   : R extends { content: { "text/csv": infer B } }
     ? B
-    : R extends { content: { "image/*": unknown } }
+    : R extends { content: { "image/*": unknown } | { "application/octet-stream": unknown } }
       ? Binary
       : void;
 type Answer<O> = O extends { responses: infer R }

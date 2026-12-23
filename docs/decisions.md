@@ -2798,3 +2798,131 @@ a history (step 20).
 `app/api/media` routes, `apps/admin/app/(panel)/content/pages`, `lib/actions/pages.ts`, the
 sidebar item and the `pages` messages, and the fixture file with its project in
 `e2e/playwright.config.ts`.
+
+### D-19.58 — CTF events on the web: real events, pages that follow the event's stream
+
+- `/[locale]/ctf/competitions` lists the events of `GET /api/v1/ctf/events`; the sample
+  competition (`lib/mock/ctf.ts`, `lib/mock/play.ts`) is deleted. The CTF hero and the "CTF arena"
+  card of `/play` point at the event that runs now, else at the next scheduled one
+  (`nextEvent`), and are left out when there is none. "MENING BAYROQLARIM" has no API and stays
+  "not available".
+- `/[locale]/ctf/[event]` is the event (the slug `competitions` is the list and is reserved by
+  the API): state, times in Tashkent time, join (with the invite code of an `invite` event),
+  the team panel of a team event, the challenges by category once the event has started and the
+  caller has joined, and the scoreboard. `/[locale]/ctf/[event]/challenges/[id]` is one
+  challenge; anyone who has not joined, or comes before the start, is sent to the event page.
+- Texts written by administrators (descriptions) are `RichNode` lists drawn by `PageBlocks` as
+  React text nodes; nothing is rendered as HTML.
+- Live updates: `<CtfLive>` opens an `EventSource` on the app's own
+  `/ctf/events/[slug]/stream`, a route handler that passes core-api's stream on with the session
+  token (as `/labs/sessions/[id]/events`). A nudge carries no data: the page reads again with
+  `router.refresh()`, 150 ms after the last nudge, so the board, the state and the challenges'
+  values change without a reload and what is typed stays. The first message of the first
+  connection is skipped (the page was just rendered); after a reconnect it counts.
+- A frozen board is the API's (`frozen`, `frozenAt`): the page shows it with a notice and does
+  not work anything out itself.
+- An instance challenge starts an ordinary lab session and opens it on the existing lab screen
+  (`/play/sessions/[id]?event=…&challenge=…`), whose breadcrumb and exits lead back to the
+  challenge.
+
+— Why: step 20 replaces the designed sample with the real competition; the token must not reach
+the browser, so the stream goes through the app.
+— Reverse: restore `lib/mock/ctf.ts`, `lib/mock/play.ts`, `components/ctf/ctf-board.tsx` and
+`components/play/play-hero.tsx` from before this step; delete `app/[locale]/(app)/ctf/[event]`,
+`app/ctf`, the new files of `components/ctf`, `lib/ctf.ts`, `lib/actions/ctf.ts` and the
+`ctfEvent` messages.
+
+### D-19.59 — The flag form keeps nothing and says nothing about a wrong flag
+
+- The field is not React state: it is read once when the form is sent and emptied before the
+  request leaves. The Server Action (`submitFlag`) returns one of `correct` (points, first
+  solve), `wrong`, `rateLimited` (seconds) or `failed`; no answer carries any part of what was
+  typed, nothing is logged, and nothing is put in the address or in storage.
+- A wrong flag is one sentence ("Bayroq notoʻgʻri."), the same for every wrong value: no
+  "close", no length or format remark. The field's hint is general.
+- 429: "too many tries, try again in N seconds", with N from `Retry-After` (60 without one),
+  counted down; the button is disabled until then. The limit itself is the API's.
+- Hints are taken explicitly, a free one too (backend D-235); a paid one asks once more with its
+  cost before it is charged.
+- Other refusals (`ctf-not-running`, `ctf-team-required`, `ctf-disqualified`, …) show the API's
+  own text in the caller's language (D-19.40).
+
+— Why: contract 3.11: a neutral answer, a clear rate-limit message, and a flag that never
+stays in the client.
+— Reverse: none wanted; the form is `components/ctf/flag-form.tsx`.
+
+### D-19.60 — Admin: "CTF" with challenges and events, each part saved by itself
+
+- A sidebar item "CTF" (`/ctf`, after "Imtihonlar") with two tabs: `/ctf/events` and
+  `/ctf/challenges`. Not designed: built from the panel parts of the other sections.
+- A challenge (`/ctf/challenges/[id]`) is panels that save separately (Server Actions in
+  `lib/actions/ctf.ts`), so a refused flag does not hold back a text: texts (tabs uz/ru/en, a
+  "missing" mark on a language without a title; the description uses the pages editor's rich
+  text field), settings and scoring (a dynamic challenge shows three points of its curve), flag,
+  hints (texts per language, cost, wait), files, status, YAML export, and the learner's view
+  (`?preview=uz|ru|en`, drawn with `PageBlocks` from the API's preview).
+- The flag is write-only. The field is empty on every render and is emptied after saving; the
+  page shows only "flag set / not set" and how it is checked. Changing the rules asks for the
+  value again, as the API does.
+- YAML: `/ctf/challenges/import` validates (errors with line and column) and imports; the export
+  is shown, copied or downloaded and has the flag's hash only.
+- An event (`/ctf/events/[id]`): titles in three languages, times entered and shown in Tashkent
+  time (stored in UTC), access, solo or teams, freeze, the challenge picker with an order, and
+  publish/unpublish. The invite code is shown once, right after it is made; later only "code
+  set". The class of a `class` event is entered as its id: there is no class list for
+  administrators in the API yet.
+
+— Why: contract 3.11 (3); the write-only flag and the code shown once follow the API, which
+keeps only keyed hashes.
+— Reverse: delete `app/(panel)/ctf`, `components/ctf`, `lib/ctf.ts`, `lib/ctf-data.ts`,
+`lib/actions/ctf.ts`, the sidebar item and the `ctf` messages.
+
+### D-19.61 — Challenge files: uploaded through a route handler, downloaded through one
+
+- Admin: `POST /api/ctf/challenges/[id]/attachments?name=` (a route handler, not a Server
+  Action: `serverActions.bodySizeLimit` stays 3 MB, D-19.57). It takes only a same-origin request
+  (the `Origin` host must be the app's), only a signed-in administrator, a file name without
+  path parts and a declared length of at most 20 MiB (413 before a byte is read, 411 without a
+  length); it then streams the body to core-api with the session token and gives up after 20 s
+  (504). The form refuses an empty or too large file before it is sent and has texts of its own
+  for 413, 504, a second file of the same name and a full list.
+- Web: `GET /ctf/events/[slug]/challenges/[id]/attachments/[attId]` passes the bytes on with the
+  token, always as `application/octet-stream` with `content-disposition: attachment`, `nosniff`
+  and `no-store`, whatever the file is; without a session it is 401.
+
+— Why: a file is up to 20 MiB, and a learner's browser must never open an uploaded file as a
+page of this site.
+— Reverse: delete both route handlers and `components/ctf/challenge-files.tsx`.
+
+### D-19.62 — The event monitor reads again every five seconds
+
+- `/ctf/events/[id]/monitor`: participants, instances started, incidents; per challenge its
+  solves, wrong flags and wrong-flag rate with hide/show; recent submissions; the incidents
+  (another participant's flag, a burst of wrong flags); the controls (extend, write-ups, reveal
+  the final board, add a hint to a challenge of this event); the full board, never frozen, with
+  disqualify (a reason is asked) and reinstate; and the submission log in pages.
+- The page refreshes itself every 5 s while its tab is visible (`MonitorRefresh`); it does not
+  use the learners' stream, which says nothing about wrong flags or incidents.
+- The log has who, which challenge, when, the result and the length of what was typed. The API
+  sends neither the flag nor its hash, and the page has no place for one.
+
+— Why: contract 3.11 (3), monitor view; polling is enough for the few administrators who watch
+an event.
+— Reverse: delete `app/(panel)/ctf/events/[id]/monitor` and `components/ctf/monitor-refresh.tsx`.
+
+### D-19.63 — CTF in the browser tests
+
+- Fixture API `e2e/api/ctf.ts`: every learner and administrator route of the contract and the
+  event stream, a copy of everything per signed-in person (an administrator signed in to both
+  apps meets in the web app what they made in the admin app). Seeded: four challenges (static,
+  dynamic scoring with hints and a file, instance, a draft without a flag) and five events
+  (running, frozen, teams, scheduled with an invite code, finished). The sample texts are
+  placeholders (`[MATN]`, `[ISM]`). `POST /e2e/ctf?user=` lets a test play a rival's solve and
+  the freeze, and gives the caller's dynamic flag.
+- `server.ts` passes an `application/octet-stream` body on as bytes, can answer a download and a
+  problem with headers (`Retry-After`).
+- Projects `ctf` (web) and `ctf-admin` (admin); the new pages are in `e2e/routes.json`, so axe,
+  the 390 px overflow check and the leftovers check cover them in uz, ru and en.
+
+— Why: the suites run without core-api.
+— Reverse: delete `e2e/api/ctf.ts`, both spec files, their projects and the routes.
