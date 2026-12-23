@@ -27,10 +27,8 @@ test("billing off: core-api has no checkout or webhooks, and the web app offers 
 
   const { context, page } = await register(browser, "Narx");
   await page.goto(`${WEB}/pricing`);
-  const pro = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { name: "Pro", exact: true }) });
-  await expect(pro.getByRole("link")).toHaveText("Bogʻlanish");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tez kunda");
+  await expect(page.getByRole("article")).toHaveCount(0);
   for (const path of ["/checkout", "/checkout/00000000-0000-7000-8000-000000000801"]) {
     const response = await page.goto(`${WEB}${path}`);
     expect(response?.status(), path).toBe(404);

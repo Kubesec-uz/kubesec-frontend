@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppLink, useAppPathname } from "../navigation";
 import { cn } from "../../lib/cn";
 import { Avatar } from "../avatar";
+import { Badge } from "../badge";
 import { buttonVariants } from "../button";
 import {
   DropdownMenu,
@@ -13,7 +14,25 @@ import {
 } from "../dropdown-menu";
 import { Logo } from "../logo";
 
-export type NavLink = { label: string; href: string };
+export type NavLink = {
+  label: string;
+  href: string;
+  /** A small pill after the label ("Tez kunda"); part of the link's name. */
+  badge?: string;
+};
+
+/** A link's label, with its badge when it has one. */
+export function NavLabel({ label, badge }: Pick<NavLink, "label" | "badge">) {
+  if (!badge) return label;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      {label}
+      <Badge tone="muted" size="sm">
+        {badge}
+      </Badge>
+    </span>
+  );
+}
 export type PublicNavItem = NavLink & {
   /** Opens a menu instead of navigating ("O'rganish ▾"). */
   items?: NavLink[];
@@ -94,7 +113,7 @@ export function PublicHeader({
                 aria-current={active ? "page" : undefined}
                 className={color}
               >
-                {item.label}
+                <NavLabel label={item.label} badge={item.badge} />
               </AppLink>
             );
           })}

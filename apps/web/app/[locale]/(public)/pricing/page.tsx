@@ -1,6 +1,7 @@
 import { Button, Eyebrow, FaqItem, PricingCard } from "@kubesec/ui";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getSessionUser } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { PageGlow } from "@/components/page-glow";
 import { loadOptional } from "@/lib/api";
@@ -10,7 +11,10 @@ import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pricing");
-  return { title: t("title"), description: t("lead") };
+  return billingEnabled()
+    ? { title: t("title"), description: t("lead") }
+    : // Nothing to find here yet: search engines get the page back with its plans (D-19.54).
+      { title: t("soon.title"), description: t("soon.lead"), robots: { index: false } };
 }
 
 const PLANS = [
@@ -20,20 +24,43 @@ const PLANS = [
   { key: "team", href: routes.about, featured: false },
 ] as const;
 
+/**
+ * The page while the deployment sells nothing (`KUBESEC_BILLING_ENABLED` off): the plans and their
+ * prices are not announced yet, so it says "coming soon" and that the platform is free for now,
+ * with one way on: sign up, or the courses for someone signed in (D-19.54).
+ */
+async function PricingSoon() {
+  const [t, user] = await Promise.all([getTranslations("pricing"), getSessionUser()]);
+  return (
+    <>
+      <PageGlow />
+      <main className="max-w-narrow mx-auto box-content flex flex-col px-6 pt-16 pb-24">
+        <header className="flex flex-col items-center gap-3.5 py-16 text-center">
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1 className="font-heading text-48 text-fg m-0 font-bold">{t("soon.title")}</h1>
+          <p className="text-18 text-muted m-0 max-w-[620px]">{t("soon.lead")}</p>
+          <Button asChild variant="gradient" className="text-15 mt-4">
+            {user ? (
+              <Link href={routes.courses}>{t("soon.courses")}</Link>
+            ) : (
+              <Link href={routes.register}>{t("soon.signUp")}</Link>
+            )}
+          </Button>
+        </header>
+      </main>
+    </>
+  );
+}
+
 /** Pricing.dc.html */
 export default async function PricingPage() {
+  if (!billingEnabled()) return <PricingSoon />;
   const t = await getTranslations("pricing");
   const tc = await getTranslations("common");
   const f = formatters(await getLocale());
   const faq = t.raw("faq") as { q: string; a: string }[];
   const plans = await loadOptional((api) => api.GET("/api/v1/plans"));
-  // Without billing, Pro is sold by agreement, as Team is (backend D-118).
-  const selling = billingEnabled();
-  const cards = PLANS.map((plan) =>
-    plan.key === "pro" && !selling
-      ? { ...plan, href: routes.about, cta: t("plans.pro.ctaContact") }
-      : { ...plan, cta: t(`plans.${plan.key}.cta`) },
-  );
+  const cards = PLANS.map((plan) => ({ ...plan, cta: t(`plans.${plan.key}.cta`) }));
   /** The monthly price; a plan without one is sold by agreement. */
   const price = (code: (typeof PLANS)[number]["key"]) => {
     if (code === "free") return f.money(0);

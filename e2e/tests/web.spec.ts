@@ -1395,6 +1395,28 @@ test("dev states page: the forced states use the real hover, focus and pressed s
   errors.expectNone();
 });
 
+for (const locale of ["uz", "ru", "en"]) {
+  test(`with billing the pricing page shows its plans and FAQ: ${locale}`, async ({ page }) => {
+    await page.goto(`/${locale}/pricing`);
+    const main = page.getByRole("main");
+    // The three plan cards, each with its name, price and button; Pro opens checkout.
+    const cards = main.getByRole("article");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(cards.nth(1).getByRole("heading", { level: 2 })).toHaveText("Pro");
+    await expect(cards.getByRole("link")).toHaveCount(3);
+    await expect(cards.nth(1).getByRole("link")).toHaveAttribute("href", `/${locale}/checkout`);
+    await expect(main.locator("details")).toHaveCount(4);
+    // Not the "coming soon" notice of a deployment without billing (D-19.54).
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    for (const nav of [page.getByRole("banner"), page.getByRole("contentinfo")]) {
+      const link = nav.locator(`a[href="/${locale}/pricing"]`);
+      await expect(link).toHaveCount(1);
+      await expect(link.locator("span")).toHaveCount(0);
+    }
+  });
+}
+
 test("pricing FAQ opens; unknown route shows the designed 404", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/uz/pricing");

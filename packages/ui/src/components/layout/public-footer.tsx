@@ -1,7 +1,7 @@
 import { AppLink } from "../navigation";
 import type { ReactNode } from "react";
 import { Logo } from "../logo";
-import type { NavLink } from "./public-header";
+import { NavLabel, type NavLink } from "./public-header";
 
 export type FooterColumn = { title: string; links: NavLink[] };
 
@@ -41,7 +41,7 @@ export function PublicFooter({
                 href={link.href}
                 className="text-subtle hover:text-fg"
               >
-                {link.label}
+                <NavLabel label={link.label} badge={link.badge} />
               </AppLink>
             ))}
           </nav>

@@ -6,7 +6,12 @@ import type {
   PublicNavItem,
 } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
+import { billingEnabled } from "@/lib/billing";
 import { routes } from "@/lib/routes";
+
+/** "Tez kunda" beside the pricing link while nothing is sold (D-19.54). */
+const pricingBadge = (t: Awaited<ReturnType<typeof getTranslations>>) =>
+  billingEnabled() ? undefined : t("nav.pricingSoon");
 
 export async function getPublicHeaderProps(
   activeHref?: string,
@@ -45,7 +50,12 @@ export async function getPublicHeaderProps(
       ],
     },
     { label: t("nav.docs"), href: routes.docs, match: [routes.docs] },
-    { label: t("nav.pricing"), href: routes.pricing, match: [routes.pricing, routes.checkout] },
+    {
+      label: t("nav.pricing"),
+      href: routes.pricing,
+      match: [routes.pricing, routes.checkout],
+      badge: pricingBadge(t),
+    },
     { label: t("nav.companies"), href: routes.about, tone: "warning" },
   ];
   return {
@@ -91,7 +101,7 @@ export async function getFooterProps(): Promise<{
         title: t("footer.company"),
         links: [
           { label: t("footer.about"), href: routes.about },
-          { label: t("footer.pricing"), href: routes.pricing },
+          { label: t("footer.pricing"), href: routes.pricing, badge: pricingBadge(t) },
           { label: t("footer.community"), href: routes.community },
         ],
       },

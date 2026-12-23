@@ -52,6 +52,7 @@
     "ctf": "CTF",
     "docs": "Darsliklar",
     "pricing": "Narxlar",
+    "pricingSoon": "Tez kunda",
     "companies": "Kompaniyalar uchun",
     "community": "Hamjamiyat",
     "login": "Kirish",
@@ -175,7 +176,13 @@
       }
     ],
     "perMonth": "{price} / oy",
-    "onRequest": "Kelishuv asosida"
+    "onRequest": "Kelishuv asosida",
+    "soon": {
+      "title": "Tez kunda",
+      "lead": "Hozircha platforma bepul. Tariflar va narxlar tez kunda eʼlon qilinadi.",
+      "signUp": "Roʻyxatdan oʻtish",
+      "courses": "Kurslarga oʻtish"
+    }
   },
   "home": {
     "pill": "Oʻzbek tilidagi birinchi Kubernetes xavfsizlik platformasi",

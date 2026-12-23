@@ -2654,3 +2654,44 @@ saves the runner start, checkout and image download the scan job needed. Backend
 same.
 — Reverse: restore `.github/workflows/ci.yml` from before this commit (checks → e2e, image →
 scan → code-scanning, on pull requests too) and delete `tests.yml`.
+
+### D-19.54 — The pricing page says "coming soon" while nothing is sold
+
+**Decision (2026-12-23).** While the deployment does not sell plans (`KUBESEC_BILLING_ENABLED` is
+not `true`, which is how production runs), `/pricing` shows no plan, no price and no FAQ. It
+shows the page's eyebrow, the heading "Tez kunda" ("Скоро", "Coming soon"), one sentence that says
+the platform is free for now and that the plans and prices will be announced, and one button:
+"Roʻyxatdan oʻtish" to `/register` for a visitor, "Kurslarga oʻtish" to `/courses` for someone
+signed in. With billing on, the page is `Pricing.dc.html` as before.
+
+- New strings, in the three languages: `pricing.soon.title`, `.lead`, `.signUp`, `.courses`,
+  and `nav.pricingSoon` for the badge.
+- Search engines: the notice is `noindex` (`robots` in the page's metadata; its title and
+  description are the notice's), and `app/sitemap.ts` leaves `/pricing` out. Both come back with
+  billing.
+- The header and the footer keep their "Narxlar" link, with a small "Tez kunda" badge after it
+  (`NavLink.badge` in `@kubesec/ui`, the muted `Badge`; `lib/navigation.ts` sets it). The badge is
+  part of the link, so its name is "Narxlar Tez kunda".
+- Before, the page without billing showed the three plan cards with Pro "by agreement"
+  (backend D-118). That branch is gone from the page: with billing on, Pro always has its
+  checkout link. `pricing.plans.pro.ctaContact` has no user left and stays in the catalogues.
+- Checked for prices and "buy" buttons without billing: the home page, the course catalogue and
+  course page, the lab cards, the settings, the payment history, the FAQ (it exists only on the
+  pricing page) and e-mails (the frontend sends none; the sign-in theme's do not mention plans).
+  None shows a price or a checkout link; `/checkout` is 404 and its action refuses (step 13).
+  What stays: the links to `/pricing` from the home page ("Tariflar"), the settings ("Tarifni
+  oʻzgartirish"), the empty payment history, a locked lab's card ("Tariflarni koʻrish") and the
+  "plan required" redirect, which now lead to this notice; the plan names (the "PRO" tag, the
+  catalogue's plan filter); and a subscriber's own price and payments in the settings. Whether a
+  Pro course or lab is open to everyone while nothing is sold is core-api's decision, not this
+  page's.
+- Tests: `e2e/tests/billing-off.spec.ts` (the notice in three languages at 1440 and 390 px with
+  overflow and axe, `noindex`, the badge, the sitemap), `e2e/tests/web.spec.ts` (with billing: the
+  plan cards, the FAQ, no badge, no `noindex`), `e2e/stack/billing.spec.ts`.
+
+— Why: the owner, 2026-12-23: the prices are not decided, so the page should say "tez kunda".
+The switch is the billing setting because it already means "this deployment sells plans".
+— Reverse: remove `PricingSoon` and its early return in `app/[locale]/(public)/pricing/page.tsx`,
+the `robots` of its metadata, `pricingBadge` in `lib/navigation.ts` and the filter in
+`app/sitemap.ts`, and restore the "Pro by agreement" card (`routes.about`,
+`plans.pro.ctaContact`) and the tests.

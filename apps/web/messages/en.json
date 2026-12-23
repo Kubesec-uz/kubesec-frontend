@@ -52,6 +52,7 @@
     "ctf": "CTF",
     "docs": "Docs",
     "pricing": "Pricing",
+    "pricingSoon": "Coming soon",
     "companies": "For companies",
     "community": "Community",
     "login": "Sign in",
@@ -175,7 +176,13 @@
       }
     ],
     "perMonth": "{price} / month",
-    "onRequest": "By agreement"
+    "onRequest": "By agreement",
+    "soon": {
+      "title": "Coming soon",
+      "lead": "The platform is free for now. Plans and prices will be announced soon.",
+      "signUp": "Sign up",
+      "courses": "Go to courses"
+    }
   },
   "home": {
     "pill": "The first Kubernetes security platform in Uzbek",
