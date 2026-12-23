@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./core": "./src/core.ts",
+    "./page-blocks": "./src/page-blocks.ts",
     "./terminal": "./src/components/terminal/index.ts",
     "./route-progress": "./src/components/route-progress.tsx",
     "./fonts": "./src/fonts.ts",

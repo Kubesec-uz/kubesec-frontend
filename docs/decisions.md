@@ -2695,3 +2695,61 @@ The switch is the billing setting because it already means "this deployment sell
 the `robots` of its metadata, `pricingBadge` in `lib/navigation.ts` and the filter in
 `app/sitemap.ts`, and restore the "Pro by agreement" card (`routes.about`,
 `plans.pro.ctaContact`) and the tests.
+
+### D-19.55 — One renderer for editable pages: `PageBlocks`
+
+Step 20 makes the About page content that the admin app edits per language (backend contract
+`docs/step20-contract.md`, 2.3 and 2.9). The page is a list of typed blocks; no HTML is stored.
+
+- `PageBlocks` in `@kubesec/ui` draws the list. The public page and the admin preview use this one
+  component, so the preview cannot differ from the page.
+- Every text is a React text node. There is no `dangerouslySetInnerHTML` and no HTML parser. A
+  link gets an `href` only when `isSafeHref` accepts it (the API's `is_safe_href`: http, https,
+  mailto, `#`, a site path; no control character, no backslash); otherwise its text is shown
+  without a link, and a call-to-action button with such an address is left out. The API already
+  refuses these addresses; the renderer does not rely on that.
+- Layout comes from the order of the blocks (`groupPageBlocks`): team members that follow each
+  other form one grid, a heading right before them is the grid's title, and headings, texts and
+  images that follow each other form one 820px column. Other blocks stand alone, 72px apart.
+  With the blocks the API seeds from the messages (hero, cards, heading, four members) the markup
+  is today's About page; `packages/ui/test/page-blocks.test.tsx` compares the two in uz, ru and
+  en. The only difference is the `id` of the team title (`page-block-2`, was `team`; nothing
+  linked to it).
+- A cards block with its own title gets an `h2` and its cards `h3`; without one the cards are `h2`
+  as before. Numbers are a `dl`. A member without a photo shows the word the page passes in
+  (`labels.photo`, "Rasm").
+- Images are plain `<img loading="lazy">`: the files are uploads of unknown size served by the
+  API with a year of caching, and `next/image` would need the API host configured per deployment.
+- The block types and `isSafeHref` are also exported without React (`@kubesec/ui/page-blocks`) for
+  the admin editor's logic and its Node tests.
+
+— Why: one renderer keeps "what the editor sees" and "what readers get" the same, and text-only
+rendering makes stored content harmless whatever reaches the database.
+— Reverse: delete `components/page-blocks.tsx`, `lib/page-blocks.ts`, `lib/safe-href.ts`,
+`src/page-blocks.ts` and their exports.
+
+### D-19.56 — The page editor: a list of block forms, rich text as marked plain text
+
+- The admin editor (`apps/admin/components/content/pages`) is a list of blocks, each with the
+  fields of its type and three real buttons: up, down, delete. At either end the move button is
+  `aria-disabled` (not `disabled`), so it keeps the focus; after a move the focus stays on the
+  pressed button of the moved block and a live region says the new place. A block with text asks
+  before it is deleted; an empty one does not.
+- A rich text is edited as plain text with a toolbar, like articles (`MarkdownField`,
+  `lib/blocks.ts`): `**bold**`, `_italic_`, `` `code` ``, `[text](address)`, lines that start with
+  `- ` or `1. ` for lists, an empty line between paragraphs, a backslash before a sign that is
+  meant as text. `lib/page-blocks.ts` turns it into the API's nodes and back without loss (tested
+  both ways). A WYSIWYG editor would need a new dependency and its own accessibility work; the
+  preview under the form shows the result with the public renderer.
+- Known limit: an underscore opens italic text when a second one follows in the same paragraph
+  (`a_b_c`). Names such as `kube_system` belong in `` `code` ``, or are written `kube\_system`.
+- The form keeps optional texts as strings and sends them only when they are not empty. A
+  member's photo description is sent only with a photo.
+- `checkPage` checks the contract's limits, required fields (image and photo alt text among
+  them) and addresses before saving, so the form can name the field; the API checks again.
+- An image is uploaded when it is chosen (PNG, JPEG, WebP, 2 MiB; checked in the browser first)
+  and the block keeps its id. Its alt text is a required field of the block, per language.
+
+— Why: the same structured approach as the article editor, with no new dependency.
+— Reverse: delete `apps/admin/components/content/pages`, `apps/admin/lib/page-blocks.ts` and the
+`pages` messages.

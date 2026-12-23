@@ -133,3 +133,5 @@ export {
 } from "./components/toast";
 export { ReadingProgress } from "./components/reading-progress";
 export { RouteProgress, startRouteProgress } from "./components/route-progress";
+export { PageBlocks, type PageBlocksLabels } from "./components/page-blocks";
+export * from "./page-blocks";

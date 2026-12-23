@@ -933,5 +933,110 @@
       "ru": "Russian",
       "en": "English"
     }
+  },
+  "pages": {
+    "blocks": {
+      "title": "Blocks",
+      "empty": "The page has no blocks yet. Add the first one below.",
+      "label": "Block {n}: {type}",
+      "addType": "Block type",
+      "add": "Add block",
+      "moveUp": "Move up: {name}",
+      "moveDown": "Move down: {name}",
+      "remove": "Delete: {name}",
+      "moved": "The {type} block is now at position {position} of {total}.",
+      "added": "Added: {name}.",
+      "removed": "Deleted: {name}.",
+      "full": "A page can have at most {max} blocks.",
+      "removeConfirm": {
+        "title": "Delete this block?",
+        "text": "The text of “{name}” will be removed from the draft.",
+        "action": "Delete"
+      }
+    },
+    "types": {
+      "hero": "Hero",
+      "heading": "Heading",
+      "richText": "Text",
+      "image": "Image",
+      "teamMember": "Team member",
+      "cards": "Cards",
+      "stats": "Numbers",
+      "cta": "Call to action"
+    },
+    "fields": {
+      "eyebrow": "Line above the title",
+      "title": "Title",
+      "lead": "Lead text",
+      "level": "Level",
+      "level2": "Level 2 (section)",
+      "level3": "Level 3 (subsection)",
+      "headingText": "Heading text",
+      "text": "Text",
+      "image": "Image file",
+      "alt": "Image description (alt)",
+      "altHint": "For people who can’t see the image: what it shows. Written separately in each language.",
+      "caption": "Caption under the image",
+      "name": "Name",
+      "role": "Role",
+      "bio": "Short bio",
+      "photo": "Photo",
+      "photoAlt": "Photo description (alt)",
+      "links": "Links",
+      "linkN": "Link {n}",
+      "addLink": "Add link",
+      "linkLabel": "Link text",
+      "href": "Address",
+      "hrefHint": "https://…, mailto:…, #section or a path on this site (/courses).",
+      "cardsTitle": "Block title (optional)",
+      "cards": "Cards",
+      "cardN": "Card {n}",
+      "addCard": "Add card",
+      "stats": "Numbers",
+      "statN": "Number {n}",
+      "addStat": "Add number",
+      "statValue": "Value",
+      "statLabel": "Label",
+      "buttonLabel": "Button text"
+    },
+    "richText": {
+      "toolbar": "Formatting",
+      "tools": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "code": "Code",
+        "link": "Link",
+        "ul": "List",
+        "ol": "Numbered list"
+      },
+      "label": "Text",
+      "hint": "Leave an empty line between paragraphs. **bold**, _italic_, `code`, [text](address); a list line starts with “- ” or “1. ”. To write the sign itself, put \\ before it.",
+      "placeholder": "Write the text here…"
+    },
+    "image": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove image",
+      "hint": "PNG, JPEG or WebP, up to 2 MB.",
+      "uploading": "Uploading the image…",
+      "wrongType": "This file type isn’t accepted. Choose a PNG, JPEG or WebP.",
+      "tooLarge": "The file is larger than 2 MB."
+    },
+    "problems": {
+      "required": "This field is required.",
+      "tooLong": "The text is too long.",
+      "unsafeHref": "This address isn’t allowed. Use https://…, mailto:…, #section or a path that starts with /.",
+      "tooMany": "Too many. Delete some.",
+      "none": "At least one is needed."
+    },
+    "preview": {
+      "title": "Preview",
+      "empty": "Nothing to show yet.",
+      "photo": {
+        "uz": "Rasm",
+        "ru": "Фото",
+        "en": "Photo"
+      }
+    }
   }
 }

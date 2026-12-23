@@ -933,5 +933,110 @@
       "ru": "ruscha",
       "en": "inglizcha"
     }
+  },
+  "pages": {
+    "blocks": {
+      "title": "Bloklar",
+      "empty": "Sahifada hali blok yoʻq. Birinchisini pastda qoʻshing.",
+      "label": "{n}-blok: {type}",
+      "addType": "Blok turi",
+      "add": "Blok qoʻshish",
+      "moveUp": "Yuqoriga surish: {name}",
+      "moveDown": "Pastga surish: {name}",
+      "remove": "Oʻchirish: {name}",
+      "moved": "{type} bloki endi {position}-oʻrinda, jami {total} ta.",
+      "added": "Qoʻshildi: {name}.",
+      "removed": "Oʻchirildi: {name}.",
+      "full": "Sahifada koʻpi bilan {max} ta blok boʻlishi mumkin.",
+      "removeConfirm": {
+        "title": "Blok oʻchirilsinmi?",
+        "text": "“{name}” matni qoralamadan olib tashlanadi.",
+        "action": "Oʻchirish"
+      }
+    },
+    "types": {
+      "hero": "Bosh qism",
+      "heading": "Sarlavha",
+      "richText": "Matn",
+      "image": "Rasm",
+      "teamMember": "Jamoa aʼzosi",
+      "cards": "Kartochkalar",
+      "stats": "Raqamlar",
+      "cta": "Chaqiriq"
+    },
+    "fields": {
+      "eyebrow": "Sarlavha ustidagi yozuv",
+      "title": "Sarlavha",
+      "lead": "Kirish matni",
+      "level": "Daraja",
+      "level2": "2-daraja (boʻlim)",
+      "level3": "3-daraja (kichik boʻlim)",
+      "headingText": "Sarlavha matni",
+      "text": "Matn",
+      "image": "Rasm fayli",
+      "alt": "Rasm tavsifi (alt)",
+      "altHint": "Rasmni koʻrmaydiganlar uchun: unda nima tasvirlangan. Har bir tilda alohida yoziladi.",
+      "caption": "Rasm ostidagi izoh",
+      "name": "Ism",
+      "role": "Lavozim",
+      "bio": "Qisqa maʼlumot",
+      "photo": "Surat",
+      "photoAlt": "Surat tavsifi (alt)",
+      "links": "Havolalar",
+      "linkN": "{n}-havola",
+      "addLink": "Havola qoʻshish",
+      "linkLabel": "Havola matni",
+      "href": "Manzil",
+      "hrefHint": "https://…, mailto:…, #boʻlim yoki sayt ichidagi yoʻl (/courses).",
+      "cardsTitle": "Blok sarlavhasi (ixtiyoriy)",
+      "cards": "Kartochkalar",
+      "cardN": "{n}-kartochka",
+      "addCard": "Kartochka qoʻshish",
+      "stats": "Raqamlar",
+      "statN": "{n}-raqam",
+      "addStat": "Raqam qoʻshish",
+      "statValue": "Qiymat",
+      "statLabel": "Izoh",
+      "buttonLabel": "Tugma matni"
+    },
+    "richText": {
+      "toolbar": "Formatlash",
+      "tools": {
+        "bold": "Qalin",
+        "italic": "Kursiv",
+        "code": "Kod",
+        "link": "Havola",
+        "ul": "Roʻyxat",
+        "ol": "Raqamli roʻyxat"
+      },
+      "label": "Matn",
+      "hint": "Abzaslar orasida boʻsh qator qoldiring. **qalin**, _kursiv_, `kod`, [matn](manzil); roʻyxat qatori “- ” yoki “1. ” bilan boshlanadi. Belgining oʻzini yozish uchun oldiga \\ qoʻying.",
+      "placeholder": "Matnni shu yerga yozing…"
+    },
+    "image": {
+      "choose": "Rasm tanlash",
+      "replace": "Rasmni almashtirish",
+      "remove": "Rasmni olib tashlash",
+      "hint": "PNG, JPEG yoki WebP, koʻpi bilan 2 MB.",
+      "uploading": "Rasm yuklanmoqda…",
+      "wrongType": "Bu fayl turi qabul qilinmaydi. PNG, JPEG yoki WebP tanlang.",
+      "tooLarge": "Fayl 2 MB dan katta."
+    },
+    "problems": {
+      "required": "Bu maydon toʻldirilishi shart.",
+      "tooLong": "Matn juda uzun.",
+      "unsafeHref": "Bu manzilga ruxsat yoʻq. https://…, mailto:…, #boʻlim yoki / bilan boshlanadigan yoʻl yozing.",
+      "tooMany": "Juda koʻp. Bir nechtasini oʻchiring.",
+      "none": "Kamida bittasi kerak."
+    },
+    "preview": {
+      "title": "Koʻrinishi",
+      "empty": "Hozircha koʻrsatadigan narsa yoʻq.",
+      "photo": {
+        "uz": "Rasm",
+        "ru": "Фото",
+        "en": "Photo"
+      }
+    }
   }
 }
