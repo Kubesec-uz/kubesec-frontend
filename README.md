@@ -190,10 +190,18 @@ pnpm --filter @kubesec/e2e stack
   and a check run explains each check (a wrong answer included);
 - the labs catalogue (`/play`, on the fake driver): the learner's numbers agree with the tracks,
   the security track links its course, a chosen track stays in the address, and a lab starts
-  without a lesson, shows in the banner and on its card as "Jarayonda", and stops.
+  without a lesson, shows in the banner and on its card as "Jarayonda", and stops;
+- step 20 in uz, ru and en (`step20.spec.ts`): the pricing notice, the About page from the admin
+  editor to the site (an image in the object store, publishing, history), who gets 403 from the
+  admin routes, and a CTF event from its making to the monitor (flags, limits, the live
+  scoreboard, the freeze, an instance challenge on the fake driver).
 
 The tests read the development password and the one-time-code secret from `../kubesec-deploy/.env`
-(`KUBESEC_DEPLOY_ENV` names another file) and create new accounts in that stack.
+(`KUBESEC_DEPLOY_ENV` names another file) and create new accounts in that stack. Some step 20
+checks read the database (a learner's own flag, KUBE points, the audit log, that no flag is stored
+in plain); they run when `KUBESEC_STACK_PSQL` is a command that takes SQL on stdin, for example
+`docker compose exec -T postgres psql -q -U kubesec -d kubesec -At -F '|' -f -` in
+`../kubesec-deploy`, and are skipped without it.
 
 ## CI
 

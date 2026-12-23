@@ -1,15 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Browser } from "@playwright/test";
+import { expect, type Browser, type BrowserContextOptions } from "@playwright/test";
 import { ADMIN, DEV_PASSWORD, WEB, freshStaffCode } from "./env.ts";
 
 /** People of the stack tests, each in a browser context of their own. */
 
 /**
  * Registers a new learner through the identity server's page and lands on the dashboard. Their
- * display name is "<name> Sinov".
+ * display name is "<name> Sinov". `options` are for the browser context (a HAR file, a language).
  */
-export async function register(browser: Browser, name: string) {
-  const context = await browser.newContext({ baseURL: WEB });
+export async function register(
+  browser: Browser,
+  name: string,
+  options: BrowserContextOptions = {},
+) {
+  const context = await browser.newContext({ ...options, baseURL: WEB });
   const page = await context.newPage();
   const email = `${name.toLowerCase()}.${randomUUID().slice(0, 8)}@kubesec.example`;
   const password = `Sinov-${randomUUID()}`;
@@ -26,11 +30,17 @@ export async function register(browser: Browser, name: string) {
 /**
  * Signs a seeded staff login in to web or to the admin app (`teacher@`, `moderator@` or
  * `admin@kubesec.example`, from kubesec-deploy's keycloak/dev-users.json). Staff sign in with a
- * one-time code, which costs up to 30 s (see `freshStaffCode`).
+ * one-time code, which costs up to 30 s (see `freshStaffCode`). `options` are for the browser
+ * context.
  */
-export async function signInStaff(browser: Browser, email: string, app: "web" | "admin" = "web") {
+export async function signInStaff(
+  browser: Browser,
+  email: string,
+  app: "web" | "admin" = "web",
+  options: BrowserContextOptions = {},
+) {
   const home = app === "web" ? WEB : ADMIN;
-  const context = await browser.newContext({ baseURL: home });
+  const context = await browser.newContext({ ...options, baseURL: home });
   const page = await context.newPage();
   if (app === "web") {
     await page.goto(`${WEB}/login`);
