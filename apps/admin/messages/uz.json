@@ -28,7 +28,8 @@
     "pages": "Sahifalar",
     "payments": "Toʻlovlar",
     "settings": "Sozlamalar",
-    "translations": "Tarjimalar"
+    "translations": "Tarjimalar",
+    "ctf": "CTF"
   },
   "notFound": {
     "title": "Bu sahifa klasterda topilmadi",
@@ -257,7 +258,8 @@
       "lesson": "Dars",
       "playground": "Maydon",
       "test_run": "Sinov",
-      "catalogue": "Katalog"
+      "catalogue": "Katalog",
+      "ctf": "CTF"
     },
     "templates": "Lab shablonlari",
     "noTemplates": "Hali lab shabloni yoʻq",
@@ -1120,6 +1122,388 @@
         "uz": "Rasm",
         "ru": "Фото",
         "en": "Photo"
+      }
+    }
+  },
+  "ctf": {
+    "nav": {
+      "label": "CTF boʻlimlari",
+      "events": "Musobaqalar",
+      "challenges": "Topshiriqlar"
+    },
+    "missing": "yoʻq",
+    "categories": {
+      "web": "Web",
+      "crypto": "Kriptografiya",
+      "forensics": "Forenzika",
+      "pwn": "Pwn",
+      "reverse": "Revers",
+      "osint": "OSINT",
+      "k8s": "Kubernetes",
+      "linux": "Linux",
+      "misc": "Boshqa"
+    },
+    "difficulties": {
+      "easy": "Oson",
+      "medium": "Oʻrta",
+      "hard": "Qiyin",
+      "insane": "Juda qiyin"
+    },
+    "kinds": {
+      "static": "Fayl va matn",
+      "instance": "Jonli muhit"
+    },
+    "statuses": {
+      "draft": "Qoralama",
+      "published": "Nashr qilingan",
+      "archived": "Arxivlangan"
+    },
+    "states": {
+      "draft": "Qoralama",
+      "scheduled": "Rejalashtirilgan",
+      "running": "Davom etmoqda",
+      "frozen": "Jadval muzlatilgan",
+      "finished": "Tugagan"
+    },
+    "challenges": {
+      "title": "CTF topshiriqlari",
+      "subtitle": "Topshiriqlar, ularning bayroqlari, maslahatlari va fayllari.",
+      "add": "Yangi topshiriq",
+      "import": "YAML dan import",
+      "table": "CTF topshiriqlari",
+      "empty": "Hali topshiriq yoʻq",
+      "cols": {
+        "title": "Topshiriq",
+        "category": "Toifa",
+        "difficulty": "Qiyinlik",
+        "points": "Ball",
+        "flag": "Bayroq",
+        "languages": "Tillar",
+        "events": "Musobaqalar",
+        "status": "Holat"
+      }
+    },
+    "challenge": {
+      "newTitle": "Yangi CTF topshirigʻi",
+      "back": "← Topshiriqlar",
+      "settings": "Sozlamalar",
+      "texts": "Matnlar",
+      "hintsTitle": "Maslahatlar",
+      "status": "Holat",
+      "flagTitle": "Bayroq",
+      "filesTitle": "Fayllar",
+      "yamlTitle": "YAML",
+      "titleUz": "Sarlavha (oʻzbekcha)",
+      "title": "Sarlavha",
+      "slug": "Havola nomi (slug)",
+      "slugHint": "Kichik lotin harflari, raqamlar va chiziqcha. Keyin oʻzgartirib boʻlmaydi.",
+      "kind": "Turi",
+      "kindHint": {
+        "static": "Talaba fayllar va matn boʻyicha oʻzi yechadi.",
+        "instance": "Har bir talabaga lab shablonidan alohida muhit ishga tushiriladi."
+      },
+      "category": "Toifa",
+      "difficulty": "Qiyinlik",
+      "template": "Lab shabloni",
+      "templateHint": "Muhit shu shablondan ishga tushadi. Shablon nashr qilingan boʻlishi va dinamik bayroq uchun «flag» qiymatini eʼlon qilishi kerak.",
+      "templateNone": "Shablon tanlang",
+      "author": "Muallif",
+      "tags": "Teglar",
+      "tagsHint": "Vergul bilan ajrating, koʻpi bilan {max} ta.",
+      "scoring": "Baholash",
+      "scoringKind": "Baholash usuli",
+      "scorings": {
+        "static": "Oʻzgarmas ball",
+        "dynamic": "Dinamik ball"
+      },
+      "points": "Ball",
+      "pointsStart": "Boshlangʻich ball",
+      "minPoints": "Eng kam ball",
+      "decay": "Pasayish (yechimlar soni)",
+      "decayHint": "Shuncha yechimdan keyin qiymat eng kam ballga tushadi.",
+      "curve": "Birinchi yechim: {first} ball · {half}-yechimdan keyin: {middle} ball · {decay}-yechimdan keyin: {last} ball",
+      "saveSettings": "Sozlamalarni saqlash",
+      "create": "Topshiriqni yaratish",
+      "languages": "Topshiriq matni tillari",
+      "translationHint": "Sarlavha yozilsa, tarjima saqlanadi. Boʻsh qolsa, talaba oʻzbekcha matnni koʻradi.",
+      "saveTexts": "Matnlarni saqlash",
+      "statusText": {
+        "draft": "Qoralama: musobaqaga qoʻshib boʻlmaydi.",
+        "published": "Nashr qilingan: musobaqalarga qoʻshish mumkin.",
+        "archived": "Arxivlangan: yangi musobaqalarga qoʻshilmaydi."
+      },
+      "moves": {
+        "draft": "Qoralamaga qaytarish",
+        "published": "Nashr qilish",
+        "archived": "Arxivlash"
+      },
+      "preview": {
+        "title": "Talaba koʻrinishi",
+        "text": "Topshiriq talabaga shu tilda qanday koʻrinishini tekshiring. Saqlangan matn koʻrsatiladi.",
+        "languages": "Koʻrinish tili",
+        "failed": "Koʻrinishni ochib boʻlmadi.",
+        "fallback": "{language} tilida matn yoʻq: talaba oʻzbekcha matnni koʻradi.",
+        "points": "{n} ball",
+        "noText": "Topshiriq matni kiritilmagan.",
+        "files": "Fayllar",
+        "hints": "Maslahatlar",
+        "hint": "{n}-maslahat · {cost} ball"
+      }
+    },
+    "flag": {
+      "set": "Bayroq oʻrnatilgan",
+      "unset": "Bayroq oʻrnatilmagan",
+      "kindNow": {
+        "static": "Hozirgi turi: aniq qiymat",
+        "regex": "Hozirgi turi: andoza",
+        "dynamic": "Hozirgi turi: har bir talabaga alohida"
+      },
+      "kind": "Tekshirish usuli",
+      "kinds": {
+        "static": "Aniq qiymat",
+        "regex": "Andoza (regex)",
+        "dynamic": "Har bir talabaga alohida"
+      },
+      "kindHint": {
+        "static": "Bitta bayroq. Server uning kalitli xeshini saqlaydi.",
+        "regex": "Butun bayroq andozaga mos kelishi kerak. Andoza shifrlangan holda saqlanadi.",
+        "dynamic": "Faqat «jonli muhit» topshirigʻi uchun: bayroq talaba va topshiriqdan hisoblanadi, boshqa birovning bayrogʻi qayd etiladi."
+      },
+      "value": "Yangi bayroq",
+      "pattern": "Yangi andoza",
+      "valueHint": "Faqat yoziladi: saqlangandan keyin uni hech kim koʻra olmaydi. Qoidalarni oʻzgartirsangiz ham qiymatni qayta kiriting.",
+      "caseSensitive": "Katta-kichik harf farqlanadi",
+      "trim": "Chetdagi boʻshliqlar olib tashlanadi",
+      "save": "Bayroqni saqlash",
+      "saved": "Bayroq saqlandi. Qiymat endi koʻrsatilmaydi."
+    },
+    "hints": {
+      "list": "Maslahatlar roʻyxati",
+      "item": "{n}-maslahat",
+      "add": "Maslahat qoʻshish",
+      "save": "Maslahatlarni saqlash",
+      "languages": "Maslahat tillari",
+      "body": "Maslahat matni",
+      "bodyHint": "Oʻzbekcha matn majburiy.",
+      "bodyOptional": "Boʻsh qolsa, talaba oʻzbekcha matnni koʻradi.",
+      "cost": "Narxi (ball)",
+      "costHint": "0 — bepul. Bepul maslahat ham alohida ochiladi.",
+      "wait": "Kutish (daqiqa)",
+      "waitHint": "Musobaqa boshlanganidan shuncha daqiqa oʻtgach ochiladi. Boʻsh — darhol."
+    },
+    "files": {
+      "none": "Fayl yoʻq.",
+      "list": "Topshiriq fayllari",
+      "size": "{bytes} bayt",
+      "delete": "Oʻchirish",
+      "deleteName": "Oʻchirish: {name}",
+      "deleteTitle": "Fayl oʻchirilsinmi?",
+      "deleteText": "«{name}» fayli topshiriqdan olib tashlanadi.",
+      "add": "Fayl qoʻshish",
+      "hint": "Koʻpi bilan 20 MB, bitta topshiriqqa {max} tagacha fayl. Talabalar faylni faqat yuklab oladi.",
+      "uploading": "Fayl yuklanmoqda…",
+      "errors": {
+        "tooLarge": "Fayl 20 MB dan katta. Kichikroq fayl tanlang.",
+        "empty": "Fayl boʻsh.",
+        "timeout": "Fayl 15 soniyada yetib bormadi. Aloqa sekin: kichikroq fayl yuboring yoki tezroq tarmoqdan urinib koʻring.",
+        "tooMany": "Bu topshiriqda fayllar soni chegaraga yetgan.",
+        "exists": "Bu nomli fayl allaqachon bor.",
+        "failed": "Faylni yuklab boʻlmadi."
+      }
+    },
+    "yaml": {
+      "importTitle": "Topshiriqni YAML dan import qilish",
+      "source": "Topshiriq (YAML)",
+      "sourceHint": "Format: ctf-challenge.schema.json. Fayldagi id yoki slug mavjud boʻlsa, oʻsha topshiriq almashtiriladi; aks holda qoralama yaratiladi. flag.value darhol xeshlanadi.",
+      "valid": "✓ YAML toʻgʻri",
+      "invalid": "{n} ta xato topildi",
+      "errorsTitle": "Xatolar",
+      "lineColumn": "{line}-qator, {column}-ustun",
+      "line": "{line}-qator",
+      "noLine": "Butun fayl",
+      "cancel": "Bekor qilish",
+      "validate": "Tekshirish",
+      "import": "Import qilish",
+      "exportText": "Eksportda bayroqning oʻzi boʻlmaydi: faqat kalitli xesh (yoki shifrlangan andoza). Fayl faqat kalitlari bir xil serverda qayta import qilinadi.",
+      "export": "YAML ni koʻrsatish",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "download": "Faylni yuklab olish"
+    },
+    "events": {
+      "title": "CTF musobaqalari",
+      "subtitle": "Musobaqalar, ularning vaqti, topshiriqlari va natijalari.",
+      "add": "Yangi musobaqa",
+      "table": "CTF musobaqalari",
+      "empty": "Hali musobaqa yoʻq",
+      "monitor": "Kuzatuv",
+      "monitorName": "Kuzatuv: {name}",
+      "cols": {
+        "title": "Musobaqa",
+        "state": "Holat",
+        "starts": "Boshlanishi",
+        "ends": "Tugashi",
+        "mode": "Format",
+        "challenges": "Topshiriqlar",
+        "participants": "Ishtirokchilar",
+        "monitor": "Kuzatuv"
+      }
+    },
+    "event": {
+      "newTitle": "Yangi CTF musobaqasi",
+      "back": "← Musobaqalar",
+      "settings": "Sozlamalar",
+      "challenges": "Topshiriqlar",
+      "publishTitle": "Nashr",
+      "titleUz": "Nomi (oʻzbekcha)",
+      "titleRu": "Nomi (ruscha)",
+      "titleEn": "Nomi (inglizcha)",
+      "titleOptional": "Boʻsh qolsa, oʻzbekcha nom koʻrsatiladi.",
+      "slug": "Havola nomi (slug)",
+      "slugHint": "Saytdagi manzil: /ctf/…. Keyin oʻzgartirib boʻlmaydi; «competitions» band.",
+      "times": "Vaqt",
+      "startsAt": "Boshlanishi",
+      "endsAt": "Tugashi",
+      "freezeAt": "Jadvalni muzlatish",
+      "freezeHint": "Ixtiyoriy. Shu vaqtdan boshlab talabalar jadvali oʻzgarmaydi.",
+      "startFixed": "Musobaqa boshlangan: boshlanish vaqti oʻzgarmaydi.",
+      "zone": "Barcha vaqtlar Toshkent vaqti (UTC+5) bilan kiritiladi va koʻrsatiladi.",
+      "access": "Kim qoʻshila oladi",
+      "accesses": {
+        "everyone": "Hamma",
+        "class": "Sinf aʼzolari",
+        "invite": "Taklif kodi bilan"
+      },
+      "accessHint": {
+        "everyone": "Emaili tasdiqlangan har bir foydalanuvchi.",
+        "class": "Faqat koʻrsatilgan sinf aʼzolari.",
+        "invite": "Kodni bilganlar. Kod saqlangandan keyin «Nashr» boʻlimida yaratiladi."
+      },
+      "classId": "Sinf identifikatori",
+      "classIdHint": "Sinfning UUID identifikatori.",
+      "mode": "Format",
+      "modes": {
+        "solo": "Yakka",
+        "teams": "Jamoaviy"
+      },
+      "maxTeamSize": "Jamoadagi eng koʻp aʼzo",
+      "teamSizeHint": "{min} dan {max} gacha.",
+      "teamSizeFixed": "Musobaqa boshlangan: oʻzgarmaydi.",
+      "description": "Qoidalar va tavsif (oʻzbekcha)",
+      "revealed": "Tugagach, talabalarga yakuniy jadval koʻrsatilsin",
+      "save": "Sozlamalarni saqlash",
+      "create": "Musobaqani yaratish",
+      "noChallenges": "Musobaqada hali topshiriq yoʻq.",
+      "challengeList": "Musobaqa topshiriqlari",
+      "moveUp": "Yuqoriga surish: {name}",
+      "moveDown": "Pastga surish: {name}",
+      "remove": "Olib tashlash",
+      "removeName": "Olib tashlash: {name}",
+      "addChallenge": "Topshiriq qoʻshish",
+      "pick": "Nashr qilingan topshiriqni tanlang",
+      "add": "Qoʻshish",
+      "noneToAdd": "Qoʻshish mumkin boʻlgan nashr qilingan topshiriq qolmadi.",
+      "saveChallenges": "Topshiriqlarni saqlash",
+      "stateText": {
+        "draft": "Qoralama: talabalar koʻrmaydi.",
+        "scheduled": "Nashr qilingan: talabalar nomi va vaqtini koʻradi, topshiriqlar boshlanganda ochiladi.",
+        "running": "Davom etmoqda: bayroqlar qabul qilinadi.",
+        "frozen": "Davom etmoqda, talabalar jadvali muzlatilgan.",
+        "finished": "Tugagan: bayroqlar qabul qilinmaydi."
+      },
+      "publish": "Nashr qilish",
+      "unpublish": "Qoralamaga qaytarish",
+      "openMonitor": "Kuzatuvni ochish",
+      "invite": {
+        "title": "Taklif kodi",
+        "set": "Kod oʻrnatilgan",
+        "unset": "Kod yoʻq",
+        "text": "Server kodning faqat kalitli xeshini saqlaydi. Yangi kod yaratilsa, eskisi ishlamay qoladi.",
+        "create": "Kod yaratish",
+        "replace": "Yangi kod yaratish",
+        "once": "Kod faqat hozir koʻrsatiladi. Nusxalab oling.",
+        "copy": "Nusxalash",
+        "copied": "Nusxalandi"
+      }
+    },
+    "monitor": {
+      "title": "Musobaqa kuzatuvi",
+      "back": "← Musobaqa sozlamalari",
+      "numbers": "Asosiy koʻrsatkichlar",
+      "stats": {
+        "participants": "ISHTIROKCHILAR",
+        "instances": "ISHGA TUSHGAN MUHITLAR",
+        "incidents": "SHUBHALI HOLATLAR"
+      },
+      "times": "Boshlanishi: {start} · tugashi: {end}.",
+      "challenges": "Topshiriqlar boʻyicha",
+      "noChallenges": "Musobaqada topshiriq yoʻq.",
+      "hidden": "Yashirilgan",
+      "hide": "Yashirish",
+      "show": "Koʻrsatish",
+      "hideName": "Yashirish: {name}",
+      "showName": "Koʻrsatish: {name}",
+      "cols": {
+        "challenge": "Topshiriq",
+        "solves": "Yechimlar",
+        "wrong": "Notoʻgʻri",
+        "wrongRate": "Notoʻgʻri ulushi",
+        "action": "Amal",
+        "rank": "Oʻrin",
+        "scorer": "Ishtirokchi",
+        "firstBloods": "Birinchi yechimlar",
+        "hintCost": "Maslahatlar",
+        "points": "Ball",
+        "at": "Vaqt",
+        "user": "Foydalanuvchi",
+        "result": "Natija",
+        "length": "Uzunligi"
+      },
+      "recent": "Soʻnggi urinishlar",
+      "noSubmissions": "Hali urinish yoʻq.",
+      "correct": "Toʻgʻri",
+      "wrong": "Notoʻgʻri",
+      "incidents": "Shubhali holatlar",
+      "noIncidents": "Shubhali holat qayd etilmagan.",
+      "incidentKinds": {
+        "shared_flag": "Birovning bayrogʻi",
+        "wrong_burst": "Ketma-ket notoʻgʻri bayroqlar"
+      },
+      "sharedFlag": "<user></user> boshqa ishtirokchining (<other></other>) bayrogʻini yubordi.",
+      "wrongBurst": "<user></user> qisqa vaqtda juda koʻp notoʻgʻri bayroq yubordi.",
+      "controls": "Boshqaruv",
+      "newEnd": "Yangi tugash vaqti",
+      "zone": "Toshkent vaqti (UTC+5)",
+      "extend": "Uzaytirish",
+      "done": "Bajarildi",
+      "openWriteups": "Yechimlarni eʼlon qilishga ruxsat berish",
+      "closeWriteups": "Yechimlarni eʼlon qilishni yopish",
+      "revealFinal": "Yakuniy jadvalni ochish",
+      "hideFinal": "Yakuniy jadvalni yopish",
+      "hintTitle": "Maslahat qoʻshish",
+      "hintChallenge": "Topshiriq",
+      "addHint": "Maslahatni qoʻshish",
+      "board": "Toʻliq natijalar jadvali",
+      "boardText": "Bu jadval hech qachon muzlatilmaydi. Chetlatilganlar oʻrinsiz, sababi bilan koʻrsatiladi.",
+      "noScores": "Hali ishtirokchi yoʻq.",
+      "scorer": {
+        "user": "ishtirokchi",
+        "team": "jamoa"
+      },
+      "disqualified": "Chetlatilgan",
+      "disqualify": "Chetlatish",
+      "disqualifyName": "Chetlatish: {name}",
+      "disqualifyTitle": "{name} chetlatilsinmi?",
+      "disqualifyText": "Chetlatilgan ishtirokchi talabalar jadvalida koʻrinmaydi va bayroq topshira olmaydi. Yigʻilgan KUBE ballari qaytarib olinmaydi.",
+      "reinstate": "Qaytarish",
+      "reinstateName": "Qaytarish: {name}",
+      "log": "Urinishlar jurnali",
+      "logText": "Har bir urinish: kim, qaysi topshiriq, qachon, natija va kiritilgan matn uzunligi. Bayroqning oʻzi ham, xeshi ham koʻrsatilmaydi.",
+      "tables": {
+        "challenges": "Topshiriqlar jadvali",
+        "board": "Barcha ishtirokchilar natijalari",
+        "recent": "Soʻnggi urinishlar jadvali",
+        "log": "Urinishlar jurnali jadvali"
       }
     }
   }

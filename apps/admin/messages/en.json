@@ -28,7 +28,8 @@
     "pages": "Pages",
     "payments": "Payments",
     "settings": "Settings",
-    "translations": "Translations"
+    "translations": "Translations",
+    "ctf": "CTF"
   },
   "notFound": {
     "title": "This page was not found in the cluster",
@@ -257,7 +258,8 @@
       "lesson": "Lesson",
       "playground": "Playground",
       "test_run": "Test run",
-      "catalogue": "Catalog"
+      "catalogue": "Catalog",
+      "ctf": "CTF"
     },
     "templates": "Lab templates",
     "noTemplates": "No lab templates yet",
@@ -1120,6 +1122,388 @@
         "uz": "Rasm",
         "ru": "Фото",
         "en": "Photo"
+      }
+    }
+  },
+  "ctf": {
+    "nav": {
+      "label": "CTF sections",
+      "events": "Events",
+      "challenges": "Challenges"
+    },
+    "missing": "missing",
+    "categories": {
+      "web": "Web",
+      "crypto": "Cryptography",
+      "forensics": "Forensics",
+      "pwn": "Pwn",
+      "reverse": "Reverse engineering",
+      "osint": "OSINT",
+      "k8s": "Kubernetes",
+      "linux": "Linux",
+      "misc": "Miscellaneous"
+    },
+    "difficulties": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "insane": "Insane"
+    },
+    "kinds": {
+      "static": "Files and text",
+      "instance": "Live environment"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "states": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "running": "Running",
+      "frozen": "Scoreboard frozen",
+      "finished": "Finished"
+    },
+    "challenges": {
+      "title": "CTF challenges",
+      "subtitle": "Challenges with their flags, hints and files.",
+      "add": "New challenge",
+      "import": "Import from YAML",
+      "table": "CTF challenges",
+      "empty": "No challenges yet",
+      "cols": {
+        "title": "Challenge",
+        "category": "Category",
+        "difficulty": "Difficulty",
+        "points": "Points",
+        "flag": "Flag",
+        "languages": "Languages",
+        "events": "Events",
+        "status": "Status"
+      }
+    },
+    "challenge": {
+      "newTitle": "New CTF challenge",
+      "back": "← Challenges",
+      "settings": "Settings",
+      "texts": "Texts",
+      "hintsTitle": "Hints",
+      "status": "Status",
+      "flagTitle": "Flag",
+      "filesTitle": "Files",
+      "yamlTitle": "YAML",
+      "titleUz": "Title (Uzbek)",
+      "title": "Title",
+      "slug": "Link name (slug)",
+      "slugHint": "Lower-case Latin letters, digits and hyphens. It cannot be changed later.",
+      "kind": "Kind",
+      "kindHint": {
+        "static": "The learner solves it from the files and the text.",
+        "instance": "Every learner gets an environment of their own, started from a lab template."
+      },
+      "category": "Category",
+      "difficulty": "Difficulty",
+      "template": "Lab template",
+      "templateHint": "The environment starts from this template. It must be published and, for a dynamic flag, declare the seed “flag”.",
+      "templateNone": "Choose a template",
+      "author": "Author",
+      "tags": "Tags",
+      "tagsHint": "Separated by commas, at most {max}.",
+      "scoring": "Scoring",
+      "scoringKind": "Scoring method",
+      "scorings": {
+        "static": "Fixed points",
+        "dynamic": "Dynamic points"
+      },
+      "points": "Points",
+      "pointsStart": "Starting points",
+      "minPoints": "Lowest points",
+      "decay": "Decay (number of solves)",
+      "decayHint": "After this many solves the value reaches the lowest points.",
+      "curve": "First solve: {first} points · after solve {half}: {middle} points · after solve {decay}: {last} points",
+      "saveSettings": "Save settings",
+      "create": "Create the challenge",
+      "languages": "Languages of the challenge text",
+      "translationHint": "A translation is saved once it has a title. Without one, the learner gets the Uzbek text.",
+      "saveTexts": "Save texts",
+      "statusText": {
+        "draft": "Draft: it cannot be added to an event.",
+        "published": "Published: it can be added to events.",
+        "archived": "Archived: it is not added to new events."
+      },
+      "moves": {
+        "draft": "Back to draft",
+        "published": "Publish",
+        "archived": "Archive"
+      },
+      "preview": {
+        "title": "Preview as a learner",
+        "text": "Check how the challenge looks to a learner in this language. The saved text is shown.",
+        "languages": "Preview language",
+        "failed": "The preview could not be opened.",
+        "fallback": "There is no text in {language}: the learner gets the Uzbek text.",
+        "points": "{n} points",
+        "noText": "This challenge has no text.",
+        "files": "Files",
+        "hints": "Hints",
+        "hint": "Hint {n} · {cost} points"
+      }
+    },
+    "flag": {
+      "set": "Flag set",
+      "unset": "Flag not set",
+      "kindNow": {
+        "static": "Now: an exact value",
+        "regex": "Now: a pattern",
+        "dynamic": "Now: one per learner"
+      },
+      "kind": "How it is checked",
+      "kinds": {
+        "static": "Exact value",
+        "regex": "Pattern (regex)",
+        "dynamic": "One per learner"
+      },
+      "kindHint": {
+        "static": "One flag. The server keeps its keyed hash.",
+        "regex": "The whole flag must match the pattern. The pattern is stored sealed.",
+        "dynamic": "Only for a “live environment” challenge: the flag is derived from the learner and the challenge, and another learner’s flag is recorded."
+      },
+      "value": "New flag",
+      "pattern": "New pattern",
+      "valueHint": "Write-only: once saved, nobody can read it. Enter the value again when you change the rules.",
+      "caseSensitive": "Case-sensitive",
+      "trim": "Ignore spaces around it",
+      "save": "Save the flag",
+      "saved": "Flag saved. Its value is no longer shown."
+    },
+    "hints": {
+      "list": "List of hints",
+      "item": "Hint {n}",
+      "add": "Add a hint",
+      "save": "Save hints",
+      "languages": "Languages of the hint",
+      "body": "Hint text",
+      "bodyHint": "The Uzbek text is required.",
+      "bodyOptional": "Without it, the learner gets the Uzbek text.",
+      "cost": "Cost (points)",
+      "costHint": "0 is free. A free hint is also opened explicitly.",
+      "wait": "Wait (minutes)",
+      "waitHint": "It opens this many minutes after the event starts. Empty: at once."
+    },
+    "files": {
+      "none": "No files.",
+      "list": "Files of the challenge",
+      "size": "{bytes} bytes",
+      "delete": "Delete",
+      "deleteName": "Delete: {name}",
+      "deleteTitle": "Delete the file?",
+      "deleteText": "The file “{name}” is removed from the challenge.",
+      "add": "Add a file",
+      "hint": "At most 20 MB, up to {max} files per challenge. Learners can only download a file.",
+      "uploading": "Uploading the file…",
+      "errors": {
+        "tooLarge": "The file is larger than 20 MB. Choose a smaller file.",
+        "empty": "The file is empty.",
+        "timeout": "The file did not arrive within 15 seconds. The connection is slow: send a smaller file or try from a faster network.",
+        "tooMany": "This challenge already has the most files it can have.",
+        "exists": "A file with this name already exists.",
+        "failed": "The file could not be uploaded."
+      }
+    },
+    "yaml": {
+      "importTitle": "Import a challenge from YAML",
+      "source": "Challenge (YAML)",
+      "sourceHint": "Format: ctf-challenge.schema.json. If the file’s id or slug exists, that challenge is replaced; otherwise a draft is created. flag.value is hashed at once.",
+      "valid": "✓ The YAML is valid",
+      "invalid": "{n, plural, one {# error} other {# errors}} found",
+      "errorsTitle": "Errors",
+      "lineColumn": "Line {line}, column {column}",
+      "line": "Line {line}",
+      "noLine": "Whole file",
+      "cancel": "Cancel",
+      "validate": "Validate",
+      "import": "Import",
+      "exportText": "The export never has the flag itself: only its keyed hash (or the sealed pattern). The file imports back only on a server with the same keys.",
+      "export": "Show the YAML",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download the file"
+    },
+    "events": {
+      "title": "CTF events",
+      "subtitle": "Events with their times, challenges and results.",
+      "add": "New event",
+      "table": "CTF events",
+      "empty": "No events yet",
+      "monitor": "Monitor",
+      "monitorName": "Monitor: {name}",
+      "cols": {
+        "title": "Event",
+        "state": "State",
+        "starts": "Starts",
+        "ends": "Ends",
+        "mode": "Format",
+        "challenges": "Challenges",
+        "participants": "Participants",
+        "monitor": "Monitor"
+      }
+    },
+    "event": {
+      "newTitle": "New CTF event",
+      "back": "← Events",
+      "settings": "Settings",
+      "challenges": "Challenges",
+      "publishTitle": "Publishing",
+      "titleUz": "Title (Uzbek)",
+      "titleRu": "Title (Russian)",
+      "titleEn": "Title (English)",
+      "titleOptional": "Without it, the Uzbek title is shown.",
+      "slug": "Link name (slug)",
+      "slugHint": "The address on the site: /ctf/…. It cannot be changed later; “competitions” is reserved.",
+      "times": "Times",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "freezeAt": "Scoreboard freeze",
+      "freezeHint": "Optional. From this time on the learners’ scoreboard stands still.",
+      "startFixed": "The event has started: its start does not change.",
+      "zone": "All times are entered and shown in Tashkent time (UTC+5).",
+      "access": "Who may join",
+      "accesses": {
+        "everyone": "Everyone",
+        "class": "Members of a class",
+        "invite": "By invite code"
+      },
+      "accessHint": {
+        "everyone": "Any user with a confirmed email.",
+        "class": "Only the members of the class given.",
+        "invite": "Those who know the code. The code is made after saving, under “Publishing”."
+      },
+      "classId": "Class id",
+      "classIdHint": "The UUID of the class.",
+      "mode": "Format",
+      "modes": {
+        "solo": "Solo",
+        "teams": "Teams"
+      },
+      "maxTeamSize": "Most members of a team",
+      "teamSizeHint": "From {min} to {max}.",
+      "teamSizeFixed": "The event has started: it does not change.",
+      "description": "Rules and description (Uzbek)",
+      "revealed": "After the end, show learners the final scoreboard",
+      "save": "Save settings",
+      "create": "Create the event",
+      "noChallenges": "The event has no challenges yet.",
+      "challengeList": "Challenges of the event",
+      "moveUp": "Move up: {name}",
+      "moveDown": "Move down: {name}",
+      "remove": "Remove",
+      "removeName": "Remove: {name}",
+      "addChallenge": "Add a challenge",
+      "pick": "Choose a published challenge",
+      "add": "Add",
+      "noneToAdd": "No published challenges are left to add.",
+      "saveChallenges": "Save challenges",
+      "stateText": {
+        "draft": "Draft: learners do not see it.",
+        "scheduled": "Published: learners see its title and times; the challenges open at the start.",
+        "running": "Running: flags are accepted.",
+        "frozen": "Running, the learners’ scoreboard is frozen.",
+        "finished": "Finished: flags are not accepted."
+      },
+      "publish": "Publish",
+      "unpublish": "Back to draft",
+      "openMonitor": "Open the monitor",
+      "invite": {
+        "title": "Invite code",
+        "set": "Code set",
+        "unset": "No code",
+        "text": "The server keeps only a keyed hash of the code. A new code replaces the old one.",
+        "create": "Create a code",
+        "replace": "Create a new code",
+        "once": "The code is shown only now. Copy it.",
+        "copy": "Copy",
+        "copied": "Copied"
+      }
+    },
+    "monitor": {
+      "title": "Event monitor",
+      "back": "← Event settings",
+      "numbers": "Key figures",
+      "stats": {
+        "participants": "PARTICIPANTS",
+        "instances": "INSTANCES STARTED",
+        "incidents": "INCIDENTS"
+      },
+      "times": "Starts: {start} · ends: {end}.",
+      "challenges": "By challenge",
+      "noChallenges": "The event has no challenges.",
+      "hidden": "Hidden",
+      "hide": "Hide",
+      "show": "Show",
+      "hideName": "Hide: {name}",
+      "showName": "Show: {name}",
+      "cols": {
+        "challenge": "Challenge",
+        "solves": "Solves",
+        "wrong": "Wrong",
+        "wrongRate": "Wrong-flag rate",
+        "action": "Action",
+        "rank": "Rank",
+        "scorer": "Scorer",
+        "firstBloods": "First solves",
+        "hintCost": "Hints",
+        "points": "Points",
+        "at": "Time",
+        "user": "User",
+        "result": "Result",
+        "length": "Length"
+      },
+      "recent": "Recent submissions",
+      "noSubmissions": "No submissions yet.",
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "incidents": "Incidents",
+      "noIncidents": "Nothing suspicious was recorded.",
+      "incidentKinds": {
+        "shared_flag": "Another participant’s flag",
+        "wrong_burst": "Burst of wrong flags"
+      },
+      "sharedFlag": "<user></user> submitted the flag of another participant (<other></other>).",
+      "wrongBurst": "<user></user> submitted very many wrong flags in a short time.",
+      "controls": "Controls",
+      "newEnd": "New end time",
+      "zone": "Tashkent time (UTC+5)",
+      "extend": "Extend",
+      "done": "Done",
+      "openWriteups": "Allow write-ups",
+      "closeWriteups": "Stop write-ups",
+      "revealFinal": "Reveal the final scoreboard",
+      "hideFinal": "Hide the final scoreboard",
+      "hintTitle": "Add a hint",
+      "hintChallenge": "Challenge",
+      "addHint": "Add the hint",
+      "board": "Full scoreboard",
+      "boardText": "This scoreboard is never frozen. Disqualified scorers are shown without a rank, with the reason.",
+      "noScores": "No participants yet.",
+      "scorer": {
+        "user": "participant",
+        "team": "team"
+      },
+      "disqualified": "Disqualified",
+      "disqualify": "Disqualify",
+      "disqualifyName": "Disqualify: {name}",
+      "disqualifyTitle": "Disqualify {name}?",
+      "disqualifyText": "A disqualified scorer is not on the learners’ scoreboard and cannot submit flags. KUBE points already earned are not taken back.",
+      "reinstate": "Reinstate",
+      "reinstateName": "Reinstate: {name}",
+      "log": "Submission log",
+      "logText": "Every try: who, which challenge, when, the result and the length of what was typed. Neither the flag nor its hash is shown.",
+      "tables": {
+        "challenges": "Table of challenges",
+        "board": "Results of every scorer",
+        "recent": "Table of recent submissions",
+        "log": "Table of the submission log"
       }
     }
   }

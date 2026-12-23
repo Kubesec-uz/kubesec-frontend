@@ -81,3 +81,23 @@ export const sessionStateTone = {
   stopped: "muted",
   error: "danger",
 } as const satisfies Record<Schemas["SessionState"], string>;
+
+/** CTF (step 20): a challenge's status, an event's state (derived by the API), a difficulty. */
+export const challengeStatusTone = {
+  draft: "muted",
+  published: "green",
+  archived: "warning",
+} as const satisfies Record<Schemas["ChallengeStatus"], string>;
+export const eventStateTone = {
+  draft: "muted",
+  scheduled: "blue",
+  running: "green",
+  frozen: "warning",
+  finished: "muted",
+} as const satisfies Record<Schemas["EventState"], string>;
+export const challengeDifficultyTone = {
+  easy: "green",
+  medium: "blue",
+  hard: "warning",
+  insane: "danger",
+} as const satisfies Record<Schemas["ChallengeDifficulty"], string>;

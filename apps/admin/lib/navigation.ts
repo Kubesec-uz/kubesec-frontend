@@ -32,6 +32,23 @@ export const routes = {
   page: (slug: string, locale: string) => `/content/pages/${slug}/${locale}`,
   pageRevision: (slug: string, locale: string, revision: string) =>
     `/content/pages/${slug}/${locale}?revision=${revision}#revision`,
+  /** CTF (step 20): the section opens on its events. */
+  ctf: "/ctf",
+  ctfEvents: "/ctf/events",
+  newCtfEvent: "/ctf/events/new",
+  ctfEvent: (id: string) => `/ctf/events/${id}`,
+  /** The view of a running event: solves, tries, incidents, the full scoreboard, the log. */
+  ctfMonitor: (id: string) => `/ctf/events/${id}/monitor`,
+  ctfChallenges: "/ctf/challenges",
+  newCtfChallenge: "/ctf/challenges/new",
+  importCtfChallenge: "/ctf/challenges/import",
+  ctfChallenge: (id: string) => `/ctf/challenges/${id}`,
+  /** The challenge as a learner would get it in one language. */
+  ctfChallengePreview: (id: string, locale: string) =>
+    `/ctf/challenges/${id}?preview=${locale}#preview`,
+  /** Where a challenge's file is sent (a route handler, not a page; D-19.61). */
+  ctfAttachmentUpload: (id: string, name: string) =>
+    `/api/ctf/challenges/${id}/attachments?name=${encodeURIComponent(name)}`,
   payments: "/payments",
   payment: (id: string) => `/payments/${id}`,
   /** The CSV files asked for on /users and /payments. */
@@ -66,8 +83,9 @@ export function withQuery(path: string, query: Record<string, string | null | un
 }
 
 /**
- * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "Sahifalar"
- * (step 20) and "Tarjimalar" (step 19), neither in the design, follow the content.
+ * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "CTF"
+ * (step 20) follows the exams; "Sahifalar" (step 20) and "Tarjimalar" (step 19), neither in the
+ * design, follow the content.
  */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
@@ -75,6 +93,7 @@ export const sidebarItems = [
   { key: "courses", href: routes.courses },
   { key: "labs", href: routes.labs },
   { key: "exams", href: routes.exams },
+  { key: "ctf", href: routes.ctf },
   { key: "live", href: routes.live },
   { key: "content", href: routes.content },
   { key: "pages", href: routes.pages },
