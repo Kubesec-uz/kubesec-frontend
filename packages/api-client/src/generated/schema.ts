@@ -689,6 +689,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Uploads an image for a page. The body is the file itself.
+         * @description PNG, JPEG or WebP, at most 2 MiB and 4000 pixels a side. The type is read from the file;
+         *     `Content-Type` has to name the same one.
+         */
+        post: operations["upload_media"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/modules/{id}": {
         parameters: {
             query?: never;
@@ -735,6 +756,118 @@ export interface paths {
         get: operations["overview"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every page with its state in each language. */
+        get: operations["admin_list_pages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages/{slug}/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page in one language: its draft, what is published, and the history. */
+        get: operations["page_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages/{slug}/{locale}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the draft of a page in one language, replacing the draft there was. Readers see
+         *     nothing of it until it is published.
+         */
+        put: operations["save_page_draft"];
+        post?: never;
+        /** Throws the draft away. What is published stays. */
+        delete: operations["discard_page_draft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages/{slug}/{locale}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publishes the draft: it gets the next revision number and readers get it at once; the
+         *     revision that was published stays in the history.
+         */
+        post: operations["publish_page"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages/{slug}/{locale}/revisions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One revision of a page with its content. */
+        get: operations["page_revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pages/{slug}/{locale}/revisions/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copies an earlier revision into the draft, replacing the draft there was. Nothing is
+         *     published: that is a step of its own.
+         */
+        post: operations["restore_page_revision"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2730,6 +2863,49 @@ export interface paths {
         };
         /** The caller's subscription (derived from paid orders; no automatic renewal). */
         get: operations["my_subscription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An uploaded image.
+         * @description The bytes as they were uploaded, with the type the server found in the file. An id never
+         *     changes its content, so the answer may be cached for good.
+         */
+        get: operations["get_media"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page such as `about`, as readers get it.
+         * @description The texts come in the request's language (`Accept-Language`) when the page is published in
+         *     it, else in Uzbek with `localeFallback: true`. The answer is cached for up to a minute;
+         *     publishing drops the cache.
+         */
+        get: operations["get_page"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5124,6 +5300,16 @@ export interface components {
              */
             students: number;
         };
+        /**
+         * Format: binary
+         * @description The bytes of an image file, as the body of a request or an answer.
+         */
+        ImageBytes: string;
+        /**
+         * @description The image types a page may show. No SVG (it can carry scripts) and no GIF.
+         * @enum {string}
+         */
+        ImageKind: "image/png" | "image/jpeg" | "image/webp";
         /** @description Text inside a docs paragraph or callout: plain text, inline code or a link. */
         Inline: string | {
             /** @description Code text. */
@@ -5924,6 +6110,33 @@ export interface components {
             /** @description Skills. */
             skills: string[];
         };
+        /** @description An uploaded image. */
+        Media: {
+            /** @description Media type, decided from the file itself. */
+            contentType: components["schemas"]["ImageKind"];
+            /**
+             * Format: int32
+             * @description Height in pixels.
+             */
+            height: number;
+            /**
+             * Format: uuid
+             * @description Id: what `mediaId` and `photoMediaId` of a block take.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Size in bytes.
+             */
+            sizeBytes: number;
+            /** @description Where it is served: a path on the API's origin (`/api/v1/media/{id}`). */
+            url: string;
+            /**
+             * Format: int32
+             * @description Width in pixels.
+             */
+            width: number;
+        };
         /**
          * @description A member's role in a class. The owner is a teacher member too.
          * @enum {string}
@@ -6132,6 +6345,8 @@ export interface components {
             /** @description Lesson title. */
             title: string;
         };
+        /** @description The body of a request that takes no fields. */
+        NoFields: Record<string, never>;
         /** @description A notification. */
         NotificationItem: {
             /**
@@ -6203,6 +6418,237 @@ export interface components {
              * @description Accounts (profiles).
              */
             users: number;
+        };
+        /** @description A block of a page. */
+        PageBlock: {
+            /** @description Small line above the title (at most 80 characters). */
+            eyebrow?: string | null;
+            /** @description Lead paragraph (at most 600 characters). */
+            lead?: string | null;
+            /** @description Title (1 to 200 characters). */
+            title: string;
+            /** @enum {string} */
+            type: "hero";
+        } | {
+            /**
+             * Format: int32
+             * @description 2 or 3.
+             */
+            level: number;
+            /** @description Text (1 to 200 characters). */
+            text: string;
+            /** @enum {string} */
+            type: "heading";
+        } | {
+            /** @description The nodes in order (1 to 100). */
+            nodes: components["schemas"]["PageNode"][];
+            /** @enum {string} */
+            type: "richText";
+        } | {
+            /** @description Alternative text in the page's language (1 to 300 characters). */
+            alt: string;
+            /** @description Caption (at most 300 characters). */
+            caption?: string | null;
+            /**
+             * Format: uuid
+             * @description Id of the upload (`POST /api/v1/admin/media`).
+             */
+            mediaId: string;
+            /** @description Where the image is served. Answers carry it; it is ignored when sent. */
+            mediaUrl?: string | null;
+            /** @enum {string} */
+            type: "image";
+        } | {
+            /** @description About the person (at most 1000 characters). */
+            bio?: string | null;
+            /** @description Links (at most 5). */
+            links?: components["schemas"]["PageLink"][];
+            /** @description Name (1 to 120 characters). */
+            name: string;
+            /** @description Alternative text of the photo (1 to 300 characters); required with a photo. */
+            photoAlt?: string | null;
+            /**
+             * Format: uuid
+             * @description Id of the uploaded photo.
+             */
+            photoMediaId?: string | null;
+            /** @description Where the photo is served. Answers carry it; it is ignored when sent. */
+            photoUrl?: string | null;
+            /** @description Role (1 to 160 characters). */
+            role: string;
+            /** @enum {string} */
+            type: "teamMember";
+        } | {
+            /** @description The cards (1 to 12). */
+            items: components["schemas"]["PageCard"][];
+            /** @description Title above the cards (at most 200 characters). */
+            title?: string | null;
+            /** @enum {string} */
+            type: "cards";
+        } | {
+            /** @description The numbers (1 to 6). */
+            items: components["schemas"]["PageStat"][];
+            /** @enum {string} */
+            type: "stats";
+        } | {
+            /** @description Text of the button (1 to 60 characters). */
+            buttonLabel: string;
+            /** @description Target of the button, as [`PageSpan::href`]. */
+            href: string;
+            /** @description Text (at most 600 characters). */
+            text?: string | null;
+            /** @description Title (1 to 200 characters). */
+            title: string;
+            /** @enum {string} */
+            type: "cta";
+        };
+        /** @description One card of a `cards` block. */
+        PageCard: {
+            /** @description Text (1 to 600 characters). */
+            text: string;
+            /** @description Title (1 to 120 characters). */
+            title: string;
+        };
+        /** @description What an administrator writes of a page in one language. */
+        PageContent: {
+            /**
+             * @description Blocks in order (at most 200). A field or block type that is not listed is refused (422
+             *     with its JSON pointer); `mediaUrl` and `photoUrl` are ignored.
+             */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description Meta description (at most 300 characters). */
+            description?: string;
+            /** @description Title (1 to 200 characters); also the page's `<title>`. */
+            title: string;
+        };
+        /** @description A page in one language, for the editor. */
+        PageDetail: {
+            draft?: components["schemas"]["PageRevision"] | null;
+            /** @description Language. */
+            locale: components["schemas"]["Locale"];
+            published?: components["schemas"]["PageRevision"] | null;
+            /** @description Published and superseded revisions, newest first. */
+            revisions: components["schemas"]["RevisionInfo"][];
+            /** @description Slug. */
+            slug: string;
+        };
+        /** @description Text inside a paragraph or list item: plain, or with formatting. */
+        PageInline: string | components["schemas"]["PageSpan"];
+        /** @description A link of a team member. */
+        PageLink: {
+            /** @description Target, as [`PageSpan::href`]. */
+            href: string;
+            /** @description Link text (1 to 60 characters). */
+            label: string;
+        };
+        /**
+         * @description How far a page is in one language.
+         * @enum {string}
+         */
+        PageLocaleState: "missing" | "draft" | "published";
+        /** @description A page in one language, in the admin list. */
+        PageLocaleSummary: {
+            /** @description True when there is a draft (also next to a published revision). */
+            hasDraft: boolean;
+            /** @description When it was published (RFC 3339). */
+            publishedAt?: string | null;
+            /**
+             * Format: int32
+             * @description Number of the published revision.
+             */
+            publishedNumber?: number | null;
+            /** @description `published` when readers get this language, `draft` when only a draft exists. */
+            state: components["schemas"]["PageLocaleState"];
+        };
+        /** @description A page in every language. */
+        PageLocales: {
+            /** @description English. */
+            en: components["schemas"]["PageLocaleSummary"];
+            /** @description Russian. */
+            ru: components["schemas"]["PageLocaleSummary"];
+            /** @description Uzbek. */
+            uz: components["schemas"]["PageLocaleSummary"];
+        };
+        /** @description A paragraph or a list of a rich text block. */
+        PageNode: {
+            /** @description Its text (1 to 200 pieces). */
+            content: components["schemas"]["PageInline"][];
+            /** @enum {string} */
+            kind: "p";
+        } | {
+            /** @description Items (1 to 100), each a line of text. */
+            items: components["schemas"]["PageInline"][][];
+            /** @enum {string} */
+            kind: "ul";
+        } | {
+            /** @description Items (1 to 100), each a line of text. */
+            items: components["schemas"]["PageInline"][][];
+            /** @enum {string} */
+            kind: "ol";
+        };
+        /** @description One saved state of a page in one language. */
+        PageRevision: {
+            /** @description Blocks in order. */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description When it was first saved (RFC 3339). */
+            createdAt: string;
+            /** @description Meta description. */
+            description: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description 1, 2, … in the order of publishing; `null` while a draft.
+             */
+            number?: number | null;
+            /** @description When it was published (RFC 3339). */
+            publishedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description The administrator who published it; `null` for a draft and for the first text of a page.
+             */
+            publishedBy?: string | null;
+            /** @description State. */
+            state: components["schemas"]["PageRevisionState"];
+            /** @description Title. */
+            title: string;
+            /** @description When it was last saved or published (RFC 3339). */
+            updatedAt: string;
+        };
+        /**
+         * @description State of a page revision.
+         * @enum {string}
+         */
+        PageRevisionState: "draft" | "published" | "superseded";
+        /** @description A piece of text with formatting. */
+        PageSpan: {
+            /** @description Bold. */
+            bold?: boolean;
+            /** @description Inline code. */
+            code?: boolean;
+            /** @description Link target: `https://`, `http://`, `mailto:`, a path on the site or `#anchor`. */
+            href?: string | null;
+            /** @description Italic. */
+            italic?: boolean;
+            /** @description The text (1 to 2000 characters), shown as text. */
+            text: string;
+        };
+        /** @description One number of a `stats` block. */
+        PageStat: {
+            /** @description What it counts (1 to 80 characters). */
+            label: string;
+            /** @description The number as shown, such as `50+` (1 to 20 characters). */
+            value: string;
+        };
+        /** @description A page in the admin list. */
+        PageSummary: {
+            /** @description Its state in each language. */
+            locales: components["schemas"]["PageLocales"];
+            /** @description Slug, such as `about`. */
+            slug: string;
         };
         /** @description One page of results. */
         Page_AdminCourse: {
@@ -6722,6 +7168,29 @@ export interface components {
          * @enum {string}
          */
         ProvisioningStepKey: "environment" | "network" | "setup" | "terminal";
+        /** @description A page as readers get it. */
+        PublicPage: {
+            /** @description Blocks in order; images carry their address (`mediaUrl`, `photoUrl`). */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description Meta description. */
+            description: string;
+            /**
+             * @description Language of the texts: the request's (`Accept-Language`) when the page is published in
+             *     it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /**
+             * @description True when `locale` is not the language the request asked for. The whole page falls back,
+             *     never one field.
+             */
+            localeFallback: boolean;
+            /** @description When this text was published (RFC 3339). */
+            publishedAt: string;
+            /** @description Slug. */
+            slug: string;
+            /** @description Title. */
+            title: string;
+        };
         /** @description A question with its answer key, as an author writes it. */
         QuestionDraft: {
             /**
@@ -6908,6 +7377,28 @@ export interface components {
             questionId: string;
             /** @description Question text. */
             text: string;
+        };
+        /** @description A published or superseded revision in the history list. */
+        RevisionInfo: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Number.
+             */
+            number: number;
+            /** @description When it was published (RFC 3339). */
+            publishedAt: string;
+            /**
+             * Format: uuid
+             * @description The administrator who published it; `null` for the first text of a page.
+             */
+            publishedBy?: string | null;
+            /** @description `published` or `superseded`. */
+            state: components["schemas"]["PageRevisionState"];
         };
         /**
          * @description Realm roles an admin can give. `student` is not here: every account has it.
@@ -10388,6 +10879,85 @@ export interface operations {
             };
         };
     };
+    upload_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The file: `image/png`, `image/jpeg` or `image/webp` */
+        requestBody: {
+            content: {
+                "image/*": components["schemas"]["ImageBytes"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Larger than 2 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a PNG, JPEG or WebP file, or `Content-Type` names another type than the file is */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description More than 4000 pixels a side, or no readable size */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No object storage (`storage-off`), or it does not answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     delete_module: {
         parameters: {
             query?: never;
@@ -10607,6 +11177,402 @@ export interface operations {
             };
             /** @description Not an administrator */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_list_pages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pages; a language nothing is written in is `missing` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageSummary"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    page_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_page_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageContent"];
+            };
+        };
+        responses: {
+            /** @description The draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid content: an unknown field or block type, an unsafe link, a missing `alt`, an image that was not uploaded, a text of the wrong length. `errors[].field` is the JSON pointer of the value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    discard_page_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no draft (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publish_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoFields"];
+            };
+        };
+        responses: {
+            /** @description The published revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no draft (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The draft has no blocks */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    page_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Revision id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision of this page in this language */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restore_page_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug */
+                slug: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Id of a published or superseded revision */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such page, or no such published revision of it in this language */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16862,6 +17828,79 @@ export interface operations {
             };
             /** @description No or invalid token */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Image id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image (`image/png`, `image/jpeg` or `image/webp`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": components["schemas"]["ImageBytes"];
+                };
+            };
+            /** @description No such image */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No object storage (`storage-off`), or it does not answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Page slug, such as `about` */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPage"];
+                };
+            };
+            /** @description No such page, or nothing of it is published */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
