@@ -94,13 +94,23 @@ describe("languages in the address", () => {
     for (const path of [
       "/auth/start",
       "/labs/sessions/abc/events",
+      "/ctf/events/winter-ctf/stream",
+      "/ctf/events/winter-ctf/challenges/abc/attachments/def",
       "/classes/abc/gradebook.csv",
       "/robots.txt",
       "/sitemap.xml",
     ]) {
       expect(isUnlocalized(path), path).toBe(true);
     }
-    for (const path of ["/", "/classes/abc", "/labs", "/auth", "/uz/auth/start"]) {
+    for (const path of [
+      "/",
+      "/classes/abc",
+      "/labs",
+      "/auth",
+      "/uz/auth/start",
+      "/ctf/winter-ctf",
+      "/ctf/events/winter-ctf",
+    ]) {
       expect(isUnlocalized(path), path).toBe(false);
     }
   });

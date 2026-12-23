@@ -43,10 +43,21 @@ export const routes = {
   playServers: "/play/servers",
   /** A playground session's screen (the same screen as a lesson's lab). */
   playSession: (id: string) => `/play/sessions/${id}`,
+  /** The same screen for a CTF challenge's instance: it leads back to the challenge. */
+  ctfSession: (id: string, slug: string, challenge: string) =>
+    `/play/sessions/${id}?event=${slug}&challenge=${challenge}`,
   /** A lab session's event stream: a route handler adds the access token (D-123). */
   labEvents: (id: string) => `/labs/sessions/${id}/events`,
   ctf: "/ctf",
   ctfCompetitions: "/ctf/competitions",
+  /** A CTF event: its board, its challenges and its live scoreboard (step 20). */
+  ctfEvent: (slug: string) => `/ctf/${slug}`,
+  ctfChallenge: (slug: string, id: string) => `/ctf/${slug}/challenges/${id}`,
+  /** An event's nudges (Server-Sent Events): a route handler adds the access token. */
+  ctfStream: (slug: string) => `/ctf/events/${slug}/stream`,
+  /** A challenge's file: a route handler adds the access token and streams it on. */
+  ctfAttachment: (slug: string, id: string, attachment: string) =>
+    `/ctf/events/${slug}/challenges/${id}/attachments/${attachment}`,
   profile: "/profile",
   certificates: "/profile/certificates",
   settings: "/settings",
@@ -104,11 +115,13 @@ export function splitLocale(pathname: string): { locale: Locale | null; path: st
 
 /**
  * Addresses that are not pages and have no language: the sign-in start, a lab's event stream,
- * the gradebook file, robots.txt and the sitemap. The proxy leaves them as they are.
+ * a CTF event's stream and files, the gradebook file, robots.txt and the sitemap. The proxy leaves them as they are.
  */
 const UNLOCALIZED = [
   /^\/auth\/start$/,
   /^\/labs\/sessions\/[^/]+\/events$/,
+  /^\/ctf\/events\/[^/]+\/stream$/,
+  /^\/ctf\/events\/[^/]+\/challenges\/[^/]+\/attachments\/[^/]+$/,
   /^\/classes\/[^/]+\/gradebook\.csv$/,
   /^\/(robots\.txt|sitemap\.xml)$/,
 ];

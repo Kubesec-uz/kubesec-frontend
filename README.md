@@ -84,15 +84,14 @@ Some screens have no API yet. With `NEXT_PUBLIC_USE_MOCKS=true` they show the de
 without it they say that they are not available. The value is built into the bundle, so restart
 `dev` or build again after a change.
 
-| App | What                                                              | Waits for               |
-| --- | ----------------------------------------------------------------- | ----------------------- |
-| web | The exam's terminal                                               | An exam environment API |
-| web | CTF: the active competition and the flag and competition counters | CTF API                 |
-| web | The AI assistant card on the dashboard                            | AI assistant            |
-| web | The contact form on `/about`                                      | Contact API             |
+| App | What                                   | Waits for               |
+| --- | -------------------------------------- | ----------------------- |
+| web | The exam's terminal                    | An exam environment API |
+| web | The AI assistant card on the dashboard | AI assistant            |
+| web | The contact form on `/about`           | Contact API             |
 
 Not built at all, with and without sample data: `/classes` and `/live` in web and `/live` in admin
-(not-found page), and the lists under the CTF tabs "MUSOBAQALAR" and "MENING BAYROQLARIM". The API
+(not-found page), and the list under the CTF tab "MENING BAYROQLARIM". The API
 for live lessons exists, but without a video provider yet.
 
 ## Lesson video: the local HLS test stream (dev only)

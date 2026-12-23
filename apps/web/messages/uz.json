@@ -951,11 +951,7 @@
     "ctf": {
       "title": "CTF arena",
       "meta": "Musobaqalar",
-      "left": "{time} qoldi",
-      "rank": "SIZNING OʻRNINGIZ",
-      "rankValue": "#{rank}",
-      "flags": "BAYROQLAR",
-      "enter": "ARENAGA KIRISH →"
+      "enter": "MUSOBAQANI OCHISH →"
     },
     "tabsLabel": "Amaliyot boʻlimlari",
     "tabs": {
@@ -1014,14 +1010,11 @@
       "all": "Barcha vaqt"
     },
     "active": "FAOL MUSOBAQA",
-    "activeText": "Zaif klasterdan {flags} ta bayroqni toping · {time} qoldi",
-    "enter": "ARENAGA KIRISH →",
+    "enter": "MUSOBAQANI OCHISH →",
     "statsTitle": "Sizning natijalaringiz",
     "stats": {
       "rank": "SIZNING OʻRNINGIZ",
-      "kube": "KUBE BALL",
-      "flags": "BAYROQLAR",
-      "competitions": "MUSOBAQALAR"
+      "kube": "KUBE BALL"
     },
     "rankValue": "#{rank}",
     "tabsLabel": "CTF boʻlimlari",
@@ -1040,7 +1033,164 @@
     },
     "you": "Siz",
     "noRank": "—",
-    "empty": "Bu davrda hali ball yigʻilmagan"
+    "empty": "Bu davrda hali ball yigʻilmagan",
+    "upcoming": "NAVBATDAGI MUSOBAQA",
+    "noEvents": "Hozircha eʼlon qilingan musobaqa yoʻq"
+  },
+  "ctfEvent": {
+    "states": {
+      "draft": "Qoralama",
+      "scheduled": "Rejalashtirilgan",
+      "running": "Davom etmoqda",
+      "frozen": "Jadval muzlatilgan",
+      "finished": "Tugagan"
+    },
+    "times": {
+      "starts": "Boshlanishi",
+      "ends": "Tugashi",
+      "freeze": "Jadval muzlatiladi",
+      "zoneLabel": "Vaqt mintaqasi",
+      "zone": "Toshkent (UTC+5)"
+    },
+    "mode": {
+      "solo": "Yakka",
+      "teams": "Jamoaviy"
+    },
+    "access": {
+      "everyone": "Hamma uchun ochiq",
+      "class": "Sinf aʼzolari uchun",
+      "invite": "Taklif kodi bilan"
+    },
+    "participants": "{n, plural, other {# ishtirokchi}}",
+    "listLabel": "Musobaqalar roʻyxati",
+    "joined": "Qoʻshilgansiz",
+    "crumb": "Musobaqalar",
+    "about": "Musobaqa haqida",
+    "disqualified": "Siz bu musobaqadan chetlatilgansiz. Bayroqlar qabul qilinmaydi.",
+    "challenges": "Topshiriqlar",
+    "teamFirst": "Bayroq topshirish uchun avval jamoa tuzing yoki jamoaga qoʻshiling.",
+    "finished": "Musobaqa tugagan: bayroqlar qabul qilinmaydi, topshiriqlarni oʻqish mumkin.",
+    "finishedWriteups": "Musobaqa tugagan: bayroqlar qabul qilinmaydi. Yechimlarni eʼlon qilishga ruxsat berilgan.",
+    "notStarted": "Topshiriqlar musobaqa boshlanganda koʻrinadi",
+    "joinToSee": "Topshiriqlarni koʻrish uchun musobaqaga qoʻshiling",
+    "noChallenges": "Bu musobaqada hozircha topshiriq yoʻq",
+    "points": "{n, number} ball",
+    "solves": "{n, plural, =0 {Hali yechilmagan} other {{count} marta yechilgan}}",
+    "solved": "Yechilgan",
+    "author": "Muallif:",
+    "tags": "Teglar",
+    "task": "Topshiriq matni",
+    "noText": "Topshiriq matni kiritilmagan.",
+    "categories": {
+      "web": "Web",
+      "crypto": "Kriptografiya",
+      "forensics": "Forenzika",
+      "pwn": "Pwn",
+      "reverse": "Revers",
+      "osint": "OSINT",
+      "k8s": "Kubernetes",
+      "linux": "Linux",
+      "misc": "Boshqa"
+    },
+    "difficulty": {
+      "easy": "Oson",
+      "medium": "Oʻrta",
+      "hard": "Qiyin",
+      "insane": "Juda qiyin"
+    },
+    "kind": {
+      "static": "Fayl va matn",
+      "instance": "Jonli muhit"
+    },
+    "files": {
+      "title": "Fayllar",
+      "b": "{n} bayt",
+      "kb": "{n} KB",
+      "mb": "{n} MB"
+    },
+    "board": {
+      "title": "Natijalar jadvali",
+      "unavailable": "Natijalar jadvalini hozir ochib boʻlmadi",
+      "frozenAt": "Jadval {time} da muzlatilgan. Undan keyingi yechimlar yakuniy natijalar eʼlon qilinganda koʻrinadi.",
+      "frozen": "Jadval muzlatilgan. Yangi yechimlar yakuniy natijalar eʼlon qilinganda koʻrinadi.",
+      "empty": "Hali hech kim bayroq topmagan",
+      "caption": "Musobaqa natijalari",
+      "cols": {
+        "rank": "OʻRIN",
+        "name": "ISHTIROKCHI",
+        "solves": "YECHILGAN",
+        "last": "OXIRGI YECHIM",
+        "points": "BALL"
+      },
+      "you": "siz",
+      "solvesFirst": "{n} (birinchi: {first})"
+    },
+    "join": {
+      "title": "Musobaqaga qoʻshilish",
+      "text": {
+        "everyone": "Emaili tasdiqlangan har bir foydalanuvchi qoʻshila oladi.",
+        "class": "Bu musobaqa bitta sinf aʼzolari uchun.",
+        "invite": "Tashkilotchi bergan taklif kodini kiriting."
+      },
+      "code": "Taklif kodi",
+      "submit": "Qoʻshilish"
+    },
+    "team": {
+      "title": "Jamoa",
+      "size": "{n} / {max} aʼzo",
+      "members": "{n, plural, other {# aʼzo}}",
+      "membersLabel": "Jamoa aʼzolari",
+      "captain": "sardor",
+      "locked": "Jamoa birinchi bayroqni topgan: endi tarkibi oʻzgarmaydi.",
+      "code": "Jamoa kodi",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "codeHint": "Bu kodni jamoadoshlaringizga bering: ular shu kod bilan qoʻshiladi.",
+      "needed": "Bu jamoaviy musobaqa. Yangi jamoa tuzing yoki mavjud jamoaga kodi bilan qoʻshiling.",
+      "name": "Jamoa nomi",
+      "create": "Jamoa tuzish",
+      "joinCode": "Jamoa kodi",
+      "join": "Jamoaga qoʻshilish",
+      "none": "Siz jamoaga qoʻshilmagansiz."
+    },
+    "live": {
+      "on": "Sahifa oʻzi yangilanadi",
+      "reconnecting": "Aloqa uzildi, qayta ulanmoqda…"
+    },
+    "flag": {
+      "title": "Bayroq",
+      "label": "Topilgan bayroq",
+      "hint": "Bayroqni qanday topgan boʻlsangiz, shunday kiriting.",
+      "correct": "Toʻgʻri!",
+      "correctPoints": "Toʻgʻri! +{n, number} ball",
+      "firstBlood": "Birinchi boʻlib yechdingiz.",
+      "wrong": "Bayroq notoʻgʻri.",
+      "rateLimited": "Juda koʻp urinish. {n, plural, other {# soniyadan}} keyin qayta urinib koʻring.",
+      "submit": "Tekshirish",
+      "solved": "Bu topshiriq yechilgan.",
+      "closed": "Hozir bayroqlar qabul qilinmaydi."
+    },
+    "hints": {
+      "title": "Maslahatlar",
+      "item": "{n}-maslahat",
+      "free": "Bepul",
+      "cost": "{n, number} ball",
+      "availableAt": "{time} dan ochiladi",
+      "closed": "Bu maslahat ochilmagan.",
+      "confirm": "Natijangizdan {n, number} ball ayriladi. Ochilsinmi?",
+      "confirmYes": "Ha, ochish",
+      "confirmNo": "Bekor qilish",
+      "openFree": "Maslahatni ochish",
+      "open": "Ochish (−{n, number} ball)"
+    },
+    "instance": {
+      "title": "Muhit",
+      "text": "Bu topshiriq uchun sizga alohida muhit ishga tushiriladi. U oddiy lab sessiyasi: vaqt chegarasi va kunlik limitlar oʻsha.",
+      "open": "Muhitni ochish",
+      "start": "Muhitni ishga tushirish",
+      "closed": "Hozir muhitni ishga tushirib boʻlmaydi.",
+      "back": "Topshiriqqa qaytish"
+    }
   },
   "profile": {
     "metaTitle": "Profil",

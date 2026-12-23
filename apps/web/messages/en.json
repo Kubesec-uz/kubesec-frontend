@@ -951,11 +951,7 @@
     "ctf": {
       "title": "CTF arena",
       "meta": "Competitions",
-      "left": "{time} left",
-      "rank": "YOUR RANK",
-      "rankValue": "#{rank}",
-      "flags": "FLAGS",
-      "enter": "ENTER THE ARENA →"
+      "enter": "OPEN THE COMPETITION →"
     },
     "tabsLabel": "Practice sections",
     "tabs": {
@@ -1014,14 +1010,11 @@
       "all": "All time"
     },
     "active": "ACTIVE COMPETITION",
-    "activeText": "Find {flags, plural, one {# flag} other {# flags}} in a vulnerable cluster · {time} left",
-    "enter": "ENTER THE ARENA →",
+    "enter": "OPEN THE COMPETITION →",
     "statsTitle": "Your results",
     "stats": {
       "rank": "YOUR RANK",
-      "kube": "KUBE POINTS",
-      "flags": "FLAGS",
-      "competitions": "COMPETITIONS"
+      "kube": "KUBE POINTS"
     },
     "rankValue": "#{rank}",
     "tabsLabel": "CTF sections",
@@ -1040,7 +1033,164 @@
     },
     "you": "You",
     "noRank": "—",
-    "empty": "No points earned in this period yet"
+    "empty": "No points earned in this period yet",
+    "upcoming": "NEXT COMPETITION",
+    "noEvents": "No competitions have been announced yet"
+  },
+  "ctfEvent": {
+    "states": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "running": "Running",
+      "frozen": "Scoreboard frozen",
+      "finished": "Finished"
+    },
+    "times": {
+      "starts": "Starts",
+      "ends": "Ends",
+      "freeze": "Scoreboard freezes",
+      "zoneLabel": "Time zone",
+      "zone": "Tashkent (UTC+5)"
+    },
+    "mode": {
+      "solo": "Solo",
+      "teams": "Teams"
+    },
+    "access": {
+      "everyone": "Open to everyone",
+      "class": "For members of a class",
+      "invite": "By invite code"
+    },
+    "participants": "{n, plural, one {# participant} other {# participants}}",
+    "listLabel": "List of competitions",
+    "joined": "You have joined",
+    "crumb": "Competitions",
+    "about": "About the competition",
+    "disqualified": "You are disqualified from this competition. Flags are not accepted.",
+    "challenges": "Challenges",
+    "teamFirst": "To submit flags, create a team or join one first.",
+    "finished": "The competition has ended: flags are not accepted, the challenges can still be read.",
+    "finishedWriteups": "The competition has ended: flags are not accepted. Publishing write-ups is allowed.",
+    "notStarted": "The challenges appear when the competition starts",
+    "joinToSee": "Join the competition to see its challenges",
+    "noChallenges": "This competition has no challenges yet",
+    "points": "{n, plural, one {# point} other {# points}}",
+    "solves": "{n, plural, =0 {Not solved yet} one {Solved {count} time} other {Solved {count} times}}",
+    "solved": "Solved",
+    "author": "Author:",
+    "tags": "Tags",
+    "task": "Challenge text",
+    "noText": "This challenge has no text.",
+    "categories": {
+      "web": "Web",
+      "crypto": "Cryptography",
+      "forensics": "Forensics",
+      "pwn": "Pwn",
+      "reverse": "Reverse engineering",
+      "osint": "OSINT",
+      "k8s": "Kubernetes",
+      "linux": "Linux",
+      "misc": "Miscellaneous"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "insane": "Insane"
+    },
+    "kind": {
+      "static": "Files and text",
+      "instance": "Live environment"
+    },
+    "files": {
+      "title": "Files",
+      "b": "{n} B",
+      "kb": "{n} KB",
+      "mb": "{n} MB"
+    },
+    "board": {
+      "title": "Scoreboard",
+      "unavailable": "The scoreboard could not be opened right now",
+      "frozenAt": "The scoreboard was frozen at {time}. Later solves appear when the final results are announced.",
+      "frozen": "The scoreboard is frozen. New solves appear when the final results are announced.",
+      "empty": "Nobody has found a flag yet",
+      "caption": "Competition results",
+      "cols": {
+        "rank": "RANK",
+        "name": "PARTICIPANT",
+        "solves": "SOLVED",
+        "last": "LAST SOLVE",
+        "points": "POINTS"
+      },
+      "you": "you",
+      "solvesFirst": "{n} (first: {first})"
+    },
+    "join": {
+      "title": "Join the competition",
+      "text": {
+        "everyone": "Anyone with a confirmed email can join.",
+        "class": "This competition is for the members of one class.",
+        "invite": "Enter the invite code the organiser gave you."
+      },
+      "code": "Invite code",
+      "submit": "Join"
+    },
+    "team": {
+      "title": "Team",
+      "size": "{n} of {max} members",
+      "members": "{n, plural, one {# member} other {# members}}",
+      "membersLabel": "Team members",
+      "captain": "captain",
+      "locked": "The team has found its first flag: its members can no longer change.",
+      "code": "Team code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "codeHint": "Give this code to your team mates: they join the team with it.",
+      "needed": "This is a team competition. Create a team or join an existing one with its code.",
+      "name": "Team name",
+      "create": "Create a team",
+      "joinCode": "Team code",
+      "join": "Join the team",
+      "none": "You are not in a team."
+    },
+    "live": {
+      "on": "This page updates by itself",
+      "reconnecting": "Connection lost, reconnecting…"
+    },
+    "flag": {
+      "title": "Flag",
+      "label": "The flag you found",
+      "hint": "Enter the flag exactly as you found it.",
+      "correct": "Correct!",
+      "correctPoints": "Correct! +{n, plural, one {# point} other {# points}}",
+      "firstBlood": "You solved it first.",
+      "wrong": "The flag is wrong.",
+      "rateLimited": "Too many tries. Try again in {n, plural, one {# second} other {# seconds}}.",
+      "submit": "Check",
+      "solved": "This challenge is solved.",
+      "closed": "Flags are not accepted right now."
+    },
+    "hints": {
+      "title": "Hints",
+      "item": "Hint {n}",
+      "free": "Free",
+      "cost": "{n, plural, one {# point} other {# points}}",
+      "availableAt": "Opens at {time}",
+      "closed": "This hint was not opened.",
+      "confirm": "{n, plural, one {# point is} other {# points are}} taken from your score. Open it?",
+      "confirmYes": "Yes, open",
+      "confirmNo": "Cancel",
+      "openFree": "Open the hint",
+      "open": "Open (−{n, plural, one {# point} other {# points}})"
+    },
+    "instance": {
+      "title": "Environment",
+      "text": "This challenge starts an environment of your own. It is an ordinary lab session: the same time limit and daily limits apply.",
+      "open": "Open the environment",
+      "start": "Start the environment",
+      "closed": "The environment cannot be started right now.",
+      "back": "Back to the challenge"
+    }
   },
   "profile": {
     "metaTitle": "Profile",

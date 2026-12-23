@@ -18,12 +18,12 @@ import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
 import { NotAvailable } from "@/components/not-available";
-import { load } from "@/lib/api";
+import { load, loadOptional } from "@/lib/api";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { formatters } from "@/lib/format";
-import { activeCompetition, myCtfStats } from "@/lib/mock/ctf";
-import { mocksEnabled } from "@/lib/mocks";
+import { nextEvent } from "@/lib/ctf";
 import { routes } from "@/lib/routes";
+import { EventList, EventStateBadge, EventTimes } from "./event-parts";
 
 export const CTF_TABS = ["board", "competitions", "flags"] as const;
 export type CtfTab = (typeof CTF_TABS)[number];
@@ -54,18 +54,24 @@ const PERIODS = ["week", "month", "all"] as const;
 
 /**
  * Leaderboard.dc.html — /ctf (`?period=week|month|all`), and /ctf/competitions opening on its
- * tab. Competitions and flags need the CTF service: the active competition and their counters are
- * samples (lib/mocks.ts), their tabs say that they are not available. The design's flag and lab
- * columns are left out, because the board does not count them (docs/decisions.md).
+ * tab. The competitions are the published CTF events (step 20); the card over the tabs is the
+ * one that runs now, else the next one, and is left out when there is none. The design's flag
+ * counters and "my flags" list have no API: the counters are left out and the tab says that it
+ * is not available. The design's flag and lab columns are left out, because the board does not
+ * count them (docs/decisions.md).
  */
 export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: string }) {
   const period = PERIODS.find((id) => id === wanted) ?? "all";
-  const [t, tc, f, board] = await Promise.all([
+  const [t, tc, f, board, listed] = await Promise.all([
     getTranslations("ctf"),
     getTranslations("common"),
     getLocale().then(formatters),
     load((api) => api.GET("/api/v1/leaderboard", { params: { query: { period, limit: 50 } } })),
+    // The leaderboard does not depend on the CTF service: without it the tab says so.
+    loadOptional((api) => api.GET("/api/v1/ctf/events")),
   ]);
+  const events = listed ?? [];
+  const current = nextEvent(events);
   const { items, me } = board;
   const podium = ([1, 2, 3] as const).flatMap((place) => {
     const row = items[place - 1];
@@ -85,12 +91,6 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
       green: false,
     },
     { key: "kube", value: f.number(me?.kube ?? 0), green: true },
-    ...(mocksEnabled
-      ? ([
-          { key: "flags", value: myCtfStats.flags, green: false },
-          { key: "competitions", value: myCtfStats.competitions, green: false },
-        ] as const)
-      : []),
   ] as const;
 
   return (
@@ -119,29 +119,33 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
             </SegmentedNav>
           </div>
           <div className="flex flex-wrap gap-[18px]">
-            {mocksEnabled ? (
+            {current ? (
               <Card
                 tone="panel"
                 radius="xl"
+                asChild
                 className="border-line-warning box-content flex min-w-0 flex-[999_1_560px] flex-wrap items-center justify-between gap-[18px] p-6"
               >
-                <div className="flex flex-col gap-2">
-                  <span className="text-12 tracking-8 text-warning font-semibold">
-                    {t("active")}
-                  </span>
-                  <h2 className="font-heading text-26 text-fg m-0 font-bold">
-                    {activeCompetition.name}
-                  </h2>
-                  <p className="text-14 text-muted m-0">
-                    {t("activeText", {
-                      flags: activeCompetition.flags,
-                      time: activeCompetition.timeLeft,
-                    })}
-                  </p>
-                </div>
-                <Button asChild variant="light" className="text-14 px-[25px] py-[13px]">
-                  <Link href={routes.ctfCompetitions}>{t("enter")}</Link>
-                </Button>
+                <section aria-labelledby="ctf-current-title">
+                  <div className="flex min-w-0 flex-col gap-2.5">
+                    <span className="text-12 tracking-8 text-warning font-semibold">
+                      {current.state === "scheduled" ? t("upcoming") : t("active")}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h2
+                        id="ctf-current-title"
+                        className="font-heading text-26 text-fg m-0 font-bold [overflow-wrap:anywhere]"
+                      >
+                        {current.title}
+                      </h2>
+                      <EventStateBadge state={current.state} />
+                    </div>
+                    <EventTimes event={current} />
+                  </div>
+                  <Button asChild variant="light" className="text-14 px-[25px] py-[13px]">
+                    <Link href={routes.ctfEvent(current.slug)}>{t("enter")}</Link>
+                  </Button>
+                </section>
               </Card>
             ) : null}
             <Card
@@ -269,15 +273,21 @@ export async function CtfBoard({ tab, period: wanted }: { tab: CtfTab; period?: 
               ) : null}
             </TabsContent>
           </FlipGroup>
-          {(["competitions", "flags"] as const).map((key) => (
-            <TabsContent
-              key={key}
-              value={key}
-              className="max-w-page mx-auto box-content px-6 pt-7 pb-16"
-            >
+          <TabsContent
+            value="competitions"
+            className="max-w-page mx-auto box-content px-6 pt-7 pb-16"
+          >
+            {listed === null ? (
               <NotAvailable />
-            </TabsContent>
-          ))}
+            ) : events.length === 0 ? (
+              <EmptyResults title={t("noEvents")} />
+            ) : (
+              <EventList events={events} />
+            )}
+          </TabsContent>
+          <TabsContent value="flags" className="max-w-page mx-auto box-content px-6 pt-7 pb-16">
+            <NotAvailable />
+          </TabsContent>
         </main>
       </Tabs>
     </>

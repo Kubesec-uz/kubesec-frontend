@@ -5,10 +5,11 @@ import { getSessionUser } from "@/auth";
 import { LabWorkspace } from "@/components/labs/lab-workspace";
 import { load } from "@/lib/api";
 import { contentLang } from "@/lib/content-lang";
-import { uuidParam } from "@/lib/params";
+import { isSlug, isUuid, uuidParam } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ id: string }>;
+type Search = Promise<{ event?: string; challenge?: string }>;
 
 const getSession = cache(async (id: string) =>
   load((api) => api.GET("/api/v1/labs/sessions/{id}", { params: { path: { id: uuidParam(id) } } })),
@@ -24,20 +25,37 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * without a lesson.
  * Another user's session is 404, as the API answers.
  */
-export default async function PlaySessionPage({ params }: { params: Params }) {
-  const [session, user, t, tp, tc] = await Promise.all([
+export default async function PlaySessionPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
+  const [session, user, t, tp, tc, te, from] = await Promise.all([
     getSession((await params).id),
     getSessionUser(),
     getTranslations("lab"),
     getTranslations("play"),
     getTranslations("labsCatalogue"),
+    getTranslations("ctfEvent"),
+    searchParams,
   ]);
-  // A playground goes back to "Serverlarim"; a catalogue lab (or a lesson's, opened from the
-  // catalogue's banner) to the catalogue.
+  // A playground goes back to "Serverlarim"; a CTF challenge's environment to its challenge
+  // (the address says which, step 20), else to the competitions; a catalogue lab (or a
+  // lesson's, opened from the catalogue's banner) to the catalogue.
+  const challenge =
+    from.event && from.challenge && isSlug(from.event) && isUuid(from.challenge)
+      ? routes.ctfChallenge(from.event, from.challenge)
+      : null;
   const back =
     session.purpose === "playground"
       ? { href: routes.playServers, label: tp("serversTitle") }
-      : { href: routes.play, label: tc("title") };
+      : session.purpose === "ctf"
+        ? challenge
+          ? { href: challenge, label: te("instance.back") }
+          : { href: routes.ctfCompetitions, label: te("crumb") }
+        : { href: routes.play, label: tc("title") };
   const lang = contentLang(session);
   return (
     <LabWorkspace
@@ -59,7 +77,7 @@ export default async function PlaySessionPage({ params }: { params: Params }) {
       }}
       initial={session}
       crumbs={[
-        { label: t("practice"), href: routes.play },
+        session.purpose === "ctf" ? back : { label: t("practice"), href: routes.play },
         { label: <span lang={lang}>{session.title}</span> },
       ]}
       back={back}

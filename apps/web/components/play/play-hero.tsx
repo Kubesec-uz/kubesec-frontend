@@ -4,19 +4,28 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { LearnerHeader } from "@/components/app/learner-header";
+import { EventStateBadge, EventTimes } from "@/components/ctf/event-parts";
+import { loadOptional } from "@/lib/api";
+import { nextEvent } from "@/lib/ctf";
 import { getLearner } from "@/lib/learner";
-import { playCtf } from "@/lib/mock/play";
 import { routes } from "@/lib/routes";
 import { ClusterStart, PlayStartButton } from "./play-start";
 import { PlayTabs } from "./play-tabs";
 
 /**
- * Playgrounds.dc.html above the tab strip: greeting, the three start cards and /play's strip,
- * on "Erkin muhitlar" (/play/free and /play/servers). Its own "LAB MUHITLARI / SERVERLARIM"
- * strip became the sub-navigation under it (`PlayEnvNav`).
+ * Playgrounds.dc.html above the tab strip: greeting, the start cards and /play's strip, on
+ * "Erkin muhitlar" (/play/free and /play/servers). Its own "LAB MUHITLARI / SERVERLARIM" strip
+ * became the sub-navigation under it (`PlayEnvNav`). The third card is the CTF event that runs
+ * now, else the next one (step 20); without one there is no card. The design's place and flag
+ * counters have no API and are left out.
  */
 export async function PlayHero({ playgrounds }: { playgrounds: Schemas["PlaygroundCard"][] }) {
-  const [learner, t] = await Promise.all([getLearner(), getTranslations("play")]);
+  const [learner, t, events] = await Promise.all([
+    getLearner(),
+    getTranslations("play"),
+    loadOptional((api) => api.GET("/api/v1/ctf/events")),
+  ]);
+  const event = nextEvent(events ?? []);
   const block = "w-full py-[11px] text-14";
   // The board's cluster sizes are the Kubernetes playgrounds; its server is the first Linux one.
   const clusters = playgrounds.filter((item) => item.kind === "k8s");
@@ -66,36 +75,25 @@ export async function PlayHero({ playgrounds }: { playgrounds: Schemas["Playgrou
               </span>
               <Lead title={t("server.ready")} text={t("server.text")} />
             </StartCard>
-            <StartCard
-              title={t("ctf.title")}
-              meta={t("ctf.meta")}
-              action={
-                <Button asChild variant="outline" className={`${block} font-normal`}>
-                  <Link href={routes.ctf}>{t("ctf.enter")}</Link>
-                </Button>
-              }
-            >
-              <div className="border-line-strong rounded-input flex items-center justify-between gap-3 border px-3.5 py-3">
-                <span className="text-14 text-fg font-semibold">{playCtf.name}</span>
-                <span className="text-12 text-warning font-mono">
-                  {t("ctf.left", { time: playCtf.timeLeft })}
-                </span>
-              </div>
-              <dl className="m-0 flex gap-3">
-                <div className="flex flex-1 flex-col gap-1">
-                  <dt className="text-11 tracking-6 text-subtle">{t("ctf.rank")}</dt>
-                  <dd className="font-heading text-18 text-fg m-0 font-semibold">
-                    {t("ctf.rankValue", { rank: playCtf.rank })}
-                  </dd>
+            {event ? (
+              <StartCard
+                title={t("ctf.title")}
+                meta={t("ctf.meta")}
+                action={
+                  <Button asChild variant="outline" className={`${block} font-normal`}>
+                    <Link href={routes.ctfEvent(event.slug)}>{t("ctf.enter")}</Link>
+                  </Button>
+                }
+              >
+                <div className="border-line-strong rounded-input flex flex-wrap items-center justify-between gap-3 border px-3.5 py-3">
+                  <span className="text-14 text-fg min-w-0 font-semibold [overflow-wrap:anywhere]">
+                    {event.title}
+                  </span>
+                  <EventStateBadge state={event.state} />
                 </div>
-                <div className="flex flex-1 flex-col gap-1">
-                  <dt className="text-11 tracking-6 text-subtle">{t("ctf.flags")}</dt>
-                  <dd className="font-heading text-18 text-fg m-0 font-semibold">
-                    {playCtf.flags}
-                  </dd>
-                </div>
-              </dl>
-            </StartCard>
+                <EventTimes event={event} />
+              </StartCard>
+            ) : null}
           </div>
           <PlayTabs active="free" />
         </section>
