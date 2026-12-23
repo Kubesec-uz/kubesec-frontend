@@ -52,6 +52,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.ctf` | CTF | CTF | web · nav |
 | `nav.docs` | Darsliklar | Docs | web · nav |
 | `nav.pricing` | Narxlar | Pricing | web · nav |
+| `nav.pricingSoon` | Tez kunda | Coming soon | web · nav |
 | `nav.companies` | Kompaniyalar uchun | For companies | web · nav |
 | `nav.community` | Hamjamiyat | Community | web · nav |
 | `nav.login` | Kirish | Sign in | web · nav |
@@ -132,6 +133,10 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pricing.faq.3.a` | Xodimlarini oʻqitmoqchi boʻlgan kompaniyalar va oʻquv markazlari uchun. | For companies and training centers that want to train their employees. | web · pricing |
 | `pricing.perMonth` | {price} / oy | {price} / month | web · pricing |
 | `pricing.onRequest` | Kelishuv asosida | By agreement | web · pricing |
+| `pricing.soon.title` | Tez kunda | Coming soon | web · pricing |
+| `pricing.soon.lead` | Hozircha platforma bepul. Tariflar va narxlar tez kunda eʼlon qilinadi. | The platform is free for now. Plans and prices will be announced soon. | web · pricing |
+| `pricing.soon.signUp` | Roʻyxatdan oʻtish | Sign up | web · pricing |
+| `pricing.soon.courses` | Kurslarga oʻtish | Go to courses | web · pricing |
 | `home.pill` | Oʻzbek tilidagi birinchi Kubernetes xavfsizlik platformasi | The first Kubernetes security platform in Uzbek | web · home |
 | `home.titleLine1` | Klasterni buzib koʻring. | Break into the cluster. | web · home |
 | `home.titleLine2` | Keyin himoyalang. | Then defend it. | web · home |
@@ -275,6 +280,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `about.photo` | Rasm | Photo | web · about |
 | `about.memberName` | [ISM FAMILIYA] | [FULL NAME] | web · about |
 | `about.memberRole` | [LAVOZIM] | [JOB TITLE] | web · about |
+| `about.fallback` | Bu sahifa hali bu tilga tarjima qilinmagan, shuning uchun oʻzbek tilida koʻrsatilmoqda. | This page hasn’t been translated into English yet, so it’s shown in Uzbek. | web · about |
 | `about.contactEyebrow` | // aloqa | // contact | web · about |
 | `about.contactTitle` | Biz bilan bogʻlaning | Get in touch | web · about |
 | `about.contactText` | Hamkorlik, jamoa tarifi yoki savollar boʻyicha yozing. | Write to us about partnerships, the Team plan or any questions. | web · about |
@@ -690,11 +696,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `play.server.create` | + YANGI SERVER YARATISH | + CREATE NEW SERVER | web · play |
 | `play.ctf.title` | CTF arena | CTF arena | web · play |
 | `play.ctf.meta` | Musobaqalar | Competitions | web · play |
-| `play.ctf.left` | {time} qoldi | {time} left | web · play |
-| `play.ctf.rank` | SIZNING OʻRNINGIZ | YOUR RANK | web · play |
-| `play.ctf.rankValue` | #{rank} | #{rank} | web · play |
-| `play.ctf.flags` | BAYROQLAR | FLAGS | web · play |
-| `play.ctf.enter` | ARENAGA KIRISH → | ENTER THE ARENA → | web · play |
+| `play.ctf.enter` | MUSOBAQANI OCHISH → | OPEN THE COMPETITION → | web · play |
 | `play.tabsLabel` | Amaliyot boʻlimlari | Practice sections | web · play |
 | `play.tabs.labs` | Topshiriqli lablar | Guided labs | web · play |
 | `play.tabs.free` | Erkin muhitlar | Playgrounds | web · play |
@@ -738,13 +740,10 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `ctf.periods.month` | Oy | Month | web · ctf |
 | `ctf.periods.all` | Barcha vaqt | All time | web · ctf |
 | `ctf.active` | FAOL MUSOBAQA | ACTIVE COMPETITION | web · ctf |
-| `ctf.activeText` | Zaif klasterdan {flags} ta bayroqni toping · {time} qoldi | Find {flags, plural, one {# flag} other {# flags}} in a vulnerable cluster · {time} left | web · ctf |
-| `ctf.enter` | ARENAGA KIRISH → | ENTER THE ARENA → | web · ctf |
+| `ctf.enter` | MUSOBAQANI OCHISH → | OPEN THE COMPETITION → | web · ctf |
 | `ctf.statsTitle` | Sizning natijalaringiz | Your results | web · ctf |
 | `ctf.stats.rank` | SIZNING OʻRNINGIZ | YOUR RANK | web · ctf |
 | `ctf.stats.kube` | KUBE BALL | KUBE POINTS | web · ctf |
-| `ctf.stats.flags` | BAYROQLAR | FLAGS | web · ctf |
-| `ctf.stats.competitions` | MUSOBAQALAR | COMPETITIONS | web · ctf |
 | `ctf.rankValue` | #{rank} | #{rank} | web · ctf |
 | `ctf.tabsLabel` | CTF boʻlimlari | CTF sections | web · ctf |
 | `ctf.tabs.board` | REYTING | LEADERBOARD | web · ctf |
@@ -759,6 +758,127 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `ctf.you` | Siz | You | web · ctf |
 | `ctf.noRank` | — | — | web · ctf |
 | `ctf.empty` | Bu davrda hali ball yigʻilmagan | No points earned in this period yet | web · ctf |
+| `ctf.upcoming` | NAVBATDAGI MUSOBAQA | NEXT COMPETITION | web · ctf |
+| `ctf.noEvents` | Hozircha eʼlon qilingan musobaqa yoʻq | No competitions have been announced yet | web · ctf |
+| `ctfEvent.states.draft` | Qoralama | Draft | web · ctfEvent |
+| `ctfEvent.states.scheduled` | Rejalashtirilgan | Scheduled | web · ctfEvent |
+| `ctfEvent.states.running` | Davom etmoqda | Running | web · ctfEvent |
+| `ctfEvent.states.frozen` | Jadval muzlatilgan | Scoreboard frozen | web · ctfEvent |
+| `ctfEvent.states.finished` | Tugagan | Finished | web · ctfEvent |
+| `ctfEvent.times.starts` | Boshlanishi | Starts | web · ctfEvent |
+| `ctfEvent.times.ends` | Tugashi | Ends | web · ctfEvent |
+| `ctfEvent.times.freeze` | Jadval muzlatiladi | Scoreboard freezes | web · ctfEvent |
+| `ctfEvent.times.zoneLabel` | Vaqt mintaqasi | Time zone | web · ctfEvent |
+| `ctfEvent.times.zone` | Toshkent (UTC+5) | Tashkent (UTC+5) | web · ctfEvent |
+| `ctfEvent.mode.solo` | Yakka | Solo | web · ctfEvent |
+| `ctfEvent.mode.teams` | Jamoaviy | Teams | web · ctfEvent |
+| `ctfEvent.access.everyone` | Hamma uchun ochiq | Open to everyone | web · ctfEvent |
+| `ctfEvent.access.class` | Sinf aʼzolari uchun | For members of a class | web · ctfEvent |
+| `ctfEvent.access.invite` | Taklif kodi bilan | By invite code | web · ctfEvent |
+| `ctfEvent.participants` | {n, plural, other {# ishtirokchi}} | {n, plural, one {# participant} other {# participants}} | web · ctfEvent |
+| `ctfEvent.listLabel` | Musobaqalar roʻyxati | List of competitions | web · ctfEvent |
+| `ctfEvent.joined` | Qoʻshilgansiz | You have joined | web · ctfEvent |
+| `ctfEvent.crumb` | Musobaqalar | Competitions | web · ctfEvent |
+| `ctfEvent.about` | Musobaqa haqida | About the competition | web · ctfEvent |
+| `ctfEvent.disqualified` | Siz bu musobaqadan chetlatilgansiz. Bayroqlar qabul qilinmaydi. | You are disqualified from this competition. Flags are not accepted. | web · ctfEvent |
+| `ctfEvent.challenges` | Topshiriqlar | Challenges | web · ctfEvent |
+| `ctfEvent.teamFirst` | Bayroq topshirish uchun avval jamoa tuzing yoki jamoaga qoʻshiling. | To submit flags, create a team or join one first. | web · ctfEvent |
+| `ctfEvent.finished` | Musobaqa tugagan: bayroqlar qabul qilinmaydi, topshiriqlarni oʻqish mumkin. | The competition has ended: flags are not accepted, the challenges can still be read. | web · ctfEvent |
+| `ctfEvent.finishedWriteups` | Musobaqa tugagan: bayroqlar qabul qilinmaydi. Yechimlarni eʼlon qilishga ruxsat berilgan. | The competition has ended: flags are not accepted. Publishing write-ups is allowed. | web · ctfEvent |
+| `ctfEvent.notStarted` | Topshiriqlar musobaqa boshlanganda koʻrinadi | The challenges appear when the competition starts | web · ctfEvent |
+| `ctfEvent.joinToSee` | Topshiriqlarni koʻrish uchun musobaqaga qoʻshiling | Join the competition to see its challenges | web · ctfEvent |
+| `ctfEvent.noChallenges` | Bu musobaqada hozircha topshiriq yoʻq | This competition has no challenges yet | web · ctfEvent |
+| `ctfEvent.points` | {n, number} ball | {n, plural, one {# point} other {# points}} | web · ctfEvent |
+| `ctfEvent.solves` | {n, plural, =0 {Hali yechilmagan} other {{count} marta yechilgan}} | {n, plural, =0 {Not solved yet} one {Solved {count} time} other {Solved {count} times}} | web · ctfEvent |
+| `ctfEvent.solved` | Yechilgan | Solved | web · ctfEvent |
+| `ctfEvent.author` | Muallif: | Author: | web · ctfEvent |
+| `ctfEvent.tags` | Teglar | Tags | web · ctfEvent |
+| `ctfEvent.task` | Topshiriq matni | Challenge text | web · ctfEvent |
+| `ctfEvent.noText` | Topshiriq matni kiritilmagan. | This challenge has no text. | web · ctfEvent |
+| `ctfEvent.categories.web` | Web | Web | web · ctfEvent |
+| `ctfEvent.categories.crypto` | Kriptografiya | Cryptography | web · ctfEvent |
+| `ctfEvent.categories.forensics` | Forenzika | Forensics | web · ctfEvent |
+| `ctfEvent.categories.pwn` | Pwn | Pwn | web · ctfEvent |
+| `ctfEvent.categories.reverse` | Revers | Reverse engineering | web · ctfEvent |
+| `ctfEvent.categories.osint` | OSINT | OSINT | web · ctfEvent |
+| `ctfEvent.categories.k8s` | Kubernetes | Kubernetes | web · ctfEvent |
+| `ctfEvent.categories.linux` | Linux | Linux | web · ctfEvent |
+| `ctfEvent.categories.misc` | Boshqa | Miscellaneous | web · ctfEvent |
+| `ctfEvent.difficulty.easy` | Oson | Easy | web · ctfEvent |
+| `ctfEvent.difficulty.medium` | Oʻrta | Medium | web · ctfEvent |
+| `ctfEvent.difficulty.hard` | Qiyin | Hard | web · ctfEvent |
+| `ctfEvent.difficulty.insane` | Juda qiyin | Insane | web · ctfEvent |
+| `ctfEvent.kind.static` | Fayl va matn | Files and text | web · ctfEvent |
+| `ctfEvent.kind.instance` | Jonli muhit | Live environment | web · ctfEvent |
+| `ctfEvent.files.title` | Fayllar | Files | web · ctfEvent |
+| `ctfEvent.files.b` | {n} bayt | {n} B | web · ctfEvent |
+| `ctfEvent.files.kb` | {n} KB | {n} KB | web · ctfEvent |
+| `ctfEvent.files.mb` | {n} MB | {n} MB | web · ctfEvent |
+| `ctfEvent.board.title` | Natijalar jadvali | Scoreboard | web · ctfEvent |
+| `ctfEvent.board.unavailable` | Natijalar jadvalini hozir ochib boʻlmadi | The scoreboard could not be opened right now | web · ctfEvent |
+| `ctfEvent.board.frozenAt` | Jadval {time} da muzlatilgan. Undan keyingi yechimlar yakuniy natijalar eʼlon qilinganda koʻrinadi. | The scoreboard was frozen at {time}. Later solves appear when the final results are announced. | web · ctfEvent |
+| `ctfEvent.board.frozen` | Jadval muzlatilgan. Yangi yechimlar yakuniy natijalar eʼlon qilinganda koʻrinadi. | The scoreboard is frozen. New solves appear when the final results are announced. | web · ctfEvent |
+| `ctfEvent.board.empty` | Hali hech kim bayroq topmagan | Nobody has found a flag yet | web · ctfEvent |
+| `ctfEvent.board.caption` | Musobaqa natijalari | Competition results | web · ctfEvent |
+| `ctfEvent.board.cols.rank` | OʻRIN | RANK | web · ctfEvent |
+| `ctfEvent.board.cols.name` | ISHTIROKCHI | PARTICIPANT | web · ctfEvent |
+| `ctfEvent.board.cols.solves` | YECHILGAN | SOLVED | web · ctfEvent |
+| `ctfEvent.board.cols.last` | OXIRGI YECHIM | LAST SOLVE | web · ctfEvent |
+| `ctfEvent.board.cols.points` | BALL | POINTS | web · ctfEvent |
+| `ctfEvent.board.you` | siz | you | web · ctfEvent |
+| `ctfEvent.board.solvesFirst` | {n} (birinchi: {first}) | {n} (first: {first}) | web · ctfEvent |
+| `ctfEvent.join.title` | Musobaqaga qoʻshilish | Join the competition | web · ctfEvent |
+| `ctfEvent.join.text.everyone` | Emaili tasdiqlangan har bir foydalanuvchi qoʻshila oladi. | Anyone with a confirmed email can join. | web · ctfEvent |
+| `ctfEvent.join.text.class` | Bu musobaqa bitta sinf aʼzolari uchun. | This competition is for the members of one class. | web · ctfEvent |
+| `ctfEvent.join.text.invite` | Tashkilotchi bergan taklif kodini kiriting. | Enter the invite code the organiser gave you. | web · ctfEvent |
+| `ctfEvent.join.code` | Taklif kodi | Invite code | web · ctfEvent |
+| `ctfEvent.join.submit` | Qoʻshilish | Join | web · ctfEvent |
+| `ctfEvent.team.title` | Jamoa | Team | web · ctfEvent |
+| `ctfEvent.team.size` | {n} / {max} aʼzo | {n} of {max} members | web · ctfEvent |
+| `ctfEvent.team.members` | {n, plural, other {# aʼzo}} | {n, plural, one {# member} other {# members}} | web · ctfEvent |
+| `ctfEvent.team.membersLabel` | Jamoa aʼzolari | Team members | web · ctfEvent |
+| `ctfEvent.team.captain` | sardor | captain | web · ctfEvent |
+| `ctfEvent.team.locked` | Jamoa birinchi bayroqni topgan: endi tarkibi oʻzgarmaydi. | The team has found its first flag: its members can no longer change. | web · ctfEvent |
+| `ctfEvent.team.code` | Jamoa kodi | Team code | web · ctfEvent |
+| `ctfEvent.team.copy` | Nusxalash | Copy | web · ctfEvent |
+| `ctfEvent.team.copied` | Nusxalandi | Copied | web · ctfEvent |
+| `ctfEvent.team.codeHint` | Bu kodni jamoadoshlaringizga bering: ular shu kod bilan qoʻshiladi. | Give this code to your team mates: they join the team with it. | web · ctfEvent |
+| `ctfEvent.team.needed` | Bu jamoaviy musobaqa. Yangi jamoa tuzing yoki mavjud jamoaga kodi bilan qoʻshiling. | This is a team competition. Create a team or join an existing one with its code. | web · ctfEvent |
+| `ctfEvent.team.name` | Jamoa nomi | Team name | web · ctfEvent |
+| `ctfEvent.team.create` | Jamoa tuzish | Create a team | web · ctfEvent |
+| `ctfEvent.team.joinCode` | Jamoa kodi | Team code | web · ctfEvent |
+| `ctfEvent.team.join` | Jamoaga qoʻshilish | Join the team | web · ctfEvent |
+| `ctfEvent.team.none` | Siz jamoaga qoʻshilmagansiz. | You are not in a team. | web · ctfEvent |
+| `ctfEvent.live.on` | Sahifa oʻzi yangilanadi | This page updates by itself | web · ctfEvent |
+| `ctfEvent.live.reconnecting` | Aloqa uzildi, qayta ulanmoqda… | Connection lost, reconnecting… | web · ctfEvent |
+| `ctfEvent.flag.title` | Bayroq | Flag | web · ctfEvent |
+| `ctfEvent.flag.label` | Topilgan bayroq | The flag you found | web · ctfEvent |
+| `ctfEvent.flag.hint` | Bayroqni qanday topgan boʻlsangiz, shunday kiriting. | Enter the flag exactly as you found it. | web · ctfEvent |
+| `ctfEvent.flag.correct` | Toʻgʻri! | Correct! | web · ctfEvent |
+| `ctfEvent.flag.correctPoints` | Toʻgʻri! +{n, number} ball | Correct! +{n, plural, one {# point} other {# points}} | web · ctfEvent |
+| `ctfEvent.flag.firstBlood` | Birinchi boʻlib yechdingiz. | You solved it first. | web · ctfEvent |
+| `ctfEvent.flag.wrong` | Bayroq notoʻgʻri. | The flag is wrong. | web · ctfEvent |
+| `ctfEvent.flag.rateLimited` | Juda koʻp urinish. {n, plural, other {# soniyadan}} keyin qayta urinib koʻring. | Too many tries. Try again in {n, plural, one {# second} other {# seconds}}. | web · ctfEvent |
+| `ctfEvent.flag.submit` | Tekshirish | Check | web · ctfEvent |
+| `ctfEvent.flag.solved` | Bu topshiriq yechilgan. | This challenge is solved. | web · ctfEvent |
+| `ctfEvent.flag.closed` | Hozir bayroqlar qabul qilinmaydi. | Flags are not accepted right now. | web · ctfEvent |
+| `ctfEvent.hints.title` | Maslahatlar | Hints | web · ctfEvent |
+| `ctfEvent.hints.item` | {n}-maslahat | Hint {n} | web · ctfEvent |
+| `ctfEvent.hints.free` | Bepul | Free | web · ctfEvent |
+| `ctfEvent.hints.cost` | {n, number} ball | {n, plural, one {# point} other {# points}} | web · ctfEvent |
+| `ctfEvent.hints.availableAt` | {time} dan ochiladi | Opens at {time} | web · ctfEvent |
+| `ctfEvent.hints.closed` | Bu maslahat ochilmagan. | This hint was not opened. | web · ctfEvent |
+| `ctfEvent.hints.confirm` | Natijangizdan {n, number} ball ayriladi. Ochilsinmi? | {n, plural, one {# point is} other {# points are}} taken from your score. Open it? | web · ctfEvent |
+| `ctfEvent.hints.confirmYes` | Ha, ochish | Yes, open | web · ctfEvent |
+| `ctfEvent.hints.confirmNo` | Bekor qilish | Cancel | web · ctfEvent |
+| `ctfEvent.hints.openFree` | Maslahatni ochish | Open the hint | web · ctfEvent |
+| `ctfEvent.hints.open` | Ochish (−{n, number} ball) | Open (−{n, plural, one {# point} other {# points}}) | web · ctfEvent |
+| `ctfEvent.instance.title` | Muhit | Environment | web · ctfEvent |
+| `ctfEvent.instance.text` | Bu topshiriq uchun sizga alohida muhit ishga tushiriladi. U oddiy lab sessiyasi: vaqt chegarasi va kunlik limitlar oʻsha. | This challenge starts an environment of your own. It is an ordinary lab session: the same time limit and daily limits apply. | web · ctfEvent |
+| `ctfEvent.instance.open` | Muhitni ochish | Open the environment | web · ctfEvent |
+| `ctfEvent.instance.start` | Muhitni ishga tushirish | Start the environment | web · ctfEvent |
+| `ctfEvent.instance.closed` | Hozir muhitni ishga tushirib boʻlmaydi. | The environment cannot be started right now. | web · ctfEvent |
+| `ctfEvent.instance.back` | Topshiriqqa qaytish | Back to the challenge | web · ctfEvent |
 | `profile.metaTitle` | Profil | Profile | web · profile |
 | `profile.joined` | aʼzo boʻlgan: {date} | joined {date} | web · profile |
 | `profile.skillsLabel` | Koʻnikmalar | Skills | web · profile |
@@ -1341,9 +1461,11 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.exams` | Imtihonlar | Exams | admin · nav |
 | `nav.live` | Jonli darslar | Live lessons | admin · nav |
 | `nav.content` | Maqolalar | Articles | admin · nav |
+| `nav.pages` | Sahifalar | Pages | admin · nav |
 | `nav.payments` | Toʻlovlar | Payments | admin · nav |
 | `nav.settings` | Sozlamalar | Settings | admin · nav |
 | `nav.translations` | Tarjimalar | Translations | admin · nav |
+| `nav.ctf` | CTF | CTF | admin · nav |
 | `notFound.title` | Bu sahifa klasterda topilmadi | This page was not found in the cluster | admin · notFound |
 | `notFound.text` | Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin. | The link may be outdated or the page may have moved. | admin · notFound |
 | `notFound.home` | Bosh sahifaga qaytish | Back to home | admin · notFound |
@@ -1510,6 +1632,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `labs.purpose.playground` | Maydon | Playground | admin · labs |
 | `labs.purpose.test_run` | Sinov | Test run | admin · labs |
 | `labs.purpose.catalogue` | Katalog | Catalog | admin · labs |
+| `labs.purpose.ctf` | CTF | CTF | admin · labs |
 | `labs.templates` | Lab shablonlari | Lab templates | admin · labs |
 | `labs.noTemplates` | Hali lab shabloni yoʻq | No lab templates yet | admin · labs |
 | `labs.columns.template` | LAB SHABLONI | LAB TEMPLATE | admin · labs |
@@ -1712,6 +1835,10 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `errors.codes.labActiveExists` | Sizda faol lab sessiyasi bor. Test uchun avval uni yakunlang. | You have an active lab session. Finish it before testing. | admin · errors |
 | `errors.codes.labQueueFull` | Lab navbati toʻla. Birozdan soʻng urinib koʻring. | The lab queue is full. Try again in a moment. | admin · errors |
 | `errors.codes.labPaused` | Yangi lab sessiyalari toʻxtatilgan. Test uchun avval ularni yoqing. | New lab sessions are paused. Enable them before testing. | admin · errors |
+| `errors.codes.pageNoDraft` | Bu tilda qoralama yoʻq. Avval oʻzgarishlarni qoralama sifatida saqlang. | There is no draft in this language. Save your changes as a draft first. | admin · errors |
+| `errors.codes.storageOff` | Fayl ombori ulanmagan, shuning uchun rasm yuklab boʻlmaydi. Sahifaning qolgan qismi rasmsiz ishlaydi. | File storage isn’t connected, so images can’t be uploaded. The rest of the page works without images. | admin · errors |
+| `errors.codes.imageTooLarge` | Rasm 2 MB dan katta. | The image is larger than 2 MB. | admin · errors |
+| `errors.codes.imageType` | Bu fayl PNG, JPEG yoki WebP rasm emas. | This file isn’t a PNG, JPEG or WebP image. | admin · errors |
 | `form.saving` | Saqlanmoqda… | Saving… | admin · form |
 | `form.saved` | Saqlandi | Saved | admin · form |
 | `form.save` | Saqlash | Save | admin · form |
@@ -2033,6 +2160,458 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `translations.languages.uz` | oʻzbekcha | Uzbek | admin · translations |
 | `translations.languages.ru` | ruscha | Russian | admin · translations |
 | `translations.languages.en` | inglizcha | English | admin · translations |
+| `pages.title` | Sahifalar | Pages | admin · pages |
+| `pages.subtitle` | Sayt sahifalarining matni, har bir tilda alohida | The texts of the site’s pages, separately in each language | admin · pages |
+| `pages.names.about` | Biz haqimizda | About | admin · pages |
+| `pages.state.missing` | Yozilmagan | Not written | admin · pages |
+| `pages.state.draft` | Qoralama | Draft | admin · pages |
+| `pages.state.published` | Nashr qilingan | Published | admin · pages |
+| `pages.state.superseded` | Almashtirilgan | Replaced | admin · pages |
+| `pages.list.table` | Sahifalar va ularning tillardagi holati | Pages and their state in each language | admin · pages |
+| `pages.list.page` | SAHIFA | PAGE | admin · pages |
+| `pages.list.edit` | Tahrirlash | Edit | admin · pages |
+| `pages.list.editName` | Tahrirlash: {page}, {language} | Edit: {page}, {language} | admin · pages |
+| `pages.list.unpublished` | Nashr qilinmagan qoralama bor | Has an unpublished draft | admin · pages |
+| `pages.list.published` | {number}-nashr · {date} | Version {number} · {date} | admin · pages |
+| `pages.list.empty` | Tahrirlanadigan sahifa yoʻq | There are no pages to edit | admin · pages |
+| `pages.editor.heading` | {page}: {language} | {page}: {language} | admin · pages |
+| `pages.editor.back` | Barcha sahifalar | All pages | admin · pages |
+| `pages.editor.languages` | Sahifa tili | Page language | admin · pages |
+| `pages.editor.openSite` | Saytda ochish | Open on the site | admin · pages |
+| `pages.editor.meta` | Sarlavha va tavsif | Title and description | admin · pages |
+| `pages.editor.pageTitle` | Sahifa sarlavhasi | Page title | admin · pages |
+| `pages.editor.pageTitleHint` | Brauzer oynasi sarlavhasi va qidiruv natijalarida koʻrinadi. | Shown in the browser’s window title and in search results. | admin · pages |
+| `pages.editor.description` | Qisqa tavsif (meta description) | Short description (meta description) | admin · pages |
+| `pages.editor.descriptionHint` | Qidiruv natijalarida koʻrinadi, 300 belgigacha. | Shown in search results, up to 300 characters. | admin · pages |
+| `pages.editor.saveDraft` | Qoralamani saqlash | Save draft | admin · pages |
+| `pages.editor.publish` | Nashr qilish | Publish | admin · pages |
+| `pages.editor.discard` | Qoralamani oʻchirish | Discard draft | admin · pages |
+| `pages.editor.saved` | Qoralama saqlandi | Draft saved | admin · pages |
+| `pages.editor.published` | Nashr qilindi | Published | admin · pages |
+| `pages.editor.discarded` | Qoralama oʻchirildi | Draft discarded | admin · pages |
+| `pages.editor.restored` | {number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan. | Version {number} was copied into the draft. It isn’t published yet. | admin · pages |
+| `pages.editor.fix` | Saqlanmadi. Belgilangan maydonlarni tuzating. | Not saved. Fix the marked fields. | admin · pages |
+| `pages.editor.fixBlocks` | Xato bor bloklar: {blocks}. | Blocks with problems: {blocks}. | admin · pages |
+| `pages.editor.nothing` | Nashr qilinadigan oʻzgarish yoʻq. | There are no changes to publish. | admin · pages |
+| `pages.editor.status.missing` | Bu tilda hali matn yoʻq. Oʻquvchilar oʻzbekcha matnni koʻradi. | There is no text in this language yet. Readers see the Uzbek text. | admin · pages |
+| `pages.editor.status.draft` | Bu tilda faqat qoralama bor. Nashr qilinmaguncha oʻquvchilar oʻzbekcha matnni koʻradi. | This language has only a draft. Until it’s published, readers see the Uzbek text. | admin · pages |
+| `pages.editor.status.published` | Oʻquvchilar {number}-nashrni koʻradi. | Readers see version {number}. | admin · pages |
+| `pages.editor.status.publishedDraft` | Oʻquvchilar {number}-nashrni koʻradi. Nashr qilinmagan qoralama bor. | Readers see version {number}. There is an unpublished draft. | admin · pages |
+| `pages.editor.publishConfirm.title` | Sahifa nashr qilinsinmi? | Publish this page? | admin · pages |
+| `pages.editor.publishConfirm.text` | Formadagi matn saqlanadi va sayt oʻquvchilari uni darhol koʻradi. Avvalgi nashr tarixda qoladi. | The text in the form will be saved and the site’s readers will see it right away. The previous version stays in the history. | admin · pages |
+| `pages.editor.publishConfirm.action` | Nashr qilish | Publish | admin · pages |
+| `pages.editor.discardConfirm.title` | Qoralama oʻchirilsinmi? | Discard the draft? | admin · pages |
+| `pages.editor.discardConfirm.text` | Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingan matn oʻzgarmaydi. | The unpublished changes will be lost. The published text doesn’t change. | admin · pages |
+| `pages.editor.discardConfirm.action` | Oʻchirish | Discard | admin · pages |
+| `pages.history.title` | Nashrlar tarixi | Publishing history | admin · pages |
+| `pages.history.table` | Nashr qilingan versiyalar | Published versions | admin · pages |
+| `pages.history.empty` | Bu tilda hali hech narsa nashr qilinmagan. | Nothing has been published in this language yet. | admin · pages |
+| `pages.history.number` | NASHR | VERSION | admin · pages |
+| `pages.history.state` | HOLAT | STATE | admin · pages |
+| `pages.history.date` | NASHR VAQTI | PUBLISHED AT | admin · pages |
+| `pages.history.actions` | AMALLAR | ACTIONS | admin · pages |
+| `pages.history.revision` | {number}-nashr | Version {number} | admin · pages |
+| `pages.history.view` | Koʻrish | View | admin · pages |
+| `pages.history.viewName` | Koʻrish: {number}-nashr | View: version {number} | admin · pages |
+| `pages.history.restore` | Tiklash | Restore | admin · pages |
+| `pages.history.restoreName` | Tiklash: {number}-nashr | Restore: version {number} | admin · pages |
+| `pages.history.viewing` | {number}-nashr, {date} | Version {number}, {date} | admin · pages |
+| `pages.history.close` | Yopish | Close | admin · pages |
+| `pages.history.restoreConfirm.title` | {number}-nashr tiklansinmi? | Restore version {number}? | admin · pages |
+| `pages.history.restoreConfirm.text` | Uning matni qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Saytda hech narsa oʻzgarmaydi: nashr qilish alohida qadam. | Its text will be copied into the draft and replace the current draft. Nothing changes on the site: publishing is a separate step. | admin · pages |
+| `pages.history.restoreConfirm.action` | Tiklash | Restore | admin · pages |
+| `pages.blocks.title` | Bloklar | Blocks | admin · pages |
+| `pages.blocks.empty` | Sahifada hali blok yoʻq. Birinchisini pastda qoʻshing. | The page has no blocks yet. Add the first one below. | admin · pages |
+| `pages.blocks.label` | {n}-blok: {type} | Block {n}: {type} | admin · pages |
+| `pages.blocks.addType` | Blok turi | Block type | admin · pages |
+| `pages.blocks.add` | Blok qoʻshish | Add block | admin · pages |
+| `pages.blocks.moveUp` | Yuqoriga surish: {name} | Move up: {name} | admin · pages |
+| `pages.blocks.moveDown` | Pastga surish: {name} | Move down: {name} | admin · pages |
+| `pages.blocks.remove` | Oʻchirish: {name} | Delete: {name} | admin · pages |
+| `pages.blocks.moved` | {type} bloki endi {position}-oʻrinda, jami {total} ta. | The {type} block is now at position {position} of {total}. | admin · pages |
+| `pages.blocks.added` | Qoʻshildi: {name}. | Added: {name}. | admin · pages |
+| `pages.blocks.removed` | Oʻchirildi: {name}. | Deleted: {name}. | admin · pages |
+| `pages.blocks.full` | Sahifada koʻpi bilan {max} ta blok boʻlishi mumkin. | A page can have at most {max} blocks. | admin · pages |
+| `pages.blocks.removeConfirm.title` | Blok oʻchirilsinmi? | Delete this block? | admin · pages |
+| `pages.blocks.removeConfirm.text` | “{name}” matni qoralamadan olib tashlanadi. | The text of “{name}” will be removed from the draft. | admin · pages |
+| `pages.blocks.removeConfirm.action` | Oʻchirish | Delete | admin · pages |
+| `pages.types.hero` | Bosh qism | Hero | admin · pages |
+| `pages.types.heading` | Sarlavha | Heading | admin · pages |
+| `pages.types.richText` | Matn | Text | admin · pages |
+| `pages.types.image` | Rasm | Image | admin · pages |
+| `pages.types.teamMember` | Jamoa aʼzosi | Team member | admin · pages |
+| `pages.types.cards` | Kartochkalar | Cards | admin · pages |
+| `pages.types.stats` | Raqamlar | Numbers | admin · pages |
+| `pages.types.cta` | Chaqiriq | Call to action | admin · pages |
+| `pages.fields.eyebrow` | Sarlavha ustidagi yozuv | Line above the title | admin · pages |
+| `pages.fields.title` | Sarlavha | Title | admin · pages |
+| `pages.fields.lead` | Kirish matni | Lead text | admin · pages |
+| `pages.fields.level` | Daraja | Level | admin · pages |
+| `pages.fields.level2` | 2-daraja (boʻlim) | Level 2 (section) | admin · pages |
+| `pages.fields.level3` | 3-daraja (kichik boʻlim) | Level 3 (subsection) | admin · pages |
+| `pages.fields.headingText` | Sarlavha matni | Heading text | admin · pages |
+| `pages.fields.text` | Matn | Text | admin · pages |
+| `pages.fields.image` | Rasm fayli | Image file | admin · pages |
+| `pages.fields.alt` | Rasm tavsifi (alt) | Image description (alt) | admin · pages |
+| `pages.fields.altHint` | Rasmni koʻrmaydiganlar uchun: unda nima tasvirlangan. Har bir tilda alohida yoziladi. | For people who can’t see the image: what it shows. Written separately in each language. | admin · pages |
+| `pages.fields.caption` | Rasm ostidagi izoh | Caption under the image | admin · pages |
+| `pages.fields.name` | Ism | Name | admin · pages |
+| `pages.fields.role` | Lavozim | Role | admin · pages |
+| `pages.fields.bio` | Qisqa maʼlumot | Short bio | admin · pages |
+| `pages.fields.photo` | Surat | Photo | admin · pages |
+| `pages.fields.photoAlt` | Surat tavsifi (alt) | Photo description (alt) | admin · pages |
+| `pages.fields.links` | Havolalar | Links | admin · pages |
+| `pages.fields.linkN` | {n}-havola | Link {n} | admin · pages |
+| `pages.fields.addLink` | Havola qoʻshish | Add link | admin · pages |
+| `pages.fields.linkLabel` | Havola matni | Link text | admin · pages |
+| `pages.fields.href` | Manzil | Address | admin · pages |
+| `pages.fields.hrefHint` | https://…, mailto:…, #boʻlim yoki sayt ichidagi yoʻl (/courses). | https://…, mailto:…, #section or a path on this site (/courses). | admin · pages |
+| `pages.fields.cardsTitle` | Blok sarlavhasi (ixtiyoriy) | Block title (optional) | admin · pages |
+| `pages.fields.cards` | Kartochkalar | Cards | admin · pages |
+| `pages.fields.cardN` | {n}-kartochka | Card {n} | admin · pages |
+| `pages.fields.addCard` | Kartochka qoʻshish | Add card | admin · pages |
+| `pages.fields.stats` | Raqamlar | Numbers | admin · pages |
+| `pages.fields.statN` | {n}-raqam | Number {n} | admin · pages |
+| `pages.fields.addStat` | Raqam qoʻshish | Add number | admin · pages |
+| `pages.fields.statValue` | Qiymat | Value | admin · pages |
+| `pages.fields.statLabel` | Izoh | Label | admin · pages |
+| `pages.fields.buttonLabel` | Tugma matni | Button text | admin · pages |
+| `pages.richText.toolbar` | Formatlash | Formatting | admin · pages |
+| `pages.richText.tools.bold` | Qalin | Bold | admin · pages |
+| `pages.richText.tools.italic` | Kursiv | Italic | admin · pages |
+| `pages.richText.tools.code` | Kod | Code | admin · pages |
+| `pages.richText.tools.link` | Havola | Link | admin · pages |
+| `pages.richText.tools.ul` | Roʻyxat | List | admin · pages |
+| `pages.richText.tools.ol` | Raqamli roʻyxat | Numbered list | admin · pages |
+| `pages.richText.label` | Matn | Text | admin · pages |
+| `pages.richText.hint` | Abzaslar orasida boʻsh qator qoldiring. **qalin**, _kursiv_, `kod`, [matn](manzil); roʻyxat qatori “- ” yoki “1. ” bilan boshlanadi. Belgining oʻzini yozish uchun oldiga \\ qoʻying. | Leave an empty line between paragraphs. **bold**, _italic_, `code`, [text](address); a list line starts with “- ” or “1. ”. To write the sign itself, put \\ before it. | admin · pages |
+| `pages.richText.placeholder` | Matnni shu yerga yozing… | Write the text here… | admin · pages |
+| `pages.image.choose` | Rasm tanlash | Choose image | admin · pages |
+| `pages.image.replace` | Rasmni almashtirish | Replace image | admin · pages |
+| `pages.image.remove` | Rasmni olib tashlash | Remove image | admin · pages |
+| `pages.image.hint` | PNG, JPEG yoki WebP, koʻpi bilan 2 MB. | PNG, JPEG or WebP, up to 2 MB. | admin · pages |
+| `pages.image.uploading` | Rasm yuklanmoqda… | Uploading the image… | admin · pages |
+| `pages.image.wrongType` | Bu fayl turi qabul qilinmaydi. PNG, JPEG yoki WebP tanlang. | This file type isn’t accepted. Choose a PNG, JPEG or WebP. | admin · pages |
+| `pages.image.tooLarge` | Fayl 2 MB dan katta. | The file is larger than 2 MB. | admin · pages |
+| `pages.problems.required` | Bu maydon toʻldirilishi shart. | This field is required. | admin · pages |
+| `pages.problems.tooLong` | Matn juda uzun. | The text is too long. | admin · pages |
+| `pages.problems.unsafeHref` | Bu manzilga ruxsat yoʻq. https://…, mailto:…, #boʻlim yoki / bilan boshlanadigan yoʻl yozing. | This address isn’t allowed. Use https://…, mailto:…, #section or a path that starts with /. | admin · pages |
+| `pages.problems.tooMany` | Juda koʻp. Bir nechtasini oʻchiring. | Too many. Delete some. | admin · pages |
+| `pages.problems.none` | Kamida bittasi kerak. | At least one is needed. | admin · pages |
+| `pages.problems.invalid` | Server bu qiymatni qabul qilmadi. | The server didn’t accept this value. | admin · pages |
+| `pages.preview.title` | Koʻrinishi | Preview | admin · pages |
+| `pages.preview.empty` | Hozircha koʻrsatadigan narsa yoʻq. | Nothing to show yet. | admin · pages |
+| `pages.preview.photo.uz` | Rasm | Rasm | admin · pages |
+| `pages.preview.photo.ru` | Фото | Фото | admin · pages |
+| `pages.preview.photo.en` | Photo | Photo | admin · pages |
+| `ctf.nav.label` | CTF boʻlimlari | CTF sections | admin · ctf |
+| `ctf.nav.events` | Musobaqalar | Events | admin · ctf |
+| `ctf.nav.challenges` | Topshiriqlar | Challenges | admin · ctf |
+| `ctf.missing` | yoʻq | missing | admin · ctf |
+| `ctf.categories.web` | Web | Web | admin · ctf |
+| `ctf.categories.crypto` | Kriptografiya | Cryptography | admin · ctf |
+| `ctf.categories.forensics` | Forenzika | Forensics | admin · ctf |
+| `ctf.categories.pwn` | Pwn | Pwn | admin · ctf |
+| `ctf.categories.reverse` | Revers | Reverse engineering | admin · ctf |
+| `ctf.categories.osint` | OSINT | OSINT | admin · ctf |
+| `ctf.categories.k8s` | Kubernetes | Kubernetes | admin · ctf |
+| `ctf.categories.linux` | Linux | Linux | admin · ctf |
+| `ctf.categories.misc` | Boshqa | Miscellaneous | admin · ctf |
+| `ctf.difficulties.easy` | Oson | Easy | admin · ctf |
+| `ctf.difficulties.medium` | Oʻrta | Medium | admin · ctf |
+| `ctf.difficulties.hard` | Qiyin | Hard | admin · ctf |
+| `ctf.difficulties.insane` | Juda qiyin | Insane | admin · ctf |
+| `ctf.kinds.static` | Fayl va matn | Files and text | admin · ctf |
+| `ctf.kinds.instance` | Jonli muhit | Live environment | admin · ctf |
+| `ctf.statuses.draft` | Qoralama | Draft | admin · ctf |
+| `ctf.statuses.published` | Nashr qilingan | Published | admin · ctf |
+| `ctf.statuses.archived` | Arxivlangan | Archived | admin · ctf |
+| `ctf.states.draft` | Qoralama | Draft | admin · ctf |
+| `ctf.states.scheduled` | Rejalashtirilgan | Scheduled | admin · ctf |
+| `ctf.states.running` | Davom etmoqda | Running | admin · ctf |
+| `ctf.states.frozen` | Jadval muzlatilgan | Scoreboard frozen | admin · ctf |
+| `ctf.states.finished` | Tugagan | Finished | admin · ctf |
+| `ctf.challenges.title` | CTF topshiriqlari | CTF challenges | admin · ctf |
+| `ctf.challenges.subtitle` | Topshiriqlar, ularning bayroqlari, maslahatlari va fayllari. | Challenges with their flags, hints and files. | admin · ctf |
+| `ctf.challenges.add` | Yangi topshiriq | New challenge | admin · ctf |
+| `ctf.challenges.import` | YAML dan import | Import from YAML | admin · ctf |
+| `ctf.challenges.table` | CTF topshiriqlari | CTF challenges | admin · ctf |
+| `ctf.challenges.empty` | Hali topshiriq yoʻq | No challenges yet | admin · ctf |
+| `ctf.challenges.cols.title` | Topshiriq | Challenge | admin · ctf |
+| `ctf.challenges.cols.category` | Toifa | Category | admin · ctf |
+| `ctf.challenges.cols.difficulty` | Qiyinlik | Difficulty | admin · ctf |
+| `ctf.challenges.cols.points` | Ball | Points | admin · ctf |
+| `ctf.challenges.cols.flag` | Bayroq | Flag | admin · ctf |
+| `ctf.challenges.cols.languages` | Tillar | Languages | admin · ctf |
+| `ctf.challenges.cols.events` | Musobaqalar | Events | admin · ctf |
+| `ctf.challenges.cols.status` | Holat | Status | admin · ctf |
+| `ctf.challenge.newTitle` | Yangi CTF topshirigʻi | New CTF challenge | admin · ctf |
+| `ctf.challenge.back` | ← Topshiriqlar | ← Challenges | admin · ctf |
+| `ctf.challenge.settings` | Sozlamalar | Settings | admin · ctf |
+| `ctf.challenge.texts` | Matnlar | Texts | admin · ctf |
+| `ctf.challenge.hintsTitle` | Maslahatlar | Hints | admin · ctf |
+| `ctf.challenge.status` | Holat | Status | admin · ctf |
+| `ctf.challenge.flagTitle` | Bayroq | Flag | admin · ctf |
+| `ctf.challenge.filesTitle` | Fayllar | Files | admin · ctf |
+| `ctf.challenge.yamlTitle` | YAML | YAML | admin · ctf |
+| `ctf.challenge.titleUz` | Sarlavha (oʻzbekcha) | Title (Uzbek) | admin · ctf |
+| `ctf.challenge.title` | Sarlavha | Title | admin · ctf |
+| `ctf.challenge.slug` | Havola nomi (slug) | Link name (slug) | admin · ctf |
+| `ctf.challenge.slugHint` | Kichik lotin harflari, raqamlar va chiziqcha. Keyin oʻzgartirib boʻlmaydi. | Lower-case Latin letters, digits and hyphens. It cannot be changed later. | admin · ctf |
+| `ctf.challenge.kind` | Turi | Kind | admin · ctf |
+| `ctf.challenge.kindHint.static` | Talaba fayllar va matn boʻyicha oʻzi yechadi. | The learner solves it from the files and the text. | admin · ctf |
+| `ctf.challenge.kindHint.instance` | Har bir talabaga lab shablonidan alohida muhit ishga tushiriladi. | Every learner gets an environment of their own, started from a lab template. | admin · ctf |
+| `ctf.challenge.category` | Toifa | Category | admin · ctf |
+| `ctf.challenge.difficulty` | Qiyinlik | Difficulty | admin · ctf |
+| `ctf.challenge.template` | Lab shabloni | Lab template | admin · ctf |
+| `ctf.challenge.templateHint` | Muhit shu shablondan ishga tushadi. Shablon nashr qilingan boʻlishi va dinamik bayroq uchun «flag» qiymatini eʼlon qilishi kerak. | The environment starts from this template. It must be published and, for a dynamic flag, declare the seed “flag”. | admin · ctf |
+| `ctf.challenge.templateNone` | Shablon tanlang | Choose a template | admin · ctf |
+| `ctf.challenge.author` | Muallif | Author | admin · ctf |
+| `ctf.challenge.tags` | Teglar | Tags | admin · ctf |
+| `ctf.challenge.tagsHint` | Vergul bilan ajrating, koʻpi bilan {max} ta. | Separated by commas, at most {max}. | admin · ctf |
+| `ctf.challenge.scoring` | Baholash | Scoring | admin · ctf |
+| `ctf.challenge.scoringKind` | Baholash usuli | Scoring method | admin · ctf |
+| `ctf.challenge.scorings.static` | Oʻzgarmas ball | Fixed points | admin · ctf |
+| `ctf.challenge.scorings.dynamic` | Dinamik ball | Dynamic points | admin · ctf |
+| `ctf.challenge.points` | Ball | Points | admin · ctf |
+| `ctf.challenge.pointsStart` | Boshlangʻich ball | Starting points | admin · ctf |
+| `ctf.challenge.minPoints` | Eng kam ball | Lowest points | admin · ctf |
+| `ctf.challenge.decay` | Pasayish (yechimlar soni) | Decay (number of solves) | admin · ctf |
+| `ctf.challenge.decayHint` | Shuncha yechimdan keyin qiymat eng kam ballga tushadi. | After this many solves the value reaches the lowest points. | admin · ctf |
+| `ctf.challenge.curve` | Birinchi yechim: {first} ball · {half}-yechimdan keyin: {middle} ball · {decay}-yechimdan keyin: {last} ball | First solve: {first} points · after solve {half}: {middle} points · after solve {decay}: {last} points | admin · ctf |
+| `ctf.challenge.saveSettings` | Sozlamalarni saqlash | Save settings | admin · ctf |
+| `ctf.challenge.create` | Topshiriqni yaratish | Create the challenge | admin · ctf |
+| `ctf.challenge.languages` | Topshiriq matni tillari | Languages of the challenge text | admin · ctf |
+| `ctf.challenge.translationHint` | Sarlavha yozilsa, tarjima saqlanadi. Boʻsh qolsa, talaba oʻzbekcha matnni koʻradi. | A translation is saved once it has a title. Without one, the learner gets the Uzbek text. | admin · ctf |
+| `ctf.challenge.saveTexts` | Matnlarni saqlash | Save texts | admin · ctf |
+| `ctf.challenge.statusText.draft` | Qoralama: musobaqaga qoʻshib boʻlmaydi. | Draft: it cannot be added to an event. | admin · ctf |
+| `ctf.challenge.statusText.published` | Nashr qilingan: musobaqalarga qoʻshish mumkin. | Published: it can be added to events. | admin · ctf |
+| `ctf.challenge.statusText.archived` | Arxivlangan: yangi musobaqalarga qoʻshilmaydi. | Archived: it is not added to new events. | admin · ctf |
+| `ctf.challenge.moves.draft` | Qoralamaga qaytarish | Back to draft | admin · ctf |
+| `ctf.challenge.moves.published` | Nashr qilish | Publish | admin · ctf |
+| `ctf.challenge.moves.archived` | Arxivlash | Archive | admin · ctf |
+| `ctf.challenge.preview.title` | Talaba koʻrinishi | Preview as a learner | admin · ctf |
+| `ctf.challenge.preview.text` | Topshiriq talabaga shu tilda qanday koʻrinishini tekshiring. Saqlangan matn koʻrsatiladi. | Check how the challenge looks to a learner in this language. The saved text is shown. | admin · ctf |
+| `ctf.challenge.preview.languages` | Koʻrinish tili | Preview language | admin · ctf |
+| `ctf.challenge.preview.failed` | Koʻrinishni ochib boʻlmadi. | The preview could not be opened. | admin · ctf |
+| `ctf.challenge.preview.fallback` | {language} tilida matn yoʻq: talaba oʻzbekcha matnni koʻradi. | There is no text in {language}: the learner gets the Uzbek text. | admin · ctf |
+| `ctf.challenge.preview.points` | {n} ball | {n} points | admin · ctf |
+| `ctf.challenge.preview.noText` | Topshiriq matni kiritilmagan. | This challenge has no text. | admin · ctf |
+| `ctf.challenge.preview.files` | Fayllar | Files | admin · ctf |
+| `ctf.challenge.preview.hints` | Maslahatlar | Hints | admin · ctf |
+| `ctf.challenge.preview.hint` | {n}-maslahat · {cost} ball | Hint {n} · {cost} points | admin · ctf |
+| `ctf.flag.set` | Bayroq oʻrnatilgan | Flag set | admin · ctf |
+| `ctf.flag.unset` | Bayroq oʻrnatilmagan | Flag not set | admin · ctf |
+| `ctf.flag.kindNow.static` | Hozirgi turi: aniq qiymat | Now: an exact value | admin · ctf |
+| `ctf.flag.kindNow.regex` | Hozirgi turi: andoza | Now: a pattern | admin · ctf |
+| `ctf.flag.kindNow.dynamic` | Hozirgi turi: har bir talabaga alohida | Now: one per learner | admin · ctf |
+| `ctf.flag.kind` | Tekshirish usuli | How it is checked | admin · ctf |
+| `ctf.flag.kinds.static` | Aniq qiymat | Exact value | admin · ctf |
+| `ctf.flag.kinds.regex` | Andoza (regex) | Pattern (regex) | admin · ctf |
+| `ctf.flag.kinds.dynamic` | Har bir talabaga alohida | One per learner | admin · ctf |
+| `ctf.flag.kindHint.static` | Bitta bayroq. Server uning kalitli xeshini saqlaydi. | One flag. The server keeps its keyed hash. | admin · ctf |
+| `ctf.flag.kindHint.regex` | Butun bayroq andozaga mos kelishi kerak. Andoza shifrlangan holda saqlanadi. | The whole flag must match the pattern. The pattern is stored sealed. | admin · ctf |
+| `ctf.flag.kindHint.dynamic` | Faqat «jonli muhit» topshirigʻi uchun: bayroq talaba va topshiriqdan hisoblanadi, boshqa birovning bayrogʻi qayd etiladi. | Only for a “live environment” challenge: the flag is derived from the learner and the challenge, and another learner’s flag is recorded. | admin · ctf |
+| `ctf.flag.value` | Yangi bayroq | New flag | admin · ctf |
+| `ctf.flag.pattern` | Yangi andoza | New pattern | admin · ctf |
+| `ctf.flag.valueHint` | Faqat yoziladi: saqlangandan keyin uni hech kim koʻra olmaydi. Qoidalarni oʻzgartirsangiz ham qiymatni qayta kiriting. | Write-only: once saved, nobody can read it. Enter the value again when you change the rules. | admin · ctf |
+| `ctf.flag.caseSensitive` | Katta-kichik harf farqlanadi | Case-sensitive | admin · ctf |
+| `ctf.flag.trim` | Chetdagi boʻshliqlar olib tashlanadi | Ignore spaces around it | admin · ctf |
+| `ctf.flag.save` | Bayroqni saqlash | Save the flag | admin · ctf |
+| `ctf.flag.saved` | Bayroq saqlandi. Qiymat endi koʻrsatilmaydi. | Flag saved. Its value is no longer shown. | admin · ctf |
+| `ctf.hints.list` | Maslahatlar roʻyxati | List of hints | admin · ctf |
+| `ctf.hints.item` | {n}-maslahat | Hint {n} | admin · ctf |
+| `ctf.hints.add` | Maslahat qoʻshish | Add a hint | admin · ctf |
+| `ctf.hints.save` | Maslahatlarni saqlash | Save hints | admin · ctf |
+| `ctf.hints.languages` | Maslahat tillari | Languages of the hint | admin · ctf |
+| `ctf.hints.body` | Maslahat matni | Hint text | admin · ctf |
+| `ctf.hints.bodyHint` | Oʻzbekcha matn majburiy. | The Uzbek text is required. | admin · ctf |
+| `ctf.hints.bodyOptional` | Boʻsh qolsa, talaba oʻzbekcha matnni koʻradi. | Without it, the learner gets the Uzbek text. | admin · ctf |
+| `ctf.hints.cost` | Narxi (ball) | Cost (points) | admin · ctf |
+| `ctf.hints.costHint` | 0 — bepul. Bepul maslahat ham alohida ochiladi. | 0 is free. A free hint is also opened explicitly. | admin · ctf |
+| `ctf.hints.wait` | Kutish (daqiqa) | Wait (minutes) | admin · ctf |
+| `ctf.hints.waitHint` | Musobaqa boshlanganidan shuncha daqiqa oʻtgach ochiladi. Boʻsh — darhol. | It opens this many minutes after the event starts. Empty: at once. | admin · ctf |
+| `ctf.files.none` | Fayl yoʻq. | No files. | admin · ctf |
+| `ctf.files.list` | Topshiriq fayllari | Files of the challenge | admin · ctf |
+| `ctf.files.size` | {bytes} bayt | {bytes} bytes | admin · ctf |
+| `ctf.files.delete` | Oʻchirish | Delete | admin · ctf |
+| `ctf.files.deleteName` | Oʻchirish: {name} | Delete: {name} | admin · ctf |
+| `ctf.files.deleteTitle` | Fayl oʻchirilsinmi? | Delete the file? | admin · ctf |
+| `ctf.files.deleteText` | «{name}» fayli topshiriqdan olib tashlanadi. | The file “{name}” is removed from the challenge. | admin · ctf |
+| `ctf.files.add` | Fayl qoʻshish | Add a file | admin · ctf |
+| `ctf.files.hint` | Koʻpi bilan 20 MB, bitta topshiriqqa {max} tagacha fayl. Talabalar faylni faqat yuklab oladi. | At most 20 MB, up to {max} files per challenge. Learners can only download a file. | admin · ctf |
+| `ctf.files.uploading` | Fayl yuklanmoqda… | Uploading the file… | admin · ctf |
+| `ctf.files.errors.tooLarge` | Fayl 20 MB dan katta. Kichikroq fayl tanlang. | The file is larger than 20 MB. Choose a smaller file. | admin · ctf |
+| `ctf.files.errors.empty` | Fayl boʻsh. | The file is empty. | admin · ctf |
+| `ctf.files.errors.timeout` | Fayl 15 soniyada yetib bormadi. Aloqa sekin: kichikroq fayl yuboring yoki tezroq tarmoqdan urinib koʻring. | The file did not arrive within 15 seconds. The connection is slow: send a smaller file or try from a faster network. | admin · ctf |
+| `ctf.files.errors.tooMany` | Bu topshiriqda fayllar soni chegaraga yetgan. | This challenge already has the most files it can have. | admin · ctf |
+| `ctf.files.errors.exists` | Bu nomli fayl allaqachon bor. | A file with this name already exists. | admin · ctf |
+| `ctf.files.errors.failed` | Faylni yuklab boʻlmadi. | The file could not be uploaded. | admin · ctf |
+| `ctf.yaml.importTitle` | Topshiriqni YAML dan import qilish | Import a challenge from YAML | admin · ctf |
+| `ctf.yaml.source` | Topshiriq (YAML) | Challenge (YAML) | admin · ctf |
+| `ctf.yaml.sourceHint` | Format: ctf-challenge.schema.json. Fayldagi id yoki slug mavjud boʻlsa, oʻsha topshiriq almashtiriladi; aks holda qoralama yaratiladi. flag.value darhol xeshlanadi. | Format: ctf-challenge.schema.json. If the file’s id or slug exists, that challenge is replaced; otherwise a draft is created. flag.value is hashed at once. | admin · ctf |
+| `ctf.yaml.valid` | ✓ YAML toʻgʻri | ✓ The YAML is valid | admin · ctf |
+| `ctf.yaml.invalid` | {n} ta xato topildi | {n, plural, one {# error} other {# errors}} found | admin · ctf |
+| `ctf.yaml.errorsTitle` | Xatolar | Errors | admin · ctf |
+| `ctf.yaml.lineColumn` | {line}-qator, {column}-ustun | Line {line}, column {column} | admin · ctf |
+| `ctf.yaml.line` | {line}-qator | Line {line} | admin · ctf |
+| `ctf.yaml.noLine` | Butun fayl | Whole file | admin · ctf |
+| `ctf.yaml.cancel` | Bekor qilish | Cancel | admin · ctf |
+| `ctf.yaml.validate` | Tekshirish | Validate | admin · ctf |
+| `ctf.yaml.import` | Import qilish | Import | admin · ctf |
+| `ctf.yaml.exportText` | Eksportda bayroqning oʻzi boʻlmaydi: faqat kalitli xesh (yoki shifrlangan andoza). Fayl faqat kalitlari bir xil serverda qayta import qilinadi. | The export never has the flag itself: only its keyed hash (or the sealed pattern). The file imports back only on a server with the same keys. | admin · ctf |
+| `ctf.yaml.export` | YAML ni koʻrsatish | Show the YAML | admin · ctf |
+| `ctf.yaml.copy` | Nusxalash | Copy | admin · ctf |
+| `ctf.yaml.copied` | Nusxalandi | Copied | admin · ctf |
+| `ctf.yaml.download` | Faylni yuklab olish | Download the file | admin · ctf |
+| `ctf.events.title` | CTF musobaqalari | CTF events | admin · ctf |
+| `ctf.events.subtitle` | Musobaqalar, ularning vaqti, topshiriqlari va natijalari. | Events with their times, challenges and results. | admin · ctf |
+| `ctf.events.add` | Yangi musobaqa | New event | admin · ctf |
+| `ctf.events.table` | CTF musobaqalari | CTF events | admin · ctf |
+| `ctf.events.empty` | Hali musobaqa yoʻq | No events yet | admin · ctf |
+| `ctf.events.monitor` | Kuzatuv | Monitor | admin · ctf |
+| `ctf.events.monitorName` | Kuzatuv: {name} | Monitor: {name} | admin · ctf |
+| `ctf.events.cols.title` | Musobaqa | Event | admin · ctf |
+| `ctf.events.cols.state` | Holat | State | admin · ctf |
+| `ctf.events.cols.starts` | Boshlanishi | Starts | admin · ctf |
+| `ctf.events.cols.ends` | Tugashi | Ends | admin · ctf |
+| `ctf.events.cols.mode` | Format | Format | admin · ctf |
+| `ctf.events.cols.challenges` | Topshiriqlar | Challenges | admin · ctf |
+| `ctf.events.cols.participants` | Ishtirokchilar | Participants | admin · ctf |
+| `ctf.events.cols.monitor` | Kuzatuv | Monitor | admin · ctf |
+| `ctf.event.newTitle` | Yangi CTF musobaqasi | New CTF event | admin · ctf |
+| `ctf.event.back` | ← Musobaqalar | ← Events | admin · ctf |
+| `ctf.event.settings` | Sozlamalar | Settings | admin · ctf |
+| `ctf.event.challenges` | Topshiriqlar | Challenges | admin · ctf |
+| `ctf.event.publishTitle` | Nashr | Publishing | admin · ctf |
+| `ctf.event.titleUz` | Nomi (oʻzbekcha) | Title (Uzbek) | admin · ctf |
+| `ctf.event.titleRu` | Nomi (ruscha) | Title (Russian) | admin · ctf |
+| `ctf.event.titleEn` | Nomi (inglizcha) | Title (English) | admin · ctf |
+| `ctf.event.titleOptional` | Boʻsh qolsa, oʻzbekcha nom koʻrsatiladi. | Without it, the Uzbek title is shown. | admin · ctf |
+| `ctf.event.slug` | Havola nomi (slug) | Link name (slug) | admin · ctf |
+| `ctf.event.slugHint` | Saytdagi manzil: /ctf/…. Keyin oʻzgartirib boʻlmaydi; «competitions» band. | The address on the site: /ctf/…. It cannot be changed later; “competitions” is reserved. | admin · ctf |
+| `ctf.event.times` | Vaqt | Times | admin · ctf |
+| `ctf.event.startsAt` | Boshlanishi | Starts | admin · ctf |
+| `ctf.event.endsAt` | Tugashi | Ends | admin · ctf |
+| `ctf.event.freezeAt` | Jadvalni muzlatish | Scoreboard freeze | admin · ctf |
+| `ctf.event.freezeHint` | Ixtiyoriy. Shu vaqtdan boshlab talabalar jadvali oʻzgarmaydi. | Optional. From this time on the learners’ scoreboard stands still. | admin · ctf |
+| `ctf.event.startFixed` | Musobaqa boshlangan: boshlanish vaqti oʻzgarmaydi. | The event has started: its start does not change. | admin · ctf |
+| `ctf.event.zone` | Barcha vaqtlar Toshkent vaqti (UTC+5) bilan kiritiladi va koʻrsatiladi. | All times are entered and shown in Tashkent time (UTC+5). | admin · ctf |
+| `ctf.event.access` | Kim qoʻshila oladi | Who may join | admin · ctf |
+| `ctf.event.accesses.everyone` | Hamma | Everyone | admin · ctf |
+| `ctf.event.accesses.class` | Sinf aʼzolari | Members of a class | admin · ctf |
+| `ctf.event.accesses.invite` | Taklif kodi bilan | By invite code | admin · ctf |
+| `ctf.event.accessHint.everyone` | Emaili tasdiqlangan har bir foydalanuvchi. | Any user with a confirmed email. | admin · ctf |
+| `ctf.event.accessHint.class` | Faqat koʻrsatilgan sinf aʼzolari. | Only the members of the class given. | admin · ctf |
+| `ctf.event.accessHint.invite` | Kodni bilganlar. Kod saqlangandan keyin «Nashr» boʻlimida yaratiladi. | Those who know the code. The code is made after saving, under “Publishing”. | admin · ctf |
+| `ctf.event.classId` | Sinf identifikatori | Class id | admin · ctf |
+| `ctf.event.classIdHint` | Sinfning UUID identifikatori. | The UUID of the class. | admin · ctf |
+| `ctf.event.mode` | Format | Format | admin · ctf |
+| `ctf.event.modes.solo` | Yakka | Solo | admin · ctf |
+| `ctf.event.modes.teams` | Jamoaviy | Teams | admin · ctf |
+| `ctf.event.maxTeamSize` | Jamoadagi eng koʻp aʼzo | Most members of a team | admin · ctf |
+| `ctf.event.teamSizeHint` | {min} dan {max} gacha. | From {min} to {max}. | admin · ctf |
+| `ctf.event.teamSizeFixed` | Musobaqa boshlangan: oʻzgarmaydi. | The event has started: it does not change. | admin · ctf |
+| `ctf.event.description` | Qoidalar va tavsif (oʻzbekcha) | Rules and description (Uzbek) | admin · ctf |
+| `ctf.event.revealed` | Tugagach, talabalarga yakuniy jadval koʻrsatilsin | After the end, show learners the final scoreboard | admin · ctf |
+| `ctf.event.save` | Sozlamalarni saqlash | Save settings | admin · ctf |
+| `ctf.event.create` | Musobaqani yaratish | Create the event | admin · ctf |
+| `ctf.event.noChallenges` | Musobaqada hali topshiriq yoʻq. | The event has no challenges yet. | admin · ctf |
+| `ctf.event.challengeList` | Musobaqa topshiriqlari | Challenges of the event | admin · ctf |
+| `ctf.event.moveUp` | Yuqoriga surish: {name} | Move up: {name} | admin · ctf |
+| `ctf.event.moveDown` | Pastga surish: {name} | Move down: {name} | admin · ctf |
+| `ctf.event.remove` | Olib tashlash | Remove | admin · ctf |
+| `ctf.event.removeName` | Olib tashlash: {name} | Remove: {name} | admin · ctf |
+| `ctf.event.addChallenge` | Topshiriq qoʻshish | Add a challenge | admin · ctf |
+| `ctf.event.pick` | Nashr qilingan topshiriqni tanlang | Choose a published challenge | admin · ctf |
+| `ctf.event.add` | Qoʻshish | Add | admin · ctf |
+| `ctf.event.noneToAdd` | Qoʻshish mumkin boʻlgan nashr qilingan topshiriq qolmadi. | No published challenges are left to add. | admin · ctf |
+| `ctf.event.saveChallenges` | Topshiriqlarni saqlash | Save challenges | admin · ctf |
+| `ctf.event.stateText.draft` | Qoralama: talabalar koʻrmaydi. | Draft: learners do not see it. | admin · ctf |
+| `ctf.event.stateText.scheduled` | Nashr qilingan: talabalar nomi va vaqtini koʻradi, topshiriqlar boshlanganda ochiladi. | Published: learners see its title and times; the challenges open at the start. | admin · ctf |
+| `ctf.event.stateText.running` | Davom etmoqda: bayroqlar qabul qilinadi. | Running: flags are accepted. | admin · ctf |
+| `ctf.event.stateText.frozen` | Davom etmoqda, talabalar jadvali muzlatilgan. | Running, the learners’ scoreboard is frozen. | admin · ctf |
+| `ctf.event.stateText.finished` | Tugagan: bayroqlar qabul qilinmaydi. | Finished: flags are not accepted. | admin · ctf |
+| `ctf.event.publish` | Nashr qilish | Publish | admin · ctf |
+| `ctf.event.unpublish` | Qoralamaga qaytarish | Back to draft | admin · ctf |
+| `ctf.event.openMonitor` | Kuzatuvni ochish | Open the monitor | admin · ctf |
+| `ctf.event.invite.title` | Taklif kodi | Invite code | admin · ctf |
+| `ctf.event.invite.set` | Kod oʻrnatilgan | Code set | admin · ctf |
+| `ctf.event.invite.unset` | Kod yoʻq | No code | admin · ctf |
+| `ctf.event.invite.text` | Server kodning faqat kalitli xeshini saqlaydi. Yangi kod yaratilsa, eskisi ishlamay qoladi. | The server keeps only a keyed hash of the code. A new code replaces the old one. | admin · ctf |
+| `ctf.event.invite.create` | Kod yaratish | Create a code | admin · ctf |
+| `ctf.event.invite.replace` | Yangi kod yaratish | Create a new code | admin · ctf |
+| `ctf.event.invite.once` | Kod faqat hozir koʻrsatiladi. Nusxalab oling. | The code is shown only now. Copy it. | admin · ctf |
+| `ctf.event.invite.copy` | Nusxalash | Copy | admin · ctf |
+| `ctf.event.invite.copied` | Nusxalandi | Copied | admin · ctf |
+| `ctf.monitor.title` | Musobaqa kuzatuvi | Event monitor | admin · ctf |
+| `ctf.monitor.back` | ← Musobaqa sozlamalari | ← Event settings | admin · ctf |
+| `ctf.monitor.numbers` | Asosiy koʻrsatkichlar | Key figures | admin · ctf |
+| `ctf.monitor.stats.participants` | ISHTIROKCHILAR | PARTICIPANTS | admin · ctf |
+| `ctf.monitor.stats.instances` | ISHGA TUSHGAN MUHITLAR | INSTANCES STARTED | admin · ctf |
+| `ctf.monitor.stats.incidents` | SHUBHALI HOLATLAR | INCIDENTS | admin · ctf |
+| `ctf.monitor.times` | Boshlanishi: {start} · tugashi: {end}. | Starts: {start} · ends: {end}. | admin · ctf |
+| `ctf.monitor.challenges` | Topshiriqlar boʻyicha | By challenge | admin · ctf |
+| `ctf.monitor.noChallenges` | Musobaqada topshiriq yoʻq. | The event has no challenges. | admin · ctf |
+| `ctf.monitor.hidden` | Yashirilgan | Hidden | admin · ctf |
+| `ctf.monitor.hide` | Yashirish | Hide | admin · ctf |
+| `ctf.monitor.show` | Koʻrsatish | Show | admin · ctf |
+| `ctf.monitor.hideName` | Yashirish: {name} | Hide: {name} | admin · ctf |
+| `ctf.monitor.showName` | Koʻrsatish: {name} | Show: {name} | admin · ctf |
+| `ctf.monitor.cols.challenge` | Topshiriq | Challenge | admin · ctf |
+| `ctf.monitor.cols.solves` | Yechimlar | Solves | admin · ctf |
+| `ctf.monitor.cols.wrong` | Notoʻgʻri | Wrong | admin · ctf |
+| `ctf.monitor.cols.wrongRate` | Notoʻgʻri ulushi | Wrong-flag rate | admin · ctf |
+| `ctf.monitor.cols.action` | Amal | Action | admin · ctf |
+| `ctf.monitor.cols.rank` | Oʻrin | Rank | admin · ctf |
+| `ctf.monitor.cols.scorer` | Ishtirokchi | Scorer | admin · ctf |
+| `ctf.monitor.cols.firstBloods` | Birinchi yechimlar | First solves | admin · ctf |
+| `ctf.monitor.cols.hintCost` | Maslahatlar | Hints | admin · ctf |
+| `ctf.monitor.cols.points` | Ball | Points | admin · ctf |
+| `ctf.monitor.cols.at` | Vaqt | Time | admin · ctf |
+| `ctf.monitor.cols.user` | Foydalanuvchi | User | admin · ctf |
+| `ctf.monitor.cols.result` | Natija | Result | admin · ctf |
+| `ctf.monitor.cols.length` | Uzunligi | Length | admin · ctf |
+| `ctf.monitor.recent` | Soʻnggi urinishlar | Recent submissions | admin · ctf |
+| `ctf.monitor.noSubmissions` | Hali urinish yoʻq. | No submissions yet. | admin · ctf |
+| `ctf.monitor.correct` | Toʻgʻri | Correct | admin · ctf |
+| `ctf.monitor.wrong` | Notoʻgʻri | Wrong | admin · ctf |
+| `ctf.monitor.incidents` | Shubhali holatlar | Incidents | admin · ctf |
+| `ctf.monitor.noIncidents` | Shubhali holat qayd etilmagan. | Nothing suspicious was recorded. | admin · ctf |
+| `ctf.monitor.incidentKinds.shared_flag` | Birovning bayrogʻi | Another participant’s flag | admin · ctf |
+| `ctf.monitor.incidentKinds.wrong_burst` | Ketma-ket notoʻgʻri bayroqlar | Burst of wrong flags | admin · ctf |
+| `ctf.monitor.sharedFlag` | <user></user> boshqa ishtirokchining (<other></other>) bayrogʻini yubordi. | <user></user> submitted the flag of another participant (<other></other>). | admin · ctf |
+| `ctf.monitor.wrongBurst` | <user></user> qisqa vaqtda juda koʻp notoʻgʻri bayroq yubordi. | <user></user> submitted very many wrong flags in a short time. | admin · ctf |
+| `ctf.monitor.controls` | Boshqaruv | Controls | admin · ctf |
+| `ctf.monitor.newEnd` | Yangi tugash vaqti | New end time | admin · ctf |
+| `ctf.monitor.zone` | Toshkent vaqti (UTC+5) | Tashkent time (UTC+5) | admin · ctf |
+| `ctf.monitor.extend` | Uzaytirish | Extend | admin · ctf |
+| `ctf.monitor.done` | Bajarildi | Done | admin · ctf |
+| `ctf.monitor.openWriteups` | Yechimlarni eʼlon qilishga ruxsat berish | Allow write-ups | admin · ctf |
+| `ctf.monitor.closeWriteups` | Yechimlarni eʼlon qilishni yopish | Stop write-ups | admin · ctf |
+| `ctf.monitor.revealFinal` | Yakuniy jadvalni ochish | Reveal the final scoreboard | admin · ctf |
+| `ctf.monitor.hideFinal` | Yakuniy jadvalni yopish | Hide the final scoreboard | admin · ctf |
+| `ctf.monitor.hintTitle` | Maslahat qoʻshish | Add a hint | admin · ctf |
+| `ctf.monitor.hintChallenge` | Topshiriq | Challenge | admin · ctf |
+| `ctf.monitor.addHint` | Maslahatni qoʻshish | Add the hint | admin · ctf |
+| `ctf.monitor.board` | Toʻliq natijalar jadvali | Full scoreboard | admin · ctf |
+| `ctf.monitor.boardText` | Bu jadval hech qachon muzlatilmaydi. Chetlatilganlar oʻrinsiz, sababi bilan koʻrsatiladi. | This scoreboard is never frozen. Disqualified scorers are shown without a rank, with the reason. | admin · ctf |
+| `ctf.monitor.noScores` | Hali ishtirokchi yoʻq. | No participants yet. | admin · ctf |
+| `ctf.monitor.scorer.user` | ishtirokchi | participant | admin · ctf |
+| `ctf.monitor.scorer.team` | jamoa | team | admin · ctf |
+| `ctf.monitor.disqualified` | Chetlatilgan | Disqualified | admin · ctf |
+| `ctf.monitor.disqualify` | Chetlatish | Disqualify | admin · ctf |
+| `ctf.monitor.disqualifyName` | Chetlatish: {name} | Disqualify: {name} | admin · ctf |
+| `ctf.monitor.disqualifyTitle` | {name} chetlatilsinmi? | Disqualify {name}? | admin · ctf |
+| `ctf.monitor.disqualifyText` | Chetlatilgan ishtirokchi talabalar jadvalida koʻrinmaydi va bayroq topshira olmaydi. Yigʻilgan KUBE ballari qaytarib olinmaydi. | A disqualified scorer is not on the learners’ scoreboard and cannot submit flags. KUBE points already earned are not taken back. | admin · ctf |
+| `ctf.monitor.reinstate` | Qaytarish | Reinstate | admin · ctf |
+| `ctf.monitor.reinstateName` | Qaytarish: {name} | Reinstate: {name} | admin · ctf |
+| `ctf.monitor.log` | Urinishlar jurnali | Submission log | admin · ctf |
+| `ctf.monitor.logText` | Har bir urinish: kim, qaysi topshiriq, qachon, natija va kiritilgan matn uzunligi. Bayroqning oʻzi ham, xeshi ham koʻrsatilmaydi. | Every try: who, which challenge, when, the result and the length of what was typed. Neither the flag nor its hash is shown. | admin · ctf |
+| `ctf.monitor.tables.challenges` | Topshiriqlar jadvali | Table of challenges | admin · ctf |
+| `ctf.monitor.tables.board` | Barcha ishtirokchilar natijalari | Results of every scorer | admin · ctf |
+| `ctf.monitor.tables.recent` | Soʻnggi urinishlar jadvali | Table of recent submissions | admin · ctf |
+| `ctf.monitor.tables.log` | Urinishlar jurnali jadvali | Table of the submission log | admin · ctf |
 
 ## auth-theme (sign-in)
 
