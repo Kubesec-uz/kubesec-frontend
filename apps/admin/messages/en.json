@@ -1209,7 +1209,74 @@
         "ru": "Фото",
         "en": "Photo"
       },
-      "later": "{type}: this block is shown on the reader’s page; its preview isn’t available here yet."
+      "reading": {
+        "uz": {
+          "copy": "Nusxalash",
+          "copied": "Nusxalandi",
+          "copyCode": "Kodni nusxalash",
+          "copyCommands": "Buyruqlarni nusxalash",
+          "terminal": "Terminal",
+          "table": "Jadval",
+          "headingLink": "Boʻlimga havola",
+          "callout": {
+            "note": "Eslatma",
+            "warning": "Ogohlantirish",
+            "security": "Xavfsizlik"
+          },
+          "quiz": "Test",
+          "quizOpen": "Testni ochish",
+          "lab": "Lab",
+          "labOpen": "Lablarni ochish",
+          "visual": "Vizual dars",
+          "visualOpen": "Vizual darsni ochish",
+          "video": "Video",
+          "videoOpen": "Videoni ochish"
+        },
+        "ru": {
+          "copy": "Копировать",
+          "copied": "Скопировано",
+          "copyCode": "Копировать код",
+          "copyCommands": "Копировать команды",
+          "terminal": "Терминал",
+          "table": "Таблица",
+          "headingLink": "Ссылка на раздел",
+          "callout": {
+            "note": "Примечание",
+            "warning": "Предупреждение",
+            "security": "Безопасность"
+          },
+          "quiz": "Тест",
+          "quizOpen": "Открыть тест",
+          "lab": "Лабораторная",
+          "labOpen": "Открыть лабораторные",
+          "visual": "Визуальный урок",
+          "visualOpen": "Открыть визуальный урок",
+          "video": "Видео",
+          "videoOpen": "Открыть видео"
+        },
+        "en": {
+          "copy": "Copy",
+          "copied": "Copied",
+          "copyCode": "Copy code",
+          "copyCommands": "Copy commands",
+          "terminal": "Terminal",
+          "table": "Table",
+          "headingLink": "Link to section",
+          "callout": {
+            "note": "Note",
+            "warning": "Warning",
+            "security": "Security"
+          },
+          "quiz": "Quiz",
+          "quizOpen": "Open quiz",
+          "lab": "Lab",
+          "labOpen": "Open labs",
+          "visual": "Visual lesson",
+          "visualOpen": "Open visual lesson",
+          "video": "Video",
+          "videoOpen": "Open video"
+        }
+      }
     },
     "picker": {
       "search": "Search by title or ID",

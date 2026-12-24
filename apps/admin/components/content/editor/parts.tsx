@@ -159,8 +159,9 @@ async function StoredText({
         blocks={revision.blocks}
         lang={locale}
         mediaUrl={mediaUrl}
-        messages={{ preview: messages.pages.preview, types: messages.pages.types }}
+        messages={{ preview: messages.pages.preview }}
         idPrefix={idPrefix}
+        look="reading"
       />
     </div>
   );

@@ -1,35 +1,19 @@
 import type { Schemas } from "@kubesec/api-client";
-import { PageBlocks } from "@kubesec/ui";
-import { PAGE_BLOCK_TYPES, type PageBlock as RenderedBlock } from "@kubesec/ui/page-blocks";
+import { PageBlocks, ReadingBlocks } from "@kubesec/ui";
 import { fromEditor, type EditorBlock } from "./blocks";
-import { fill, type EditorMessages } from "./messages";
+import type { EditorMessages } from "./messages";
+import type { Reference } from "./tools";
 
 type Block = Schemas["PageBlock"];
-type Run =
-  | { kind: "drawn"; at: number; blocks: RenderedBlock[] }
-  | { kind: "later"; at: number; block: Block };
-
-/** The types the shared renderer draws today; the list grows with the renderer. */
-const DRAWN: ReadonlySet<string> = new Set(PAGE_BLOCK_TYPES);
-const isDrawn = (block: Block): block is Block & RenderedBlock => DRAWN.has(block.type);
-
-/** Blocks the renderer draws, kept together so it can group them, and the others one by one. */
-function runs(blocks: readonly Block[]): Run[] {
-  const out: Run[] = [];
-  blocks.forEach((block, at) => {
-    const last = out.at(-1);
-    if (!isDrawn(block)) out.push({ kind: "later", at, block });
-    else if (last?.kind === "drawn") last.blocks.push(block);
-    else out.push({ kind: "drawn", at, blocks: [block] });
-  });
-  return out;
-}
+/** `page`: the About page's look; `reading`: the look of a lesson's text and of a docs page. */
+export type PreviewLook = "page" | "reading";
 
 /**
- * Blocks as readers will see them: the same <PageBlocks> the public site uses. Not a Client
- * Component of its own, so a server page can draw a stored revision with it. A block type
- * that renderer does not draw yet (the reader's blocks of step 21 arrive with the reading
- * pages) gets a neutral box that names it, so the order of the text can still be checked.
+ * Blocks as readers will see them, drawn by the renderer the public site uses (`@kubesec/ui`):
+ * <PageBlocks> for the About page, <ReadingBlocks> for a lesson or a docs page. Not a Client
+ * Component of its own, so a server page can draw a stored revision with it. The cards of a
+ * text (quiz, lab, visual lesson, video) are drawn without their buttons: where they lead is
+ * the public site's business.
  */
 export function BlocksView({
   blocks,
@@ -37,39 +21,52 @@ export function BlocksView({
   mediaUrl,
   messages,
   idPrefix,
+  look = "page",
 }: {
   blocks: readonly Block[];
   lang: string;
   mediaUrl: (mediaId: string) => string;
-  messages: Pick<EditorMessages, "preview" | "types">;
+  messages: Pick<EditorMessages, "preview">;
   idPrefix: string;
+  look?: PreviewLook;
 }) {
+  // The renderer's own words are the public site's, in the language of the text.
+  const reading = messages.preview.reading[lang];
+  if (look === "reading" && reading) {
+    return <ReadingBlocks blocks={blocks} lang={lang} mediaUrl={mediaUrl} labels={reading} />;
+  }
   return (
-    <div lang={lang} className="flex min-w-0 flex-col gap-6">
-      {runs(blocks).map((run) =>
-        run.kind === "drawn" ? (
-          <PageBlocks
-            key={run.at}
-            blocks={run.blocks}
-            lang={lang}
-            mediaUrl={mediaUrl}
-            // The word in the empty photo circle is the public site's, in the page's language.
-            labels={{ photo: messages.preview.photo[lang] ?? "" }}
-            heroLevel={2}
-            idPrefix={`${idPrefix}-${run.at}`}
-          />
-        ) : (
-          <p
-            key={run.at}
-            data-later={run.block.type}
-            className="border-line-strong text-14 text-muted m-0 rounded-lg border border-dashed px-4 py-3"
-          >
-            {fill(messages.preview.later, { type: messages.types[run.block.type] })}
-          </p>
-        ),
-      )}
-    </div>
+    <PageBlocks
+      blocks={blocks}
+      lang={lang}
+      mediaUrl={mediaUrl}
+      labels={{ photo: messages.preview.photo[lang] ?? "", reading }}
+      heroLevel={2}
+      idPrefix={idPrefix}
+    />
   );
+}
+
+type Names = { quizzes?: readonly Reference[]; labs?: readonly Reference[] };
+
+/**
+ * The form's blocks with the names of what they point at. A stored text gets the title of a quiz
+ * or a lab from the API; the form only has the id, and the pickers' lists know its name.
+ */
+function named(blocks: Block[], names: Names): Block[] {
+  const titleOf = (list: readonly Reference[] | undefined, id: string) =>
+    list?.find((item) => item.id === id)?.title;
+  return blocks.map((block): Block => {
+    if (block.type === "quiz") return { ...block, title: titleOf(names.quizzes, block.lessonId) };
+    if (block.type === "labLink") return { ...block, title: titleOf(names.labs, block.templateId) };
+    if (block.type === "tabs") {
+      return {
+        ...block,
+        tabs: block.tabs.map((tab) => ({ ...tab, blocks: named(tab.blocks, names) })),
+      };
+    }
+    return block;
+  });
 }
 
 /** The text as readers will see it, fed with what is in the form right now (saved or not). */
@@ -78,12 +75,17 @@ export function ContentPreview({
   lang,
   mediaUrl,
   messages,
+  look,
+  names = {},
   titleId = "page-preview-title",
 }: {
   blocks: readonly EditorBlock[];
   lang: string;
   mediaUrl: (mediaId: string) => string;
-  messages: Pick<EditorMessages, "preview" | "types">;
+  messages: Pick<EditorMessages, "preview">;
+  look?: PreviewLook;
+  /** What the quiz and lab pickers offer, for the names on their cards. */
+  names?: Names;
   titleId?: string;
 }) {
   const t = messages.preview;
@@ -97,11 +99,12 @@ export function ContentPreview({
       ) : (
         <div className="border-line-strong bg-base rounded-lg border p-6">
           <BlocksView
-            blocks={fromEditor(blocks)}
+            blocks={named(fromEditor(blocks), names)}
             lang={lang}
             mediaUrl={mediaUrl}
             messages={messages}
             idPrefix="preview-block"
+            look={look}
           />
         </div>
       )}

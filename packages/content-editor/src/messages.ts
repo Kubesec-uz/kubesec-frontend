@@ -1,3 +1,4 @@
+import type { ReadingLabels } from "@kubesec/ui";
 import type { BlockType, CalloutVariant, Problem, RichTextTool } from "./blocks";
 
 /**
@@ -163,8 +164,11 @@ export type EditorMessages = {
     empty: string;
     /** The word in the circle of a team member without a photo, per content language. */
     photo: Record<string, string>;
-    /** `{type}`: a block the reader's renderer does not draw yet. */
-    later: string;
+    /**
+     * The reader's own words around a lesson's or docs page's blocks ("Copy", "Terminal", "Open
+     * quiz"), per content language: the preview is drawn as the reader's page is.
+     */
+    reading: Record<string, ReadingLabels>;
   };
 };
 

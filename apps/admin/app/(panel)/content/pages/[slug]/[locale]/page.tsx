@@ -160,7 +160,7 @@ export default async function PageEditorPage({ params, searchParams }: Props) {
               blocks={viewed.blocks}
               lang={detail.locale}
               mediaUrl={mediaUrl}
-              messages={{ preview: messages.pages.preview, types: messages.pages.types }}
+              messages={{ preview: messages.pages.preview }}
               idPrefix="revision-block"
             />
           </div>

@@ -416,6 +416,8 @@ export function ContentEditor({
                 lang={locale}
                 mediaUrl={mediaUrl}
                 messages={messages}
+                look="reading"
+                names={references}
               />
             </div>
           ) : null}

@@ -163,11 +163,23 @@ for (const language of locales) {
     await expect(said(t.said.saved)).toBeVisible();
     await expect(bar.getByRole("alert")).toHaveCount(0);
 
-    // The preview: the blocks the shared renderer knows are drawn, the others are named.
+    // The preview draws every block as the reader's page does, in the language of the text.
+    const reader = p.preview.reading[language];
     await click(page, ui.button(t.bar.preview));
     await expect(preview.getByRole("heading", { name: "[BOʻLIM]" })).toBeVisible();
     await expect(preview.getByText("[QALIN]")).toBeVisible();
-    await expect(preview.locator('[data-later="visual"]')).toContainText(p.types.visual);
+    await expect(preview.getByText("pod.yaml")).toBeVisible();
+    await expect(preview.getByText("kubectl get pods")).toBeVisible();
+    await expect(preview.getByText("[ESLATMA MATNI]")).toBeVisible();
+    await expect(preview.getByRole("img", { name: "[RASM TAVSIFI]" })).toBeVisible();
+    await expect(preview.getByRole("columnheader", { name: "USTUN-1" })).toBeVisible();
+    await expect(preview.getByRole("tab", { name: "[TAB 1]" })).toBeVisible();
+    await expect(preview.getByText("[TAB MATNI]")).toBeVisible();
+    await expect(preview.getByText("[LAB HAVOLASI]")).toBeVisible();
+    await expect(preview.getByText(reader.visual, { exact: true })).toBeVisible();
+    await expect(preview.getByText(reader.quiz, { exact: true })).toBeVisible();
+    await expect(preview.getByText(reader.video, { exact: true })).toBeVisible();
+    await expectAccessible(page, 1440);
     await click(page, ui.button(t.bar.hidePreview));
 
     // The keyboard moves a block and keeps the focus on the button; the move is announced.
