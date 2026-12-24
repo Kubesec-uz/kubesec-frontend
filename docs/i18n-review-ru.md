@@ -247,8 +247,47 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `docs.root` | Darsliklar | Документация | web · docs |
 | `docs.searchLabel` | Darsliklardan qidirish | Поиск по документации | web · docs |
 | `docs.searchPlaceholder` | Qidirish… | Поиск… | web · docs |
-| `docs.toc` | Ushbu sahifada | На этой странице | web · docs |
 | `docs.commentPlaceholder` | Savol yoki fikringizni yozing… | Напишите вопрос или комментарий… | web · docs |
+| `docs.homeLead` | Boʻlimni tanlang yoki kerakli mavzuni qidiring. | Выберите раздел или найдите нужную тему. | web · docs |
+| `docs.empty` | Hozircha darsliklar yoʻq. | Документации пока нет. | web · docs |
+| `docs.updated` | Yangilangan: {date} | Обновлено: {date} | web · docs |
+| `docs.history` | Tahrirlar tarixi | История изменений | web · docs |
+| `docs.historyItem` | {number}-tahrir | Редакция {number} | web · docs |
+| `docs.previousPage` | Oldingi sahifa | Предыдущая страница | web · docs |
+| `docs.nextPage` | Keyingi sahifa | Следующая страница | web · docs |
+| `docs.search.submit` | Qidirish | Найти | web · docs |
+| `docs.search.title` | Darsliklardan qidirish | Поиск по документации | web · docs |
+| `docs.search.titleQuery` | Qidiruv: «{query}» | Поиск: «{query}» | web · docs |
+| `docs.search.count` | {n} ta natija | {n, plural, one {# результат} few {# результата} many {# результатов} other {# результата}} | web · docs |
+| `docs.search.none` | Hech narsa topilmadi. Boshqa soʻz bilan urinib koʻring. | Ничего не найдено. Попробуйте другие слова. | web · docs |
+| `docs.search.short` | Kamida 2 ta belgi kiriting. | Введите не менее 2 символов. | web · docs |
+| `docs.search.prompt` | Qidirish uchun soʻz kiriting. | Введите слово для поиска. | web · docs |
+| `docs.search.error` | Qidiruv hozir ishlamayapti. Birozdan soʻng qayta urinib koʻring. | Поиск сейчас недоступен. Повторите попытку чуть позже. | web · docs |
+| `docs.search.tooMany` | Soʻrovlar juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring. | Слишком много запросов. Повторите попытку через минуту. | web · docs |
+| `docs.search.results` | Qidiruv natijalari | Результаты поиска | web · docs |
+| `reading.toc` | Ushbu sahifada | На этой странице | web · reading |
+| `reading.copy` | Nusxalash | Копировать | web · reading |
+| `reading.copied` | Nusxalandi | Скопировано | web · reading |
+| `reading.copyCode` | Kodni nusxalash | Копировать код | web · reading |
+| `reading.copyCommands` | Buyruqlarni nusxalash | Копировать команды | web · reading |
+| `reading.terminal` | Terminal | Терминал | web · reading |
+| `reading.table` | Jadval | Таблица | web · reading |
+| `reading.headingLink` | Boʻlimga havola | Ссылка на раздел | web · reading |
+| `reading.callout.note` | Eslatma | Примечание | web · reading |
+| `reading.callout.warning` | Ogohlantirish | Предупреждение | web · reading |
+| `reading.callout.security` | Xavfsizlik | Безопасность | web · reading |
+| `reading.quiz` | Test | Тест | web · reading |
+| `reading.quizOpen` | Testni ochish | Открыть тест | web · reading |
+| `reading.lab` | Lab | Лабораторная | web · reading |
+| `reading.labOpen` | Lablarni ochish | Открыть лабораторные | web · reading |
+| `reading.visual` | Vizual dars | Визуальный урок | web · reading |
+| `reading.visualOpen` | Vizual darsni ochish | Открыть визуальный урок | web · reading |
+| `reading.video` | Video | Видео | web · reading |
+| `reading.videoOpen` | Videoni ochish | Открыть видео | web · reading |
+| `reading.fallback` | Bu matn hali bu tilga tarjima qilinmagan, shuning uchun oʻzbek tilida koʻrsatilmoqda. | Этот текст ещё не переведён на этот язык, поэтому показан на узбекском. | web · reading |
+| `reading.sources` | Manbalar | Источники | web · reading |
+| `reading.lastChecked` | Oxirgi tekshiruv: {date} | Последняя проверка: {date} | web · reading |
+| `reading.toolVersions` | Asboblar versiyalari | Версии инструментов | web · reading |
 | `articles.eyebrow` | // blog | // блог | web · articles |
 | `articles.title` | Maqolalar | Статьи | web · articles |
 | `articles.searchLabel` | Maqola qidirish | Поиск статьи | web · articles |
@@ -481,6 +520,16 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `lesson.pointsTotal` | Jami: <count>{n, number}</count> KUBE | Всего: <count>{n, number}</count> KUBE | web · lesson |
 | `lesson.noVideo` | Bu darsning videosi hali joylanmagan. | Видео для этого урока ещё не загружено. | web · lesson |
 | `lesson.commentPlaceholder` | Dars boʻyicha savol yoki fikringizni yozing… | Напишите вопрос или комментарий к уроку… | web · lesson |
+| `lesson.goals` | Bu darsda oʻrganasiz | В этом уроке вы узнаете | web · lesson |
+| `lesson.prerequisites` | Oldin bilish kerak | Что нужно знать заранее | web · lesson |
+| `lesson.prerequisiteDone` | tugatilgan | пройден | web · lesson |
+| `lesson.prerequisiteTodo` | tugatilmagan | не пройден | web · lesson |
+| `lesson.relatedLabs` | Bogʻliq lablar | Связанные лабораторные | web · lesson |
+| `lesson.level` | Daraja: {level} | Уровень: {level} | web · lesson |
+| `lesson.timeLeftMinutes` | Kurs oxirigacha taxminan {minutes} daqiqa | До конца курса примерно {minutes} мин | web · lesson |
+| `lesson.timeLeftHours` | Kurs oxirigacha taxminan {hours} soat {minutes} daqiqa | До конца курса примерно {hours} ч {minutes} мин | web · lesson |
+| `lesson.resume` | Oxirgi oʻqigan joyingizdan davom etyapsiz. | Вы продолжаете с места, где остановились. | web · lesson |
+| `lesson.resumeStart` | Boshidan oʻqish | Читать с начала | web · lesson |
 | `courseDone.badge` | KURS TUGATILDI | КУРС ЗАВЕРШЁН | web · courseDone |
 | `courseDone.title` | Tabriklaymiz, kursni tugatdingiz! | Поздравляем, вы завершили курс! | web · courseDone |
 | `courseDone.text` | <content>{course}</content> kursining barcha darslari tugatildi. | Все уроки курса «<content>{course}</content>» пройдены. | web · courseDone |
@@ -1466,6 +1515,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.settings` | Sozlamalar | Настройки | admin · nav |
 | `nav.translations` | Tarjimalar | Переводы | admin · nav |
 | `nav.ctf` | CTF | CTF | admin · nav |
+| `nav.docs` | Darsliklar | Документация | admin · nav |
+| `nav.review` | Koʻrib chiqish | Проверка | admin · nav |
 | `notFound.title` | Bu sahifa klasterda topilmadi | Эта страница не найдена в кластере | admin · notFound |
 | `notFound.text` | Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin. | Возможно, ссылка устарела или страницу перенесли. | admin · notFound |
 | `notFound.home` | Bosh sahifaga qaytish | Вернуться на главную | admin · notFound |
@@ -1608,6 +1659,17 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `courseEditor.covers.green` | Yashil | Зелёный | admin · courseEditor |
 | `courseEditor.covers.amber` | Sargʻish | Янтарный | admin · courseEditor |
 | `courseEditor.covers.rust` | Qizgʻish | Ржавый | admin · courseEditor |
+| `courseEditor.teachers.title` | Oʻqituvchilar | Преподаватели | admin · courseEditor |
+| `courseEditor.teachers.text` | Kurs oʻqituvchilari uning darslarini yozishi va tahrirlashi mumkin. Ular koʻrib chiqishga yuborgan matnni administrator nashr qiladi. | Преподаватели курса могут писать и редактировать его уроки. То, что они отправили на проверку, публикует администратор. | admin · courseEditor |
+| `courseEditor.teachers.search` | Ism yoki email boʻyicha qidirish | Поиск по имени или email | admin · courseEditor |
+| `courseEditor.teachers.legend` | Kurs oʻqituvchilari ({count, number} ta tanlangan) | Преподаватели курса (выбрано: {count, number}) | admin · courseEditor |
+| `courseEditor.teachers.invited` | Taklif qilingan | Приглашён | admin · courseEditor |
+| `courseEditor.teachers.loading` | Yuklanmoqda… | Загрузка… | admin · courseEditor |
+| `courseEditor.teachers.none` | Bunday ismli oʻqituvchi topilmadi | Преподаватель с таким именем не найден | admin · courseEditor |
+| `courseEditor.teachers.failed` | Oʻqituvchilar roʻyxatini olib boʻlmadi. Birozdan soʻng qayta urinib koʻring. | Не удалось получить список преподавателей. Попробуйте ещё раз чуть позже. | admin · courseEditor |
+| `courseEditor.teachers.more` | Yana koʻrsatish | Показать ещё | admin · courseEditor |
+| `courseEditor.teachers.save` | Oʻqituvchilarni saqlash | Сохранить преподавателей | admin · courseEditor |
+| `courseEditor.teachers.saved` | Oʻqituvchilar saqlandi | Преподаватели сохранены | admin · courseEditor |
 | `labs.title` | Lablar va klasterlar | Лабораторные и кластеры | admin · labs |
 | `labs.subtitle` | Lab shablonlari va klaster pullari | Шаблоны лабораторных и пулы кластеров | admin · labs |
 | `labs.add` | + Yangi lab shabloni | + Новый шаблон лабораторной | admin · labs |
@@ -1981,6 +2043,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `lessonEditor.questions` | Savollar | Вопросы | admin · lessonEditor |
 | `lessonEditor.question` | {n}-savol | Вопрос {n} | admin · lessonEditor |
 | `lessonEditor.addQuestion` | + Yangi savol | + Новый вопрос | admin · lessonEditor |
+| `lessonEditor.saveSettings` | Sozlamalarni saqlash | Сохранить настройки | admin · lessonEditor |
 | `payment.title` | Toʻlov | Платёж | admin · payment |
 | `payment.breadcrumb` | Toʻlovlar / Tafsilotlar | Платежи / Подробности | admin · payment |
 | `payment.refund` | Pulni qaytarish | Вернуть деньги | admin · payment |
@@ -2235,6 +2298,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pages.blocks.removeConfirm.title` | Blok oʻchirilsinmi? | Удалить блок? | admin · pages |
 | `pages.blocks.removeConfirm.text` | “{name}” matni qoralamadan olib tashlanadi. | Текст блока «{name}» будет убран из черновика. | admin · pages |
 | `pages.blocks.removeConfirm.action` | Oʻchirish | Удалить | admin · pages |
+| `pages.blocks.removeConfirm.cancel` | Bekor qilish | Отмена | admin · pages |
+| `pages.blocks.refused` | Server bu blokni qabul qilmadi. | Сервер не принял этот блок. | admin · pages |
 | `pages.types.hero` | Bosh qism | Главный блок | admin · pages |
 | `pages.types.heading` | Sarlavha | Заголовок | admin · pages |
 | `pages.types.richText` | Matn | Текст | admin · pages |
@@ -2243,6 +2308,15 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pages.types.cards` | Kartochkalar | Карточки | admin · pages |
 | `pages.types.stats` | Raqamlar | Цифры | admin · pages |
 | `pages.types.cta` | Chaqiriq | Призыв | admin · pages |
+| `pages.types.code` | Kod | Код | admin · pages |
+| `pages.types.terminal` | Terminal | Терминал | admin · pages |
+| `pages.types.callout` | Eslatma | Выноска | admin · pages |
+| `pages.types.table` | Jadval | Таблица | admin · pages |
+| `pages.types.tabs` | Tablar | Вкладки | admin · pages |
+| `pages.types.quiz` | Test | Тест | admin · pages |
+| `pages.types.labLink` | Lab havolasi | Ссылка на лабораторную | admin · pages |
+| `pages.types.visual` | Vizual dars | Визуальный урок | admin · pages |
+| `pages.types.video` | Video | Видео | admin · pages |
 | `pages.fields.eyebrow` | Sarlavha ustidagi yozuv | Надпись над заголовком | admin · pages |
 | `pages.fields.title` | Sarlavha | Заголовок | admin · pages |
 | `pages.fields.lead` | Kirish matni | Вводный текст | admin · pages |
@@ -2276,6 +2350,59 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pages.fields.statValue` | Qiymat | Значение | admin · pages |
 | `pages.fields.statLabel` | Izoh | Подпись | admin · pages |
 | `pages.fields.buttonLabel` | Tugma matni | Текст кнопки | admin · pages |
+| `pages.fields.anchor` | Langar (anchor) | Якорь | admin · pages |
+| `pages.fields.anchorHint` | Shu sarlavhaga havoladagi # dan keyingi qism: kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, saqlashda matndan yasaladi. Nashrdan keyin oʻzgartirmang, aks holda unga olib boruvchi havolalar buziladi. | Часть после # в ссылке на этот заголовок: строчные латинские буквы, цифры и дефис. Если оставить пустым, он создаётся из текста при сохранении. Не меняйте его после публикации, иначе ссылки на него перестанут работать. | admin · pages |
+| `pages.fields.language` | Til | Язык | admin · pages |
+| `pages.fields.filename` | Fayl nomi (ixtiyoriy) | Имя файла (необязательно) | admin · pages |
+| `pages.fields.filenameHint` | Kod ustida koʻrinadi, masalan policy.yaml. | Показывается над кодом, например policy.yaml. | admin · pages |
+| `pages.fields.code` | Kod | Код | admin · pages |
+| `pages.fields.codeHint` | Yozilganidek saqlanadi: qator uzilishlari, chekinishlar va tablar oʻzgarmaydi. | Сохраняется как написано: переносы строк, отступы и табуляция не меняются. | admin · pages |
+| `pages.fields.prompt` | Taklif belgisi (ixtiyoriy) | Приглашение (необязательно) | admin · pages |
+| `pages.fields.promptHint` | Buyruq oldidagi belgi. Boʻsh qoldirilsa, $ ishlatiladi. | Знак перед командой. Если пусто, используется $. | admin · pages |
+| `pages.fields.lines` | Qatorlar | Строки | admin · pages |
+| `pages.fields.lineN` | {n}-qator | Строка {n} | admin · pages |
+| `pages.fields.lineKind` | turi | вид | admin · pages |
+| `pages.fields.command` | Buyruq | Команда | admin · pages |
+| `pages.fields.output` | Natija | Вывод | admin · pages |
+| `pages.fields.lineText` | matni | текст | admin · pages |
+| `pages.fields.addLine` | Qator qoʻshish | Добавить строку | admin · pages |
+| `pages.fields.removeLine` | Oʻchirish: {name} | Удалить: {name} | admin · pages |
+| `pages.fields.transcript` | Terminal yozuvini joylash | Вставить запись терминала | admin · pages |
+| `pages.fields.transcriptHint` | Taklif belgisi va boʻsh joy bilan boshlanadigan qatorlar ($ kubectl get pods) buyruq boʻladi, qolganlari natija. | Строки, которые начинаются с приглашения и пробела ($ kubectl get pods), становятся командами, остальные становятся выводом. | admin · pages |
+| `pages.fields.useTranscript` | Qatorlarga aylantirish | Превратить в строки | admin · pages |
+| `pages.fields.variant` | Turi | Вид | admin · pages |
+| `pages.fields.variants.note` | Eslatma | Заметка | admin · pages |
+| `pages.fields.variants.warning` | Ogohlantirish | Предупреждение | admin · pages |
+| `pages.fields.variants.security` | Xavfsizlik | Безопасность | admin · pages |
+| `pages.fields.calloutTitle` | Sarlavha (ixtiyoriy) | Заголовок (необязательно) | admin · pages |
+| `pages.fields.tableCaption` | Jadval izohi (ixtiyoriy) | Подпись таблицы (необязательно) | admin · pages |
+| `pages.fields.table` | Jadval kataklari | Ячейки таблицы | admin · pages |
+| `pages.fields.tableHint` | Birinchi qator sarlavha qatori. Katakda **qalin**, _kursiv_, `kod` va [matn](manzil) yozish mumkin. | Первая строка — заголовок. В ячейке можно писать **жирный**, _курсив_, `код` и [текст](адрес). | admin · pages |
+| `pages.fields.headerCell` | Sarlavha, {column}-ustun | Заголовок, столбец {column} | admin · pages |
+| `pages.fields.cell` | {row}-qator, {column}-ustun | Строка {row}, столбец {column} | admin · pages |
+| `pages.fields.addRow` | Qator qoʻshish | Добавить строку | admin · pages |
+| `pages.fields.addColumn` | Ustun qoʻshish | Добавить столбец | admin · pages |
+| `pages.fields.removeRow` | {n}-qatorni oʻchirish | Удалить строку {n} | admin · pages |
+| `pages.fields.removeColumn` | {n}-ustunni oʻchirish | Удалить столбец {n} | admin · pages |
+| `pages.fields.tabs` | Tablar | Вкладки | admin · pages |
+| `pages.fields.tabN` | {n}-tab | Вкладка {n} | admin · pages |
+| `pages.fields.tabLabel` | nomi | название | admin · pages |
+| `pages.fields.addTab` | Tab qoʻshish | Добавить вкладку | admin · pages |
+| `pages.fields.removeTab` | Oʻchirish: {name} | Удалить: {name} | admin · pages |
+| `pages.fields.tabBlocks` | Bloklar: {name} | Блоки: {name} | admin · pages |
+| `pages.fields.tabEmpty` | Bu tabda hali blok yoʻq. Birinchisini pastda qoʻshing. | В этой вкладке пока нет блоков. Добавьте первый ниже. | admin · pages |
+| `pages.fields.quiz` | Test darsi | Урок-тест | admin · pages |
+| `pages.fields.lab` | Lab shabloni | Шаблон лабораторной | admin · pages |
+| `pages.fields.labLabel` | Havola matni (ixtiyoriy) | Текст ссылки (необязательно) | admin · pages |
+| `pages.fields.labLabelHint` | Boʻsh qoldirilsa, lab nomi koʻrsatiladi. | Если оставить пустым, показывается название лабораторной. | admin · pages |
+| `pages.fields.visual` | Vizual dars ID raqami | ID визуального урока | admin · pages |
+| `pages.fields.visualHint` | Vizual darsning ID raqamini joylang. Server uning borligini matn koʻrib chiqishga yuborilganda yoki nashr qilinganda tekshiradi. | Вставьте ID визуального урока. Сервер проверяет, что он существует, когда текст отправляют на проверку или публикуют. | admin · pages |
+| `pages.fields.videoSource` | Video manbasi | Источник видео | admin · pages |
+| `pages.fields.videoLecture` | Jonli dars yozuvi | Запись живого урока | admin · pages |
+| `pages.fields.videoUrl` | Manzil (https) | Адрес (https) | admin · pages |
+| `pages.fields.lecture` | Jonli dars | Живой урок | admin · pages |
+| `pages.fields.url` | Video manzili | Адрес видео | admin · pages |
+| `pages.fields.urlHint` | https:// bilan boshlanadi. Server faqat ruxsat etilgan xostlarni qabul qiladi. | Начинается с https://. Сервер принимает только разрешённые хосты. | admin · pages |
 | `pages.richText.toolbar` | Formatlash | Форматирование | admin · pages |
 | `pages.richText.tools.bold` | Qalin | Жирный | admin · pages |
 | `pages.richText.tools.italic` | Kursiv | Курсив | admin · pages |
@@ -2299,11 +2426,79 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `pages.problems.tooMany` | Juda koʻp. Bir nechtasini oʻchiring. | Слишком много. Удалите несколько. | admin · pages |
 | `pages.problems.none` | Kamida bittasi kerak. | Нужен хотя бы один. | admin · pages |
 | `pages.problems.invalid` | Server bu qiymatni qabul qilmadi. | Сервер не принял это значение. | admin · pages |
+| `pages.problems.anchor` | Faqat kichik lotin harflari, raqamlar va chiziqcha; harf yoki raqam bilan boshlansin. | Только строчные латинские буквы, цифры и дефис; в начале буква или цифра. | admin · pages |
+| `pages.problems.duplicate` | Boshqa sarlavhada shu langar bor. | Такой якорь уже есть у другого заголовка. | admin · pages |
+| `pages.problems.https` | Manzil https:// bilan boshlanishi kerak. | Адрес должен начинаться с https://. | admin · pages |
+| `pages.problems.uuid` | Bu ID emas. ID 00000000-0000-0000-0000-000000000000 koʻrinishida boʻladi. | Это не ID. ID выглядит так: 00000000-0000-0000-0000-000000000000. | admin · pages |
 | `pages.preview.title` | Koʻrinishi | Предпросмотр | admin · pages |
 | `pages.preview.empty` | Hozircha koʻrsatadigan narsa yoʻq. | Пока нечего показать. | admin · pages |
 | `pages.preview.photo.uz` | Rasm | Rasm | admin · pages |
 | `pages.preview.photo.ru` | Фото | Фото | admin · pages |
 | `pages.preview.photo.en` | Photo | Photo | admin · pages |
+| `pages.preview.reading.uz.copy` | Nusxalash | Nusxalash | admin · pages |
+| `pages.preview.reading.uz.copied` | Nusxalandi | Nusxalandi | admin · pages |
+| `pages.preview.reading.uz.copyCode` | Kodni nusxalash | Kodni nusxalash | admin · pages |
+| `pages.preview.reading.uz.copyCommands` | Buyruqlarni nusxalash | Buyruqlarni nusxalash | admin · pages |
+| `pages.preview.reading.uz.terminal` | Terminal | Terminal | admin · pages |
+| `pages.preview.reading.uz.table` | Jadval | Jadval | admin · pages |
+| `pages.preview.reading.uz.headingLink` | Boʻlimga havola | Boʻlimga havola | admin · pages |
+| `pages.preview.reading.uz.callout.note` | Eslatma | Eslatma | admin · pages |
+| `pages.preview.reading.uz.callout.warning` | Ogohlantirish | Ogohlantirish | admin · pages |
+| `pages.preview.reading.uz.callout.security` | Xavfsizlik | Xavfsizlik | admin · pages |
+| `pages.preview.reading.uz.quiz` | Test | Test | admin · pages |
+| `pages.preview.reading.uz.quizOpen` | Testni ochish | Testni ochish | admin · pages |
+| `pages.preview.reading.uz.lab` | Lab | Lab | admin · pages |
+| `pages.preview.reading.uz.labOpen` | Lablarni ochish | Lablarni ochish | admin · pages |
+| `pages.preview.reading.uz.visual` | Vizual dars | Vizual dars | admin · pages |
+| `pages.preview.reading.uz.visualOpen` | Vizual darsni ochish | Vizual darsni ochish | admin · pages |
+| `pages.preview.reading.uz.video` | Video | Video | admin · pages |
+| `pages.preview.reading.uz.videoOpen` | Videoni ochish | Videoni ochish | admin · pages |
+| `pages.preview.reading.ru.copy` | Копировать | Копировать | admin · pages |
+| `pages.preview.reading.ru.copied` | Скопировано | Скопировано | admin · pages |
+| `pages.preview.reading.ru.copyCode` | Копировать код | Копировать код | admin · pages |
+| `pages.preview.reading.ru.copyCommands` | Копировать команды | Копировать команды | admin · pages |
+| `pages.preview.reading.ru.terminal` | Терминал | Терминал | admin · pages |
+| `pages.preview.reading.ru.table` | Таблица | Таблица | admin · pages |
+| `pages.preview.reading.ru.headingLink` | Ссылка на раздел | Ссылка на раздел | admin · pages |
+| `pages.preview.reading.ru.callout.note` | Примечание | Примечание | admin · pages |
+| `pages.preview.reading.ru.callout.warning` | Предупреждение | Предупреждение | admin · pages |
+| `pages.preview.reading.ru.callout.security` | Безопасность | Безопасность | admin · pages |
+| `pages.preview.reading.ru.quiz` | Тест | Тест | admin · pages |
+| `pages.preview.reading.ru.quizOpen` | Открыть тест | Открыть тест | admin · pages |
+| `pages.preview.reading.ru.lab` | Лабораторная | Лабораторная | admin · pages |
+| `pages.preview.reading.ru.labOpen` | Открыть лабораторные | Открыть лабораторные | admin · pages |
+| `pages.preview.reading.ru.visual` | Визуальный урок | Визуальный урок | admin · pages |
+| `pages.preview.reading.ru.visualOpen` | Открыть визуальный урок | Открыть визуальный урок | admin · pages |
+| `pages.preview.reading.ru.video` | Видео | Видео | admin · pages |
+| `pages.preview.reading.ru.videoOpen` | Открыть видео | Открыть видео | admin · pages |
+| `pages.preview.reading.en.copy` | Copy | Copy | admin · pages |
+| `pages.preview.reading.en.copied` | Copied | Copied | admin · pages |
+| `pages.preview.reading.en.copyCode` | Copy code | Copy code | admin · pages |
+| `pages.preview.reading.en.copyCommands` | Copy commands | Copy commands | admin · pages |
+| `pages.preview.reading.en.terminal` | Terminal | Terminal | admin · pages |
+| `pages.preview.reading.en.table` | Table | Table | admin · pages |
+| `pages.preview.reading.en.headingLink` | Link to section | Link to section | admin · pages |
+| `pages.preview.reading.en.callout.note` | Note | Note | admin · pages |
+| `pages.preview.reading.en.callout.warning` | Warning | Warning | admin · pages |
+| `pages.preview.reading.en.callout.security` | Security | Security | admin · pages |
+| `pages.preview.reading.en.quiz` | Quiz | Quiz | admin · pages |
+| `pages.preview.reading.en.quizOpen` | Open quiz | Open quiz | admin · pages |
+| `pages.preview.reading.en.lab` | Lab | Lab | admin · pages |
+| `pages.preview.reading.en.labOpen` | Open labs | Open labs | admin · pages |
+| `pages.preview.reading.en.visual` | Visual lesson | Visual lesson | admin · pages |
+| `pages.preview.reading.en.visualOpen` | Open visual lesson | Open visual lesson | admin · pages |
+| `pages.preview.reading.en.video` | Video | Video | admin · pages |
+| `pages.preview.reading.en.videoOpen` | Open video | Open video | admin · pages |
+| `pages.picker.search` | Nomi yoki ID boʻyicha qidirish | Поиск по названию или ID | admin · pages |
+| `pages.picker.choose` | Tanlang… | Выберите… | admin · pages |
+| `pages.picker.none` | Tanlash uchun hech narsa yoʻq | Выбирать не из чего | admin · pages |
+| `pages.picker.unknown` | {id} (roʻyxatda yoʻq) | {id} (нет в списке) | admin · pages |
+| `pages.picker.count` | Koʻrsatilgan: {shown} / {total} | Показано: {shown} из {total} | admin · pages |
+| `pages.rows.none` | Hali qoʻshilmagan | Пока не добавлено | admin · pages |
+| `pages.rows.actionsFor` | Amallar: {name} | Действия: {name} | admin · pages |
+| `pages.rows.moveUp` | Yuqoriga surish | Переместить вверх | admin · pages |
+| `pages.rows.moveDown` | Pastga surish | Переместить вниз | admin · pages |
+| `pages.rows.delete` | Oʻchirish | Удалить | admin · pages |
 | `ctf.nav.label` | CTF boʻlimlari | Разделы CTF | admin · ctf |
 | `ctf.nav.events` | Musobaqalar | Соревнования | admin · ctf |
 | `ctf.nav.challenges` | Topshiriqlar | Задания | admin · ctf |
@@ -2612,6 +2807,207 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `ctf.monitor.tables.board` | Barcha ishtirokchilar natijalari | Результаты всех участников | admin · ctf |
 | `ctf.monitor.tables.recent` | Soʻnggi urinishlar jadvali | Таблица последних попыток | admin · ctf |
 | `ctf.monitor.tables.log` | Urinishlar jurnali jadvali | Таблица журнала попыток | admin · ctf |
+| `contentEditor.languages` | Matn tili | Язык текста | admin · contentEditor |
+| `contentEditor.fallback` | Bu tilda hali hech narsa nashr qilinmagan. Shu tilni tanlagan talabalar bu matn nashr qilinguncha oʻzbekcha matnni koʻradi. | На этом языке пока ничего не опубликовано. Студенты, выбравшие его, видят узбекский текст, пока этот не опубликован. | admin · contentEditor |
+| `contentEditor.toReview` | Koʻrib chiqish navbati | Очередь проверки | admin · contentEditor |
+| `contentEditor.state.missing` | Yozilmagan | Не написан | admin · contentEditor |
+| `contentEditor.state.draft` | Qoralama | Черновик | admin · contentEditor |
+| `contentEditor.state.submitted` | Koʻrib chiqilmoqda | На проверке | admin · contentEditor |
+| `contentEditor.state.published` | Nashr qilingan | Опубликован | admin · contentEditor |
+| `contentEditor.state.superseded` | Almashtirilgan | Заменён | admin · contentEditor |
+| `contentEditor.text.lesson` | Darsning shu tildagi matni | Текст урока на этом языке | admin · contentEditor |
+| `contentEditor.text.docs` | Sahifaning shu tildagi matni | Текст страницы на этом языке | admin · contentEditor |
+| `contentEditor.fields.title` | Sarlavha | Заголовок | admin · contentEditor |
+| `contentEditor.fields.summary` | Qisqa tavsif | Краткое описание | admin · contentEditor |
+| `contentEditor.fields.summaryHint` | Sarlavha ostidagi bir-ikki gap, 600 belgigacha. | Одно-два предложения под заголовком, до 600 символов. | admin · contentEditor |
+| `contentEditor.fields.goals` | Talaba nimani oʻrganadi | Чему научится студент | admin · contentEditor |
+| `contentEditor.fields.goalsHint` | Har bir maqsad alohida qatorda. | Каждая цель с новой строки. | admin · contentEditor |
+| `contentEditor.fields.shortTitle` | Qisqa nomi (ixtiyoriy) | Короткое название (необязательно) | admin · contentEditor |
+| `contentEditor.fields.shortTitleHint` | Oldingi va keyingi dars havolalarida koʻrinadi. | Показывается в ссылках на предыдущий и следующий урок. | admin · contentEditor |
+| `contentEditor.fields.slug` | Shu tildagi URL nomi (slug) | Имя в URL (slug) на этом языке | admin · contentEditor |
+| `contentEditor.fields.slugHint` | Kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, oʻzbekcha slug ishlatiladi. | Строчные латинские буквы, цифры и дефис. Если оставить пустым, используется узбекский slug. | admin · contentEditor |
+| `contentEditor.fields.slugHintUz` | Kichik lotin harflari, raqamlar va chiziqcha. Boshqa tillar oʻz slugi boʻlguncha shuni ishlatadi. | Строчные латинские буквы, цифры и дефис. Другие языки используют его, пока у них нет своего. | admin · contentEditor |
+| `contentEditor.fields.label` | Navigatsiyadagi nomi (ixtiyoriy) | Название в навигации (необязательно) | admin · contentEditor |
+| `contentEditor.fields.labelHint` | Boʻsh qoldirilsa, sarlavha koʻrsatiladi. | Если оставить пустым, показывается заголовок. | admin · contentEditor |
+| `contentEditor.fields.address` | Nashrdan keyingi sahifa manzili: | Адрес страницы после публикации: | admin · contentEditor |
+| `contentEditor.bar.label` | Saqlash va nashr qilish | Сохранение и публикация | admin · contentEditor |
+| `contentEditor.bar.fix` | Saqlanmadi. Belgilangan maydonlarni tuzating. | Не сохранено. Исправьте отмеченные поля. | admin · contentEditor |
+| `contentEditor.bar.fixBlocks` | Xato bor bloklar: {blocks}. | Блоки с ошибками: {blocks}. | admin · contentEditor |
+| `contentEditor.bar.unsaved` | Saqlanmagan oʻzgarishlar bor | Есть несохранённые изменения | admin · contentEditor |
+| `contentEditor.bar.submitted` | Bu matn koʻrib chiqilmoqda | Этот текст на проверке | admin · contentEditor |
+| `contentEditor.bar.clean` | Saqlanmagan oʻzgarish yoʻq | Несохранённых изменений нет | admin · contentEditor |
+| `contentEditor.bar.preview` | Oldindan koʻrish | Предпросмотр | admin · contentEditor |
+| `contentEditor.bar.hidePreview` | Koʻrinishni yashirish | Скрыть предпросмотр | admin · contentEditor |
+| `contentEditor.bar.save` | Qoralamani saqlash | Сохранить черновик | admin · contentEditor |
+| `contentEditor.bar.return` | Izoh bilan qaytarish | Вернуть с замечанием | admin · contentEditor |
+| `contentEditor.bar.submit` | Koʻrib chiqishga yuborish | Отправить на проверку | admin · contentEditor |
+| `contentEditor.bar.publish` | Nashr qilish | Опубликовать | admin · contentEditor |
+| `contentEditor.bar.discard` | Qoralamani oʻchirish | Удалить черновик | admin · contentEditor |
+| `contentEditor.said.saved` | Qoralama saqlandi | Черновик сохранён | admin · contentEditor |
+| `contentEditor.said.submitted` | Koʻrib chiqishga yuborildi | Отправлено на проверку | admin · contentEditor |
+| `contentEditor.said.published` | {number}-nashr sifatida nashr qilindi | Опубликовано как версия {number} | admin · contentEditor |
+| `contentEditor.said.discarded` | Qoralama oʻchirildi | Черновик удалён | admin · contentEditor |
+| `contentEditor.said.loaded` | Boshqa qoralama yuklandi | Загружен другой черновик | admin · contentEditor |
+| `contentEditor.said.returned` | Muallifga qaytarildi | Возвращено автору | admin · contentEditor |
+| `contentEditor.said.restored` | {number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan. | Версия {number} скопирована в черновик. Она ещё не опубликована. | admin · contentEditor |
+| `contentEditor.said.imported` | Fayl qoralamaga oʻqildi. U hali nashr qilinmagan. | Файл прочитан в черновик. Он ещё не опубликован. | admin · contentEditor |
+| `contentEditor.stale.title` | Bu qoralamani boshqa odam saqladi | Этот черновик сохранил кто-то другой | admin · contentEditor |
+| `contentEditor.stale.text` | {name} uni {date} da, siz bu sahifani ochganingizdan keyin saqladi. Sizning matningiz formada turibdi va saqlanmagan. | {name} сохранил(а) его {date}, уже после того как вы открыли эту страницу. Ваш текст остался в форме и не сохранён. | admin · contentEditor |
+| `contentEditor.stale.someone` | Boshqa odam | Другой человек | admin · contentEditor |
+| `contentEditor.stale.gone` | Siz bu sahifani ochganingizdan keyin qoralama oʻchirildi yoki nashr qilindi. Sizning matningiz formada turibdi va saqlanmagan. | После того как вы открыли эту страницу, черновик удалили или опубликовали. Ваш текст остался в форме и не сохранён. | admin · contentEditor |
+| `contentEditor.stale.load` | Boshqa qoralamani yuklash | Загрузить другой черновик | admin · contentEditor |
+| `contentEditor.stale.overwrite` | Menikini yangi qoralama sifatida saqlash | Сохранить мой как новый черновик | admin · contentEditor |
+| `contentEditor.stale.loadConfirm.title` | Boshqa qoralama yuklansinmi? | Загрузить другой черновик? | admin · contentEditor |
+| `contentEditor.stale.loadConfirm.text` | Bu formaga yozgan matningiz yoʻqoladi. | Текст, который вы ввели в эту форму, будет потерян. | admin · contentEditor |
+| `contentEditor.stale.loadConfirm.action` | Yuklash | Загрузить | admin · contentEditor |
+| `contentEditor.publishConfirm.title` | Matn nashr qilinsinmi? | Опубликовать этот текст? | admin · contentEditor |
+| `contentEditor.publishConfirm.text` | Formadagi matn saqlanadi va talabalar uni darhol koʻradi. Avvalgi nashr tarixda qoladi. | Текст из формы сохраняется, и студенты сразу его видят. Предыдущая версия остаётся в истории. | admin · contentEditor |
+| `contentEditor.publishConfirm.action` | Nashr qilish | Опубликовать | admin · contentEditor |
+| `contentEditor.discardConfirm.title` | Qoralama oʻchirilsinmi? | Удалить черновик? | admin · contentEditor |
+| `contentEditor.discardConfirm.text` | Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingan matn oʻzgarmaydi. | Неопубликованные изменения будут потеряны. Опубликованный текст не изменится. | admin · contentEditor |
+| `contentEditor.discardConfirm.action` | Oʻchirish | Удалить | admin · contentEditor |
+| `contentEditor.returnDialog.title` | Muallifga qaytarish | Вернуть автору | admin · contentEditor |
+| `contentEditor.returnDialog.text` | Matn yana qoralama boʻladi va muallif izohingizni koʻradi. | Текст снова станет черновиком, а автор увидит ваше замечание. | admin · contentEditor |
+| `contentEditor.returnDialog.action` | Qaytarish | Вернуть | admin · contentEditor |
+| `contentEditor.returnDialog.note` | Muallif uchun izoh | Замечание для автора | admin · contentEditor |
+| `contentEditor.history.title` | Nashrlar tarixi | История публикаций | admin · contentEditor |
+| `contentEditor.history.empty` | Bu tilda hali hech narsa nashr qilinmagan. | На этом языке пока ничего не опубликовано. | admin · contentEditor |
+| `contentEditor.history.table` | Nashr qilingan versiyalar | Опубликованные версии | admin · contentEditor |
+| `contentEditor.history.number` | NASHR | ВЕРСИЯ | admin · contentEditor |
+| `contentEditor.history.state` | HOLAT | СТАТУС | admin · contentEditor |
+| `contentEditor.history.date` | NASHR VAQTI | ОПУБЛИКОВАНО | admin · contentEditor |
+| `contentEditor.history.actions` | AMALLAR | ДЕЙСТВИЯ | admin · contentEditor |
+| `contentEditor.history.revision` | {number}-nashr | Версия {number} | admin · contentEditor |
+| `contentEditor.history.view` | Koʻrish | Посмотреть | admin · contentEditor |
+| `contentEditor.history.viewName` | Koʻrish: {number}-nashr | Посмотреть: версия {number} | admin · contentEditor |
+| `contentEditor.history.restore` | Tiklash | Восстановить | admin · contentEditor |
+| `contentEditor.history.restoreName` | Tiklash: {number}-nashr | Восстановить: версия {number} | admin · contentEditor |
+| `contentEditor.history.viewing` | {number}-nashr, {date} | Версия {number}, {date} | admin · contentEditor |
+| `contentEditor.history.close` | Yopish | Закрыть | admin · contentEditor |
+| `contentEditor.history.restoreConfirm.title` | {number}-nashr tiklansinmi? | Восстановить версию {number}? | admin · contentEditor |
+| `contentEditor.history.restoreConfirm.text` | Uning matni qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Talabalar uchun hech narsa oʻzgarmaydi: nashr qilish alohida qadam. | Её текст копируется в черновик и заменяет текущий черновик. Для студентов ничего не меняется: публикация — отдельный шаг. | admin · contentEditor |
+| `contentEditor.history.restoreConfirm.action` | Tiklash | Восстановить | admin · contentEditor |
+| `contentEditor.transfer.title` | Markdown fayl | Файл Markdown | admin · contentEditor |
+| `contentEditor.transfer.text` | Shu tildagi matn front matter bilan bitta Markdown fayl sifatida. Import qilingan fayl qoralama boʻladi; import hech qachon nashr qilmaydi. | Текст на этом языке в виде одного файла Markdown с front matter. Импортированный файл становится черновиком; импорт никогда не публикует. | admin · contentEditor |
+| `contentEditor.transfer.export` | Markdownni yuklab olish | Скачать Markdown | admin · contentEditor |
+| `contentEditor.transfer.nothing` | Bu tilda hali hech narsa saqlanmagan, shuning uchun yuklab olinadigan narsa yoʻq. | На этом языке пока ничего не сохранено, поэтому скачивать нечего. | admin · contentEditor |
+| `contentEditor.transfer.chooseFile` | Fayl tanlash | Выбрать файл | admin · contentEditor |
+| `contentEditor.transfer.source` | Import qilinadigan Markdown | Markdown для импорта | admin · contentEditor |
+| `contentEditor.transfer.sourceHint` | Fayl matnini shu yerga joylang yoki fayl tanlang: uning matni shu yerda chiqadi. | Вставьте сюда текст файла или выберите файл: его текст появится здесь. | admin · contentEditor |
+| `contentEditor.transfer.import` | Qoralamaga import qilish | Импортировать в черновик | admin · contentEditor |
+| `contentEditor.transfer.tooLarge` | Fayl 1 MB dan katta. | Файл больше 1 МБ. | admin · contentEditor |
+| `contentEditor.transfer.failed` | Fayl import qilinmadi: | Файл не импортирован: | admin · contentEditor |
+| `contentEditor.status.title` | Holat | Статус | admin · contentEditor |
+| `contentEditor.status.state` | Shu til | Этот язык | admin · contentEditor |
+| `contentEditor.status.revision` | {number}-nashr: | Версия {number}: | admin · contentEditor |
+| `contentEditor.status.neverPublished` | Bu tilda hali nashr qilinmagan. | На этом языке ещё не опубликовано. | admin · contentEditor |
+| `contentEditor.status.saved` | Qoralama {date} da saqlangan. | Черновик сохранён {date}. | admin · contentEditor |
+| `contentEditor.status.savedBy` | Qoralama {date} da saqlangan, {name}. | Черновик сохранён {date}, {name}. | admin · contentEditor |
+| `contentEditor.status.sent` | {date} da koʻrib chiqishga yuborilgan. | Отправлено на проверку {date}. | admin · contentEditor |
+| `contentEditor.status.sentBy` | {date} da koʻrib chiqishga yuborilgan, {name}. | Отправлено на проверку {date}, {name}. | admin · contentEditor |
+| `contentEditor.status.returned` | {date} da shu izoh bilan qaytarilgan: | Возвращено {date} с таким замечанием: | admin · contentEditor |
+| `contentEditor.status.returnedBy` | {date} da shu izoh bilan qaytarilgan, {name}: | Возвращено {date} с таким замечанием, {name}: | admin · contentEditor |
+| `contentEditor.status.live` | {date} da nashr qilingan. | опубликована {date}. | admin · contentEditor |
+| `contentEditor.status.liveBy` | {date} da nashr qilingan, {name}. | опубликована {date}, {name}. | admin · contentEditor |
+| `contentEditor.status.returnedNote` | Shu izoh bilan qaytarilgan: | Возвращено с таким замечанием: | admin · contentEditor |
+| `contentEditor.review.title` | Koʻrib chiqish | Проверка | admin · contentEditor |
+| `contentEditor.review.text` | Chapda talabalar hozir koʻrayotgan matn, oʻngda koʻrib chiqishga yuborilgani. | Слева то, что студенты видят сейчас, справа то, что отправлено на проверку. | admin · contentEditor |
+| `contentEditor.review.published` | Hozir nashr qilingan ({number}-nashr) | Опубликовано сейчас (версия {number}) | admin · contentEditor |
+| `contentEditor.review.publishedNone` | Hozir nashr qilingan | Опубликовано сейчас | admin · contentEditor |
+| `contentEditor.review.first` | Bu tilda hali hech narsa nashr qilinmagan: bu birinchi nashr boʻladi. | На этом языке пока ничего не опубликовано: это будет первая версия. | admin · contentEditor |
+| `contentEditor.review.submitted` | Koʻrib chiqishga yuborilgan | Отправлено на проверку | admin · contentEditor |
+| `contentEditor.meta.title` | Dars maʼlumotlari | Сведения об уроке | admin · contentEditor |
+| `contentEditor.meta.text` | Barcha tillarda bir xil. Matndan alohida, darhol saqlanadi. | Одинаковы на всех языках. Сохраняются отдельно от текста, сразу. | admin · contentEditor |
+| `contentEditor.meta.level` | Daraja | Уровень | admin · contentEditor |
+| `contentEditor.meta.levelOfCourse` | Kursniki bilan bir xil | Как у курса | admin · contentEditor |
+| `contentEditor.meta.levels.1` | Boshlangʻich | Начальный | admin · contentEditor |
+| `contentEditor.meta.levels.2` | Oʻrta | Средний | admin · contentEditor |
+| `contentEditor.meta.levels.3` | Yuqori | Продвинутый | admin · contentEditor |
+| `contentEditor.meta.minutes` | Daqiqa | Минуты | admin · contentEditor |
+| `contentEditor.meta.seconds` | Soniya | Секунды | admin · contentEditor |
+| `contentEditor.meta.module` | Modul | Модуль | admin · contentEditor |
+| `contentEditor.meta.order` | Tartib raqami | Порядковый номер | admin · contentEditor |
+| `contentEditor.meta.lastChecked` | Oxirgi tekshirilgan sana | Дата последней проверки | admin · contentEditor |
+| `contentEditor.meta.lastCheckedHint` | Dars maʼlumotlari manbalar bilan oxirgi marta solishtirilgan kun. | День, когда сведения урока в последний раз сверяли с источниками. | admin · contentEditor |
+| `contentEditor.meta.prerequisites` | Avval tugatiladigan darslar | Уроки, которые нужно пройти сначала | admin · contentEditor |
+| `contentEditor.meta.addPrerequisite` | Dars qoʻshish | Добавить урок | admin · contentEditor |
+| `contentEditor.meta.relatedLabs` | Tegishli lablar | Связанные лабораторные | admin · contentEditor |
+| `contentEditor.meta.addLab` | Lab qoʻshish | Добавить лабораторную | admin · contentEditor |
+| `contentEditor.meta.sources` | Manbalar | Источники | admin · contentEditor |
+| `contentEditor.meta.sourceN` | {n}-manba | Источник {n} | admin · contentEditor |
+| `contentEditor.meta.addSource` | Manba qoʻshish | Добавить источник | admin · contentEditor |
+| `contentEditor.meta.sourceTitle` | Nomi | Название | admin · contentEditor |
+| `contentEditor.meta.sourceUrl` | Manzil | Адрес | admin · contentEditor |
+| `contentEditor.meta.sourceUrlHint` | https:// bilan boshlanadi. | Начинается с https://. | admin · contentEditor |
+| `contentEditor.meta.https` | Manzil https:// bilan boshlanishi kerak. | Адрес должен начинаться с https://. | admin · contentEditor |
+| `contentEditor.meta.required` | Bu maydon toʻldirilishi shart. | Это поле обязательно. | admin · contentEditor |
+| `contentEditor.meta.toolVersions` | Asbob versiyalari | Версии инструментов | admin · contentEditor |
+| `contentEditor.meta.toolN` | {n}-asbob | Инструмент {n} | admin · contentEditor |
+| `contentEditor.meta.addTool` | Asbob qoʻshish | Добавить инструмент | admin · contentEditor |
+| `contentEditor.meta.tool` | Asbob | Инструмент | admin · contentEditor |
+| `contentEditor.meta.version` | Versiya | Версия | admin · contentEditor |
+| `contentEditor.meta.save` | Maʼlumotlarni saqlash | Сохранить сведения | admin · contentEditor |
+| `contentEditor.meta.saved` | Maʼlumotlar saqlandi | Сведения сохранены | admin · contentEditor |
+| `contentEditor.meta.noneChosen` | Hali hech narsa tanlanmagan | Пока ничего не выбрано | admin · contentEditor |
+| `contentEditor.meta.removeChosen` | Olib tashlash: {name} | Убрать: {name} | admin · contentEditor |
+| `contentEditor.kindForm.title` | Dars sozlamalari | Настройки урока | admin · contentEditor |
+| `contentEditor.kindForm.text` | URL nomi va dars turiga tegishli maydonlar. Barcha tillarda bir xil; matndan alohida saqlanadi. | Имя в URL и поля, которые относятся к виду урока. Одинаковы на всех языках; сохраняются отдельно от текста. | admin · contentEditor |
+| `contentEditor.docs.title` | Darsliklar | Документация | admin · contentEditor |
+| `contentEditor.docs.subtitle` | Darsliklarning boʻlim va sahifalari, har bir sahifaning tillardagi holati bilan | Разделы и страницы документации и состояние каждой страницы на каждом языке | admin · contentEditor |
+| `contentEditor.docs.untitled` | Nomsiz sahifa | Страница без названия | admin · contentEditor |
+| `contentEditor.docs.unnamed` | Nomsiz boʻlim | Раздел без названия | admin · contentEditor |
+| `contentEditor.docs.place` | Darsliklardagi oʻrni | Место в документации | admin · contentEditor |
+| `contentEditor.docs.topLevel` | Yuqori daraja | Верхний уровень | admin · contentEditor |
+| `contentEditor.docs.currentPath` | Hozirgi manzil: | Текущий адрес: | admin · contentEditor |
+| `contentEditor.docs.toTree` | Barcha boʻlim va sahifalar | Все разделы и страницы | admin · contentEditor |
+| `contentEditor.docs.section` | Boʻlim | Раздел | admin · contentEditor |
+| `contentEditor.docs.page` | Sahifa | Страница | admin · contentEditor |
+| `contentEditor.docs.addSection` | + Boʻlim | + Раздел | admin · contentEditor |
+| `contentEditor.docs.addPage` | + Sahifa | + Страница | admin · contentEditor |
+| `contentEditor.docs.addPageIn` | Sahifa qoʻshish: {name} | Добавить страницу в: {name} | admin · contentEditor |
+| `contentEditor.docs.addSectionIn` | Boʻlim qoʻshish: {name} | Добавить раздел в: {name} | admin · contentEditor |
+| `contentEditor.docs.empty` | Darsliklarda hali boʻlim yoki sahifa yoʻq | В документации пока нет разделов и страниц | admin · contentEditor |
+| `contentEditor.docs.moveUp` | Yuqoriga surish: {name} | Переместить вверх: {name} | admin · contentEditor |
+| `contentEditor.docs.moveDown` | Pastga surish: {name} | Переместить вниз: {name} | admin · contentEditor |
+| `contentEditor.docs.delete` | Oʻchirish: {name} | Удалить: {name} | admin · contentEditor |
+| `contentEditor.docs.deleteNo` | Oʻchirib boʻlmaydi: ichida biror narsa bor yoki uning nashri chiqqan. | Удалить нельзя: внутри что-то есть или у этого узла есть опубликованная версия. | admin · contentEditor |
+| `contentEditor.docs.editIn` | Tahrirlash: {name}, | Редактировать: {name}, | admin · contentEditor |
+| `contentEditor.docs.named` | Nomlangan | Есть название | admin · contentEditor |
+| `contentEditor.docs.nameMissing` | Nomi yoʻq | Нет названия | admin · contentEditor |
+| `contentEditor.docs.nameUzbek` | Oʻzbekcha nom ishlatiladi | Используется узбекское название | admin · contentEditor |
+| `contentEditor.docs.names` | Nomlar va sluglar | Названия и slug | admin · contentEditor |
+| `contentEditor.docs.moveTo` | Boshqa boʻlimga koʻchirish: {name} | Переместить в другой раздел: {name} | admin · contentEditor |
+| `contentEditor.docs.moveChoose` | Boʻlimni tanlang… | Выберите раздел… | admin · contentEditor |
+| `contentEditor.docs.move` | Koʻchirish | Переместить | admin · contentEditor |
+| `contentEditor.docs.moveHere` | Koʻchirish: {name} | Переместить: {name} | admin · contentEditor |
+| `contentEditor.docs.namesHint` | Boʻlimga avval oʻzbekcha nom kerak. Oʻz nomi yoʻq til oʻzbekcha nomni ishlatadi. Slug: kichik lotin harflari, raqamlar va chiziqcha. | Разделу сначала нужно узбекское название. Язык без своего названия использует узбекское. Slug: строчные латинские буквы, цифры и дефис. | admin · contentEditor |
+| `contentEditor.docs.nameOf` | {language} tilidagi nom | Название: {language} | admin · contentEditor |
+| `contentEditor.docs.nameTitle` | Nomi ({language}) | Название ({language}) | admin · contentEditor |
+| `contentEditor.docs.nameSlug` | Slug ({language}) | Slug ({language}) | admin · contentEditor |
+| `contentEditor.docs.saveName` | Saqlash | Сохранить | admin · contentEditor |
+| `contentEditor.docs.required` | Bu maydon toʻldirilishi shart. | Это поле обязательно. | admin · contentEditor |
+| `contentEditor.docs.slugRule` | Faqat kichik lotin harflari, raqamlar va chiziqcha. | Только строчные латинские буквы, цифры и дефис. | admin · contentEditor |
+| `contentEditor.docs.said.sectionAdded` | Boʻlim qoʻshildi. Unga oʻzbekcha nom bering. | Раздел добавлен. Дайте ему узбекское название. | admin · contentEditor |
+| `contentEditor.docs.said.pageAdded` | Sahifa qoʻshildi | Страница добавлена | admin · contentEditor |
+| `contentEditor.docs.said.moved` | Koʻchirildi: {name} | Перемещено: {name} | admin · contentEditor |
+| `contentEditor.docs.said.named` | Nom saqlandi: {language} | Название сохранено: {language} | admin · contentEditor |
+| `contentEditor.docs.said.deleted` | Oʻchirildi: {name} | Удалено: {name} | admin · contentEditor |
+| `contentEditor.docs.deleteConfirm.title` | Darsliklardan oʻchirilsinmi? | Удалить из документации? | admin · contentEditor |
+| `contentEditor.docs.deleteConfirm.text` | “{name}” va uning qoralamalari oʻchiriladi. | «{name}» и черновики будут удалены. | admin · contentEditor |
+| `contentEditor.docs.deleteConfirm.action` | Oʻchirish | Удалить | admin · contentEditor |
+| `contentEditor.queue.title` | Koʻrib chiqish | Проверка | admin · contentEditor |
+| `contentEditor.queue.subtitle` | Koʻrib chiqishga yuborilgan dars va darslik matnlari, eng uzoq kutayotgani birinchi | Тексты уроков и документации, отправленные на проверку; первым идёт тот, что ждёт дольше всех | admin · contentEditor |
+| `contentEditor.queue.empty` | Koʻrib chiqishni kutayotgan matn yoʻq | Проверки ничего не ждёт | admin · contentEditor |
+| `contentEditor.queue.table` | Koʻrib chiqishni kutayotgan matnlar | Тексты, ожидающие проверки | admin · contentEditor |
+| `contentEditor.queue.text` | MATN | ТЕКСТ | admin · contentEditor |
+| `contentEditor.queue.first` | Bu tildagi birinchi nashr | Первая версия на этом языке | admin · contentEditor |
+| `contentEditor.queue.kind` | TURI | ВИД | admin · contentEditor |
+| `contentEditor.queue.kinds.lesson` | Dars | Урок | admin · contentEditor |
+| `contentEditor.queue.kinds.doc` | Darslik sahifasi | Страница документации | admin · contentEditor |
+| `contentEditor.queue.course` | KURS | КУРС | admin · contentEditor |
+| `contentEditor.queue.language` | TIL | ЯЗЫК | admin · contentEditor |
+| `contentEditor.queue.author` | YUBORGAN | ОТПРАВИЛ | admin · contentEditor |
+| `contentEditor.queue.submittedAt` | YUBORILGAN | ОТПРАВЛЕНО | admin · contentEditor |
 
 ## auth-theme (sign-in)
 

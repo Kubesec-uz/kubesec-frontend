@@ -2927,6 +2927,85 @@ an event.
 — Why: the suites run without core-api.
 — Reverse: delete `e2e/api/ctf.ts`, both spec files, their projects and the routes.
 
+### D-19.64 — The block editor is a package, `@kubesec/content-editor`
+
+- The step 20 block editor moved from `apps/admin` to `packages/content-editor`, so the web
+  app's teacher area can use it. It imports `@kubesec/ui` and `@kubesec/api-client` only: every
+  text comes in one `messages` object (`EditorMessages`; admin passes its `pages` namespace),
+  and uploading, the address of an image and the lists of the pickers come as `tools`. The
+  parts it needed from admin (confirm dialog, repeater, text field) have small copies inside.
+- `@kubesec/content-editor/blocks` is the part without React: the form's shape, `toEditor` /
+  `fromEditor`, the form's own check and the mapping of the API's JSON pointers to fields.
+  Server code (actions, the CTF forms) imports that entry.
+- The About editor uses the package with `PAGE_TYPES`; nothing changed for its user.
+
+### D-19.65 — The reading blocks in the editor, and where a refusal is shown
+
+- The editor has every block of contract section 1. Code and cells of a table are kept as typed
+  (tabs and line breaks too). A terminal takes a pasted session: lines after the prompt and a
+  space are commands, the rest is output. Tabs hold 2 to 8 block lists, and a tab's type list
+  has no "tabs". A heading shows its anchor; an empty one is made by the server on saving and
+  then put into the form (`adoptAnchors`), so it stays as it was published.
+- Pickers are native selects with a search field above them when there are more than eight
+  options. A visual lesson is named by its id (there is no list API for the admin yet):
+  `VisualPicker` is the one small component to swap for a real picker. What is not an id never
+  leaves the form; whether the id exists is the server's answer, shown at the field.
+- A 422 with JSON pointers marks the field, also inside a tab
+  (`/blocks/9/tabs/1/blocks/0/text`), and the bar names the blocks by number. A pointer the
+  form has no field for marks the block ("The server didn’t accept this block").
+- The preview is the reader's renderer (`ReadingBlocks`, D-19.69) with its labels in the
+  language of the text; admin keeps those 16 words per content language in
+  `pages.preview.reading`. Cards are drawn without buttons: where they lead is the web app's.
+
+### D-19.66 — The lesson editor: one language at a time, three forms that save separately
+
+- `/courses/{id}/lessons/{lesson}?lang=` edits the text of one language; the tabs show each
+  language's state, and a language readers do not get yet says that they get Uzbek. There is no
+  design board for the tabs, the blocks, the history or import and export: the frame of
+  AdminLessonEditor (main column, 320 px side column, bottom bar) is kept.
+- Three things are saved separately, each with its own button: the text of the language (the
+  working copy), the metadata all languages share (`PATCH …/meta`, with module and place through
+  the course outline), and the kind's own form (video, lab, quiz; step 9's `PATCH
+/admin/lessons/{id}`, which acts at once). The step 9 title and Markdown fields are gone from
+  that form: the title is per language now and the text is the blocks. For a video, a lab or a
+  quiz the blocks may be empty.
+- Saving sends `baseUpdatedAt`. On 409 `stale-draft` nothing typed is lost: the bar says who
+  saved and when (read again from the API) and offers to load that copy (after a question) or
+  to save this one over it. Submit and Publish save the form first when it has changes.
+- Publish asks first. Restore copies a revision into the draft and never publishes. A submitted
+  text is not edited by import, restore or discard; it is returned with a note or published.
+- Export is a download through a route handler (`/api/content/{kind}/{id}/{locale}/export`),
+  because the browser has no token for core-api. Import takes pasted text or a file (up to
+  1 MB) and shows the parser's lines as the API words them ("Line 7: …").
+
+### D-19.67 — Docs: a tree with buttons, the same editor, an address per language
+
+- `/content/docs` is the tree: up, down, "move to section" and delete are buttons (no dragging),
+  each named after its node, with the result announced. Delete is offered only where the API
+  allows it (nothing under the node, nothing of it ever published); the tree is at most four
+  levels deep and the "move to" list leaves out what would go deeper.
+- A section's names and slugs are saved per language; Uzbek comes first, and a language
+  without a name uses the Uzbek one. A new page opens in the editor at once.
+- `/content/docs/{id}?lang=` is the lesson editor without the lesson's parts: a slug and a
+  navigation label per language, and the address the slug makes shown under it
+  (`/{lang}/docs/{sections}/{slug}`). The quiz block is not offered: a quiz belongs to a course.
+
+### D-19.68 — Review queue, course teachers, the tests
+
+- `/content/review` lists submitted texts of lessons and docs, oldest first. A row opens the
+  editor with `?review=1`: what is published and what was sent, each drawn by the reader's
+  renderer, side by side (no diff).
+- The course page has a "Teachers" panel: holders of the teacher role are searched a page at a
+  time (`GET /admin/teachers`) and ticked; Save sends the whole list.
+- Sidebar: "Darsliklar" and "Koʻrib chiqish" after "Sahifalar".
+- Fixture API: `e2e/api/content.ts` (per signed-in administrator; placeholder texts only) and
+  `/e2e/content`, which saves a working copy as another person would. Browser tests:
+  `content-lessons.spec.ts` (every block in uz, ru and en; stale draft, review, return,
+  publish, restore; import and export; metadata; teachers) and `content-docs.spec.ts` (tree,
+  page with a slug per language, review queue), each its own Playwright project. `admin.spec.ts`
+  follows the new lesson form. `expectAccessible` waits for the document's title: after a
+  server action React swaps the `<title>` and axe sometimes ran between the two.
+
 ### D-19.69 — One renderer for the texts of lessons and docs
 
 - `@kubesec/ui` draws the reading blocks of step 21 (`ReadingBlocks` in
