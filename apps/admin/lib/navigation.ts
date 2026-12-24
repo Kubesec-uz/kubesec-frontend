@@ -50,6 +50,11 @@ export const routes = {
   /** Where a text's Markdown file is downloaded (a route handler, not a page). */
   contentExport: (kind: "lessons" | "docs", id: string, lang: string) =>
     `/api/content/${kind}/${id}/${lang}/export`,
+  /** Visual lessons (step 21): the list, and the editor of one. */
+  visualLessons: "/content/visual",
+  visualLesson: (id: string) => `/content/visual/${id}`,
+  visualRevision: (id: string, revision: string) =>
+    `/content/visual/${id}?revision=${revision}#revision`,
   /** CTF (step 20): the section opens on its events. */
   ctf: "/ctf",
   ctfEvents: "/ctf/events",
@@ -102,8 +107,9 @@ export function withQuery(path: string, query: Record<string, string | null | un
 
 /**
  * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "CTF"
- * (step 20) follows the exams; "Sahifalar" (step 20), "Darsliklar" and "Koʻrib chiqish"
- * (step 21) and "Tarjimalar" (step 19), none of them in the design, follow the content.
+ * (step 20) follows the exams; "Sahifalar" (step 20), "Darsliklar", "Koʻrib chiqish" and
+ * "Vizual darslar" (step 21) and "Tarjimalar" (step 19), none of them in the design, follow the
+ * content.
  */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
@@ -117,6 +123,7 @@ export const sidebarItems = [
   { key: "pages", href: routes.pages },
   { key: "docs", href: routes.docs },
   { key: "review", href: routes.review },
+  { key: "visual", href: routes.visualLessons },
   { key: "translations", href: routes.translations },
   { key: "payments", href: routes.payments },
   { key: "settings", href: routes.settings },

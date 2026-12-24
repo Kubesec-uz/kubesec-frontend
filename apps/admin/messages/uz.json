@@ -31,7 +31,8 @@
     "translations": "Tarjimalar",
     "ctf": "CTF",
     "docs": "Darsliklar",
-    "review": "Koʻrib chiqish"
+    "review": "Koʻrib chiqish",
+    "visual": "Vizual darslar"
   },
   "notFound": {
     "title": "Bu sahifa klasterda topilmadi",
@@ -1921,6 +1922,349 @@
       "language": "TIL",
       "author": "YUBORGAN",
       "submittedAt": "YUBORILGAN"
+    }
+  },
+  "visuals": {
+    "title": "Vizual darslar",
+    "subtitle": "Qadamma-qadam chizmalar: uch tildagi bitta hujjat",
+    "review": {
+      "title": "Tekshiruvni kutmoqda: {count}",
+      "first": "Yangi dars",
+      "update": "Yangi nashr",
+      "sent": "Yuborilgan: {date}"
+    },
+    "list": {
+      "table": "Vizual darslar, ularning tillari va holati",
+      "lesson": "DARS",
+      "languages": "TILLAR",
+      "state": "HOLAT",
+      "lessons": "KURS DARSLARI",
+      "present": "toʻliq",
+      "absent": "toʻliq emas",
+      "published": "{number}-nashr · {date}",
+      "empty": "Hali vizual dars yoʻq. Birinchisini quyida yarating."
+    },
+    "create": {
+      "title": "Yangi vizual dars",
+      "slug": "Slug",
+      "slugHint": "Manzilning bir qismi: kichik harf, soʻng kichik harflar, raqamlar va chiziqchalar; 2 dan 60 belgigacha. Keyin oʻzgartirib boʻlmaydi.",
+      "action": "Yaratish"
+    },
+    "import": {
+      "title": "Fayldan import",
+      "file": "YAML yoki JSON fayl",
+      "fileHint": "«Eksport» yozadigan koʻrinishdagi fayl: slug va data kalitlari bilan. Slug mavjud boʻlsa, fayl uning yangi qoralamasi boʻladi. Hech narsa nashr qilinmaydi.",
+      "source": "Fayl matni",
+      "action": "Import qilish"
+    },
+    "errors": {
+      "slug-taken": "Bu slug boshqa vizual darsda bor.",
+      "no-draft": "Qoralama yoʻq. Avval oʻzgarishlarni qoralama sifatida saqlang.",
+      "submitted": "Qoralama allaqachon tekshiruvda.",
+      "not-submitted": "Qoralama tekshiruvda emas. Avval uni tekshiruvga yuboring.",
+      "stale-draft": "Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan."
+    },
+    "editor": {
+      "heading": "Vizual dars: {title}",
+      "back": "Barcha vizual darslar",
+      "missing": "tarjima qilinmagan",
+      "state": {
+        "draft": "Qoralama",
+        "submitted": "Tekshiruvda",
+        "published": "Nashr qilingan",
+        "superseded": "Almashtirilgan",
+        "missing": "Yozilmagan"
+      },
+      "status": {
+        "publishedWorking": "Oʻquvchilar {number}-nashrni koʻradi. Nashr qilinmagan ish nusxasi bor.",
+        "published": "Oʻquvchilar {number}-nashrni koʻradi.",
+        "working": "Hali hech narsa nashr qilinmagan.",
+        "nothing": "Hali hech narsa yozilmagan."
+      },
+      "unsaved": "Saqlanmagan oʻzgarishlar bor",
+      "reviewNote": "Tekshiruvchi izohi:",
+      "languages": "Matnlar tili",
+      "missingCount": "yetishmaydi: {count}",
+      "complete": "toʻliq",
+      "undo": "Bekor qilish",
+      "redo": "Qaytarish",
+      "validate": "Tekshirish",
+      "saveDraft": "Qoralamani saqlash",
+      "return": "Muallifga qaytarish",
+      "publish": "Nashr qilish",
+      "submit": "Tekshiruvga yuborish",
+      "discard": "Qoralamani oʻchirish",
+      "exportYaml": "YAML eksport",
+      "exportJson": "JSON eksport",
+      "keys": "Ctrl+Z oʻzgarishni bekor qiladi, Ctrl+Shift+Z uni qaytaradi. Maydonda strelka tugmalari tanlangan tugunni suradi.",
+      "saved": "Qoralama saqlandi",
+      "valid": "Xato topilmadi",
+      "submitted": "Tekshiruvga yuborildi",
+      "published": "Nashr qilindi",
+      "returned": "Muallifga qaytarildi",
+      "discarded": "Qoralama oʻchirildi",
+      "restored": "{number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan.",
+      "stale": {
+        "text": "Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan. Oʻzgarishlaringiz saqlanmadi.",
+        "theirs": "Ularning nusxasini yuklash (meniki yoʻqoladi)",
+        "mine": "Menikini ustidan saqlash",
+        "loaded": "Yangiroq nusxa yuklandi"
+      },
+      "problems": {
+        "title": "Tuzatish kerak: {count}",
+        "invalid": "Bu qiymat qabul qilinmadi."
+      },
+      "export": {
+        "title": "Eksport: {format}",
+        "dirty": "Faylda saqlangan nusxa bor. Saqlanmagan oʻzgarishlar unga kirmagan.",
+        "source": "Eksport qilingan fayl",
+        "download": "Yuklab olish",
+        "close": "Yopish"
+      },
+      "preview": "Koʻrib chiqish: {language}",
+      "previewHint": "Oʻquvchilar koʻradigan pleyer. Tarjima qilinmagan matn bu yerda oʻzbekcha koʻrsatiladi; tarjima toʻliq boʻlmaguncha oʻquvchilar butun darsni oʻzbekcha oladi.",
+      "publishConfirm": {
+        "title": "Vizual dars nashr qilinsinmi?",
+        "text": "Oʻquvchilar bu nashrni darhol koʻradi. Avvalgi nashr tarixda qoladi.",
+        "action": "Nashr qilish"
+      },
+      "discardConfirm": {
+        "title": "Qoralama oʻchirilsinmi?",
+        "text": "Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingani oʻzgarmaydi.",
+        "action": "Oʻchirish"
+      },
+      "returnConfirm": {
+        "title": "Muallifga qaytarilsinmi?",
+        "text": "Nimani oʻzgartirish kerakligini yozing. Qoralama tekshiruv roʻyxatidan chiqadi.",
+        "action": "Qaytarish"
+      }
+    },
+    "history": {
+      "title": "Nashrlar tarixi",
+      "table": "Nashr qilingan versiyalar",
+      "empty": "Hali hech narsa nashr qilinmagan.",
+      "number": "NASHR",
+      "state": "HOLAT",
+      "date": "NASHR VAQTI",
+      "actions": "AMALLAR",
+      "revision": "{number}-nashr",
+      "view": "Koʻrish",
+      "viewName": "Koʻrish: {number}-nashr",
+      "restore": "Tiklash",
+      "restoreName": "Tiklash: {number}-nashr",
+      "viewing": "{number}-nashr, {date}",
+      "close": "Yopish",
+      "restoreConfirm": {
+        "title": "{number}-nashr tiklansinmi?",
+        "text": "U qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Oʻquvchilar uchun hech narsa oʻzgarmaydi: nashr qilish alohida qadam.",
+        "action": "Tiklash"
+      }
+    },
+    "meta": {
+      "title": "Dars haqida",
+      "lessonTitle": "Sarlavha",
+      "summary": "Qisqa tavsif",
+      "duration": "Daqiqa",
+      "level": "Daraja",
+      "levels": {
+        "1": "1 · boshlangʻich",
+        "2": "2 · oʻrta",
+        "3": "3 · yuqori"
+      },
+      "lastChecked": "Oxirgi tekshiruv",
+      "lab": "Lab shabloni",
+      "labHint": "Oxirgi qadamda taklif qilinadigan lab identifikatori; yoʻq boʻlsa boʻsh. Tekshiruvga yuborilganda tekshiriladi.",
+      "goals": "Oʻquvchi nimani bilib oladi",
+      "goal": "{n}-maqsad",
+      "removeGoal": "{n}-maqsadni oʻchirish",
+      "remove": "Oʻchirish",
+      "addGoal": "Maqsad qoʻshish",
+      "sources": "Manbalar",
+      "sourcesHint": "Dars tasdiqlari tekshirilgan sahifalar.",
+      "sourceTitle": "{n}-manba: nomi",
+      "sourceUrl": "{n}-manba: manzili",
+      "removeSource": "{n}-manbani oʻchirish",
+      "addSource": "Manba qoʻshish",
+      "versions": "Asboblar versiyalari",
+      "tool": "{n}-asbob",
+      "version": "{n}-asbob versiyasi",
+      "removeVersion": "{n}-asbobni oʻchirish",
+      "addVersion": "Asbob versiyasini qoʻshish"
+    },
+    "scene": {
+      "title": "Sahna",
+      "cols": "Ustunlar",
+      "rows": "Qatorlar",
+      "nodeKind": "Tugun turi",
+      "addNode": "Tugun qoʻshish",
+      "groupKind": "Guruh turi",
+      "addGroup": "Guruh qoʻshish",
+      "mode": "Maydonda bosish",
+      "modes": {
+        "arrange": "Joylashtiradi",
+        "link": "Bogʻlanish chizadi",
+        "states": "Qadam holatlarini belgilaydi"
+      },
+      "hints": {
+        "arrange": "Tugunni katakka suring yoki unga fokus qoʻyib, strelka tugmalari bilan suring. Guruh strelkalar bilan suriladi, Shift + strelka bilan kattalashadi. Delete fokusdagi narsani oʻchiradi.",
+        "linkFrom": "Bogʻlanish boshlanadigan tugunni bosing.",
+        "linkTo": "Bogʻlanish «{name}» tugunidan boshlanadi. U boradigan tugunni bosing yoki bekor qilish uchun shu tugunning oʻzini bosing.",
+        "states": "{step}-qadam: bosish tugun yoki bogʻlanish holatini yoxud guruh devorini oʻzgartiradi."
+      },
+      "said": {
+        "blocked": "«{name}» u yerga surilmaydi.",
+        "moved": "«{name}»: {x}-ustun, {y}-qator.",
+        "removed": "Oʻchirildi: {name}.",
+        "noLink": "Bu bogʻlanishni qoʻshib boʻlmaydi: u allaqachon bor yoki ikki uchi bitta tugun.",
+        "linked": "Bogʻlanish qoʻshildi: {from} → {to}.",
+        "linkFrom": "Bogʻlanish «{name}» tugunidan boshlanadi.",
+        "linkCancelled": "Bogʻlanish bekor qilindi.",
+        "full": "Boʻsh katak qolmadi.",
+        "added": "Qoʻshildi: {name}.",
+        "state": "{name}: {state}."
+      },
+      "inspector": {
+        "node": "Tugun: {id}",
+        "group": "Guruh: {id}",
+        "link": "Bogʻlanish: {from} → {to}"
+      },
+      "label": "Yozuv",
+      "kind": "Turi",
+      "column": "Ustun",
+      "row": "Qator",
+      "width": "Eni",
+      "height": "Boʻyi",
+      "removeNode": "Tugunni oʻchirish",
+      "removeGroup": "Guruhni oʻchirish",
+      "removeLink": "Bogʻlanishni oʻchirish",
+      "from": "Qayerdan",
+      "to": "Qayerga",
+      "linkLabel": "Bogʻlanishdagi yozuv",
+      "links": "Bogʻlanishlar: {count}",
+      "linkName": "{from} → {to}",
+      "removeLinkName": "{from} → {to} bogʻlanishini oʻchirish",
+      "remove": "Oʻchirish",
+      "choose": "Tugunni tanlang",
+      "addLink": "Bogʻlanish qoʻshish"
+    },
+    "canvas": {
+      "label": "Sahna toʻri: {cols} ustun, {rows} qator",
+      "group": "{kind} guruhi «{name}»: {x}-ustun, {y}-qator, eni {w}, boʻyi {h}",
+      "groupWall": "«{name}» atrofidagi siyosat devori",
+      "link": "Bogʻlanish: {from} → {to}",
+      "linkState": "Bogʻlanish {from} → {to}: {state}",
+      "node": "{kind} «{name}»: {x}-ustun, {y}-qator",
+      "nodeState": "«{name}»: {state}"
+    },
+    "kinds": {
+      "node": {
+        "pod": "Pod",
+        "service": "Service",
+        "namespace": "Namespace",
+        "node": "Klaster tuguni",
+        "internet": "Internet",
+        "user": "Foydalanuvchi",
+        "file": "Fayl",
+        "process": "Jarayon",
+        "database": "Maʼlumotlar bazasi",
+        "dns": "DNS",
+        "ingress": "Ingress",
+        "policy": "Siyosat",
+        "secret": "Secret",
+        "configmap": "ConfigMap",
+        "serviceaccount": "ServiceAccount",
+        "role": "Role",
+        "volume": "Tom"
+      },
+      "group": {
+        "namespace": "Namespace",
+        "node": "Klaster tuguni",
+        "cluster": "Klaster",
+        "zone": "Zona"
+      }
+    },
+    "states": {
+      "link": {
+        "ok": "ruxsat etilgan",
+        "blocked": "bloklangan",
+        "warning": "xavfli",
+        "hidden": "koʻrsatilmaydi"
+      },
+      "node": {
+        "normal": "oddiy",
+        "highlight": "ajratilgan",
+        "dim": "xiralashgan",
+        "hidden": "koʻrsatilmaydi"
+      }
+    },
+    "steps": {
+      "title": "Qadamlar",
+      "timeline": "Qadamlar tartibi",
+      "untitled": "Sarlavhasiz",
+      "broken": "xato",
+      "untranslated": "tarjima qilinmagan",
+      "add": "Qadam qoʻshish",
+      "duplicate": "Qadamdan nusxa olish",
+      "earlier": "Oldinroqqa surish",
+      "later": "Keyinroqqa surish",
+      "remove": "Qadamni oʻchirish",
+      "said": {
+        "added": "{n}-qadam qoʻshildi.",
+        "duplicated": "{n}-qadam — nusxa.",
+        "moved": "Endi bu {total} tadan {n}-qadam.",
+        "removed": "{n}-qadam oʻchirildi."
+      },
+      "heading": "{n}-qadam, jami {total} ta",
+      "short": "Tugmadagi nom",
+      "shortHint": "40 belgigacha.",
+      "stepTitle": "Sarlavha",
+      "text": "Tushuntirish",
+      "description": "Ekran oʻquvchilari uchun chizma tavsifi",
+      "descriptionHint": "Majburiy. Chizmani koʻrmaydiganlar uchun: bu qadamda u nimani koʻrsatadi.",
+      "points": "Qisqa bandlar",
+      "point": "{n}-band",
+      "removePoint": "{n}-bandni oʻchirish",
+      "removeItem": "Oʻchirish",
+      "addPoint": "Band qoʻshish",
+      "codeLanguage": "Kod tili",
+      "code": "Kod",
+      "codeHint": "Nusxalash tugmasi bilan koʻrsatiladi; kod boʻlmasa boʻsh.",
+      "noScene": "Sahna boʻsh: yuqorida tugun qoʻshing.",
+      "linkStates": "Bu qadamdagi bogʻlanishlar",
+      "noLinks": "Sahnada bogʻlanish yoʻq.",
+      "linkName": "{from} → {to}",
+      "nodeStates": "Bu qadamdagi tugunlar",
+      "noNodes": "Sahnada tugun yoʻq.",
+      "walls": "Siyosat devorlari",
+      "noGroups": "Sahnada guruh yoʻq."
+    },
+    "player": {
+      "player": "Vizual dars: {title}",
+      "stepOf": "Qadam {step} / {total}",
+      "steps": "Qadamlar",
+      "previous": "Oldingi",
+      "next": "Keyingi qadam",
+      "goals": "Siz nimani oʻrganasiz",
+      "goalsDone": "{total} tadan {done} tasi oʻrganildi",
+      "goalDone": "Oʻrganildi",
+      "goalOpen": "Hali emas",
+      "code": "Kod",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "labEyebrow": "Endi oʻzingiz",
+      "lab": "Lab: {title}",
+      "completed": "✓ Dars tugatildi",
+      "completeFailed": "Dars tugatilgani saqlanmadi.",
+      "retry": "Qayta urinish",
+      "picture": "Rasm: {title}",
+      "legend": {
+        "title": "Belgilar",
+        "ok": "Ruxsat etilgan",
+        "blocked": "Bloklangan",
+        "warning": "Xavfli yoʻl",
+        "wall": "Siyosat devori"
+      },
+      "empty": "Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak."
     }
   }
 }
