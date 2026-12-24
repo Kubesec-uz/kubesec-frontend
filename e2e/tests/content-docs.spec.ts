@@ -67,7 +67,7 @@ test("docs: a section and a page are created, named, published per language, mov
   await click(
     page,
     node("[BOʻLIM 3]").getByRole("button", {
-      name: fill(d.addPageIn, { name: "[BOʻLIM 3]" }),
+      name: `${d.addPage}: [BOʻLIM 3]`,
       exact: true,
     }),
   );

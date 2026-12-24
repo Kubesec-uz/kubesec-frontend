@@ -2964,8 +2964,6 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `contentEditor.docs.page` | Sahifa | Page | admin · contentEditor |
 | `contentEditor.docs.addSection` | + Boʻlim | + Section | admin · contentEditor |
 | `contentEditor.docs.addPage` | + Sahifa | + Page | admin · contentEditor |
-| `contentEditor.docs.addPageIn` | Sahifa qoʻshish: {name} | Add a page to: {name} | admin · contentEditor |
-| `contentEditor.docs.addSectionIn` | Boʻlim qoʻshish: {name} | Add a section to: {name} | admin · contentEditor |
 | `contentEditor.docs.empty` | Darsliklarda hali boʻlim yoki sahifa yoʻq | The docs have no sections or pages yet | admin · contentEditor |
 | `contentEditor.docs.moveUp` | Yuqoriga surish: {name} | Move up: {name} | admin · contentEditor |
 | `contentEditor.docs.moveDown` | Pastga surish: {name} | Move down: {name} | admin · contentEditor |

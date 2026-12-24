@@ -320,6 +320,8 @@ test("courses: from the list to a new course with a module and lessons", async (
   await expect(text).toHaveValue("`kubectl`");
 
   await click(page, page.getByRole("link", { name: "← Sinov kursi" }));
+  // The lesson editor has a "Nashr qilish" of its own: wait for the course page.
+  await expect(page.getByRole("region", { name: "Kurs tuzilishi" })).toBeVisible();
   await click(page, button(page, "Nashr qilish"));
   await expect(page.getByText("Kurs talabalarga ochiq", { exact: false })).toBeVisible();
   expect(errors.errors.filter((error) => !/status of 422/.test(error))).toEqual([]);

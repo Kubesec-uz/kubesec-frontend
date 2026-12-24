@@ -344,7 +344,8 @@ function NodeRow({
                 variant="outline"
                 size="md"
                 disabled={pending}
-                aria-label={t("addPageIn", { name })}
+                // The name starts with the words on the button.
+                aria-label={`${t("addPage")}: ${name}`}
                 onClick={() => onAdd("page")}
               >
                 {t("addPage")}
@@ -357,7 +358,7 @@ function NodeRow({
                 variant="outline"
                 size="md"
                 disabled={pending}
-                aria-label={t("addSectionIn", { name })}
+                aria-label={`${t("addSection")}: ${name}`}
                 onClick={() => onAdd("section")}
               >
                 {t("addSection")}

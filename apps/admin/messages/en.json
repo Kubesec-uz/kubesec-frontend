@@ -1870,8 +1870,6 @@
       "page": "Page",
       "addSection": "+ Section",
       "addPage": "+ Page",
-      "addPageIn": "Add a page to: {name}",
-      "addSectionIn": "Add a section to: {name}",
       "empty": "The docs have no sections or pages yet",
       "moveUp": "Move up: {name}",
       "moveDown": "Move down: {name}",

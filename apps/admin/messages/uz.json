@@ -1870,8 +1870,6 @@
       "page": "Sahifa",
       "addSection": "+ Boʻlim",
       "addPage": "+ Sahifa",
-      "addPageIn": "Sahifa qoʻshish: {name}",
-      "addSectionIn": "Boʻlim qoʻshish: {name}",
       "empty": "Darsliklarda hali boʻlim yoki sahifa yoʻq",
       "moveUp": "Yuqoriga surish: {name}",
       "moveDown": "Pastga surish: {name}",
