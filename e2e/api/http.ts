@@ -66,7 +66,13 @@ type Answer<O> = O extends { responses: infer R }
   : never;
 type Method = "get" | "post" | "put" | "patch" | "delete";
 
-type Route = { method: string; pattern: RegExp; run: (call: Call) => unknown };
+type Route = {
+  method: string;
+  pattern: RegExp;
+  run: (call: Call) => unknown;
+  /** The route answers only for these path parameters; another route may take the rest. */
+  when?: (params: Record<string, string>) => boolean;
+};
 
 /** Path parameters core-api parses as UUIDs (OpenAPI `format: uuid`): `id`, `qid`, `*_id`. */
 const UUID_PARAM = /^(id|qid|\w+_id)$/;
@@ -79,9 +85,18 @@ export function router() {
   const routes: Route[] = [];
   const add =
     <M extends Method>(method: M) =>
-    <P extends keyof Paths>(path: P, run: (call: Call) => Answer<Paths[P][M]>) => {
+    <P extends keyof Paths>(
+      path: P,
+      run: (call: Call) => Answer<Paths[P][M]>,
+      /**
+       * Limits the route to some values of its path parameters (one course, some lesson ids),
+       * so that a fixture file can serve its own samples under a path another file serves too.
+       * Such a route is registered before the general one.
+       */
+      when?: Route["when"],
+    ) => {
       const pattern = new RegExp(`^${path.replace(/\{(\w+)\}/g, "(?<$1>[^/]+)")}$`);
-      routes.push({ method: method.toUpperCase(), pattern, run });
+      routes.push({ method: method.toUpperCase(), pattern, run, when });
     };
   return {
     get: add("get"),
@@ -96,6 +111,7 @@ export function router() {
         const params = Object.entries(match.groups ?? {}).map(
           ([k, v]) => [k, decodeURIComponent(v)] as const,
         );
+        if (route.when && !route.when(Object.fromEntries(params))) continue;
         // As core-api (axum's Path rejection, platform::http): 400 "bad-request", never a 404.
         const named = NAMED_ID.test(pathname);
         const bad = params.find(([k, v]) => !named && UUID_PARAM.test(k) && !UUID.test(v));

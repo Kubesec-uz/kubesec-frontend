@@ -3130,3 +3130,135 @@ an event.
 
 — Why: the suites run without core-api.
 — Reverse: delete both spec files, their projects, the two fixture files and the routes.
+
+### D-19.74 — One renderer for visual lessons: `packages/visual-lesson`
+
+- A package of its own, with no import from an app: `VisualScene` draws a step of a resolved
+  lesson (`PublicVisualLesson`) as one SVG from the grid data. A cell `(x, y)` is projected
+  with the board's 36 px tile (`x` along (31.2, 18), `y` along (−31.2, 18)); groups are
+  platforms, a policy wall is a prism around its group, every node kind has a body (block,
+  drum, plate or badge) and a 24 px pictogram, and a link is an arc with an arrow.
+- A state is never colour alone: an allowed link is solid with a check, a blocked one dashed
+  with a cross, a risky one dotted with an exclamation mark; a dimmed node is faint, a
+  highlighted one has a ring. The legend says the same in words.
+- The picture is `role="img"`, named by the lesson's title and described by the step's
+  `description`. Output is deterministic (coordinates rounded to 0.1, no ids from time or
+  order of rendering beyond React's `useId`), so each step of the NetworkPolicy lesson has a
+  snapshot file. State changes fade (opacity, stroke, fill); `motion-reduce` turns the
+  transition off.
+- CSS variables do not work in SVG presentation attributes, so colours are token classes
+  (`fill-*`, `stroke-*`); both apps list the package in `transpilePackages` and as a Tailwind
+  `@source`.
+- The package keeps a copy of the backend's `visual-lesson.schema.json` and of its
+  NetworkPolicy lesson for its tests, and `document.ts` repeats the rules a schema cannot say
+  (`checkRules`), the missing-texts pointers and the resolution of a document into one
+  language. The server stays the judge; the copies serve tests, the fixture API and the
+  editor's preview.
+
+— Why: the lesson page, the standalone page, the embed in a text and the editor's preview must
+draw the same picture.
+— Reverse: delete the package and its two `transpilePackages`/`@source` lines.
+
+### D-19.75 — The player: steps, keys, pills, completion once
+
+- `VisualPlayer` (same package, a client component) shows the picture, the step's panel (step
+  n of N, title, text, points, code with a copy button), the goals with their progress, the
+  step buttons and Previous/Next. All words come in through `labels`, so the package has no
+  message catalogue.
+- Left and Right change the step while the focus is inside the player, Home and End go to the
+  first and last step. A key pressed in a field, a select, an editable box or the code box
+  (which scrolls with the arrows) is left alone, and so is any key with a modifier.
+- Under 42 rem of its own width (a container query, so it also holds inside a text column)
+  the step buttons show numbers only and the current step's name is written under them: at
+  390 px nothing overlaps. The names stay in the buttons' accessible names.
+- A visually hidden live region says "Step n of N. Title. Description." on every change.
+- The last step shows the lab card when the lesson has a `labTemplate`, and calls
+  `onComplete` once per mount, the first time it is reached; a failure shows "try again".
+  A lesson that already counts (`completed`) reports nothing.
+
+— Why: brief point 2.
+— Reverse: none needed apart from D-19.74.
+
+### D-19.76 — Where the web app shows a visual lesson
+
+- `/[locale]/learn/[course]/[lesson]`: a lesson of `kind: visual` renders `LessonVisual`
+  inside the reading shell of D-19.70 (course navigation stays). It loads
+  `…/lessons/{lesson}/visual`, and the last step reports the lesson complete through the
+  existing `completeLesson` action; the page's own "complete" button is not shown for it.
+- `/[locale]/visual/[slug]`: the public page (`GET /visual-lessons/{slug}`), 404 for anything
+  the API does not give to everybody. It has no board: title, summary, the player, then
+  sources, the day of the last check and the tool versions.
+- `VisualEmbed` is plugged into `ReadingBlocks` through `renderVisual` in
+  `components/reading/reading-content.tsx`: inside a lesson it loads through the learner route
+  `…/lessons/{lesson}/visuals/{slug}`, elsewhere through the public one. A picture that cannot
+  be loaded is a note, not an error page. An embedded player reports no completion.
+- A lesson the reader's language lacks comes whole in Uzbek from the API; the page says so
+  and marks the texts with `lang`.
+
+— Why: brief point 3 and the lead's note on the reading shell.
+— Reverse: remove the `kind === "visual"` branch of the lesson page, the `renderVisual` prop
+in `reading-content.tsx`, the `visual/[slug]` route and `components/visual/`.
+
+### D-19.77 — The admin editor of visual lessons (no board)
+
+- `/content/visual` lists the visual lessons with a mark per language (complete or not), the
+  state of the working copy and the published version; what waits for review
+  (`/admin/visual-lessons/review`) is listed above; below are "new by slug" and "import from a
+  file". `/content/visual/[id]` is the editor. Neither screen has a board; they follow the
+  page editor of step 20.
+- The canvas is a flat grid seen from above, not the isometric picture: a cell of the canvas
+  is a cell of the document, which makes dragging and arrow keys exact. The isometric result
+  is the live preview under it, drawn by the real player. The canvas scrolls inside its own
+  box, so 390 px never overflows.
+- Everything in the canvas is a button, and a press means one of three things (a radio
+  group): arrange (drag, or arrows on the focused node; arrows and Shift + arrows on a group;
+  Delete), draw a link (first node, then second: the same with mouse and Enter), or set the
+  chosen step's states (a press cycles a node's or link's state, or a group's wall). Every one
+  of these also exists as fields and lists under the canvas, and a visually hidden status
+  line says what happened.
+- The document of all three languages is one state; `lib/visual.ts` holds every change as a
+  pure function. History is a list of documents (100 back), letters typed into one field
+  within a second are one step; Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y work anywhere in the editor,
+  also in fields, because the history covers their text too.
+- Language tabs count the texts a language lacks: from the saved revision's
+  `languages.*.missing` while the form is unchanged, from the same rule computed in the
+  browser once it is edited. The fields at those pointers say "not translated".
+- Save sends `baseUpdatedAt`. On `stale-draft` the editor keeps the form and asks: load the
+  other copy, or save this one over it (it then reads the new `updatedAt` first). A refused
+  document is sent to `…/validate` for the texts of its problems, which are shown at their
+  fields by JSON pointer and as a list whose lines open the step or element and focus the
+  field. Submit and publish save first when the form has changes; publish, discard and
+  restore ask; return asks for the note.
+- Rich text: ONE component, `components/visual/visual-rich-text-field.tsx`, takes and gives
+  the document's nodes. Inside it is the page editor's plain-text field with its toolbar. To
+  use `packages/content-editor` instead, replace the inside of that component only.
+- Export shows the saved file (YAML or JSON) with a download link; import is on the list
+  page and always leaves a draft.
+
+— Why: brief point 4; without a board the nearest existing screen is the model.
+— Reverse: delete `app/(panel)/content/visual`, `components/visual`, `lib/visual.ts`,
+`lib/actions/visual.ts`, the `visuals` messages, the routes and the sidebar item.
+
+### D-19.78 — Fixtures, tests and the three drafts
+
+- `e2e/api/visual.ts` answers the admin and reader routes of visual lessons with a state per
+  signed-in person, checks a saved document with the package's rules, and owns a small course
+  (`tarmoq-xavfsizligi`) with two visual lessons. So that it need not edit the learner
+  fixture, a route of the fixture router may now carry a guard (`when(params)`), and the
+  visual routes are registered first. `POST /e2e/visual` saves a working copy "as somebody
+  else" for the stale-draft test; `GET` says how often completion was reported.
+- Projects `visual` (web) and `visual-admin` (admin), anchored at their file names; the new
+  pages are in `e2e/routes.json`.
+- `content-drafts/visual/` holds three lessons as YAML, drafts only, never imported or
+  published by this step: `rbac-who-can-do-what`, `service-to-pod-traffic`,
+  `pod-security-admission`. Each statement was checked against the kubernetes.io pages listed
+  in its `sources`; `lastChecked` is 2026-12-24. The unit tests validate them and the
+  NetworkPolicy lesson against the schema copy and the rules, and check the Uzbek
+  typography.
+- The API client is generated from the backend's OpenAPI at f008cd3 (visual lessons); the
+  regeneration made `LessonKind` wider, which needed one line each in a few admin and ui
+  files (`visual` in the kind tones, labels and the accordion glyph).
+
+— Why: the suites run without core-api, and content waits for review before it is published.
+— Reverse: delete the fixture file, its lines in `server.ts`, the two projects and specs; the
+drafts are plain files.

@@ -50,6 +50,9 @@ export default defineConfig({
       use: { baseURL: ADMIN_URL },
     },
     { name: "content-docs", testMatch: /\/content-docs\.spec\.ts$/, use: { baseURL: ADMIN_URL } },
+    // Anchored: "visual\.spec" alone would also match visual-admin.spec.ts.
+    { name: "visual", testMatch: /\/visual\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    { name: "visual-admin", testMatch: /\/visual-admin\.spec\.ts$/, use: { baseURL: ADMIN_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

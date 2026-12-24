@@ -244,6 +244,15 @@
     {
       "path": "/ctf/frozen-ctf/challenges/00000000-0000-7000-8000-00000000c703",
       "session": true
+    },
+    {
+      "path": "/visual/network-policy",
+      "design": "VisualLesson"
+    },
+    {
+      "path": "/learn/tarmoq-xavfsizligi/network-policy-vizual",
+      "design": "VisualLesson",
+      "session": true
     }
   ],
   "admin": [
@@ -448,6 +457,14 @@
     },
     {
       "path": "/ctf/events/00000000-0000-7000-8000-00000000c7e2/monitor",
+      "session": true
+    },
+    {
+      "path": "/content/visual",
+      "session": true
+    },
+    {
+      "path": "/content/visual/00000000-0000-7000-8000-000000002202",
       "session": true
     }
   ]

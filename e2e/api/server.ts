@@ -20,6 +20,7 @@ import { checkoutCalls, learner, settingsOf } from "./learner.ts";
 import { live } from "./live.ts";
 import { localeClaimOf, oidc, subjectOf } from "./oidc.ts";
 import { forgetPage, pages } from "./pages.ts";
+import { visual, visualCalls, visualControl } from "./visual.ts";
 
 const port = Number(process.argv[2] ?? 4010);
 const origin = `http://127.0.0.1:${port}`;
@@ -28,6 +29,8 @@ const issuer = `${origin}/realms/kubesec`;
 const routes = router();
 /** Users whose profile exists: the first request of a user creates it. */
 const profiles = new Set<string>();
+// First: its course answers under paths the learner fixture serves for every other course.
+visual(routes);
 catalog(routes);
 docs(routes);
 learner(routes);
@@ -83,6 +86,18 @@ createServer(async (request, response) => {
   // For the tests: how often a user's session called checkout (not an API route).
   if (url.pathname === "/e2e/checkouts")
     return send(200, { calls: checkoutCalls.get(url.searchParams.get("user") ?? "") ?? 0 });
+
+  // For the tests: how often a user's visual lesson was reported complete (not an API route).
+  // POST saves a user's working copy as another person would.
+  if (url.pathname === "/e2e/visual") {
+    const user = url.searchParams.get("user") ?? "";
+    if (request.method !== "POST") return send(200, visualCalls(user));
+    try {
+      return send(200, visualControl(user, JSON.parse(await readBody(request))));
+    } catch (error) {
+      return send(error instanceof Fail ? error.problem.status : 400);
+    }
+  }
 
   // For the tests: a user's settings, the profile language among them (not an API route).
   // POST changes them, as another device would.
