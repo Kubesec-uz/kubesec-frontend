@@ -1980,6 +1980,257 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/visual-lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every visual lesson with the state of its working copy and of what is published. */
+        get: operations["list_visual_lessons"];
+        put?: never;
+        /** Creates a visual lesson; with `data` that document is its first draft. Nothing is published. */
+        post: operations["create_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Imports a file (YAML or JSON with `slug` and `data`, as an export writes it): its document
+         *     becomes the draft of the visual lesson with that slug, which is created when there is none.
+         *     Nothing is published.
+         */
+        post: operations["import_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The working copies of visual lessons that wait for review, the oldest first. The lessons and
+         *     docs that wait are in `GET /api/v1/admin/content/review`.
+         */
+        get: operations["visual_review_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The format of a visual lesson's document as JSON Schema (`api/visual-lesson.schema.json`),
+         *     for the editor.
+         */
+        get: operations["visual_lesson_schema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checks a document without saving it: the schema and the rules a schema cannot state (unique
+         *     ids, links between existing nodes, steps that name things of the scene, places inside the
+         *     grid, a description of every step in each of its languages, safe links).
+         */
+        post: operations["validate_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A visual lesson: its working copy, what is published, and the history. */
+        get: operations["visual_lesson_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the working copy. Readers see nothing of it until it is published.
+         * @description `baseUpdatedAt` is the `updatedAt` of the working copy the editor loaded (absent when there
+         *     was none). When someone else saved, discarded or published it meanwhile, the save is refused
+         *     with 409 `stale-draft` and nothing is lost.
+         */
+        put: operations["save_visual_draft"];
+        post?: never;
+        /** Throws the working copy away. What is published stays. */
+        delete: operations["discard_visual_draft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visual lesson as a file: its working copy, else the published revision, with all
+         *     languages. `POST /api/v1/admin/visual-lessons/import` reads it back.
+         */
+        get: operations["export_visual_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publishes the working copy (a draft or a submitted one): it gets the next revision number and
+         *     readers get it at once; the revision that was published stays in the history.
+         */
+        post: operations["publish_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Returns a submitted working copy to its author with a note: it is a draft again. */
+        post: operations["return_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One revision of a visual lesson with its document. */
+        get: operations["visual_revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/revisions/{revision}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copies an earlier revision into the working copy (a draft), replacing the one there was.
+         *     Nothing is published: that is a step of its own.
+         */
+        post: operations["restore_visual_revision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visual-lessons/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the draft to review: it becomes `submitted`, and its author can no longer change it. */
+        post: operations["submit_visual_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/articles": {
         parameters: {
             query?: never;
@@ -3808,6 +4059,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/learning/courses/{slug}/lessons/{lesson_slug}/visual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The visual lesson of a lesson of an enrolled course: the published document in one language.
+         * @description The same answer as `GET /api/v1/visual-lessons/{slug}`, under the access rule of the lesson:
+         *     the caller is enrolled and the plan includes the course. The texts come in the request's
+         *     language (`Accept-Language`) when the whole visual lesson exists in it, else in Uzbek with
+         *     `localeFallback: true`. The client reports the lesson complete on the last step
+         *     (`PUT /api/v1/lessons/{id}/progress`).
+         */
+        get: operations["lesson_visual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/courses/{slug}/lessons/{lesson_slug}/visuals/{visual_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visual lesson that a lesson of an enrolled course shows: the lesson's own, or one in a
+         *     `visual` block of its published text. The published document in one language.
+         * @description The same answer as `GET /api/v1/visual-lessons/{slug}`, under the access rule of the lesson,
+         *     for a visual lesson that readers without an account cannot open.
+         */
+        get: operations["lesson_embedded_visual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -4062,8 +4359,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Adds a text lesson at the end of a module, with an Uzbek draft that has the title. Learners
-         *     do not see the lesson until an administrator publishes its Uzbek text.
+         * Adds a text or visual lesson at the end of a module, with an Uzbek draft that has the title.
+         *     A `visual` lesson names the visual lesson it shows (`visualId`): one the caller created, or a
+         *     published one. Learners do not see the lesson until an administrator publishes its Uzbek
+         *     text, and for a visual lesson that needs the visual lesson published first.
          */
         post: operations["teacher_create_lesson"];
         delete?: never;
@@ -4252,6 +4551,167 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teach/visual-lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The visual lessons the caller created, with the state of their working copies. */
+        get: operations["teacher_visual_lessons"];
+        put?: never;
+        /**
+         * Creates a visual lesson of the caller; with `data` that document is its first draft. Nothing
+         *     is published: an administrator does that after a review.
+         */
+        post: operations["teacher_create_visual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The format of a visual lesson's document as JSON Schema, for the editor. */
+        get: operations["teacher_visual_schema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks a document without saving it, as the administrator's route does. */
+        post: operations["teacher_validate_visual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A visual lesson the caller created: its working copy, what is published, the history. */
+        get: operations["teacher_visual_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the working copy. A copy that waits for review cannot be changed until an
+         *     administrator returns it.
+         */
+        put: operations["teacher_save_visual"];
+        post?: never;
+        /** Throws the working copy away, unless it waits for review. */
+        delete: operations["teacher_discard_visual"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A visual lesson the caller created as a file: its working copy, else the published revision. */
+        get: operations["teacher_export_visual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One revision of a visual lesson the caller created. */
+        get: operations["teacher_visual_revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}/revisions/{revision}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies an earlier revision the caller wrote into the working copy (a draft). */
+        post: operations["teacher_restore_visual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/visual-lessons/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the draft for review. An administrator publishes it or returns it with a note. */
+        post: operations["teacher_submit_visual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/threads": {
         parameters: {
             query?: never;
@@ -4279,6 +4739,30 @@ export interface paths {
         };
         /** One thread. Its author also gets it after a moderator hid it (`hidden`). */
         get: operations["get_thread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visual-lessons/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visual lesson, as readers without an account get it.
+         * @description The published document in one language: the request's (`Accept-Language`) when every text of
+         *     the lesson exists in it, else Uzbek with `localeFallback: true`. A visual lesson that is the
+         *     content of a course lesson is answered here only while one of those courses is published and
+         *     free; otherwise learners of the course read it at
+         *     `GET /api/v1/me/learning/courses/{slug}/lessons/{lesson_slug}/visual`.
+         */
+        get: operations["get_visual_lesson"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4880,6 +5364,9 @@ export interface components {
         }) | (components["schemas"]["AdminQuizContent"] & {
             /** @enum {string} */
             kind: "quiz";
+        }) | (components["schemas"]["AdminVisualContent"] & {
+            /** @enum {string} */
+            kind: "visual";
         });
         /** @description A lesson with its content. */
         AdminLessonDetail: {
@@ -5300,6 +5787,15 @@ export interface components {
              * @description Length in seconds.
              */
             durationSeconds?: number | null;
+        };
+        /** @description Content of a visual lesson: the visual lesson it shows. */
+        AdminVisualContent: {
+            /**
+             * Format: uuid
+             * @description Id of the visual lesson (`/api/v1/admin/visual-lessons`); `null` until one is chosen. A
+             *     published course needs one with a published revision.
+             */
+            visualId?: string | null;
         };
         /** @description A teacher's announcement. */
         Announcement: {
@@ -6447,6 +6943,11 @@ export interface components {
              */
             students: number;
         };
+        /**
+         * @description Language of a step's code, for highlighting.
+         * @enum {string}
+         */
+        CodeLanguage: "bash" | "sh" | "yaml" | "json" | "hcl" | "dockerfile" | "go" | "python" | "rust" | "sql" | "ini" | "toml" | "diff" | "text";
         /** @description A new join code (the old one stops working at once). */
         CodeRotation: {
             /**
@@ -7559,6 +8060,24 @@ export interface components {
              */
             students: number;
         };
+        /** @description The grid of a scene. `x` grows to the right from 0, `y` downwards from 0. */
+        Grid: {
+            /**
+             * Format: int32
+             * @description Columns (4 to 24).
+             */
+            cols: number;
+            /**
+             * Format: int32
+             * @description Rows (4 to 24).
+             */
+            rows: number;
+        };
+        /**
+         * @description What a group of the scene stands for.
+         * @enum {string}
+         */
+        GroupKind: "namespace" | "node" | "cluster" | "zone";
         /** @description Hides or shows a challenge of an event. */
         HideChallenge: {
             /** @description Hidden. */
@@ -8035,6 +8554,19 @@ export interface components {
             /** @description Templates. */
             templates: components["schemas"]["TemplateSummary"][];
         };
+        /** @description Whether a document has a language, and what it lacks when it does not. */
+        LanguagePresence: {
+            /**
+             * @description JSON pointers into the document (`/steps/2/title`) of the texts that lack the language;
+             *     the first 50.
+             */
+            missing: string[];
+            /**
+             * @description True when every text of the document exists in the language: readers asking for it get
+             *     it. Otherwise they get the Uzbek lesson.
+             */
+            present: boolean;
+        };
         /** @description The caller's place. */
         LeaderboardMe: {
             /**
@@ -8271,7 +8803,7 @@ export interface components {
          * @description Lesson kind.
          * @enum {string}
          */
-        LessonKind: "video" | "text" | "lab" | "quiz";
+        LessonKind: "video" | "text" | "lab" | "quiz" | "visual";
         /** @description The metadata of a lesson that is the same in every language. */
         LessonMeta: {
             /**
@@ -8386,8 +8918,8 @@ export interface components {
             /** @description Status. */
             status: components["schemas"]["ProgressStatus"];
             /**
-             * @description The completion counts (points, course progress, certificate). Reports complete video and
-             *     text lessons only; a quiz is verified by passing it, a lab by the lab checker.
+             * @description The completion counts (points, course progress, certificate). Reports complete video,
+             *     text and visual lessons only; a quiz is verified by passing it, a lab by the lab checker.
              */
             verified: boolean;
         };
@@ -8447,7 +8979,13 @@ export interface components {
             summary: string;
             /** @description The tools and versions it was checked with. */
             toolVersions: components["schemas"]["ToolVersion"][];
+            visual?: components["schemas"]["VisualRef"] | null;
         };
+        /**
+         * @description How a link is drawn at a step.
+         * @enum {string}
+         */
+        LinkState: "ok" | "blocked" | "warning" | "hidden";
         /**
          * @description Who may watch a live lesson and its recording. Checked whenever someone joins.
          * @enum {string}
@@ -8631,6 +9169,24 @@ export interface components {
             title?: string | null;
             /** @description Last change of the working copy, else of the published revision (RFC 3339). */
             updatedAt?: string | null;
+        };
+        /** @description A text in Uzbek and, when translated, in Russian and English. */
+        Localized: {
+            /** @description English. */
+            en?: string | null;
+            /** @description Russian. */
+            ru?: string | null;
+            /** @description Uzbek: the source. */
+            uz: string;
+        };
+        /** @description Rich text (paragraphs and lists, as the `richText` block of pages) per language. */
+        LocalizedRich: {
+            /** @description English. */
+            en?: components["schemas"]["PageNode"][] | null;
+            /** @description Russian. */
+            ru?: components["schemas"]["PageNode"][] | null;
+            /** @description Uzbek: the source. */
+            uz: components["schemas"]["PageNode"][];
         };
         /** @description Which notifications to mark read. */
         MarkRead: {
@@ -8922,7 +9478,7 @@ export interface components {
         };
         /** @description A lesson a teacher adds at the end of a module. */
         NewTeacherLesson: {
-            /** @description `text`. (`visual` is refused until visual lessons exist.) */
+            /** @description `text` or `visual`. */
             kind: string;
             /**
              * Format: uuid
@@ -8933,6 +9489,11 @@ export interface components {
             slug?: string | null;
             /** @description Title of the Uzbek draft (1 to 200 characters). */
             title: string;
+            /**
+             * Format: uuid
+             * @description For `visual`: the visual lesson it shows, one the teacher created or a published one.
+             */
+            visualId?: string | null;
         };
         /** @description A new thread. */
         NewThread: {
@@ -8942,6 +9503,15 @@ export interface components {
             tag: string;
             /** @description Title, 5–200 characters. */
             title: string;
+        };
+        /** @description A visual lesson to create. */
+        NewVisual: {
+            data?: components["schemas"]["VisualData"] | null;
+            /**
+             * @description Slug: a lowercase letter, then lowercase letters, digits and hyphens; 2 to 60 characters.
+             *     It cannot change later.
+             */
+            slug: string;
         };
         /** @description The next deadline of a class for the caller. */
         NextDeadline: {
@@ -8978,6 +9548,16 @@ export interface components {
         };
         /** @description The body of a request that takes no fields. */
         NoFields: Record<string, never>;
+        /**
+         * @description What a node of the scene stands for; the renderer picks the icon by it.
+         * @enum {string}
+         */
+        NodeKind: "pod" | "service" | "namespace" | "node" | "internet" | "user" | "file" | "process" | "database" | "dns" | "ingress" | "policy" | "secret" | "configmap" | "serviceaccount" | "role" | "volume";
+        /**
+         * @description How a node is drawn at a step.
+         * @enum {string}
+         */
+        NodeState: "normal" | "highlight" | "dim" | "hidden";
         /** @description A notification. */
         NotificationItem: {
             /**
@@ -9973,6 +10553,50 @@ export interface components {
             /** @description Title. */
             title: string;
         };
+        /** @description A visual lesson as readers get it: the published document in one language. */
+        PublicVisualLesson: {
+            /**
+             * Format: int32
+             * @description Minutes a learner needs.
+             */
+            duration: number;
+            /** @description What the learner knows afterwards. */
+            goals: string[];
+            labTemplate?: components["schemas"]["VisualLabRef"] | null;
+            /** @description The day the statements were last checked (`2026-12-23`). */
+            lastChecked?: string | null;
+            /**
+             * Format: int32
+             * @description Level 1 to 3.
+             */
+            level: number;
+            /**
+             * @description Language of the texts: the request's (`Accept-Language`) when every text of the lesson
+             *     exists in it, else `uz`.
+             */
+            locale: components["schemas"]["Locale"];
+            /**
+             * @description True when `locale` is not the language the request asked for. The whole lesson falls
+             *     back, never one text.
+             */
+            localeFallback: boolean;
+            /** @description When this revision was published (RFC 3339). */
+            publishedAt: string;
+            /** @description The picture. */
+            scene: components["schemas"]["ResolvedScene"];
+            /** @description Slug. */
+            slug: string;
+            /** @description Where the statements were checked. */
+            sources: components["schemas"]["VisualSource"][];
+            /** @description The steps in order. Each names the state of every link and node of the scene. */
+            steps: components["schemas"]["ResolvedStep"][];
+            /** @description What the lesson is about. */
+            summary: string;
+            /** @description Title. */
+            title: string;
+            /** @description Tools the lesson was checked with. */
+            toolVersions: components["schemas"]["VisualToolVersion"][];
+        };
         /** @description A question with its answer key, as an author writes it. */
         QuestionDraft: {
             /**
@@ -10168,6 +10792,104 @@ export interface components {
             /** @description The lab's title. */
             title: string;
         };
+        /** @description A group in one language. */
+        ResolvedGroup: {
+            /**
+             * Format: int32
+             * @description Height in cells.
+             */
+            h: number;
+            /** @description Id. */
+            id: string;
+            /** @description What it stands for. */
+            kind: components["schemas"]["GroupKind"];
+            /** @description Its name in the picture. */
+            label: string;
+            /**
+             * Format: int32
+             * @description Width in cells.
+             */
+            w: number;
+            /**
+             * Format: int32
+             * @description Left column.
+             */
+            x: number;
+            /**
+             * Format: int32
+             * @description Top row.
+             */
+            y: number;
+        };
+        /** @description A link in one language. */
+        ResolvedLink: {
+            /** @description Id of the node it starts from. */
+            from: string;
+            /** @description Id. */
+            id: string;
+            /** @description Text on the arrow. */
+            label?: string | null;
+            /** @description Id of the node it ends at. */
+            to: string;
+        };
+        /** @description A node in one language. */
+        ResolvedNode: {
+            /** @description Id of the group it belongs to. */
+            group?: string | null;
+            /** @description Id. */
+            id: string;
+            /** @description What it stands for. */
+            kind: components["schemas"]["NodeKind"];
+            /** @description Its name in the picture. */
+            label: string;
+            /**
+             * Format: int32
+             * @description Column.
+             */
+            x: number;
+            /**
+             * Format: int32
+             * @description Row.
+             */
+            y: number;
+        };
+        /** @description The picture in one language. */
+        ResolvedScene: {
+            /** @description The grid. */
+            grid: components["schemas"]["Grid"];
+            /** @description Groups. */
+            groups: components["schemas"]["ResolvedGroup"][];
+            /** @description Links. */
+            links: components["schemas"]["ResolvedLink"][];
+            /** @description Nodes. */
+            nodes: components["schemas"]["ResolvedNode"][];
+        };
+        /** @description A step in one language. */
+        ResolvedStep: {
+            code?: components["schemas"]["StepCode"] | null;
+            /** @description What the picture shows at this step, for screen readers. */
+            description: string;
+            /** @description Id. */
+            id: string;
+            /** @description The state of every link of the scene at this step, by link id. */
+            links: {
+                [key: string]: components["schemas"]["LinkState"];
+            };
+            /** @description The state of every node of the scene at this step, by node id. */
+            nodes: {
+                [key: string]: components["schemas"]["NodeState"];
+            };
+            /** @description Short points under the text. */
+            points: string[];
+            /** @description The step's name on its button; `null`: use its number. */
+            short?: string | null;
+            /** @description The explanation: paragraphs and lists. */
+            text: components["schemas"]["PageNode"][];
+            /** @description Title. */
+            title: string;
+            /** @description Ids of the groups with a policy wall drawn around them. */
+            walls: string[];
+        };
         /** @description Body of `POST …/return`. */
         ReturnRequest: {
             /** @description What the author should change (1 to 2000 characters). */
@@ -10306,6 +11028,77 @@ export interface components {
         RoleChange: {
             /** @description The new role. A co-teacher must have the realm role `teacher`. */
             role: components["schemas"]["MemberRole"];
+        };
+        /** @description The picture: what is drawn at every step, in one state or another. */
+        Scene: {
+            /** @description The grid. */
+            grid: components["schemas"]["Grid"];
+            /** @description Groups (at most 12). */
+            groups?: components["schemas"]["SceneGroup"][];
+            /** @description Links (at most 80). */
+            links?: components["schemas"]["SceneLink"][];
+            /** @description Nodes (1 to 40). */
+            nodes: components["schemas"]["SceneNode"][];
+        };
+        /** @description A rectangle of cells drawn under the nodes. */
+        SceneGroup: {
+            /**
+             * Format: int32
+             * @description Height in cells.
+             */
+            h: number;
+            /** @description Id, unique among the groups, nodes and links of the scene. */
+            id: string;
+            /** @description What it stands for. */
+            kind: components["schemas"]["GroupKind"];
+            /** @description Its name in the picture. */
+            label: components["schemas"]["Localized"];
+            /**
+             * Format: int32
+             * @description Width in cells.
+             */
+            w: number;
+            /**
+             * Format: int32
+             * @description Left column.
+             */
+            x: number;
+            /**
+             * Format: int32
+             * @description Top row.
+             */
+            y: number;
+        };
+        /** @description An arrow from one node to another. */
+        SceneLink: {
+            /** @description Id of the node it starts from. */
+            from: string;
+            /** @description Id, unique among the groups, nodes and links of the scene. */
+            id: string;
+            label?: components["schemas"]["Localized"] | null;
+            /** @description Id of the node it ends at. */
+            to: string;
+        };
+        /** @description A thing of the picture, in one cell. */
+        SceneNode: {
+            /** @description Id of the group it belongs to. */
+            group?: string | null;
+            /** @description Id, unique among the groups, nodes and links of the scene. */
+            id: string;
+            /** @description What it stands for. */
+            kind: components["schemas"]["NodeKind"];
+            /** @description Its name in the picture. */
+            label: components["schemas"]["Localized"];
+            /**
+             * Format: int32
+             * @description Column.
+             */
+            x: number;
+            /**
+             * Format: int32
+             * @description Row.
+             */
+            y: number;
         };
         /** @description A row of the learners' scoreboard. */
         ScoreRow: {
@@ -10483,6 +11276,13 @@ export interface components {
         StatusChange: {
             /** @description `testing`, `published` or `disabled` (`draft` only for a version never published). */
             status: components["schemas"]["TemplateStatus"];
+        };
+        /** @description Code shown at a step. */
+        StepCode: {
+            /** @description Language, for highlighting. */
+            language: components["schemas"]["CodeLanguage"];
+            /** @description The code (1 to 20 000 characters); line breaks and indentation are kept. */
+            text: string;
         };
         /**
          * @description Progress of one provisioning step.
@@ -11095,6 +11895,322 @@ export interface components {
             /** @description Issue time (RFC 3339). */
             issuedAt: string;
             /** @description `false` when the certificate was revoked. */
+            valid: boolean;
+        };
+        /** @description Body of `POST /admin/visual-lessons/validate`. */
+        VisualCheck: {
+            /** @description The document to check. */
+            data: Record<string, never>;
+        };
+        /** @description The document of a visual lesson: everything of it in all three languages (D-250). */
+        VisualData: {
+            /**
+             * Format: int32
+             * @description Minutes a learner needs (1 to 240).
+             */
+            duration: number;
+            /** @description What the learner knows afterwards (at most 8). */
+            goals?: components["schemas"]["Localized"][];
+            /** @description Id of the lab template offered on the last step. */
+            labTemplate?: string | null;
+            /** @description The day the statements were last checked (`2026-12-23`). */
+            lastChecked?: string | null;
+            /**
+             * Format: int32
+             * @description Level 1 to 3.
+             */
+            level: number;
+            /** @description The picture. */
+            scene: components["schemas"]["Scene"];
+            /** @description Where the statements were checked (at most 30). */
+            sources?: components["schemas"]["VisualSource"][];
+            /** @description The steps in order (2 to 20). */
+            steps: components["schemas"]["VisualStep"][];
+            /** @description What the lesson is about (1 to 600 characters). */
+            summary: components["schemas"]["Localized"];
+            /** @description Title (1 to 200 characters). */
+            title: components["schemas"]["Localized"];
+            /** @description Tools the lesson was checked with (at most 20). */
+            toolVersions?: components["schemas"]["VisualToolVersion"][];
+        };
+        /** @description A visual lesson, for the editor. */
+        VisualDetail: {
+            /** @description When it was created (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            published?: components["schemas"]["VisualRevision"] | null;
+            /** @description Published and superseded revisions, newest first. */
+            revisions: components["schemas"]["VisualRevisionInfo"][];
+            /** @description Slug. */
+            slug: string;
+            working?: components["schemas"]["VisualRevision"] | null;
+        };
+        /** @description Body of `PUT …/draft`. */
+        VisualDraft: {
+            /**
+             * @description `updatedAt` of the working copy the editor loaded; absent when it loaded none. When the
+             *     working copy is no longer that one, the save is refused (409 `stale-draft`).
+             */
+            baseUpdatedAt?: string | null;
+            /** @description The document. A field that is not in the format is refused (422 with its JSON pointer). */
+            data: components["schemas"]["VisualData"];
+        };
+        /** @description An exported visual lesson. */
+        VisualExport: {
+            /** @description Format of `source`. */
+            format: components["schemas"]["VisualFormat"];
+            /** @description Slug. */
+            slug: string;
+            /** @description The file: `slug` and `data` (the working copy, else the published revision). */
+            source: string;
+        };
+        /**
+         * @description Format of an exported visual lesson.
+         * @enum {string}
+         */
+        VisualFormat: "yaml" | "json";
+        /** @description Body of `POST /admin/visual-lessons/import`. */
+        VisualImport: {
+            /** @description The file: YAML or JSON with the keys `slug` and `data`, as an export writes it. */
+            source: string;
+        };
+        /** @description The lab offered on the last step of a visual lesson. */
+        VisualLabRef: {
+            /** @description Lab template id. */
+            id: string;
+            /** @description Its title. */
+            title: string;
+        };
+        /** @description Which languages a document has. */
+        VisualLanguageFlags: {
+            /** @description English. */
+            en: boolean;
+            /** @description Russian. */
+            ru: boolean;
+            /** @description Uzbek: always. */
+            uz: boolean;
+        };
+        /** @description The languages of a document. */
+        VisualLanguages: {
+            /** @description English. */
+            en: components["schemas"]["LanguagePresence"];
+            /** @description Russian. */
+            ru: components["schemas"]["LanguagePresence"];
+            /** @description Uzbek: always present. */
+            uz: components["schemas"]["LanguagePresence"];
+        };
+        /** @description One problem of a document. */
+        VisualProblem: {
+            /**
+             * @description What kind of problem: `required`, `unknown`, `type`, `length`, `range`, `format`,
+             *     `duplicate`, `reference`, `overlap`, `loop`, `href`, `date`, `invalid`.
+             */
+            code: string;
+            /** @description JSON pointer of the value in the request body (`/data/scene/links/0/from`). */
+            field: string;
+            /** @description The problem in the request's language. */
+            message: string;
+        };
+        /** @description A visual lesson another content names (a lesson of a course, a `visual` block). */
+        VisualRef: {
+            /** @description Slug: `GET /api/v1/visual-lessons/{slug}`. */
+            slug: string;
+        };
+        /** @description Body of `POST …/return`. */
+        VisualReturn: {
+            /** @description What the author should change (1 to 1000 characters). */
+            note: string;
+        };
+        /** @description A working copy of a visual lesson that waits for review. */
+        VisualReviewItem: {
+            /** @description True when nothing of the visual lesson is published yet. */
+            first: boolean;
+            /**
+             * Format: uuid
+             * @description Id of the visual lesson.
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The working copy.
+             */
+            revision: string;
+            /** @description Its slug. */
+            slug: string;
+            /** @description When (RFC 3339). */
+            submittedAt: string;
+            /**
+             * Format: uuid
+             * @description Who sent it.
+             */
+            submittedBy?: string | null;
+            /** @description Uzbek title of the working copy. */
+            title: string;
+        };
+        /** @description One saved state of a visual lesson. */
+        VisualRevision: {
+            /** @description When it was first saved (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Who saved it first.
+             */
+            createdBy?: string | null;
+            /** @description The document, in all languages. */
+            data: components["schemas"]["VisualData"];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Which languages the document has, and what the others lack. */
+            languages: components["schemas"]["VisualLanguages"];
+            /**
+             * Format: int32
+             * @description 1, 2, … in the order of publishing; `null` for a working copy.
+             */
+            number?: number | null;
+            /** @description When it was published (RFC 3339). */
+            publishedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description The administrator who published it.
+             */
+            publishedBy?: string | null;
+            /** @description When it was returned (RFC 3339). */
+            returnedAt?: string | null;
+            /** @description Why an administrator returned it; `null` once it is submitted again. */
+            reviewNote?: string | null;
+            /** @description State. */
+            state: components["schemas"]["VisualRevisionState"];
+            /** @description When it was submitted for review (RFC 3339). */
+            submittedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Who submitted it.
+             */
+            submittedBy?: string | null;
+            /**
+             * @description When it was last saved, submitted, returned or published (RFC 3339). A save sends it back
+             *     as `baseUpdatedAt`.
+             */
+            updatedAt: string;
+            /**
+             * Format: uuid
+             * @description Who saved it last.
+             */
+            updatedBy?: string | null;
+        };
+        /** @description A published or superseded revision in the history list. */
+        VisualRevisionInfo: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Number.
+             */
+            number: number;
+            /** @description When it was published (RFC 3339). */
+            publishedAt: string;
+            /**
+             * Format: uuid
+             * @description The administrator who published it.
+             */
+            publishedBy?: string | null;
+            /** @description `published` or `superseded`. */
+            state: components["schemas"]["VisualRevisionState"];
+        };
+        /**
+         * @description State of a revision of a visual lesson.
+         * @enum {string}
+         */
+        VisualRevisionState: "draft" | "submitted" | "published" | "superseded";
+        /** @description Where a statement of the lesson was checked. */
+        VisualSource: {
+            /** @description Name of the page (1 to 200 characters). */
+            title: string;
+            /** @description Its `https://` address. */
+            url: string;
+        };
+        /** @description One step of a visual lesson, with its texts in every language. */
+        VisualStep: {
+            code?: components["schemas"]["StepCode"] | null;
+            /**
+             * @description What the picture shows at this step, for screen readers (1 to 600 characters). Required
+             *     in every language the step has.
+             */
+            description: components["schemas"]["Localized"];
+            /** @description Id, unique among the steps. */
+            id: string;
+            /** @description The state of links at this step, by link id. A link that is not named is `hidden`. */
+            links?: {
+                [key: string]: components["schemas"]["LinkState"];
+            };
+            /** @description The state of nodes at this step, by node id. A node that is not named is `normal`. */
+            nodes?: {
+                [key: string]: components["schemas"]["NodeState"];
+            };
+            /** @description Short points under the text (at most 8). */
+            points?: components["schemas"]["Localized"][];
+            short?: components["schemas"]["Localized"] | null;
+            /** @description The explanation: paragraphs and lists (1 to 20 nodes per language). */
+            text: components["schemas"]["LocalizedRich"];
+            /** @description Title (1 to 200 characters). */
+            title: components["schemas"]["Localized"];
+            /** @description Ids of the groups with a policy wall drawn around them. */
+            walls?: string[];
+        };
+        /** @description A visual lesson in the admin list. */
+        VisualSummary: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            languages?: components["schemas"]["VisualLanguageFlags"] | null;
+            /**
+             * Format: int64
+             * @description How many lessons of courses show it.
+             */
+            lessons: number;
+            /** @description When it was published (RFC 3339). */
+            publishedAt?: string | null;
+            /**
+             * Format: int32
+             * @description Number of the published revision.
+             */
+            publishedNumber?: number | null;
+            /** @description Slug. */
+            slug: string;
+            /**
+             * @description Uzbek title of the working copy, else of the published revision; `null` when nothing is
+             *     written yet.
+             */
+            title?: string | null;
+            /** @description When the working copy, else the published revision, last changed (RFC 3339). */
+            updatedAt?: string | null;
+            working?: components["schemas"]["VisualRevisionState"] | null;
+        };
+        /** @description A tool the lesson was checked with. */
+        VisualToolVersion: {
+            /** @description Tool, such as `kubernetes` (1 to 60 characters). */
+            tool: string;
+            /** @description Version (1 to 60 characters). */
+            version: string;
+        };
+        /** @description Answer of `POST /admin/visual-lessons/validate`. */
+        VisualValidation: {
+            /** @description Every problem found; empty when valid. */
+            errors: components["schemas"]["VisualProblem"][];
+            languages?: components["schemas"]["VisualLanguages"] | null;
+            /** @description True when the document can be saved. */
             valid: boolean;
         };
         /** @description Opens or closes write-ups. */
@@ -19077,6 +20193,843 @@ export interface operations {
             };
         };
     };
+    list_visual_lessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Visual lessons, by slug */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualSummary"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVisual"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Another visual lesson has this slug (`slug-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid slug, or an invalid document (as `PUT …/draft`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualImport"];
+            };
+        };
+        responses: {
+            /** @description The draft of an existing visual lesson was replaced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description A visual lesson was created with this draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a readable file, or an invalid document (as `PUT …/draft`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    visual_review_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Submitted working copies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualReviewItem"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    visual_lesson_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JSON Schema (draft-07) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    validate_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualCheck"];
+            };
+        };
+        responses: {
+            /** @description Whether the document can be saved, and every problem with the JSON pointer of its value */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualValidation"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    visual_lesson_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visual lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_visual_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualDraft"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy changed since the editor loaded it (`stale-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid document: an unknown field, an id that names nothing, a place outside the grid, a missing description, an unsafe link, a text of the wrong length. `errors[].field` is the JSON pointer of the value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    discard_visual_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_visual_lesson: {
+        parameters: {
+            query?: {
+                /** @description `yaml` (the default) or `json`. */
+                format?: "yaml" | "json";
+            };
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualExport"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing is written yet (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publish_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoFields"];
+            };
+        };
+        responses: {
+            /** @description The published revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The document names a lab template that does not exist (`/data/labTemplate`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    return_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualReturn"];
+            };
+        };
+        responses: {
+            /** @description The draft, with `reviewNote` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is not in review (`not-submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The note is empty or longer than 1000 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    visual_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+                /** @description Revision id */
+                revision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision of this visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restore_visual_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+                /** @description Id of a published or superseded revision */
+                revision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or no such published revision of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submit_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoFields"];
+            };
+        };
+        responses: {
+            /** @description The submitted working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is already in review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The document names a lab template that does not exist (`/data/labTemplate`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_articles: {
         parameters: {
             query?: {
@@ -24851,6 +26804,112 @@ export interface operations {
             };
         };
     };
+    lesson_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Course slug */
+                slug: string;
+                /** @description Lesson slug */
+                lesson_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visual lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVisualLesson"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's plan does not include the course */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such course or lesson, not enrolled, or the lesson shows no published visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lesson_embedded_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Course slug */
+                slug: string;
+                /** @description Lesson slug */
+                lesson_slug: string;
+                /** @description Slug of the visual lesson (`slug` of the `visual` block) */
+                visual_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visual lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVisualLesson"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller's plan does not include the course */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such course or lesson, not enrolled, or the lesson does not show this visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_preferences: {
         parameters: {
             query?: never;
@@ -25425,7 +27484,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Invalid title or slug, or a kind other than `text` */
+            /** @description Invalid title or slug, a kind other than `text` and `visual`, or a `visualId` that is missing or names no visual lesson the caller may use */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -26135,6 +28194,610 @@ export interface operations {
             };
         };
     };
+    teacher_visual_lessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's visual lessons, by slug */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualSummary"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_create_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVisual"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Another visual lesson has this slug (`slug-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid slug, or an invalid document (as `PUT …/draft`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_visual_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JSON Schema (draft-07) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_validate_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualCheck"];
+            };
+        };
+        responses: {
+            /** @description Whether the document can be saved, and every problem with the JSON pointer of its value */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualValidation"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_visual_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visual lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or someone else created it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_save_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisualDraft"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or someone else created it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy changed since the editor loaded it (`stale-draft`), or it waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid document; `errors[].field` is the JSON pointer of the value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_discard_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or someone else created it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_export_visual: {
+        parameters: {
+            query?: {
+                /** @description `yaml` (the default) or `json`. */
+                format?: "yaml" | "json";
+            };
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualExport"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or someone else created it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing is written yet (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_visual_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+                /** @description Revision id */
+                revision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision, or someone else created the visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_restore_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+                /** @description Id of a published or superseded revision */
+                revision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher, or the revision is someone else's work */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published revision, or someone else created the visual lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_submit_visual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Visual lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoFields"];
+            };
+        };
+        responses: {
+            /** @description The submitted working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualRevision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such visual lesson, or someone else created it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is already in review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The document names a lab template that does not exist (`/data/labTemplate`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_threads: {
         parameters: {
             query?: {
@@ -26253,6 +28916,38 @@ export interface operations {
                 };
             };
             /** @description No such thread, or hidden and not the caller's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_visual_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Slug of the visual lesson */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visual lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVisualLesson"];
+                };
+            };
+            /** @description No such visual lesson, nothing of it is published, or it is read through its course */
             404: {
                 headers: {
                     [name: string]: unknown;
