@@ -40,6 +40,7 @@ export const lessonKindTone = {
   text: "muted",
   lab: "green",
   quiz: "warning",
+  visual: "blue",
 } as const satisfies Record<Schemas["LessonKind"], string>;
 export const orderTone = {
   paid: "green",

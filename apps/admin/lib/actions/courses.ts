@@ -48,6 +48,7 @@ const EMPTY: Record<Schemas["LessonKind"], Schemas["AdminLessonContent"]> = {
   text: { kind: "text", blocks: [] },
   lab: { kind: "lab" },
   quiz: { kind: "quiz", passMark: 60, questions: [] },
+  visual: { kind: "visual" },
 };
 
 /** Adds an empty lesson of a kind to a module and opens its editor. */

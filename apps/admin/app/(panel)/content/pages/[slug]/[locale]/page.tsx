@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import { BlocksView } from "@kubesec/content-editor";
 import { AdminPageHeader, Badge, Button } from "@kubesec/ui";
+=======
+import { AdminPageHeader, Badge, Button, PageBlocks } from "@kubesec/ui";
+import type { PageBlock as RenderedBlock } from "@kubesec/ui/page-blocks";
+>>>>>>> 2ee1c17 (web, admin, e2e: the smallest typing fixes after the step 21 API types)
 import type { Metadata } from "next";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -156,8 +161,13 @@ export default async function PageEditorPage({ params, searchParams }: Props) {
             ) : null}
           </dl>
           <div className="border-line-strong bg-base rounded-lg border p-6">
+<<<<<<< HEAD
             <BlocksView
               blocks={viewed.blocks}
+=======
+            <PageBlocks
+              blocks={viewed.blocks as RenderedBlock[]}
+>>>>>>> 2ee1c17 (web, admin, e2e: the smallest typing fixes after the step 21 API types)
               lang={detail.locale}
               mediaUrl={mediaUrl}
               messages={{ preview: messages.pages.preview }}

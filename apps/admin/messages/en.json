@@ -161,7 +161,8 @@
       "video": "video",
       "text": "text",
       "lab": "lab",
-      "quiz": "quiz"
+      "quiz": "quiz",
+      "visual": "visual"
     },
     "details": "Course details",
     "fields": {

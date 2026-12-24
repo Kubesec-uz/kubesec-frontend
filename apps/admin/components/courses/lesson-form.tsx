@@ -60,6 +60,9 @@ export function LessonForm({
           passMark: number(form, "passMark") ?? content.passMark,
           questions: questions.map(toDraft),
         };
+      case "visual":
+        // The picture and its steps are edited in the visual lesson editor (step 21).
+        return content;
     }
   };
 
