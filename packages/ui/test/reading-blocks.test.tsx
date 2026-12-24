@@ -220,7 +220,10 @@ describe("ReadingBlocks", () => {
   it("image: from the app's address, with its text and caption; none without an address", () => {
     const image: PageBlock = { type: "image", mediaId: "m1", alt: "Sxema", caption: "1-rasm" };
     const { unmount } = draw([image], { mediaUrl: (id) => `/media/${id}` });
-    expect(screen.getByRole("img", { name: "Sxema" })).toHaveAttribute("src", "/media/m1");
+    const img = screen.getByRole("img", { name: "Sxema" });
+    expect(img).toHaveAttribute("src", "/media/m1");
+    // Its box has a shape before the file loads, so the text below does not move.
+    expect(img.parentElement!.className).toContain("aspect-video");
     expect(screen.getByText("1-rasm")).toBeInTheDocument();
     unmount();
     draw([image]);

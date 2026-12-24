@@ -197,8 +197,8 @@ function ReadingHeading({
       data-block="heading"
       className={cn("group flex items-baseline gap-2", level === 2 ? "mt-4" : "mt-1")}
     >
-      {/* Below the sticky header when an anchor is opened. */}
-      <Tag id={id} className={cn(readingHeadingClass[level], "scroll-mt-24")}>
+      {/* A little air above a heading that an anchor opens. */}
+      <Tag id={id} className={cn(readingHeadingClass[level], "scroll-mt-6")}>
         {block.text}
       </Tag>
       {id && label ? (
@@ -251,9 +251,40 @@ function RichText({
   });
 }
 
-function Picture({ block, mediaUrl }: { block: PageImageBlock; mediaUrl?: MediaUrl }) {
+function Picture({
+  block,
+  mediaUrl,
+  look = "page",
+}: {
+  block: PageImageBlock;
+  mediaUrl?: MediaUrl;
+  look?: Reading["look"];
+}) {
   const src = mediaUrl ? mediaUrl(block.mediaId) : block.mediaUrl;
   if (!src) return null;
+  const caption = block.caption ? (
+    <figcaption className="text-14 text-subtle">{block.caption}</figcaption>
+  ) : null;
+  if (look === "reading") {
+    // The API does not say how large an upload is, and an image that takes its room only once
+    // it has loaded pushes the text below it down under the reader. So in a text the image gets
+    // a 16:9 box before it loads and is fitted into it whole, never cropped.
+    return (
+      <figure data-block="image" className="m-0 flex break-inside-avoid flex-col gap-3">
+        <div className="rounded-card border-line bg-code aspect-video w-full overflow-hidden border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={block.alt}
+            loading="lazy"
+            decoding="async"
+            className="size-full object-contain"
+          />
+        </div>
+        {caption}
+      </figure>
+    );
+  }
   return (
     <figure className="m-0 flex flex-col gap-3">
       {/* An uploaded file of unknown size, served by the API: next/image has nothing to add. */}
@@ -265,9 +296,7 @@ function Picture({ block, mediaUrl }: { block: PageImageBlock; mediaUrl?: MediaU
         decoding="async"
         className="rounded-card border-line h-auto max-w-full self-start border"
       />
-      {block.caption ? (
-        <figcaption className="text-14 text-subtle">{block.caption}</figcaption>
-      ) : null}
+      {caption}
     </figure>
   );
 }
@@ -563,7 +592,7 @@ function Block({ block, reading }: { block: ReadingBlock; reading: Reading }) {
     case "richText":
       return <RichText nodes={block.nodes} look={look} />;
     case "image":
-      return <Picture block={block} mediaUrl={reading.mediaUrl} />;
+      return <Picture block={block} mediaUrl={reading.mediaUrl} look={look} />;
   }
   // The other blocks say something in the page's language.
   if (!labels) return null;
