@@ -305,18 +305,19 @@ test("courses: from the list to a new course with a module and lessons", async (
   await click(page, button(page, "Yaratish"));
   await expect(page.locator("h1")).toHaveText("Yangi dars");
 
-  const text = page.getByRole("textbox", { name: "Matn" });
+  // The lesson's text is written in blocks (step 21; the whole editor: content-lessons.spec.ts).
+  await page.getByLabel("Sarlavha", { exact: true }).fill("Yangi dars");
+  await click(page, button(page, "Blok qoʻshish"));
+  const text = page.getByRole("textbox", { name: /^Matn/ });
   await click(page, text);
   await page.keyboard.type("kubectl");
   await page.keyboard.press("Control+A");
   await click(page, button(page, "Kod"));
   await expect(text).toHaveValue("`kubectl`");
-  await click(page, button(page, "Eslatma"));
-  await expect(text).toHaveValue("> `kubectl`");
-  await click(page, page.getByRole("button", { name: "Saqlash" }));
-  await expect(page.getByText("Saqlandi")).toBeVisible();
+  await click(page, button(page, "Qoralamani saqlash"));
+  await expect(page.getByText("Qoralama saqlandi")).toBeVisible();
   await page.reload();
-  await expect(text).toHaveValue("> `kubectl`");
+  await expect(text).toHaveValue("`kubectl`");
 
   await click(page, page.getByRole("link", { name: "← Sinov kursi" }));
   await click(page, button(page, "Nashr qilish"));
@@ -627,13 +628,13 @@ test("lessons: a quiz keeps its right answer when options and questions change",
   await second.getByLabel("Savol matni").fill("Ikkinchi?");
   await second.getByRole("textbox", { name: "1-variant" }).fill("A");
   await second.getByRole("textbox", { name: "2-variant" }).fill("B");
-  await click(page, page.getByRole("button", { name: "Saqlash" }));
+  await click(page, button(page, "Sozlamalarni saqlash"));
   // No right answer was chosen: the browser holds the form back.
   await expect(page.getByText("Saqlandi")).toHaveCount(0);
   await click(page, second.getByRole("radio", { name: "2-variant toʻgʻri" }));
   await click(page, second.getByRole("button", { name: "Amallar: 2-savol" }));
   await click(page, page.getByRole("menuitem", { name: "Yuqoriga surish" }));
-  await click(page, page.getByRole("button", { name: "Saqlash" }));
+  await click(page, button(page, "Sozlamalarni saqlash"));
   await expect(page.getByText("Saqlandi")).toBeVisible();
   await page.reload();
   await expect(first.getByLabel("Savol matni")).toHaveValue("Ikkinchi?");

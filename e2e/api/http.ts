@@ -56,7 +56,7 @@ export function signedIn({ user }: Call): string {
 
 type Json<R> = R extends { content: { "application/json": infer B } }
   ? B
-  : R extends { content: { "text/csv": infer B } }
+  : R extends { content: { "text/csv": infer B } | { "text/markdown": infer B } }
     ? B
     : R extends { content: { "image/*": unknown } | { "application/octet-stream": unknown } }
       ? Binary

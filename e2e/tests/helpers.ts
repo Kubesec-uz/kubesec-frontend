@@ -346,6 +346,9 @@ const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 /** The a11y project's checks on the page as it is: no sideways overflow, no axe violations. */
 export async function expectAccessible(page: Page, width: number) {
+  // After a server action revalidates the page, React puts the new <title> in place of the old
+  // one; between the two the document has none for a moment, which is not what axe is asked about.
+  await expect(page).toHaveTitle(/\S/);
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth, "horizontal overflow").toBeLessThanOrEqual(width);
   await page.addScriptTag({ path: axePath });

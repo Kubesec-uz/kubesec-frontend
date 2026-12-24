@@ -10,6 +10,7 @@ import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
 import { ctf, ctfControl, ctfStream } from "./ctf.ts";
 import { catalog } from "./catalog.ts";
+import { content, contentControl } from "./content.ts";
 import { docs } from "./docs.ts";
 import { forum } from "./forum.ts";
 import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
@@ -37,6 +38,7 @@ live(routes);
 labs(routes);
 labsAdmin(routes);
 pages(routes);
+content(routes);
 ctf(routes);
 
 createServer(async (request, response) => {
@@ -102,6 +104,15 @@ createServer(async (request, response) => {
       return send(200, forgetPage(url.searchParams.get("user") ?? "", language));
     } catch (error) {
       return send(400, error instanceof Fail ? error.problem : undefined);
+    }
+  }
+  // For the tests: another person saves or deletes a text's working copy (not an API route).
+  if (url.pathname === "/e2e/content" && request.method === "POST") {
+    try {
+      const body = JSON.parse(await readBody(request)) as Parameters<typeof contentControl>[1];
+      return send(200, contentControl(url.searchParams.get("user") ?? "", body));
+    } catch (error) {
+      return send(error instanceof Fail ? error.problem.status : 400);
     }
   }
   // For the tests: moves a user's CTF event as other people and time would (not an API route).

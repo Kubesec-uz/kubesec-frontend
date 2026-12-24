@@ -43,6 +43,13 @@ export default defineConfig({
     // Step 21: the reading layout of a text lesson, and the docs pages.
     { name: "reading", testMatch: /\/reading\.spec\.ts$/, use: { baseURL: WEB_URL } },
     { name: "docs", testMatch: /\/docs\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    // Step 21: the editors of lessons and docs in the admin panel.
+    {
+      name: "content-lessons",
+      testMatch: /\/content-lessons\.spec\.ts$/,
+      use: { baseURL: ADMIN_URL },
+    },
+    { name: "content-docs", testMatch: /\/content-docs\.spec\.ts$/, use: { baseURL: ADMIN_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

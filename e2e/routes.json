@@ -304,6 +304,30 @@
       "session": true
     },
     {
+      "path": "/content/docs",
+      "session": true
+    },
+    {
+      "path": "/content/docs/00000000-0000-7000-8000-000000007a02",
+      "session": true
+    },
+    {
+      "path": "/content/docs/00000000-0000-7000-8000-000000007a02?lang=ru&review=1",
+      "session": true
+    },
+    {
+      "path": "/content/review",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007202?lang=ru",
+      "session": true
+    },
+    {
+      "path": "/courses/00000000-0000-7000-8000-000000007102/lessons/00000000-0000-7000-8000-000000007203?review=1",
+      "session": true
+    },
+    {
       "path": "/payments",
       "design": "AdminPayments",
       "session": true

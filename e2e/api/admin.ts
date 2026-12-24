@@ -248,6 +248,8 @@ const stateOf = perUser(() => ({
   exports: [] as Schemas["Export"][],
 }));
 type State = ReturnType<typeof stateOf>;
+/** An administrator's copy, for the fixtures that hang on its courses and users (`content.ts`). */
+export const adminState = stateOf;
 
 function find<T>(items: T[], wanted: string | undefined, key: (item: T) => string): T {
   const item = items.find((candidate) => key(candidate) === wanted);
