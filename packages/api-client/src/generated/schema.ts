@@ -115,6 +115,301 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/content/docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The whole docs tree: sections with their names, pages with their state in each language. */
+        get: operations["admin_docs_tree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/docs/nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds a section or page at the end of a section (or of the top level). The tree has at most
+         *     four levels.
+         */
+        post: operations["admin_create_doc_node"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/docs/nodes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a section with nothing in it, or a page that was never published. */
+        delete: operations["admin_delete_doc_node"];
+        options?: never;
+        head?: never;
+        /**
+         * Moves a section or page: into another section, to another place, or both. The addresses of
+         *     the published pages follow; the old ones keep answering as redirects.
+         */
+        patch: operations["admin_move_doc_node"];
+        trace?: never;
+    };
+    "/api/v1/admin/content/docs/nodes/{id}/names/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Names a section in one language (title and slug). The Uzbek name comes first; a language
+         *     without a name uses it. The addresses of the published pages under it follow.
+         */
+        put: operations["admin_name_doc_section"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A lesson for the content editor: where it is, its shared metadata, its state per language. */
+        get: operations["admin_content_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/lessons/{id}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the metadata of a lesson that is the same in every language. */
+        patch: operations["admin_content_lesson_meta"];
+        trace?: never;
+    };
+    "/api/v1/admin/content/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The working copies that wait for review, the oldest first. */
+        get: operations["admin_content_review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A lesson or docs page in one language: the working copy, what is published, the history. */
+        get: operations["admin_content_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the working copy, replacing the one there was. Readers see nothing of it until it is
+         *     published. A copy that waits for review stays submitted.
+         */
+        put: operations["admin_content_save_draft"];
+        post?: never;
+        /** Throws the working copy away. What is published stays. */
+        delete: operations["admin_content_discard_draft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The working copy (else the published revision) as Markdown with front matter. */
+        get: operations["admin_content_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reads Markdown with front matter and saves it as the working copy. It is never published by
+         *     this route.
+         */
+        post: operations["admin_content_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publishes the working copy (a draft or a submitted one): it becomes the revision readers get
+         *     and the one before it is kept in the history.
+         */
+        post: operations["admin_content_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Returns a submitted copy to its author with a note; it is a draft again. */
+        post: operations["admin_content_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/revisions/{rev}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One revision of a lesson or docs page, with its blocks. */
+        get: operations["admin_content_revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/revisions/{rev}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copies a published or superseded revision into the working copy. Nothing changes for readers
+         *     until it is published.
+         */
+        post: operations["admin_content_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{kind}/{id}/{locale}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the draft for review. */
+        post: operations["admin_content_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/courses": {
         parameters: {
             query?: never;
@@ -181,6 +476,27 @@ export interface paths {
         get?: never;
         /** Puts modules and lessons in a new order. Lessons may move to another module. */
         put: operations["reorder_course"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courses/{id}/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The teachers who may write the lessons of a course. */
+        get: operations["admin_course_teachers"];
+        /**
+         * Replaces the teachers of a course. A user writes lessons only with the `teacher` realm role;
+         *     this list says for which courses.
+         */
+        put: operations["admin_set_course_teachers"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2439,8 +2755,76 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The docs sidebar: published pages by group. */
+        /**
+         * The docs tree: sections and published pages, in the request's language.
+         * @description A page shows when its Uzbek text is published; its title, slug and address are those of the
+         *     asked language when it is published there, else the Uzbek ones. Top-level sections also carry
+         *     `items`, their own pages as step 19 listed them.
+         */
         get: operations["list_docs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docs/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When a docs page was published, the newest first: the revisions of the language the page is
+         *     answered in. No names.
+         */
+        get: operations["get_doc_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docs/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A published docs page by its address.
+         * @description An old address of the page, or its address in another language, answers the page with
+         *     `redirectTo`: its current address in the asked language.
+         */
+        get: operations["get_doc_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docs/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Searches the published docs pages in the request's language.
+         * @description Full-text search over title, summary and text: Russian and English words match in any form,
+         *     Uzbek words as written; the last word also matches as a prefix. A page that is not published
+         *     in the asked language is searched in Uzbek. At most 30 searches a minute from one address.
+         */
+        get: operations["search_docs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2456,7 +2840,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A published docs page with its neighbours. */
+        /**
+         * A published docs page by the address of step 19 (a section's slug and a page's slug), with
+         *     its neighbours.
+         * @description Answers the fields of step 19, and in `page` the page as `GET /api/v1/docs/page` gives it.
+         */
         get: operations["get_doc"];
         put?: never;
         post?: never;
@@ -3644,6 +4032,226 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teach/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The courses the caller teaches, with every lesson's state in each language, and the caller's
+         *     working copies with their review state.
+         */
+        get: operations["teacher_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/courses/{course_id}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds a text lesson at the end of a module, with an Uzbek draft that has the title. Learners
+         *     do not see the lesson until an administrator publishes its Uzbek text.
+         */
+        post: operations["teacher_create_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A lesson of a course the caller teaches: where it is, its shared metadata, its state per
+         *     language.
+         */
+        get: operations["teacher_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the shared metadata of a lesson, while nothing of the lesson is published. */
+        patch: operations["teacher_update_meta"];
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A lesson in one language: the working copy, what is published, the history. */
+        get: operations["teacher_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the working copy of a lesson. A copy that waits for review cannot be changed until an
+         *     administrator returns it.
+         */
+        put: operations["teacher_save_draft"];
+        post?: never;
+        /** Throws the working copy away, unless it waits for review. */
+        delete: operations["teacher_discard_draft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The working copy (else the published revision) as Markdown with front matter. */
+        get: operations["teacher_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads Markdown with front matter and saves it as the working copy. */
+        post: operations["teacher_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/revisions/{rev}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One revision of a lesson, with its blocks. */
+        get: operations["teacher_revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/revisions/{rev}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies a revision the caller wrote into the working copy. */
+        post: operations["teacher_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/content/lessons/{id}/{locale}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the draft for review. An administrator publishes it or returns it with a note. */
+        post: operations["teacher_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Uploads an image for a lesson. The body is the file itself, with the limits of the
+         *     administrator's upload: PNG, JPEG or WebP, at most 2 MiB and 4000 pixels a side.
+         */
+        post: operations["teacher_upload_media"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/threads": {
         parameters: {
             query?: never;
@@ -4041,6 +4649,29 @@ export interface components {
             topics: string[];
             /** @description Last change (RFC 3339). */
             updatedAt: string;
+        };
+        /** @description A node of the docs tree, for the editor. */
+        AdminDocNode: {
+            /** @description What is in a section, in order. */
+            children: components["schemas"]["AdminDocNode"][];
+            /** @description What the page's comments hang on. */
+            commentKey: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Section or page. */
+            kind: components["schemas"]["DocNodeKind"];
+            locales?: components["schemas"]["ContentLocales"] | null;
+            names?: components["schemas"]["SectionNames"] | null;
+            /** @description Pages: the current Uzbek address, once published. */
+            path?: string | null;
+            /**
+             * Format: int32
+             * @description Place among its siblings, from 0.
+             */
+            position: number;
         };
         /** @description An event, for an administrator. */
         AdminEvent: {
@@ -5054,6 +5685,11 @@ export interface components {
             /** @description Role or position. */
             role: string;
         };
+        /**
+         * @description What a callout says.
+         * @enum {string}
+         */
+        CalloutVariant: "note" | "warning" | "security";
         /** @description One lab of the catalogue. */
         CatalogueLab: {
             /** @description What the learner is asked to do. */
@@ -5858,6 +6494,113 @@ export interface components {
             /** @description Title. */
             title: string;
         };
+        /** @description A lesson or docs page in one language, for the editor. */
+        ContentDetail: {
+            published?: components["schemas"]["Revision"] | null;
+            /** @description Published and superseded revisions, newest first. */
+            revisions: components["schemas"]["ContentRevisionInfo"][];
+            working?: components["schemas"]["Revision"] | null;
+        };
+        /** @description What an author writes of a lesson or docs page in one language. */
+        ContentDraft: {
+            /**
+             * @description `updatedAt` of the working copy this text was written from. When the working copy has
+             *     been saved by someone since, the answer is 409 `stale-draft`. Absent: no check.
+             */
+            baseUpdatedAt?: string | null;
+            /**
+             * @description Blocks in order (at most 300 and 400 KiB). A field or block type that is not listed is
+             *     refused (422 with its JSON pointer); fields that only answers carry are ignored.
+             */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description Lessons: what the learner will be able to do (at most 12, each at most 300 characters). */
+            goals?: string[];
+            /**
+             * @description Docs pages: the page's name in the navigation, when shorter than the title (at most 80
+             *     characters).
+             */
+            label?: string | null;
+            /** @description Lessons: what the learner should know before, in words (at most 12). */
+            prerequisitesText?: string[];
+            /** @description Lessons: short name for "next: …" links (at most 50 characters). */
+            shortTitle?: string | null;
+            /**
+             * @description Docs pages: the page's slug in this language. The Uzbek text needs one (made from the
+             *     title when absent); another language without one uses the Uzbek slug. Refused for
+             *     lessons.
+             */
+            slug?: string | null;
+            /** @description Summary (at most 600 characters). */
+            summary?: string;
+            /** @description Title (1 to 200 characters). */
+            title: string;
+        };
+        /** @description A lesson or docs page in every language. */
+        ContentLocales: {
+            /** @description English. */
+            en: components["schemas"]["LocaleSummary"];
+            /** @description Russian. */
+            ru: components["schemas"]["LocaleSummary"];
+            /** @description Uzbek. */
+            uz: components["schemas"]["LocaleSummary"];
+        };
+        /** @description A working copy that waits for review. */
+        ContentReviewItem: {
+            /**
+             * Format: uuid
+             * @description The lesson's course.
+             */
+            courseId?: string | null;
+            /** @description The course's title (Uzbek). */
+            courseTitle?: string | null;
+            /** @description True when nothing of it is published in this language yet. */
+            first: boolean;
+            /**
+             * Format: uuid
+             * @description Id of the lesson or docs page.
+             */
+            id: string;
+            /** @description `lesson` or `doc`. */
+            kind: components["schemas"]["OwnerKind"];
+            /** @description Language. */
+            locale: components["schemas"]["Locale"];
+            /**
+             * Format: uuid
+             * @description The revision.
+             */
+            revision: string;
+            /** @description When (RFC 3339). */
+            submittedAt: string;
+            /**
+             * Format: uuid
+             * @description Who sent it.
+             */
+            submittedBy?: string | null;
+            /** @description Title of the working copy. */
+            title: string;
+        };
+        /** @description A published or superseded revision in the history list. */
+        ContentRevisionInfo: {
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Number.
+             */
+            number: number;
+            /** @description When it was published (RFC 3339). */
+            publishedAt: string;
+            /**
+             * Format: uuid
+             * @description The administrator who published it; `null` for content that existed before step 21.
+             */
+            publishedBy?: string | null;
+            /** @description `published` or `superseded`. */
+            state: components["schemas"]["RevisionState"];
+        };
         /**
          * @description Editorial status of courses, paths and docs pages.
          * @enum {string}
@@ -6042,6 +6785,11 @@ export interface components {
          * @enum {string}
          */
         CourseTag: "practical" | "new" | "cert-prep" | "career-track" | "learning-path";
+        /** @description The teachers of a course. */
+        CourseTeachersBody: {
+            /** @description User ids (at most 50). */
+            userIds: string[];
+        };
         /**
          * @description Cover gradient design token.
          * @enum {string}
@@ -6063,6 +6811,22 @@ export interface components {
             locale?: components["schemas"]["Locale"] | null;
             /** @description Extra roles; every account is a student. */
             roles?: components["schemas"]["Role"][];
+        };
+        /** @description The id of a new docs node. */
+        CreatedDocNode: {
+            /**
+             * Format: uuid
+             * @description Id: of the section to name, or of the page whose draft to write.
+             */
+            id: string;
+        };
+        /** @description The id of a new lesson. */
+        CreatedLesson: {
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            id: string;
         };
         /** @description A created account. */
         CreatedUser: {
@@ -6148,6 +6912,15 @@ export interface components {
              */
             userId?: string | null;
         };
+        /** @description The address of a page in each language. */
+        DocAlternates: {
+            /** @description English. */
+            en: string;
+            /** @description Russian. */
+            ru: string;
+            /** @description Uzbek. */
+            uz: string;
+        };
         /** @description A block of a docs page. */
         DocBlock: {
             /** @description Anchor id. */
@@ -6172,14 +6945,15 @@ export interface components {
             /** @enum {string} */
             type: "callout";
         };
-        /** @description A docs sidebar group. */
-        DocGroup: {
-            /** @description Pages in order. */
-            items: components["schemas"]["DocItem"][];
-            /** @description Group slug. */
-            slug: string;
-            /** @description Title. */
-            title: string;
+        /** @description A published revision of a docs page. */
+        DocHistoryEntry: {
+            /**
+             * Format: int32
+             * @description Number.
+             */
+            number: number;
+            /** @description When it was published (RFC 3339). */
+            publishedAt: string;
         };
         /** @description A docs page in the sidebar. */
         DocItem: {
@@ -6197,19 +6971,118 @@ export interface components {
             /** @description Page slug. */
             slug: string;
         };
-        /** @description A docs page. */
+        /** @description A neighbouring docs page. */
+        DocNeighbour: {
+            /** @description Its name in the navigation: the short name when it has one, else the title. */
+            label: string;
+            /** @description Its address in the asked language. */
+            path: string;
+            /** @description Its title. */
+            title: string;
+        };
+        /**
+         * @description Kind of a node of the docs tree.
+         * @enum {string}
+         */
+        DocNodeKind: "section" | "page";
+        /** @description Where to move a node; absent fields stay as they are. */
+        DocNodePatch: {
+            /**
+             * Format: uuid
+             * @description The section it goes into; `null`: the top level.
+             */
+            parentId?: string | null;
+            /**
+             * Format: int32
+             * @description Its place among its siblings, from 0; larger than the last: the end.
+             */
+            position?: number | null;
+        };
+        /** @description A docs page as step 19 answered it, with the page of step 21 in `page`. */
         DocPage: {
-            /** @description Content. */
+            /**
+             * @description Content as the blocks of step 19 (`h2`, `p`, `code`, `callout`); what they cannot say is
+             *     left out. `page.blocks` has everything.
+             */
             blocks: components["schemas"]["DocBlock"][];
             /** @description Group slug. */
             group: string;
-            /** @description Lead paragraph. */
+            /** @description Lead paragraph (the summary). */
             lead: string;
             next?: components["schemas"]["DocLink"] | null;
+            /** @description The page as `GET /api/v1/docs/page` answers it. */
+            page: components["schemas"]["DocPageView"];
             prev?: components["schemas"]["DocLink"] | null;
             /** @description Page slug. */
             slug: string;
             /** @description Title. */
+            title: string;
+        };
+        /** @description A published docs page. */
+        DocPageView: {
+            /** @description Its address in each language. */
+            alternates: components["schemas"]["DocAlternates"];
+            /** @description Blocks in order. */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description The page's current address in the asked language. */
+            canonicalPath: string;
+            /** @description What the page's comments hang on: target `doc:{commentKey}`. */
+            commentKey: string;
+            /**
+             * Format: uuid
+             * @description Id of the page.
+             */
+            id: string;
+            /** @description Language of the texts. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when it is not the language asked for. */
+            localeFallback: boolean;
+            next?: components["schemas"]["DocNeighbour"] | null;
+            /** @description The address that was asked for. */
+            path: string;
+            previous?: components["schemas"]["DocNeighbour"] | null;
+            /** @description Set when `path` is an old address, or another language's: where the page is now. */
+            redirectTo?: string | null;
+            /** @description Summary. */
+            summary: string;
+            /** @description Title. */
+            title: string;
+            /** @description When this revision was published (RFC 3339). */
+            updatedAt: string;
+        };
+        /** @description A page the search found. */
+        DocSearchHit: {
+            /** @description A piece of the page's text around the words (plain text). */
+            excerpt: string;
+            /** @description Language of the title and excerpt. */
+            locale: components["schemas"]["Locale"];
+            /** @description Address in the asked language. */
+            path: string;
+            /** @description Title of the section the page is in; empty for a top-level page. */
+            section: string;
+            /** @description Title. */
+            title: string;
+        };
+        /** @description A section or published page of the docs, for readers. */
+        DocTreeNode: {
+            /** @description Sections: what is in them, in order. Sections without a published page are left out. */
+            children: components["schemas"]["DocTreeNode"][];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Sections: their own pages, as the flat list of step 19 (`slug`, `label`). */
+            items: components["schemas"]["DocItem"][];
+            /** @description Section or page. */
+            kind: components["schemas"]["DocNodeKind"];
+            /** @description Name in the navigation: a page's short name when it has one, else the title. */
+            label: string;
+            /** @description Pages: the address (`GET /api/v1/docs/page?path=`). */
+            path?: string | null;
+            /** @description Slug in the asked language, else Uzbek. */
+            slug: string;
+            /** @description Title in the asked language, else Uzbek. */
             title: string;
         };
         /**
@@ -6765,6 +7638,11 @@ export interface components {
          * @enum {string}
          */
         ImageKind: "image/png" | "image/jpeg" | "image/webp";
+        /** @description Body of the import routes. */
+        ImportRequest: {
+            /** @description The file: YAML front matter between `---` lines, then Markdown (at most 600 KiB). */
+            source: string;
+        };
         /**
          * @description What the engine noticed.
          * @enum {string}
@@ -7215,6 +8093,12 @@ export interface components {
              * @description Completion 0–100.
              */
             progress: number;
+            /**
+             * Format: int64
+             * @description Seconds the lessons that are not done take: a lesson's duration; a text lesson without
+             *     one counts 200 words a minute from its Uzbek text.
+             */
+            remainingSeconds: number;
             /** @description Course slug. */
             slug: string;
             /** @description Title. */
@@ -7357,11 +8241,83 @@ export interface components {
          * @enum {string}
          */
         LectureState: "scheduled" | "live" | "ended" | "recording_ready" | "cancelled";
+        /** @description A lesson for the content editor: where it is, its shared metadata, its state per language. */
+        LessonContentSummary: components["schemas"]["LessonMeta"] & {
+            /**
+             * Format: uuid
+             * @description Its course.
+             */
+            courseId: string;
+            /** @description The course's slug. */
+            courseSlug: string;
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["LessonKind"];
+            /** @description Its state in each language. */
+            locales: components["schemas"]["ContentLocales"];
+            /**
+             * Format: uuid
+             * @description Its module.
+             */
+            moduleId: string;
+            /** @description Slug. */
+            slug: string;
+        };
         /**
          * @description Lesson kind.
          * @enum {string}
          */
         LessonKind: "video" | "text" | "lab" | "quiz";
+        /** @description The metadata of a lesson that is the same in every language. */
+        LessonMeta: {
+            /**
+             * Format: int32
+             * @description Length in seconds. A text lesson without one counts 200 words a minute.
+             */
+            durationSeconds?: number | null;
+            /** @description The day the lesson's statements were last checked (`YYYY-MM-DD`). */
+            lastChecked?: string | null;
+            /**
+             * Format: int32
+             * @description Level 1 to 3; `null`: the course's level.
+             */
+            level?: number | null;
+            /** @description Lessons of the same course to take first. */
+            prerequisiteLessons: string[];
+            /** @description Ids of the lab templates that practise the lesson (at most 20). */
+            relatedLabs: string[];
+            /** @description Sources (at most 30). */
+            sources: components["schemas"]["Source"][];
+            /** @description The tools and versions it was checked with (at most 20). */
+            toolVersions: components["schemas"]["ToolVersion"][];
+        };
+        /** @description Fields of a lesson's shared metadata to change; absent fields stay as they are. */
+        LessonMetaPatch: {
+            /**
+             * Format: int32
+             * @description Length in seconds (0 to 86400); `null` removes it.
+             */
+            durationSeconds?: number | null;
+            /** @description `YYYY-MM-DD`; `null` removes it. */
+            lastChecked?: string | null;
+            /**
+             * Format: int32
+             * @description Level 1 to 3; `null`: the course's.
+             */
+            level?: number | null;
+            /** @description Lessons of the same course to take first (at most 20). */
+            prerequisiteLessons?: string[] | null;
+            /** @description Lab template ids (at most 20). */
+            relatedLabs?: string[] | null;
+            /** @description Sources (at most 30), `https://` only. */
+            sources?: components["schemas"]["Source"][] | null;
+            /** @description Tools and versions (at most 20). */
+            toolVersions?: components["schemas"]["ToolVersion"][] | null;
+        };
         /** @description A lesson in a course outline. */
         LessonOutline: {
             /**
@@ -7392,8 +8348,24 @@ export interface components {
             /** @description Title. */
             title: string;
         };
+        /** @description A lesson to take first. */
+        LessonPrerequisite: {
+            /** @description The caller has completed it. */
+            done: boolean;
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            id: string;
+            /** @description Slug. */
+            slug: string;
+            /** @description Title. */
+            title: string;
+        };
         /** @description Progress of one lesson. */
         LessonProgress: {
+            /** @description The heading the reader is at; present when the request named one. */
+            anchor?: string | null;
             /** @description When the lesson was completed. */
             completedAt?: string | null;
             /**
@@ -7421,10 +8393,37 @@ export interface components {
         };
         /** @description A lesson page. */
         LessonView: {
-            /** @description Content of a text lesson, in the language of `lesson.locale`; empty for other kinds. */
+            /**
+             * @description The heading the reader was at last time (`PUT /api/v1/lessons/{id}/progress`), when the
+             *     text still has it.
+             */
+            anchor?: string | null;
+            /**
+             * @description Content of a text lesson as the blocks of step 19 (`h2`, `p`, `code`, `callout`), in the
+             *     language of `lesson.locale`; empty for other kinds. What those blocks cannot say is left
+             *     out: `content` has everything.
+             */
             blocks: components["schemas"]["DocBlock"][];
+            /**
+             * @description The lesson's blocks (step 21): the text of a text lesson, and for the other kinds the
+             *     optional text under the player or task. Headings carry their `id`.
+             */
+            content: components["schemas"]["PageBlock"][];
+            /** @description What the learner will be able to do. */
+            goals: string[];
+            /** @description The day the lesson was last checked (`YYYY-MM-DD`). */
+            lastChecked?: string | null;
             /** @description The lesson. */
             lesson: components["schemas"]["LearnItem"];
+            /**
+             * Format: int32
+             * @description Level 1 to 3: the lesson's, else its course's.
+             */
+            level: number;
+            /** @description Language of `content`, `summary` and `goals`. */
+            locale: components["schemas"]["Locale"];
+            /** @description True when `locale` is not the language the request asked for. */
+            localeFallback: boolean;
             /** @description Its module. */
             module: components["schemas"]["ModuleRef"];
             next?: components["schemas"]["LearnItem"] | null;
@@ -7435,7 +8434,19 @@ export interface components {
              * @description Where the player stopped last time.
              */
             positionSeconds: number;
+            /** @description The lessons to take first. */
+            prerequisites: components["schemas"]["LessonPrerequisite"][];
+            /** @description What the learner should know before, in words. */
+            prerequisitesText: string[];
             previous?: components["schemas"]["LearnItem"] | null;
+            /** @description The labs that practise the lesson. */
+            relatedLabs: components["schemas"]["RelatedLab"][];
+            /** @description The sources the lesson was checked against. */
+            sources: components["schemas"]["Source"][];
+            /** @description Summary. */
+            summary: string;
+            /** @description The tools and versions it was checked with. */
+            toolVersions: components["schemas"]["ToolVersion"][];
         };
         /**
          * @description Who may watch a live lesson and its recording. Checked whenever someone joins.
@@ -7598,6 +8609,29 @@ export interface components {
          * @enum {string}
          */
         Locale: "uz" | "ru" | "en";
+        /**
+         * @description How far a lesson or docs page is in one language.
+         * @enum {string}
+         */
+        LocaleState: "missing" | "draft" | "submitted" | "published";
+        /** @description A lesson or docs page in one language, in lists. */
+        LocaleSummary: {
+            /** @description True when there is a working copy (also next to a published revision). */
+            hasWorkingCopy: boolean;
+            /**
+             * Format: int32
+             * @description Number of the published revision.
+             */
+            publishedNumber?: number | null;
+            /** @description `published` when readers get this language; else the working copy's state, or `missing`. */
+            state: components["schemas"]["LocaleState"];
+            /** @description The working copy waits for review. */
+            submitted: boolean;
+            /** @description Title in this language: the working copy's, else the published one. */
+            title?: string | null;
+            /** @description Last change of the working copy, else of the published revision (RFC 3339). */
+            updatedAt?: string | null;
+        };
         /** @description Which notifications to mark read. */
         MarkRead: {
             /**
@@ -7865,6 +8899,16 @@ export interface components {
             /** @description Text, 1–5 000 characters. */
             text: string;
         };
+        /** @description A node to add at the end of a section (or of the top level). */
+        NewDocNode: {
+            /** @description Section or page. */
+            kind: components["schemas"]["DocNodeKind"];
+            /**
+             * Format: uuid
+             * @description The section it goes into; absent: the top level.
+             */
+            parentId?: string | null;
+        };
         /** @description Body of `POST /admin/modules/{id}/lessons`. */
         NewLesson: {
             /** @description Content; its `kind` cannot change later. In an unpublished course it may be incomplete. */
@@ -7874,6 +8918,20 @@ export interface components {
             /** @description Slug, unique within the course; made from the title when absent. */
             slug?: string | null;
             /** @description Title (1–200 characters). */
+            title: string;
+        };
+        /** @description A lesson a teacher adds at the end of a module. */
+        NewTeacherLesson: {
+            /** @description `text`. (`visual` is refused until visual lessons exist.) */
+            kind: string;
+            /**
+             * Format: uuid
+             * @description The module, of the course in the path.
+             */
+            moduleId: string;
+            /** @description Slug, unique within the course; made from the title when absent. */
+            slug?: string | null;
+            /** @description Title of the Uzbek draft (1 to 200 characters). */
             title: string;
         };
         /** @description A new thread. */
@@ -7992,6 +9050,11 @@ export interface components {
              */
             users: number;
         };
+        /**
+         * @description What a revision belongs to.
+         * @enum {string}
+         */
+        OwnerKind: "lesson" | "doc";
         /** @description A block of a page. */
         PageBlock: {
             /** @description Small line above the title (at most 80 characters). */
@@ -8003,6 +9066,12 @@ export interface components {
             /** @enum {string} */
             type: "hero";
         } | {
+            /**
+             * @description Anchor of the heading in a lesson or docs page (`^[a-z0-9][a-z0-9-]{0,79}$`, unique
+             *     in the text). Made from the text when absent, and kept once set, so that links to the
+             *     heading survive a change of its text. Editable pages have none.
+             */
+            id?: string | null;
             /**
              * Format: int32
              * @description 2 or 3.
@@ -8063,6 +9132,93 @@ export interface components {
             items: components["schemas"]["PageStat"][];
             /** @enum {string} */
             type: "stats";
+        } | {
+            /** @description File name shown above the listing (at most 120 characters). */
+            filename?: string | null;
+            /**
+             * @description One of `bash, sh, yaml, json, hcl, dockerfile, go, python, rust, sql, ini, toml, diff,
+             *     text`.
+             */
+            language: string;
+            /** @description The code (1 to 20000 characters). Line breaks and indentation are kept as sent. */
+            text: string;
+            /** @enum {string} */
+            type: "code";
+        } | {
+            /** @description The lines in order (1 to 200). */
+            lines: components["schemas"]["TerminalLine"][];
+            /** @description The prompt before a command (at most 20 characters; `$` when absent). */
+            prompt?: string | null;
+            /** @enum {string} */
+            type: "terminal";
+        } | {
+            /** @description Paragraphs and lists, as in `richText` (1 to 100). */
+            nodes: components["schemas"]["PageNode"][];
+            /** @description Title (at most 120 characters). */
+            title?: string | null;
+            /** @enum {string} */
+            type: "callout";
+            /** @description `note`, `warning` or `security`. */
+            variant: components["schemas"]["CalloutVariant"];
+        } | {
+            /** @description Caption (at most 300 characters). */
+            caption?: string | null;
+            /** @description The header cells (1 to 12). */
+            header: components["schemas"]["PageInline"][][];
+            /** @description The rows (1 to 200), each with as many cells as the header. */
+            rows: components["schemas"]["PageInline"][][][];
+            /** @enum {string} */
+            type: "table";
+        } | {
+            /** @description The tabs (2 to 8). */
+            tabs: components["schemas"]["PageTab"][];
+            /** @enum {string} */
+            type: "tabs";
+        } | {
+            /**
+             * Format: uuid
+             * @description Id of the quiz lesson.
+             */
+            lessonId: string;
+            /** @description The quiz lesson's slug. Answers to readers carry it; it is ignored when sent. */
+            slug?: string | null;
+            /** @description The quiz's title. Answers to readers carry it; it is ignored when sent. */
+            title?: string | null;
+            /** @enum {string} */
+            type: "quiz";
+        } | {
+            /** @description Text of the link (at most 120 characters); the lab's title when absent. */
+            label?: string | null;
+            /** @description Id of the lab template. */
+            templateId: string;
+            /** @description The lab's title. Answers to readers carry it; it is ignored when sent. */
+            title?: string | null;
+            /** @enum {string} */
+            type: "labLink";
+        } | {
+            /** @description Its slug. Answers to readers carry it; it is ignored when sent. */
+            slug?: string | null;
+            /** @description Its title. Answers to readers carry it; it is ignored when sent. */
+            title?: string | null;
+            /** @enum {string} */
+            type: "visual";
+            /**
+             * Format: uuid
+             * @description Id of the visual lesson.
+             */
+            visualId: string;
+        } | {
+            /** @description The address the player loads. Answers to readers carry it; it is ignored when sent. */
+            embedUrl?: string | null;
+            /**
+             * Format: uuid
+             * @description Id of a live lesson that has a recording.
+             */
+            lectureId?: string | null;
+            /** @enum {string} */
+            type: "video";
+            /** @description `https://` address at one of the server's allowed video hosts. */
+            url?: string | null;
         } | {
             /** @description Text of the button (1 to 60 characters). */
             buttonLabel: string;
@@ -8222,6 +9378,13 @@ export interface components {
             locales: components["schemas"]["PageLocales"];
             /** @description Slug, such as `about`. */
             slug: string;
+        };
+        /** @description One tab of a `tabs` block. */
+        PageTab: {
+            /** @description The blocks under the tab: any reading block except `tabs`. */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description What the tab is called (1 to 60 characters). */
+            label: string;
         };
         /** @description One page of results. */
         Page_AdminCourse: {
@@ -8747,6 +9910,11 @@ export interface components {
         /** @description Body of `PUT /lessons/{id}/progress`. */
         ProgressRequest: {
             /**
+             * @description Text lessons: the `id` of the heading the reader is at, to come back to (lowercase Latin
+             *     words joined by hyphens, at most 80 characters).
+             */
+            anchor?: string | null;
+            /**
              * Format: int32
              * @description Player position (0–86400).
              */
@@ -8993,6 +10161,18 @@ export interface components {
              */
             userId?: string | null;
         };
+        /** @description A lab a lesson names as practice. */
+        RelatedLab: {
+            /** @description Lab template id. */
+            id: string;
+            /** @description The lab's title. */
+            title: string;
+        };
+        /** @description Body of `POST …/return`. */
+        ReturnRequest: {
+            /** @description What the author should change (1 to 2000 characters). */
+            note: string;
+        };
         /** @description One question in the result. */
         ReviewItem: {
             /** @description Whether the caller's answer was correct (correct options are not revealed). */
@@ -9004,6 +10184,72 @@ export interface components {
             questionId: string;
             /** @description Question text. */
             text: string;
+        };
+        /** @description One saved state of a lesson or docs page in one language. */
+        Revision: {
+            /** @description Blocks in order; images carry their address (`mediaUrl`). */
+            blocks: components["schemas"]["PageBlock"][];
+            /** @description When it was first saved (RFC 3339). */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Who first saved it; `null` for content that existed before step 21.
+             */
+            createdBy?: string | null;
+            /** @description Goals (lessons). */
+            goals: string[];
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /** @description Navigation name (docs pages). */
+            label?: string | null;
+            /**
+             * Format: int32
+             * @description 1, 2, … in the order of publishing; `null` for a working copy.
+             */
+            number?: number | null;
+            /** @description Prerequisites in words (lessons). */
+            prerequisitesText: string[];
+            /** @description When it was published (RFC 3339). */
+            publishedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description The administrator who published it.
+             */
+            publishedBy?: string | null;
+            /** @description When it was returned (RFC 3339). */
+            returnedAt?: string | null;
+            /** @description What the administrator who returned it wrote. */
+            reviewNote?: string | null;
+            /** @description Short name (lessons). */
+            shortTitle?: string | null;
+            /** @description Docs pages: the slug in this language; `null`: the Uzbek one. */
+            slug?: string | null;
+            /** @description State. */
+            state: components["schemas"]["RevisionState"];
+            /** @description When it was sent for review (RFC 3339). */
+            submittedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Who sent it for review.
+             */
+            submittedBy?: string | null;
+            /** @description Summary. */
+            summary: string;
+            /** @description Title. */
+            title: string;
+            /**
+             * @description When it was last saved, submitted, returned or published (RFC 3339): what
+             *     `baseUpdatedAt` takes.
+             */
+            updatedAt: string;
+            /**
+             * Format: uuid
+             * @description Who saved it last.
+             */
+            updatedBy?: string | null;
         };
         /** @description A published or superseded revision in the history list. */
         RevisionInfo: {
@@ -9027,6 +10273,11 @@ export interface components {
             /** @description `published` or `superseded`. */
             state: components["schemas"]["PageRevisionState"];
         };
+        /**
+         * @description State of a revision of a lesson or docs page.
+         * @enum {string}
+         */
+        RevisionState: "draft" | "submitted" | "published" | "superseded";
         /** @description Text inside a paragraph or list item. */
         RichInline: string | components["schemas"]["Span"];
         /** @description One paragraph or list of a description. No HTML is stored or accepted: text is always text. */
@@ -9109,6 +10360,19 @@ export interface components {
          * @enum {string}
          */
         Scoring: "static" | "dynamic";
+        /** @description The name of a section in one language. */
+        SectionName: {
+            /** @description Slug: lowercase Latin words joined by hyphens (at most 120 characters). */
+            slug: string;
+            /** @description Title (1 to 200 characters). */
+            title: string;
+        };
+        /** @description The names of a section; a language without one uses the Uzbek name. */
+        SectionNames: {
+            en?: components["schemas"]["SectionName"] | null;
+            ru?: components["schemas"]["SectionName"] | null;
+            uz?: components["schemas"]["SectionName"] | null;
+        };
         /** @description A check as the learner sees it: never its expected values. */
         SessionCheck: {
             /** @description Check id. */
@@ -9172,6 +10436,13 @@ export interface components {
             locale: components["schemas"]["Locale"];
             /** @description Whether other users may see the profile. */
             profilePublic: boolean;
+        };
+        /** @description A source a lesson's statements were checked against. */
+        Source: {
+            /** @description What the source is called (1 to 200 characters). */
+            title: string;
+            /** @description Its `https://` address. */
+            url: string;
         };
         /** @description Marked text. */
         Span: {
@@ -9330,6 +10601,78 @@ export interface components {
          * @enum {string}
          */
         TargetKind: "course" | "lesson";
+        /** @description What a teacher works on. */
+        TeacherContent: {
+            /** @description The courses the teacher is assigned to. */
+            courses: components["schemas"]["TeacherCourse"][];
+            /** @description The teacher's working copies, the last changed first. */
+            drafts: components["schemas"]["TeacherDraft"][];
+        };
+        /** @description A course a teacher writes lessons for. */
+        TeacherCourse: {
+            /** @description Code. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description Course id.
+             */
+            id: string;
+            /** @description Its modules in order. */
+            modules: components["schemas"]["TeacherModule"][];
+            /** @description Slug. */
+            slug: string;
+            /** @description Title (Uzbek). */
+            title: string;
+        };
+        /** @description A working copy the teacher wrote or changed last. */
+        TeacherDraft: {
+            /**
+             * Format: uuid
+             * @description Its course.
+             */
+            courseId: string;
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            lessonId: string;
+            /** @description Language. */
+            locale: components["schemas"]["Locale"];
+            /** @description What the administrator who returned it wrote. */
+            reviewNote?: string | null;
+            /** @description `draft` or `submitted`. */
+            state: components["schemas"]["RevisionState"];
+            /** @description Title. */
+            title: string;
+            /** @description Last change (RFC 3339). */
+            updatedAt: string;
+        };
+        /** @description A lesson in the teacher's list. */
+        TeacherLesson: {
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            id: string;
+            /** @description Kind. */
+            kind: components["schemas"]["LessonKind"];
+            /** @description Its state in each language. */
+            locales: components["schemas"]["ContentLocales"];
+            /** @description Slug. */
+            slug: string;
+        };
+        /** @description A module of a course a teacher writes lessons for. */
+        TeacherModule: {
+            /**
+             * Format: uuid
+             * @description Module id.
+             */
+            id: string;
+            /** @description Its lessons in order, the unpublished ones included. */
+            lessons: components["schemas"]["TeacherLesson"][];
+            /** @description Title (Uzbek). */
+            title: string;
+        };
         /** @description A member of the caller's team. */
         TeamMember: {
             /** @description The team's captain (who created it). */
@@ -9467,6 +10810,18 @@ export interface components {
             /** @enum {string} */
             type: "ping";
         };
+        /** @description A line of a terminal block. */
+        TerminalLine: {
+            /** @description Command or output. */
+            kind: components["schemas"]["TerminalLineKind"];
+            /** @description The text (at most 2000 characters), spaces and line breaks kept. */
+            text: string;
+        };
+        /**
+         * @description What a line of a terminal block is.
+         * @enum {string}
+         */
+        TerminalLineKind: "command" | "output";
         /** @description A control message from the gateway. */
         TerminalServerMessage: {
             /**
@@ -9551,6 +10906,13 @@ export interface components {
             enabled: boolean;
             /** @description Key, e.g. `payme`. */
             key: string;
+        };
+        /** @description A tool and the version a lesson was checked with. */
+        ToolVersion: {
+            /** @description The tool, such as `kubectl` (1 to 60 characters). */
+            tool: string;
+            /** @description The version, such as `1.36.8` (1 to 40 characters). */
+            version: string;
         };
         /**
          * @description The ten tracks of the lab catalogue (D-181). Each lab chooses its environment kind (D-186):
@@ -10198,6 +11560,1116 @@ export interface operations {
             };
         };
     };
+    admin_docs_tree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tree */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDocNode"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_create_doc_node: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDocNode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocNode"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such parent */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The parent is a page, or the tree would have more than four levels */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_delete_doc_node: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Node id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such node */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The section is not empty (`not-empty`), or the page has been published (`published`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_move_doc_node: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Node id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocNodePatch"];
+            };
+        };
+        responses: {
+            /** @description Moved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such node or parent */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The new section has a node with the same slug (`slug-taken`), or a page's new address is or was another page's (`path-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The parent is a page, the node itself or under it, or the tree would have more than four levels */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_name_doc_section: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Section id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionName"];
+            };
+        };
+        responses: {
+            /** @description Named */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such node */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Another node of the same section has the slug (`slug-taken`), or a page's new address is or was another page's (`path-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The node is a page, the title or slug is invalid, or the section has no Uzbek name yet */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonContentSummary"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_lesson_meta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonMetaPatch"];
+            };
+        };
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonContentSummary"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field: a source that is not `https://`, a lesson of another course, a lab that does not exist, a wrong date */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The queue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentReviewItem"][];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The id is a docs section's */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_save_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentDraft"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy was saved by someone since `baseUpdatedAt` (`stale-draft`); another page of the section has the slug (`slug-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid content: an unknown field or block type, an unsafe link, a code language that is not listed, a table row of another length, tabs in tabs, a video with both or neither source. `errors[].field` is the JSON pointer of the value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_discard_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page, or nothing written in this language */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description As for saving a draft */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The file cannot be read (`errors[].field` is `/source`, the message names the line), or its content is invalid as for saving a draft */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The published revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`); a docs page's address is or was another page's (`path-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The text is empty, a block points at something that does not exist, or a docs section above the page has no Uzbek name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description The draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is not submitted (`not-submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The note is empty or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Revision id */
+                rev: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision of this text */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Revision id */
+                rev: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such published or superseded revision of this text */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_content_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `lessons` or `docs` */
+                kind: string;
+                /** @description Lesson id or docs page id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The submitted copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is submitted already (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The text is empty, or a block points at an image, quiz, lab, visual lesson or recording that does not exist (`errors[].field` is its JSON pointer) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     admin_list_courses: {
         parameters: {
             query?: {
@@ -10550,6 +13022,119 @@ export interface operations {
                 };
             };
             /** @description The order misses, repeats or adds a module or lesson */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_course_teachers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Course id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The teachers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseTeachersBody"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_set_course_teachers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Course id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseTeachersBody"];
+            };
+        };
+        responses: {
+            /** @description The teachers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseTeachersBody"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description More than 50 users */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -19102,13 +21687,120 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Docs groups */
+            /** @description The tree */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocGroup"][];
+                    "application/json": components["schemas"]["DocTreeNode"][];
+                };
+            };
+        };
+    };
+    get_doc_history: {
+        parameters: {
+            query: {
+                /** @description Slugs from the root joined by `/`, such as `xavfsizlik/network-policy`. */
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revisions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocHistoryEntry"][];
+                };
+            };
+            /** @description No published page has or had this address */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_doc_page: {
+        parameters: {
+            query: {
+                /** @description Slugs from the root joined by `/`, such as `xavfsizlik/network-policy`. */
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocPageView"];
+                };
+            };
+            /** @description No published page has or had this address */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    search_docs: {
+        parameters: {
+            query: {
+                /** @description Words to find (2 to 100 characters); the last one also matches as a prefix. */
+                q: string;
+                /** @description Most results (1 to 30; 10 when absent). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pages found, the best first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocSearchHit"][];
+                };
+            };
+            /** @description `q` is not 2 to 100 characters, or `limit` is not 1 to 30 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many searches from this address */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -19118,7 +21810,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Group slug */
+                /** @description Section slug */
                 group: string;
                 /** @description Page slug */
                 slug: string;
@@ -22630,6 +25322,815 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanCard"][];
+                };
+            };
+        };
+    };
+    teacher_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Courses and drafts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherContent"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_create_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Course id */
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewTeacherLesson"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedLesson"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such course or module, or the caller does not teach the course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The slug is taken in the course */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid title or slug, or a kind other than `text` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonContentSummary"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_update_meta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonMetaPatch"];
+            };
+        };
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonContentSummary"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The lesson's Uzbek text is published: an administrator changes this (`lesson-published`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_save_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentDraft"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy was saved by someone since `baseUpdatedAt` (`stale-draft`), or it waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid content; `errors[].field` is the JSON pointer of the value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_discard_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, nothing written in this language, or the caller does not teach the course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description As for saving a draft */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The file cannot be read, or its content is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_revision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Revision id */
+                rev: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision, or the caller does not teach the course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+                /** @description Revision id */
+                rev: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The working copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher, or the revision is someone else's work */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such revision, or the caller does not teach the course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The working copy waits for review (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Lesson id */
+                id: string;
+                /** @description Language */
+                locale: components["schemas"]["Locale"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The submitted copy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revision"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson, or the caller does not teach its course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description There is no working copy (`no-draft`), or it is submitted already (`submitted`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The text is empty, or a block points at something that does not exist */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    teacher_upload_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The file: `image/png`, `image/jpeg` or `image/webp` */
+        requestBody: {
+            content: {
+                "image/*": components["schemas"]["ImageBytes"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Larger than 2 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a PNG, JPEG or WebP file, or `Content-Type` names another type than the file is */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description More than 4000 pixels a side, or no readable size */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No object storage (`storage-off`), or it does not answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

@@ -132,6 +132,11 @@ function learnCourse(state: State): Schemas["LearnCourse"] {
     title: COURSE_TITLE,
     ...UZBEK,
     progress: percent(all.flatMap((module) => module.items)),
+    // As core-api (D-245): the durations of the lessons that are not done.
+    remainingSeconds: all
+      .flatMap((module) => module.items)
+      .filter((item) => !item.done)
+      .reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0),
     modules: all,
   };
 }
@@ -371,6 +376,18 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       next: neighbour(lessons[index + 1]),
       positionSeconds: 0,
       playback: null,
+      ...UZBEK,
+      summary: "",
+      content: [],
+      goals: [],
+      level: 2,
+      prerequisites: [],
+      prerequisitesText: [],
+      sources: [],
+      relatedLabs: [],
+      lastChecked: null,
+      toolVersions: [],
+      anchor: null,
       blocks:
         lesson.kind === "text"
           ? [

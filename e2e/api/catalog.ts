@@ -169,7 +169,8 @@ const paths = [
 ];
 
 const GROUP = "kubernetes-asoslari";
-const docGroups: Schemas["DocGroup"][] = [
+type DocGroup = { slug: string; title: string; items: Schemas["DocItem"][] };
+const groups: DocGroup[] = [
   {
     slug: GROUP,
     title: "Kubernetes asoslari",
@@ -203,6 +204,55 @@ const docGroups: Schemas["DocGroup"][] = [
   },
 ];
 
+/** The tree of `GET /docs`: a section per group, with the step 19 fields next to it (D-244). */
+const docGroups: Schemas["DocTreeNode"][] = groups.map((group, g) => ({
+  id: id(0x2100 + g * 0x10),
+  kind: "section",
+  title: group.title,
+  label: group.title,
+  slug: group.slug,
+  path: null,
+  items: group.items,
+  children: group.items.map((item, i) => ({
+    id: id(0x2101 + g * 0x10 + i),
+    kind: "page",
+    title: item.label,
+    label: item.label,
+    slug: item.slug,
+    path: `${group.slug}/${item.slug}`,
+    items: [],
+    children: [],
+  })),
+}));
+
+/** The new view of a page (`GET /docs/page`), which the old route also carries in `page`. */
+const docPageView = (
+  group: string,
+  slug: string,
+  title: string,
+  summary: string,
+): Schemas["DocPageView"] => {
+  const path = `${group}/${slug}`;
+  const node = docGroups
+    .flatMap((section) => section.children)
+    .find((child) => child.path === path);
+  return {
+    id: node?.id ?? id(0x21ff),
+    path,
+    canonicalPath: path,
+    redirectTo: null,
+    ...UZBEK,
+    title,
+    summary,
+    blocks: [],
+    updatedAt: "2026-12-01T09:00:00Z",
+    commentKey: path,
+    previous: null,
+    next: null,
+    alternates: { uz: path, ru: path, en: path },
+  };
+};
+
 const podDoc: Schemas["DocPage"] = {
   group: GROUP,
   slug: "pod-nima",
@@ -210,6 +260,7 @@ const podDoc: Schemas["DocPage"] = {
   lead: "Pod — Kubernetesʼdagi eng kichik ishga tushiriladigan birlik. U bir yoki bir nechta konteynerni umumiy tarmoq va diskka ega holda birlashtiradi.",
   prev: { group: GROUP, slug: "konteyner-va-image", label: "Konteyner va image" },
   next: { group: GROUP, slug: "deployment", label: "Deployment" },
+  page: docPageView(GROUP, "pod-nima", "Pod nima?", "[MATN]"),
   blocks: [
     { type: "h2", id: "tuzilish", text: "Oddiy Pod manifesti" },
     {
@@ -367,12 +418,19 @@ export function catalog({ get }: ReturnType<typeof router>) {
   get("/api/v1/paths", () => paths);
   get("/api/v1/docs", () => docGroups);
   get("/api/v1/docs/{group}/{slug}", ({ params }) => {
-    const group = docGroups.find(({ slug }) => slug === params.group);
+    const group = groups.find(({ slug }) => slug === params.group);
     const item = group?.items.find(({ slug }) => slug === params.slug);
     if (!group || !item) throw notFound();
     // Only "Pod nima?" has text in the design.
     if (item.slug === podDoc.slug) return podDoc;
-    return { group: group.slug, slug: item.slug, title: item.label, lead: "[MATN]", blocks: [] };
+    return {
+      group: group.slug,
+      slug: item.slug,
+      title: item.label,
+      lead: "[MATN]",
+      blocks: [],
+      page: docPageView(group.slug, item.slug, item.label, "[MATN]"),
+    };
   });
   get("/api/v1/articles", () => page(articles));
   get("/api/v1/articles/{slug}", ({ params }) => {
