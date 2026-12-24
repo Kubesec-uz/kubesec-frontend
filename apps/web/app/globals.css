@@ -4,6 +4,7 @@
 
 /* Scan the shared component sources for class names. */
 @source "../../../packages/ui/src";
+@source "../../../packages/visual-lesson/src";
 
 /*
  * Paper (step 21): a lesson's text or a docs page (`data-reading-page`) prints as black text on

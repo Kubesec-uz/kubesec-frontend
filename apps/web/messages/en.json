@@ -1974,5 +1974,41 @@
       "ru": "Russian",
       "en": "English"
     }
+  },
+  "visual": {
+    "eyebrow": "Visual lesson",
+    "player": "Visual lesson: {title}",
+    "stepOf": "Step {step} / {total}",
+    "steps": "Steps",
+    "previous": "Previous",
+    "next": "Next step",
+    "goals": "What you will learn",
+    "goalsDone": "{done} of {total} learned",
+    "goalDone": "Learned",
+    "goalOpen": "Not yet",
+    "code": "Code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "labEyebrow": "Your turn",
+    "lab": "Lab: {title}",
+    "completed": "✓ Lesson completed",
+    "completeFailed": "Could not save that the lesson is completed.",
+    "retry": "Try again",
+    "picture": "Picture: {title}",
+    "legend": {
+      "title": "Legend",
+      "ok": "Allowed",
+      "blocked": "Blocked",
+      "warning": "Risky path",
+      "wall": "Policy wall"
+    },
+    "meta": "{minutes} min · {steps, plural, one {# step} other {# steps}}",
+    "keys": "You can also change steps with the ← and → keys.",
+    "fallback": "This lesson has not been translated into this language yet, so it is shown in Uzbek.",
+    "sources": "Sources",
+    "lastChecked": "Last checked: {date}",
+    "toolVersions": "Checked versions",
+    "open": "Open on its own page",
+    "missing": "This visual lesson cannot be shown right now."
   }
 }

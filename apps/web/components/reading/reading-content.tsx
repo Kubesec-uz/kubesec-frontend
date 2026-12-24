@@ -1,6 +1,7 @@
 import type { Schemas } from "@kubesec/api-client";
 import { cardVariants, cn, ReadingBlocks, type ReadingLabels } from "@kubesec/ui";
 import { getTranslations } from "next-intl/server";
+import { VisualEmbed } from "@/components/visual/visual-embed";
 import { recordingEmbed } from "@/lib/live";
 import { routes } from "@/lib/routes";
 
@@ -43,12 +44,15 @@ export async function ReadingContent({
   blocks,
   lang,
   courseSlug,
+  lessonSlug,
 }: {
   blocks: Schemas["PageBlock"][];
   /** The language of the text, when it is not the page's. */
   lang?: string;
   /** In a lesson: its course, for the quiz cards. */
   courseSlug?: string;
+  /** In a lesson: its slug, so that a visual lesson in the text is read through the lesson. */
+  lessonSlug?: string;
 }) {
   return (
     <ReadingBlocks
@@ -57,6 +61,13 @@ export async function ReadingContent({
       labels={await readingLabels()}
       mediaUrl={mediaUrl}
       videoEmbed={recordingEmbed}
+      // A visual lesson is drawn in place (step 21); one that cannot be read is a short note.
+      renderVisual={(block) => (
+        <VisualEmbed
+          block={block}
+          lesson={courseSlug && lessonSlug ? { courseSlug, lessonSlug } : undefined}
+        />
+      )}
       links={{
         quiz: (block) =>
           courseSlug && block.slug ? `${routes.learn}/${courseSlug}/${block.slug}` : undefined,

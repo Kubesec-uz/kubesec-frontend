@@ -1974,5 +1974,41 @@
       "ru": "rus tili",
       "en": "ingliz tili"
     }
+  },
+  "visual": {
+    "eyebrow": "Vizual dars",
+    "player": "Vizual dars: {title}",
+    "stepOf": "Qadam {step} / {total}",
+    "steps": "Qadamlar",
+    "previous": "Oldingi",
+    "next": "Keyingi qadam",
+    "goals": "Siz nimani oʻrganasiz",
+    "goalsDone": "{total} tadan {done} tasi oʻrganildi",
+    "goalDone": "Oʻrganildi",
+    "goalOpen": "Hali emas",
+    "code": "Kod",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "labEyebrow": "Endi oʻzingiz",
+    "lab": "Lab: {title}",
+    "completed": "✓ Dars tugatildi",
+    "completeFailed": "Dars tugatilgani saqlanmadi.",
+    "retry": "Qayta urinish",
+    "picture": "Rasm: {title}",
+    "legend": {
+      "title": "Belgilar",
+      "ok": "Ruxsat etilgan",
+      "blocked": "Bloklangan",
+      "warning": "Xavfli yoʻl",
+      "wall": "Siyosat devori"
+    },
+    "meta": "{minutes} daq · {steps} qadam",
+    "keys": "Qadamlarni ← va → tugmalari bilan ham almashtirish mumkin.",
+    "fallback": "Bu dars hali bu tilga tarjima qilinmagan, shuning uchun oʻzbek tilida koʻrsatilmoqda.",
+    "sources": "Manbalar",
+    "lastChecked": "Oxirgi tekshiruv: {date}",
+    "toolVersions": "Tekshirilgan versiyalar",
+    "open": "Alohida sahifada ochish",
+    "missing": "Bu vizual darsni hozir koʻrsatib boʻlmaydi."
   }
 }

@@ -13,6 +13,7 @@ import { LessonSidebar } from "@/components/learn/lesson-sidebar";
 import { LessonBlocks, LessonText } from "@/components/learn/lesson-text";
 import { LessonVideo } from "@/components/learn/lesson-video";
 import { QuizLesson } from "@/components/learn/quiz-lesson";
+import { LessonVisual } from "@/components/visual/lesson-visual";
 import { completeLesson } from "@/lib/actions/learning";
 import { getLearner } from "@/lib/learner";
 import { load, loadOptional } from "@/lib/api";
@@ -168,6 +169,17 @@ export default async function LessonPage({
                 />
               ) : null}
               {quiz ? <QuizLesson key={item.id} courseSlug={course.slug} quiz={quiz} /> : null}
+              {/* A visual lesson (step 21): the player reports the lesson complete on its last
+                  step, so it has no "I finished the lesson" button. */}
+              {item.kind === "visual" ? (
+                <LessonVisual
+                  key={item.id}
+                  courseSlug={course.slug}
+                  lessonSlug={item.slug}
+                  complete={completeLesson.bind(null, course.slug, item.id)}
+                  done={item.done}
+                />
+              ) : null}
               {/* The optional text of a video or quiz lesson, under the player or the questions. */}
               {view.content.length > 0 ? (
                 <article
@@ -180,7 +192,7 @@ export default async function LessonPage({
                   <LessonBlocks view={view} courseSlug={course.slug} />
                 </article>
               ) : null}
-              {item.kind === "quiz" ? null : complete}
+              {item.kind === "quiz" || item.kind === "visual" ? null : complete}
               {neighbours}
               <div className="mx-auto flex w-full max-w-[760px] flex-col">{comments}</div>
             </>

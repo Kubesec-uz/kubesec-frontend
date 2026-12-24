@@ -46,7 +46,14 @@ export function LessonBlocks({
 }) {
   const lang = contentLang(view);
   if (view.content.length > 0) {
-    return <ReadingContent blocks={view.content} lang={lang} courseSlug={courseSlug} />;
+    return (
+      <ReadingContent
+        blocks={view.content}
+        lang={lang}
+        courseSlug={courseSlug}
+        lessonSlug={view.lesson.slug}
+      />
+    );
   }
   return <DocBlocks blocks={view.blocks} lang={lang} />;
 }

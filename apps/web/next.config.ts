@@ -15,6 +15,7 @@ const config: NextConfig = {
     "@kubesec/i18n",
     "@kubesec/ui",
     "@kubesec/tokens",
+    "@kubesec/visual-lesson",
   ],
   poweredByHeader: false,
   // `next dev` writes no AGENTS.md: neither the docs block nor the upgrade block (D-18.3).
