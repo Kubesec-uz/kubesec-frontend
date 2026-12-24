@@ -1,98 +1,131 @@
-"use client";
-
-import type { Schemas } from "@kubesec/api-client";
-import { cn, SearchInput, useFlip } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { cn, SearchInput } from "@kubesec/ui";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { useRef, useState } from "react";
-import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
-import { contentLang } from "@/lib/content-lang";
-import { docHref } from "@/lib/routes";
+import type { DocNode } from "@/lib/docs";
+import { docHref, docsSearchHref, localizedHref } from "@/lib/routes";
+import { isLocale } from "@/i18n/config";
 
-/** Docs.dc.html left column: search, then the tutorial groups. Search filters the list. */
-export function DocsSidebar({
-  groups: all,
-  group,
-  slug,
+const holds = (node: DocNode, path?: string): boolean =>
+  node.kind === "page" ? node.path === path : node.children.some((child) => holds(child, path));
+
+/**
+ * The docs tree, up to four levels. A section is a native disclosure (`details`): it opens and
+ * closes without scripts and with the keyboard. The first level starts open, as the board draws
+ * its groups; a deeper section starts open only when the open page is inside it.
+ *
+ * The tree's titles have no `lang`: the API sends them in the page's language where a
+ * translation exists and in Uzbek where not, without saying which (`data-i18n-skip` keeps the
+ * leftover check off them).
+ */
+export function DocTree({
+  nodes,
+  current,
+  depth = 0,
 }: {
-  groups: Schemas["DocGroup"][];
-  /** The open page. */
-  group: string;
-  slug: string;
+  nodes: DocNode[];
+  /** The path of the open page. */
+  current?: string;
+  depth?: number;
 }) {
-  const t = useTranslations("docs");
-  const [query, setQuery] = useState("");
-  const needle = query.trim().toLocaleLowerCase("uz");
-  const groups = all
-    .map((g) => ({
-      ...g,
-      items: g.items.filter(
-        (item) => !needle || item.label.toLocaleLowerCase("uz").includes(needle),
-      ),
-    }))
-    .filter((g) => g.items.length > 0);
-  // A search: headings and pages that stay slide up, the others go at once. Headings and pages
-  // are flipped one by one (never a group as a whole), so nothing moves twice.
-  const results = useRef<HTMLDivElement>(null);
-  useFlip(results, [groups.map((g) => g.items.map((item) => item.slug).join()).join(" ")]);
-
   return (
-    <nav
-      aria-label={t("root")}
-      className="border-line box-content flex max-w-[280px] min-w-0 flex-[1_1_240px] flex-col gap-5 border-r px-5 py-7"
+    <ul className={cn("m-0 flex list-none flex-col gap-0.5 p-0", depth > 1 && "pl-3")}>
+      {nodes.map((node) => {
+        if (node.kind === "page") {
+          if (!node.path) return null;
+          const here = node.path === current;
+          return (
+            <li key={node.id}>
+              <Link
+                href={docHref(node.path)}
+                aria-current={here ? "page" : undefined}
+                className={cn(
+                  "touch-target text-14 block rounded-sm px-2.5 py-[9px] wrap-anywhere",
+                  here ? "bg-accent-soft text-fg hover:text-fg" : "text-subtle hover:text-body",
+                )}
+              >
+                {node.label}
+              </Link>
+            </li>
+          );
+        }
+        if (node.children.length === 0) return null;
+        return (
+          <li key={node.id} className={depth === 0 ? "pb-4 last:pb-0" : undefined}>
+            <details open={depth === 0 || holds(node, current)} className="group/section">
+              <summary
+                className={cn(
+                  "touch-target flex list-none items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 [&::-webkit-details-marker]:hidden",
+                  depth === 0
+                    ? "text-12 text-subtle font-mono font-semibold uppercase"
+                    : "text-14 text-body font-medium",
+                )}
+              >
+                <span className="wrap-anywhere">{node.title}</span>
+                <span
+                  aria-hidden="true"
+                  className="text-subtle flex-none font-mono group-open/section:rotate-90 motion-safe:transition-transform"
+                >
+                  ›
+                </span>
+              </summary>
+              <DocTree nodes={node.children} current={current} depth={depth + 1} />
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * The search field of the docs: a plain form to the search page (`?q=`), so it works without
+ * scripts and its results have an address. The form's action carries the language itself.
+ */
+export async function DocsSearch({ query, className }: { query?: string; className?: string }) {
+  const [t, locale] = await Promise.all([getTranslations("docs"), getLocale()]);
+  return (
+    <form
+      role="search"
+      method="get"
+      action={isLocale(locale) ? localizedHref(locale, docsSearchHref()) : docsSearchHref()}
+      className={className}
     >
       <SearchInput
         tone="card"
+        name="q"
         label={t("searchLabel")}
         placeholder={t("searchPlaceholder")}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        defaultValue={query}
+        // The API takes 2 to 100 characters; the search page says so for a shorter query.
+        maxLength={100}
+        enterKeyHint="search"
         wrapperClassName="px-3"
       />
-      <div ref={results} className="flex flex-col gap-5">
-        {groups.map((g) => (
-          <div key={g.slug} className="flex flex-col gap-0.5">
-            <span
-              id={`docs-group-${g.slug}`}
-              lang={contentLang(g)}
-              data-flip={g.slug}
-              className="text-12 text-subtle px-2.5 pb-1.5 font-mono font-semibold uppercase"
-            >
-              {g.title}
-            </span>
-            <ul
-              aria-labelledby={`docs-group-${g.slug}`}
-              className="m-0 flex list-none flex-col gap-0.5 p-0"
-            >
-              {g.items.map((item) => {
-                const current = g.slug === group && item.slug === slug;
-                return (
-                  <li key={item.slug} data-flip={`${g.slug}/${item.slug}`}>
-                    <Link
-                      href={docHref(g.slug, item.slug)}
-                      lang={contentLang(g)}
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        "touch-target text-14 block rounded-sm px-2.5 py-[9px]",
-                        current
-                          ? "bg-accent-soft text-fg hover:text-fg"
-                          : "text-subtle hover:text-body",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-        {groups.length === 0 ? (
-          <EmptyResults
-            className="px-3 py-6"
-            action={<EmptyResetButton onClick={() => setQuery("")} />}
-          />
-        ) : null}
+    </form>
+  );
+}
+
+/** Docs.dc.html left column: the search field, then the tree. Not printed. */
+export async function DocsSidebar({
+  tree,
+  current,
+  query,
+}: {
+  tree: DocNode[];
+  current?: string;
+  /** On the search page: what was searched for. */
+  query?: string;
+}) {
+  const t = await getTranslations("docs");
+  return (
+    <nav
+      aria-label={t("root")}
+      data-print="hide"
+      className="border-line box-content flex max-w-[280px] min-w-0 flex-[1_1_240px] flex-col gap-5 border-r px-5 py-7"
+    >
+      <DocsSearch query={query} />
+      <div data-i18n-skip="">
+        <DocTree nodes={tree} current={current} />
       </div>
     </nav>
   );

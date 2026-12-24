@@ -48,6 +48,11 @@ export const routes = {
     `/play/sessions/${id}?event=${slug}&challenge=${challenge}`,
   /** A lab session's event stream: a route handler adds the access token (D-123). */
   labEvents: (id: string) => `/labs/sessions/${id}/events`,
+  /**
+   * A visual lesson on its own page. The page is the visual-lesson renderer's (step 21, another
+   * part of the step); the texts of lessons and docs link to it from a `visual` block.
+   */
+  visualLesson: (slug: string) => `/visual/${slug}`,
   ctf: "/ctf",
   ctfCompetitions: "/ctf/competitions",
   /** A CTF event: its board, its challenges and its live scoreboard (step 20). */
@@ -71,7 +76,12 @@ export function learnItemHref(course: string, item: { slug: string; kind: string
   return `${routes.learn}/${course}/${item.slug}`;
 }
 
-export const docHref = (group: string, slug: string) => `${routes.docs}/${group}/${slug}`;
+/** A docs page by its path in the page's language ("xavfsizlik/network-policy", step 21). */
+export const docHref = (path: string) => `${routes.docs}/${path}`;
+
+/** The docs search page; with `query`, its results. */
+export const docsSearchHref = (query?: string) =>
+  `${routes.docs}/search${query ? `?q=${encodeURIComponent(query)}` : ""}`;
 
 export const COMMUNITY_TABS = ["events", "forum", "ctf"] as const;
 export type CommunityTab = (typeof COMMUNITY_TABS)[number];

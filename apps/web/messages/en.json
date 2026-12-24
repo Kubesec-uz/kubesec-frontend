@@ -337,8 +337,53 @@
     "root": "Docs",
     "searchLabel": "Search the docs",
     "searchPlaceholder": "Search…",
+    "commentPlaceholder": "Write your question or comment…",
+    "homeLead": "Pick a section or search for a topic.",
+    "empty": "There are no docs yet.",
+    "updated": "Last updated: {date}",
+    "history": "Edit history",
+    "historyItem": "Revision {number}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "search": {
+      "submit": "Search",
+      "title": "Search the docs",
+      "titleQuery": "Search: “{query}”",
+      "count": "{n, plural, one {# result} other {# results}}",
+      "none": "Nothing found. Try different words.",
+      "short": "Enter at least 2 characters.",
+      "prompt": "Type a word to search.",
+      "error": "Search isn’t available right now. Please try again shortly.",
+      "tooMany": "Too many searches. Please try again in a minute.",
+      "results": "Search results"
+    }
+  },
+  "reading": {
     "toc": "On this page",
-    "commentPlaceholder": "Write your question or comment…"
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyCode": "Copy code",
+    "copyCommands": "Copy commands",
+    "terminal": "Terminal",
+    "table": "Table",
+    "headingLink": "Link to section",
+    "callout": {
+      "note": "Note",
+      "warning": "Warning",
+      "security": "Security"
+    },
+    "quiz": "Quiz",
+    "quizOpen": "Open quiz",
+    "lab": "Lab",
+    "labOpen": "Open labs",
+    "visual": "Visual lesson",
+    "visualOpen": "Open visual lesson",
+    "video": "Video",
+    "videoOpen": "Open video",
+    "fallback": "This text hasn’t been translated into this language yet, so it is shown in Uzbek.",
+    "sources": "Sources",
+    "lastChecked": "Last checked: {date}",
+    "toolVersions": "Tool versions"
   },
   "articles": {
     "eyebrow": "// blog",
@@ -662,7 +707,17 @@
     "points": "+{n, number} KUBE",
     "pointsTotal": "Total: <count>{n, number}</count> KUBE",
     "noVideo": "The video for this lesson hasn’t been posted yet.",
-    "commentPlaceholder": "Write your question or comment about the lesson…"
+    "commentPlaceholder": "Write your question or comment about the lesson…",
+    "goals": "In this lesson you will learn",
+    "prerequisites": "Before you start",
+    "prerequisiteDone": "completed",
+    "prerequisiteTodo": "not completed",
+    "relatedLabs": "Related labs",
+    "level": "Level: {level}",
+    "timeLeftMinutes": "About {minutes} min left in the course",
+    "timeLeftHours": "About {hours} h {minutes} min left in the course",
+    "resume": "You’re continuing from where you left off.",
+    "resumeStart": "Read from the start"
   },
   "courseDone": {
     "badge": "COURSE COMPLETE",

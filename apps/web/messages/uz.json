@@ -337,8 +337,53 @@
     "root": "Darsliklar",
     "searchLabel": "Darsliklardan qidirish",
     "searchPlaceholder": "Qidirish…",
+    "commentPlaceholder": "Savol yoki fikringizni yozing…",
+    "homeLead": "Boʻlimni tanlang yoki kerakli mavzuni qidiring.",
+    "empty": "Hozircha darsliklar yoʻq.",
+    "updated": "Yangilangan: {date}",
+    "history": "Tahrirlar tarixi",
+    "historyItem": "{number}-tahrir",
+    "previousPage": "Oldingi sahifa",
+    "nextPage": "Keyingi sahifa",
+    "search": {
+      "submit": "Qidirish",
+      "title": "Darsliklardan qidirish",
+      "titleQuery": "Qidiruv: «{query}»",
+      "count": "{n} ta natija",
+      "none": "Hech narsa topilmadi. Boshqa soʻz bilan urinib koʻring.",
+      "short": "Kamida 2 ta belgi kiriting.",
+      "prompt": "Qidirish uchun soʻz kiriting.",
+      "error": "Qidiruv hozir ishlamayapti. Birozdan soʻng qayta urinib koʻring.",
+      "tooMany": "Soʻrovlar juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.",
+      "results": "Qidiruv natijalari"
+    }
+  },
+  "reading": {
     "toc": "Ushbu sahifada",
-    "commentPlaceholder": "Savol yoki fikringizni yozing…"
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "copyCode": "Kodni nusxalash",
+    "copyCommands": "Buyruqlarni nusxalash",
+    "terminal": "Terminal",
+    "table": "Jadval",
+    "headingLink": "Boʻlimga havola",
+    "callout": {
+      "note": "Eslatma",
+      "warning": "Ogohlantirish",
+      "security": "Xavfsizlik"
+    },
+    "quiz": "Test",
+    "quizOpen": "Testni ochish",
+    "lab": "Lab",
+    "labOpen": "Lablarni ochish",
+    "visual": "Vizual dars",
+    "visualOpen": "Vizual darsni ochish",
+    "video": "Video",
+    "videoOpen": "Videoni ochish",
+    "fallback": "Bu matn hali bu tilga tarjima qilinmagan, shuning uchun oʻzbek tilida koʻrsatilmoqda.",
+    "sources": "Manbalar",
+    "lastChecked": "Oxirgi tekshiruv: {date}",
+    "toolVersions": "Asboblar versiyalari"
   },
   "articles": {
     "eyebrow": "// blog",
@@ -662,7 +707,17 @@
     "points": "+{n, number} KUBE",
     "pointsTotal": "Jami: <count>{n, number}</count> KUBE",
     "noVideo": "Bu darsning videosi hali joylanmagan.",
-    "commentPlaceholder": "Dars boʻyicha savol yoki fikringizni yozing…"
+    "commentPlaceholder": "Dars boʻyicha savol yoki fikringizni yozing…",
+    "goals": "Bu darsda oʻrganasiz",
+    "prerequisites": "Oldin bilish kerak",
+    "prerequisiteDone": "tugatilgan",
+    "prerequisiteTodo": "tugatilmagan",
+    "relatedLabs": "Bogʻliq lablar",
+    "level": "Daraja: {level}",
+    "timeLeftMinutes": "Kurs oxirigacha taxminan {minutes} daqiqa",
+    "timeLeftHours": "Kurs oxirigacha taxminan {hours} soat {minutes} daqiqa",
+    "resume": "Oxirgi oʻqigan joyingizdan davom etyapsiz.",
+    "resumeStart": "Boshidan oʻqish"
   },
   "courseDone": {
     "badge": "KURS TUGATILDI",

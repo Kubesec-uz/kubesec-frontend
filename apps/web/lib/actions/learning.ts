@@ -35,6 +35,20 @@ export async function saveVideoProgress(
 }
 
 /**
+ * Saves the heading a reader of a text lesson is at, to open the lesson there next time. The
+ * page stays as it is. A completed lesson stays completed (the API's `completed` is final).
+ */
+export async function saveReadingAnchor(lessonId: string, anchor: string): Promise<void> {
+  if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(anchor)) return;
+  await submit((api) =>
+    api.PUT("/api/v1/lessons/{id}/progress", {
+      params: { path: { id: lessonId } },
+      body: { status: "started", anchor },
+    }),
+  );
+}
+
+/**
  * Reports a lesson as completed. Videos and texts count at once; a lab is only stored, and the
  * answer says `verified: false`, until the server has checked it.
  */

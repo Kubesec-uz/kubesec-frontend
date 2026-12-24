@@ -4,3 +4,69 @@
 
 /* Scan the shared component sources for class names. */
 @source "../../../packages/ui/src";
+
+/*
+ * Paper (step 21): a lesson's text or a docs page (`data-reading-page`) prints as black text on
+ * white, without the site around it. The headers, the navigation, the lesson sidebar, the
+ * outline, the comments and everything marked `data-print="hide"` are left out; code wraps
+ * instead of scrolling (the blocks say so themselves, `print:` in @kubesec/ui); a link shows
+ * its address after its text. The colour tokens are swapped for the page, so every component
+ * follows without a rule of its own. There is no light theme on screen.
+ */
+@media print {
+  html:has([data-reading-page]) {
+    color-scheme: light;
+    --color-base: #fff;
+    --color-surface: #fff;
+    --color-card: #fff;
+    --color-code: #f6f8fa;
+    --color-accent-soft: #fff;
+    --color-warning-soft: #fff;
+    --color-danger-soft: #fff;
+    --color-success-soft: #fff;
+    --color-fg: #000;
+    --color-body: #111;
+    --color-body-alt: #111;
+    --color-muted: #444;
+    --color-subtle: #444;
+    --color-accent: #1d4ed8;
+    --color-accent-hover: #1d4ed8;
+    --color-accent-pale: #111;
+    --color-accent-pale-alt: #111;
+    --color-warning-pale: #111;
+    --color-danger-light: #111;
+    --color-green-light: #065f46;
+    --color-line: #c4c8cf;
+    --color-line-strong: #9aa1ac;
+    --color-line-stronger: #9aa1ac;
+    --color-line-accent: #1d4ed8;
+    --color-line-warning: #92400e;
+    --color-line-hint: #92400e;
+    --color-line-danger: #991b1b;
+  }
+
+  html:has([data-reading-page])
+    :is(header, footer, nav, aside, [data-print="hide"], .bg-page-glow) {
+    display: none !important;
+  }
+
+  html:has([data-reading-page]) body {
+    background: #fff;
+  }
+
+  /* The text takes the sheet's width. */
+  [data-reading-page] {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  [data-reading-page] :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  [data-reading-page] a[href]:not([href^="#"])::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}

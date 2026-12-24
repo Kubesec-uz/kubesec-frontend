@@ -17,8 +17,9 @@ import { contentLang } from "@/lib/content-lang";
 import { examHref, learnItemHref, routes } from "@/lib/routes";
 
 /**
- * Lesson.dc.html sidebar: course progress, the HAMMASI / FAQAT LABLAR filter and the modules
- * (the module of the open lesson starts expanded).
+ * Lesson.dc.html sidebar: course progress, the time the rest of the course takes (step 21, not on
+ * the board), the HAMMASI / FAQAT LABLAR filter and the modules (the module of the open lesson
+ * starts expanded).
  */
 export function LessonSidebar({
   course,
@@ -41,11 +42,14 @@ export function LessonSidebar({
     if (item.kind === "quiz") return tc("questions", { n: item.questionCount ?? 0 });
     return item.kind === "lab" ? tc("lab") : tc("text");
   };
+  // What is left of the course (the API sums the lessons that are not done, D-245).
+  const minutesLeft = Math.ceil(course.remainingSeconds / 60);
   const openModule = course.modules.findIndex((m) => m.items.some((i) => i.slug === current));
 
   return (
     <aside
       aria-label={t("contents")}
+      data-print="hide"
       className="border-line bg-base box-content flex max-w-[360px] min-w-0 flex-[1_1_320px] flex-col border-r"
     >
       <div className="border-line flex flex-col gap-3 border-b px-[22px] py-5">
@@ -65,6 +69,16 @@ export function LessonSidebar({
             })}
           </span>
         </div>
+        {minutesLeft > 0 ? (
+          <span data-time-left="" className="text-13 text-muted">
+            {minutesLeft >= 60
+              ? t("timeLeftHours", {
+                  hours: Math.floor(minutesLeft / 60),
+                  minutes: minutesLeft % 60,
+                })
+              : t("timeLeftMinutes", { minutes: minutesLeft })}
+          </span>
+        ) : null}
       </div>
       <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
         <span className="text-13 text-muted">{t("modules", { n: course.modules.length })}</span>

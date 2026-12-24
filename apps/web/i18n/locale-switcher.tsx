@@ -12,10 +12,12 @@ import { useTransition } from "react";
 import { saveProfileLocale } from "./actions";
 import { isLocale, localeNames, locales } from "./config";
 import { usePathname, useRouter } from "./navigation";
+import { alternatePath } from "./page-alternates";
 
 /**
  * The language switcher in the headers (D-19.14): a menu of "Oʻzbekcha / Русский / English", each
- * name in its own language (`lang`). It keeps the page and its query, and next-intl stores the
+ * name in its own language (`lang`). It keeps the page (at its address in the chosen language,
+ * where the page has one of its own) and its query, and next-intl stores the
  * choice in the NEXT_LOCALE cookie; signed in, it is saved to the profile first.
  */
 export function LocaleSwitcher({ signedIn }: { signedIn: boolean }) {
@@ -29,7 +31,9 @@ export function LocaleSwitcher({ signedIn }: { signedIn: boolean }) {
     if (!isLocale(next) || next === locale) return;
     startTransition(async () => {
       if (signedIn) await saveProfileLocale(next);
-      router.replace(`${pathname}${window.location.search}`, { locale: next });
+      // A docs page has its own address in each language (i18n/page-alternates.tsx).
+      const path = alternatePath(next) ?? pathname;
+      router.replace(`${path}${window.location.search}`, { locale: next });
     });
   };
 

@@ -12,3 +12,5 @@ export const { Link, usePathname, useRouter, getPathname } = navigation;
 
 /** Typed explicitly so that TypeScript knows the code after it does not run. */
 export const redirect: typeof navigation.redirect = navigation.redirect;
+/** The same with 308: an address that has moved for good (an old docs path). */
+export const permanentRedirect: typeof navigation.permanentRedirect = navigation.permanentRedirect;

@@ -27,3 +27,17 @@ export function contentLang(item?: object | null): ContentLang {
 export function ownLang(item: object): ContentLang | undefined {
   return "locale" in item && isLocale(item.locale) ? item.locale : undefined;
 }
+
+/**
+ * The width of a reading column (a lesson's text, a docs page) that gives 65 to 75 characters a
+ * line at 16px (step 21). It goes by the language of the text: Cyrillic letters are wider than
+ * Latin ones, so one width cannot give that count to both. Measured in the browser tests.
+ */
+export function readingMeasure(lang: ContentLang): string {
+  return lang === "ru" ? "max-w-[608px]" : "max-w-[544px]";
+}
+
+/** The same width for what wraps under the column below 1280px (the lesson's outline). */
+export function readingMeasureWrapped(lang: ContentLang): string {
+  return lang === "ru" ? "max-[1279px]:max-w-[608px]" : "max-[1279px]:max-w-[544px]";
+}
