@@ -5,6 +5,7 @@ import en from "../../apps/web/messages/en.json" with { type: "json" };
 import ru from "../../apps/web/messages/ru.json" with { type: "json" };
 import uz from "../../apps/web/messages/uz.json" with { type: "json" };
 import { Binary, Fail, id, notFound, perUser, signedIn, type Call, type router } from "./http.ts";
+import { SAMPLE_IMAGE, sampleImage } from "./reading.ts";
 
 /**
  * Editable pages (step 20): `about` in three languages, its drafts and revisions, and the image
@@ -67,7 +68,8 @@ export function forgetPage(user: string, locale: unknown) {
 // ---- Images ----------------------------------------------------------------------------------
 
 const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
-const media = new Map<string, Binary>();
+/** Uploads, and the image of the sample lesson and docs page (reading.ts). */
+const media = new Map<string, Binary>([[SAMPLE_IMAGE, sampleImage]]);
 
 /** The type the bytes themselves say (core-api reads the same signatures). */
 function kindOf(bytes: Buffer): Schemas["ImageKind"] | null {

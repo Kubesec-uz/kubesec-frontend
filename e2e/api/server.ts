@@ -10,6 +10,7 @@ import { admin } from "./admin.ts";
 import { classroom } from "./classroom.ts";
 import { ctf, ctfControl, ctfStream } from "./ctf.ts";
 import { catalog } from "./catalog.ts";
+import { docs } from "./docs.ts";
 import { forum } from "./forum.ts";
 import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
 import { control, labEvents, labs } from "./labs.ts";
@@ -27,6 +28,7 @@ const routes = router();
 /** Users whose profile exists: the first request of a user creates it. */
 const profiles = new Set<string>();
 catalog(routes);
+docs(routes);
 learner(routes);
 forum(routes);
 admin(routes);

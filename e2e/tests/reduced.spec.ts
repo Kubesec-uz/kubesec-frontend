@@ -25,8 +25,11 @@ const all: AppRoute[] = [
   ...routes.admin.map((r: Route) => ({ ...r, app: "admin" as const, base: ADMIN_URL })),
 ];
 
-/** Changing by themselves: clocks, the terminal (its box, which is there before xterm), videos. */
-const LIVE = ['[role="timer"]', "[data-terminal]", "video", "iframe"];
+/**
+ * Changing by themselves: clocks, the terminal (its box, which is there before xterm), videos,
+ * and an image of a text, which loads when the reader gets near it (its box keeps its size).
+ */
+const LIVE = ['[role="timer"]', "[data-terminal]", "video", "iframe", '[data-block="image"] img'];
 /** Moving while something loads, or the terminal's caret: not counted with motion on. */
 const EXEMPT = /^ks-(spin|shimmer)\b|xterm/;
 

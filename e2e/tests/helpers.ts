@@ -378,3 +378,48 @@ export function longerThanFiveSeconds(page: Page) {
     }),
   );
 }
+
+/** The sum of the page's layout shifts so far (Layout Instability API), input-driven ones aside. */
+export const layoutShift = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let sum = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & {
+            value: number;
+            hadRecentInput: boolean;
+          })[]) {
+            if (!entry.hadRecentInput) sum += entry.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        // Buffered entries arrive in the next task; then a moment for late ones.
+        setTimeout(() => resolve(sum), 1500);
+      }),
+  );
+
+/** A few sentences of the site itself in one language: real text to measure a column with. */
+export const sentenceOf = (t: {
+  reading: { fallback: string };
+  docs: { homeLead: string; search: { none: string } };
+  lesson: { resume: string };
+}) => [t.reading.fallback, t.docs.search.none, t.docs.homeLead, t.lesson.resume].join(" ");
+
+/**
+ * How many characters of `text` fit a line of the first paragraph of the text in `column`: the
+ * paragraph's width over the mean width of a character in its font. The fixtures' texts are
+ * placeholders, so the measure is taken with real sentences.
+ */
+export const charactersPerLine = (column: Locator, text: string) =>
+  column
+    .locator("[data-reading] > p")
+    .first()
+    .evaluate((paragraph, sample) => {
+      const probe = document.createElement("span");
+      probe.style.whiteSpace = "nowrap";
+      probe.textContent = sample;
+      paragraph.append(probe);
+      const mean = probe.getBoundingClientRect().width / sample.length;
+      probe.remove();
+      return paragraph.getBoundingClientRect().width / mean;
+    }, text);

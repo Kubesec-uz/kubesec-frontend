@@ -3,6 +3,7 @@ import { board } from "./catalog.ts";
 import { COURSE, COURSE_TITLE, grade, lessons, modules, questions } from "./course.ts";
 import { Fail, UZBEK, id, notFound, page, perUser, signedIn, type router } from "./http.ts";
 import { accountLocale, setAccountLocale } from "./oidc.ts";
+import { legacyBlocks, sampleBlocks, words } from "./reading.ts";
 
 /**
  * The signed-in learner's data, halfway through the design's course. Accounts whose name starts
@@ -29,6 +30,8 @@ const stateOf = perUser((email) => ({
   certificates: almostDone(email) ? [] : certificates(),
   /** Labs that were reported but not checked. */
   pending: new Set<string>(),
+  /** Text lessons: the heading the reader was at (step 21). */
+  anchors: new Map<string, string>(),
   quizAttempts: 0,
   quizBest: null as number | null,
   exam: { answers: new Map<string, string>(), startedAt: 0, submittedAt: 0 },
@@ -132,13 +135,70 @@ function learnCourse(state: State): Schemas["LearnCourse"] {
     title: COURSE_TITLE,
     ...UZBEK,
     progress: percent(all.flatMap((module) => module.items)),
-    // As core-api (D-245): the durations of the lessons that are not done.
+    // As core-api (D-245): the durations of the lessons that are not done; a text lesson
+    // without one counts by its words (here: a minute).
     remainingSeconds: all
       .flatMap((module) => module.items)
       .filter((item) => !item.done)
-      .reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0),
+      .reduce((sum, item) => sum + (item.durationSeconds ?? (item.kind === "text" ? 60 : 0)), 0),
     modules: all,
   };
+}
+
+/** What a lesson without a text of its own answers in the fields of step 21. */
+const NO_TEXT = {
+  summary: "",
+  content: [],
+  blocks: [],
+  goals: [],
+  level: 2,
+  prerequisites: [],
+  prerequisitesText: [],
+  sources: [],
+  relatedLabs: [],
+  lastChecked: null,
+  toolVersions: [],
+  anchor: null,
+} satisfies Partial<Schemas["LessonView"]>;
+
+/**
+ * The text lesson of the course: every block of the reading set and the lesson's metadata. One
+ * prerequisite is a lesson every learner here has done, the other one they have not. The source
+ * is a real page of the Kubernetes documentation with its own title; the rest are placeholders.
+ */
+function textLesson(state: State, lesson: Schemas["LessonOutline"]) {
+  const content = sampleBlocks({ withQuiz: true });
+  const anchor = state.anchors.get(lesson.id);
+  const prerequisite = (slug: string) => {
+    const found = lessons.find((other) => other.slug === slug);
+    if (!found) throw new Error(`no lesson ${slug}`);
+    return { id: found.id, slug, title: found.title, done: state.done.has(slug) };
+  };
+  return {
+    summary: words(14),
+    content,
+    blocks: legacyBlocks(content),
+    goals: ["[MAQSAD] 1", "[MAQSAD] 2", "[MAQSAD] 3"],
+    level: 2,
+    prerequisites: [
+      prerequisite("runasnonroot-va-runasuser"),
+      prerequisite("privileged-baseline-restricted"),
+    ],
+    prerequisitesText: ["[OLDINDAN BILISH KERAK]"],
+    sources: [
+      {
+        title: "Configure a Security Context for a Pod or Container",
+        url: "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+      },
+    ],
+    relatedLabs: [{ id: "pss-fix-privileged", title: "Privileged podni tuzating" }],
+    lastChecked: "2026-12-20",
+    toolVersions: [{ tool: "kubectl", version: "[VERSIYA]" }],
+    // Only while the text still has that heading (D-245).
+    anchor: content.some((block) => block.type === "heading" && block.id === anchor)
+      ? (anchor ?? null)
+      : null,
+  } satisfies Partial<Schemas["LessonView"]>;
 }
 
 const dashboardCourse = (
@@ -377,33 +437,14 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       positionSeconds: 0,
       playback: null,
       ...UZBEK,
-      summary: "",
-      content: [],
-      goals: [],
-      level: 2,
-      prerequisites: [],
-      prerequisitesText: [],
-      sources: [],
-      relatedLabs: [],
-      lastChecked: null,
-      toolVersions: [],
-      anchor: null,
-      blocks:
-        lesson.kind === "text"
-          ? [
-              { type: "h2", id: "capabilities", text: "capabilities" },
-              {
-                type: "p",
-                content: ["Konteynerga faqat kerakli huquqlarni bering: ", { code: "drop: [ALL]" }],
-              },
-            ]
-          : [],
+      ...(lesson.kind === "text" ? textLesson(state, lesson) : NO_TEXT),
     };
   });
   put("/api/v1/lessons/{id}/progress", (call) => {
     const state = mine(call);
     const lesson = lessonById(call.params.id);
-    const { status } = call.body as Schemas["ProgressRequest"];
+    const { status, anchor } = call.body as Schemas["ProgressRequest"];
+    if (anchor) state.anchors.set(lesson.id, anchor);
     const verified = lesson.kind === "video" || lesson.kind === "text";
     if (status === "completed" && verified) counted(state, lesson);
     if (status === "completed" && !verified) state.pending.add(lesson.slug);
@@ -414,6 +455,8 @@ export function learner({ get, post, put, patch }: ReturnType<typeof router>) {
       positionSeconds: 0,
       secondsWatched: 0,
       completedAt: status === "completed" ? new Date().toISOString() : null,
+      // Only when the request had one (D-244).
+      ...(anchor ? { anchor } : {}),
     };
   });
   get("/api/v1/lessons/{id}/quiz", (call) => {

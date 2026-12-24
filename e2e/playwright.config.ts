@@ -40,6 +40,9 @@ export default defineConfig({
     { name: "pages", testMatch: /pages\.spec\.ts/, use: { baseURL: ADMIN_URL } },
     { name: "ctf", testMatch: /ctf\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "ctf-admin", testMatch: /ctf-admin\.spec\.ts/, use: { baseURL: ADMIN_URL } },
+    // Step 21: the reading layout of a text lesson, and the docs pages.
+    { name: "reading", testMatch: /\/reading\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    { name: "docs", testMatch: /\/docs\.spec\.ts$/, use: { baseURL: WEB_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

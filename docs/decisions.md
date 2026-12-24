@@ -2926,3 +2926,128 @@ an event.
 
 — Why: the suites run without core-api.
 — Reverse: delete `e2e/api/ctf.ts`, both spec files, their projects and the routes.
+
+### D-19.69 — One renderer for the texts of lessons and docs
+
+- `@kubesec/ui` draws the reading blocks of step 21 (`ReadingBlocks` in
+  `components/page-blocks.tsx`, types and helpers in `lib/page-blocks.ts`): headings with their
+  anchors and a "#" link beside them, rich text, code, terminal, callouts, image, table, tabs,
+  and cards for a quiz, a lab, a visual lesson and a video. `PageBlocks` (About) keeps its own
+  set and draws a reading block only when it is given the reading labels. Every text is a text
+  node; a link gets an `href` only when `isSafeHref` accepts it, a card's address too.
+- Code has no colouring: the repo has no highlighter and none was added. The bar above it shows
+  the file name and the language, and a copy button whose confirmation is laid over its label,
+  so nothing changes size. A long line scrolls inside the box.
+- Terminal: the prompt is drawn but cannot be selected, and the copy button takes the commands
+  without the output. The output itself stays selectable.
+- Callouts say their kind in words (note, warning, security), not by colour alone.
+- Tabs are our own small component (`BlockTabs`), the ARIA tabs pattern: arrows, Home and End
+  move and open, one tab is in the Tab order, then the open panel. All panels stay in the
+  document, so paper shows every one under its label.
+- Image: the API does not send an upload's width and height, so in a text an image gets a 16:9
+  box before it loads and is fitted into it whole. Without the box the text under a late image
+  jumped (a browser test missed its click because of it). With sizes from the API the box could
+  have the image's own shape.
+- Visual lesson: `VisualLessonSlot` is a card with the lesson's title and a link, until the
+  visual renderer is passed to `ReadingBlocks` as `renderVisual`. The link goes to
+  `/visual/{slug}` (`routes.visualLesson`), a page this branch does not have: the visual part
+  of the step makes it, or changes that one function.
+- Video: framed (16:9 box) when the address is one whose player the app knows (`recordingEmbed`,
+  YouTube); otherwise a card that links to the live lesson of the recording or to the address.
+- The About editor in admin got only the typing it needs to keep to its own block set
+  (`EditablePageBlockType`).
+
+— Why: brief point 2; one renderer for the lesson page, the docs page and the editors' previews.
+— Reverse: delete `ReadingBlocks`, `page-blocks-client.tsx` and the reading types.
+
+### D-19.70 — A text lesson in the reading layout
+
+- `/learn/[course]/[lesson]` for a text lesson (`components/learn/lesson-text.tsx`): the course
+  sidebar of the Lesson board, a reading column, and "on this page" to its right (under the
+  column below 1280px). Around the text: level and "last checked", the fallback notice, the
+  summary, goals, prerequisites (lessons with a done mark and the word for it, then the
+  prerequisites in words), related labs, sources, tool versions; then "done", the neighbours
+  and the comments. A video or quiz lesson keeps its layout and shows its optional text under
+  the player or the questions.
+- The column is 544px for Uzbek and English text and 608px for Russian (`readingMeasure`), not
+  the Docs board's 760px: the brief asks for 65 to 75 characters a line, 760px gives about 95,
+  and Cyrillic letters are wider, so one width cannot serve both. It goes by the language of
+  the text, not of the page. Code and tables use the same column and scroll inside their boxes.
+- The text comes from `content` (the new blocks); a lesson that has only the step 19 `blocks`
+  is still drawn from them.
+- Outline: the h2 and h3 of the text; the one the reader is at is marked (`aria-current`), the
+  first one before any is reached, as the Docs board draws it. Headings inside tabs are not
+  listed.
+- Resume: the heading the reader is at is saved 1.5 s after they reach it (`PUT progress` with
+  `anchor`, status `started`; a completed lesson stays completed). On open the page jumps to
+  the saved heading at once, without animation and without moving the focus, and a line fixed
+  to the bottom of the window says so and offers the start. An address with its own `#anchor`
+  wins. The line comes in the server's HTML, so it moves nothing.
+- Time left: `remainingSeconds` as minutes (hours and minutes from 60) under the course
+  progress in the sidebar, on every lesson kind.
+- A lab card and a related lab lead to the lab catalogue (`/play`): a lab has no page of its
+  own. Lab titles are Uzbek (backend D-249) and say so with `lang`.
+
+— Why: brief point 3.
+— Reverse: restore the lesson page's text branch from step 20 and delete `lesson-text.tsx`,
+`lesson-resume.tsx`, `components/reading`.
+
+### D-19.71 — Docs on the tree API, with an address per language
+
+- `/docs/<path…>` reads `GET /docs/page?path=`; the path is checked first (1 to 4 slugs). When
+  the API answers `redirectTo` (an old address, or another language's), the page answers 308 to
+  the current address in the page's language. A published path is never given to another page
+  (backend D-243), so the redirect may be permanent.
+- The language switcher goes straight to the page's address in the chosen language: the page
+  hands its `alternates` to the switcher (`i18n/page-alternates.tsx`). The same addresses are
+  the page's hreflang links, and the sitemap lists every docs page at its address in each
+  language (it reads the tree once per language and joins by the page's id).
+- The tree is native disclosures (`details`): first-level sections start open as on the board,
+  a deeper one only when the open page is inside it. The filter-as-you-type field of step 19
+  is gone; the field now submits to the search page.
+- The tree's titles, the breadcrumb's sections and the neighbours carry no `lang`: the API
+  sends them translated or in Uzbek without saying which (`DocTreeNode` and `DocNeighbour`
+  have no `locale`). They are marked `data-i18n-skip`.
+- Three screens have no board and follow the Docs board's parts: the docs home (`/docs`:
+  search, then a card per first-level section with its tree), the search results
+  (`/docs/search?q=`: section, title, excerpt; states for no query, a query under 2
+  characters, nothing found, a failing search and the API's rate limit; `noindex`), and the
+  edit history (a disclosure under "last updated" on the page itself: revision numbers and
+  dates). `/docs/search` shadows a page whose whole path would be `search`.
+- Comments use `doc:{commentKey}`, so they stay with the page when it moves and in every
+  language.
+
+— Why: brief point 4.
+— Reverse: restore `app/[locale]/(public)/docs` and `components/docs` from step 20.
+
+### D-19.72 — Paper, reduced motion, nothing moves on load
+
+- Print (`app/globals.css`): on a page with `data-reading-page` the colour tokens are swapped
+  for black on white, and headers, footers, navigation, the lesson sidebar, the outline, the
+  neighbours, the comments, the copy buttons and anything marked `data-print="hide"` are left
+  out. Code wraps, tables and tabs show whole, and a link shows its address after its text
+  (not an anchor inside the page). There is still no light theme on screen.
+- Nothing new is animated: the resume jump and the outline are immediate. The tree's chevron
+  turns only under `motion-safe`.
+- Space is kept before scripts run: the outline's column, the 16:9 boxes of images and video
+  frames, the fixed resume line. The browser tests read the Layout Instability API on the
+  lesson and on two docs pages at 1440 and 390 px and allow 0.02.
+
+— Why: brief point 5.
+— Reverse: delete the print block of `globals.css` and the `data-print` attributes.
+
+### D-19.73 — Fixtures and browser tests of the reading pages
+
+- Fixture API: `e2e/api/docs.ts` (tree of four levels, a page translated into ru and en with
+  its own addresses, an old address, revisions, search with two sentinel queries that fail)
+  and `e2e/api/reading.ts` (one sample text with every block; its words are placeholders).
+  The course's text lesson answers that sample with goals, prerequisites, a source, a lab and
+  the saved anchor. The old `GET /docs/{group}/{slug}` handler is gone: nothing calls it.
+- Projects `reading` and `docs`, each anchored at its file name; the new pages are in
+  `e2e/routes.json`, so axe, the 390 px overflow check and the leftovers check cover them in
+  uz, ru and en.
+- The column's characters per line are measured with sentences of the site itself, in the
+  language of the text, because the fixture's texts are placeholders.
+
+— Why: the suites run without core-api.
+— Reverse: delete both spec files, their projects, the two fixture files and the routes.
