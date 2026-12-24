@@ -1036,8 +1036,10 @@
       "removeConfirm": {
         "title": "Delete this block?",
         "text": "The text of “{name}” will be removed from the draft.",
-        "action": "Delete"
-      }
+        "action": "Delete",
+        "cancel": "Cancel"
+      },
+      "refused": "The server didn’t accept this block."
     },
     "types": {
       "hero": "Hero",
@@ -1047,7 +1049,16 @@
       "teamMember": "Team member",
       "cards": "Cards",
       "stats": "Numbers",
-      "cta": "Call to action"
+      "cta": "Call to action",
+      "code": "Code",
+      "terminal": "Terminal",
+      "callout": "Callout",
+      "table": "Table",
+      "tabs": "Tabs",
+      "quiz": "Quiz",
+      "labLink": "Lab link",
+      "visual": "Visual lesson",
+      "video": "Video"
     },
     "fields": {
       "eyebrow": "Line above the title",
@@ -1082,7 +1093,62 @@
       "addStat": "Add number",
       "statValue": "Value",
       "statLabel": "Label",
-      "buttonLabel": "Button text"
+      "buttonLabel": "Button text",
+      "anchor": "Anchor",
+      "anchorHint": "The part after # in a link to this heading: lowercase Latin letters, digits and hyphens. If left empty, it’s made from the text on saving. Don’t change it after publishing, or links to it will break.",
+      "language": "Language",
+      "filename": "File name (optional)",
+      "filenameHint": "Shown above the code, for example policy.yaml.",
+      "code": "Code",
+      "codeHint": "Saved as written: line breaks, indentation and tabs are kept.",
+      "prompt": "Prompt (optional)",
+      "promptHint": "The sign before a command. Empty means $.",
+      "lines": "Lines",
+      "lineN": "Line {n}",
+      "lineKind": "kind",
+      "command": "Command",
+      "output": "Output",
+      "lineText": "text",
+      "addLine": "Add line",
+      "removeLine": "Delete: {name}",
+      "transcript": "Paste a terminal session",
+      "transcriptHint": "Lines that start with the prompt and a space ($ kubectl get pods) become commands, the rest become output.",
+      "useTranscript": "Turn into lines",
+      "variant": "Kind",
+      "variants": {
+        "note": "Note",
+        "warning": "Warning",
+        "security": "Security"
+      },
+      "calloutTitle": "Title (optional)",
+      "tableCaption": "Table caption (optional)",
+      "table": "Table cells",
+      "tableHint": "The first row is the header. In a cell you can use **bold**, _italic_, `code` and [text](address).",
+      "headerCell": "Header, column {column}",
+      "cell": "Row {row}, column {column}",
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "removeRow": "Delete row {n}",
+      "removeColumn": "Delete column {n}",
+      "tabs": "Tabs",
+      "tabN": "Tab {n}",
+      "tabLabel": "label",
+      "addTab": "Add tab",
+      "removeTab": "Delete: {name}",
+      "tabBlocks": "Blocks of {name}",
+      "tabEmpty": "This tab has no blocks yet. Add the first one below.",
+      "quiz": "Quiz lesson",
+      "lab": "Lab template",
+      "labLabel": "Link text (optional)",
+      "labLabelHint": "If left empty, the lab’s title is shown.",
+      "visual": "Visual lesson ID",
+      "visualHint": "Paste the ID of the visual lesson. The server checks that it exists when the text is sent for review or published.",
+      "videoSource": "Video source",
+      "videoLecture": "Recording of a live lesson",
+      "videoUrl": "Address (https)",
+      "lecture": "Live lesson",
+      "url": "Video address",
+      "urlHint": "Starts with https://. The server accepts only the hosts it allows."
     },
     "richText": {
       "toolbar": "Formatting",
@@ -1113,7 +1179,11 @@
       "unsafeHref": "This address isn’t allowed. Use https://…, mailto:…, #section or a path that starts with /.",
       "tooMany": "Too many. Delete some.",
       "none": "At least one is needed.",
-      "invalid": "The server didn’t accept this value."
+      "invalid": "The server didn’t accept this value.",
+      "anchor": "Use lowercase Latin letters, digits and hyphens only, starting with a letter or digit.",
+      "duplicate": "Another heading already has this anchor.",
+      "https": "The address must start with https://.",
+      "uuid": "This isn’t an ID. An ID looks like 00000000-0000-0000-0000-000000000000."
     },
     "preview": {
       "title": "Preview",
@@ -1122,7 +1192,22 @@
         "uz": "Rasm",
         "ru": "Фото",
         "en": "Photo"
-      }
+      },
+      "later": "{type}: this block is shown on the reader’s page; its preview isn’t available here yet."
+    },
+    "picker": {
+      "search": "Search by title or ID",
+      "choose": "Choose…",
+      "none": "Nothing to choose from",
+      "unknown": "{id} (not in the list)",
+      "count": "Shown: {shown} of {total}"
+    },
+    "rows": {
+      "none": "Nothing added yet",
+      "actionsFor": "Actions: {name}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete"
     }
   },
   "ctf": {

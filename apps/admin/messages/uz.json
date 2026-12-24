@@ -1036,8 +1036,10 @@
       "removeConfirm": {
         "title": "Blok oʻchirilsinmi?",
         "text": "“{name}” matni qoralamadan olib tashlanadi.",
-        "action": "Oʻchirish"
-      }
+        "action": "Oʻchirish",
+        "cancel": "Bekor qilish"
+      },
+      "refused": "Server bu blokni qabul qilmadi."
     },
     "types": {
       "hero": "Bosh qism",
@@ -1047,7 +1049,16 @@
       "teamMember": "Jamoa aʼzosi",
       "cards": "Kartochkalar",
       "stats": "Raqamlar",
-      "cta": "Chaqiriq"
+      "cta": "Chaqiriq",
+      "code": "Kod",
+      "terminal": "Terminal",
+      "callout": "Eslatma",
+      "table": "Jadval",
+      "tabs": "Tablar",
+      "quiz": "Test",
+      "labLink": "Lab havolasi",
+      "visual": "Vizual dars",
+      "video": "Video"
     },
     "fields": {
       "eyebrow": "Sarlavha ustidagi yozuv",
@@ -1082,7 +1093,62 @@
       "addStat": "Raqam qoʻshish",
       "statValue": "Qiymat",
       "statLabel": "Izoh",
-      "buttonLabel": "Tugma matni"
+      "buttonLabel": "Tugma matni",
+      "anchor": "Langar (anchor)",
+      "anchorHint": "Shu sarlavhaga havoladagi # dan keyingi qism: kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, saqlashda matndan yasaladi. Nashrdan keyin oʻzgartirmang, aks holda unga olib boruvchi havolalar buziladi.",
+      "language": "Til",
+      "filename": "Fayl nomi (ixtiyoriy)",
+      "filenameHint": "Kod ustida koʻrinadi, masalan policy.yaml.",
+      "code": "Kod",
+      "codeHint": "Yozilganidek saqlanadi: qator uzilishlari, chekinishlar va tablar oʻzgarmaydi.",
+      "prompt": "Taklif belgisi (ixtiyoriy)",
+      "promptHint": "Buyruq oldidagi belgi. Boʻsh qoldirilsa, $ ishlatiladi.",
+      "lines": "Qatorlar",
+      "lineN": "{n}-qator",
+      "lineKind": "turi",
+      "command": "Buyruq",
+      "output": "Natija",
+      "lineText": "matni",
+      "addLine": "Qator qoʻshish",
+      "removeLine": "Oʻchirish: {name}",
+      "transcript": "Terminal yozuvini joylash",
+      "transcriptHint": "Taklif belgisi va boʻsh joy bilan boshlanadigan qatorlar ($ kubectl get pods) buyruq boʻladi, qolganlari natija.",
+      "useTranscript": "Qatorlarga aylantirish",
+      "variant": "Turi",
+      "variants": {
+        "note": "Eslatma",
+        "warning": "Ogohlantirish",
+        "security": "Xavfsizlik"
+      },
+      "calloutTitle": "Sarlavha (ixtiyoriy)",
+      "tableCaption": "Jadval izohi (ixtiyoriy)",
+      "table": "Jadval kataklari",
+      "tableHint": "Birinchi qator sarlavha qatori. Katakda **qalin**, _kursiv_, `kod` va [matn](manzil) yozish mumkin.",
+      "headerCell": "Sarlavha, {column}-ustun",
+      "cell": "{row}-qator, {column}-ustun",
+      "addRow": "Qator qoʻshish",
+      "addColumn": "Ustun qoʻshish",
+      "removeRow": "{n}-qatorni oʻchirish",
+      "removeColumn": "{n}-ustunni oʻchirish",
+      "tabs": "Tablar",
+      "tabN": "{n}-tab",
+      "tabLabel": "nomi",
+      "addTab": "Tab qoʻshish",
+      "removeTab": "Oʻchirish: {name}",
+      "tabBlocks": "Bloklar: {name}",
+      "tabEmpty": "Bu tabda hali blok yoʻq. Birinchisini pastda qoʻshing.",
+      "quiz": "Test darsi",
+      "lab": "Lab shabloni",
+      "labLabel": "Havola matni (ixtiyoriy)",
+      "labLabelHint": "Boʻsh qoldirilsa, lab nomi koʻrsatiladi.",
+      "visual": "Vizual dars ID raqami",
+      "visualHint": "Vizual darsning ID raqamini joylang. Server uning borligini matn koʻrib chiqishga yuborilganda yoki nashr qilinganda tekshiradi.",
+      "videoSource": "Video manbasi",
+      "videoLecture": "Jonli dars yozuvi",
+      "videoUrl": "Manzil (https)",
+      "lecture": "Jonli dars",
+      "url": "Video manzili",
+      "urlHint": "https:// bilan boshlanadi. Server faqat ruxsat etilgan xostlarni qabul qiladi."
     },
     "richText": {
       "toolbar": "Formatlash",
@@ -1113,7 +1179,11 @@
       "unsafeHref": "Bu manzilga ruxsat yoʻq. https://…, mailto:…, #boʻlim yoki / bilan boshlanadigan yoʻl yozing.",
       "tooMany": "Juda koʻp. Bir nechtasini oʻchiring.",
       "none": "Kamida bittasi kerak.",
-      "invalid": "Server bu qiymatni qabul qilmadi."
+      "invalid": "Server bu qiymatni qabul qilmadi.",
+      "anchor": "Faqat kichik lotin harflari, raqamlar va chiziqcha; harf yoki raqam bilan boshlansin.",
+      "duplicate": "Boshqa sarlavhada shu langar bor.",
+      "https": "Manzil https:// bilan boshlanishi kerak.",
+      "uuid": "Bu ID emas. ID 00000000-0000-0000-0000-000000000000 koʻrinishida boʻladi."
     },
     "preview": {
       "title": "Koʻrinishi",
@@ -1122,7 +1192,22 @@
         "uz": "Rasm",
         "ru": "Фото",
         "en": "Photo"
-      }
+      },
+      "later": "{type}: bu blok oʻquvchi sahifasida koʻrinadi; bu yerda uning koʻrinishi hali yoʻq."
+    },
+    "picker": {
+      "search": "Nomi yoki ID boʻyicha qidirish",
+      "choose": "Tanlang…",
+      "none": "Tanlash uchun hech narsa yoʻq",
+      "unknown": "{id} (roʻyxatda yoʻq)",
+      "count": "Koʻrsatilgan: {shown} / {total}"
+    },
+    "rows": {
+      "none": "Hali qoʻshilmagan",
+      "actionsFor": "Amallar: {name}",
+      "moveUp": "Yuqoriga surish",
+      "moveDown": "Pastga surish",
+      "delete": "Oʻchirish"
     }
   },
   "ctf": {

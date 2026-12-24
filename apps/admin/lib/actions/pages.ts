@@ -4,7 +4,7 @@ import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
 import { isLocale } from "@/i18n/config";
 import { change, submit } from "@/lib/api";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "@/lib/page-blocks";
+import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "@kubesec/content-editor/blocks";
 import { isPageSlug } from "@/lib/page-names";
 import { isUuid } from "@/lib/params";
 

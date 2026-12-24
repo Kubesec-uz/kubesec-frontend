@@ -1,12 +1,12 @@
 import type { Schemas } from "@kubesec/api-client";
 import { locales, type Locale } from "@/i18n/config";
-import { richTextToSource, sourceToRichText } from "@/lib/page-blocks";
+import { richTextToSource, sourceToRichText } from "@kubesec/content-editor/blocks";
 import { fromTashkent, toTashkent } from "@/lib/time";
 
 /**
  * The CTF screens of the admin app (step 20 contract 3.9): the choices of the forms, and what
  * turns a form into the API's bodies. A rich text is edited as plain text with a little Markdown
- * (lib/page-blocks.ts), a time as Tashkent time (lib/time.ts); the API stores typed nodes and UTC.
+ * (@kubesec/content-editor), a time as Tashkent time (lib/time.ts); the API stores typed nodes and UTC.
  */
 
 export const CATEGORIES = [
@@ -107,7 +107,7 @@ export const toPageNodes = (nodes: readonly RichNode[]): PageNode[] =>
       : { kind: node.kind, items: node.items.map(pageInline) },
   );
 
-/** The editable source of a CTF rich text (lib/page-blocks.ts). */
+/** The editable source of a CTF rich text (@kubesec/content-editor). */
 export const richSource = (nodes: readonly RichNode[] | null | undefined) =>
   richTextToSource(toPageNodes(nodes ?? []));
 

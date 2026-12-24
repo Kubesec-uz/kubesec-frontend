@@ -1,77 +1,27 @@
 "use client";
 
-import { Field, Input, Select, Textarea } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
-import { Repeater } from "@/components/forms/repeater";
-import {
-  emptyCard,
-  emptyLink,
-  emptyStat,
-  LIMITS,
-  problemOf,
-  type EditorBlock,
-} from "@/lib/page-blocks";
+import { Field, Select } from "@kubesec/ui";
+import { emptyCard, emptyLink, emptyStat, LIMITS, problemOf, type EditorBlock } from "./blocks";
 import { ImageField } from "./image-field";
+import { fill } from "./messages";
+import {
+  CalloutFields,
+  CodeFields,
+  LabLinkFields,
+  QuizFields,
+  TableFields,
+  TabsFields,
+  TerminalFields,
+  VideoFields,
+  VisualFields,
+} from "./reading-fields";
+import { Repeater } from "./repeater";
 import { RichTextField } from "./rich-text-field";
+import { ListError, TextField } from "./text-field";
 import type { BlockTools } from "./tools";
 
-/** One labelled text of a block: a line, or several with `rows`. */
-function TextField({
-  label,
-  hint,
-  value,
-  onChange,
-  max,
-  required,
-  rows,
-  lang,
-  error,
-  type,
-  className,
-}: {
-  label: string;
-  hint?: string;
-  value: string;
-  onChange: (value: string) => void;
-  max: number;
-  required?: boolean;
-  rows?: number;
-  /** Absent for an address: it is not a text in the page's language. */
-  lang?: string;
-  error?: string;
-  type?: "text" | "url";
-  className?: string;
-}) {
-  const shared = {
-    lang,
-    value,
-    maxLength: max,
-    required,
-    "aria-required": required,
-    "aria-invalid": error ? true : undefined,
-  } as const;
-  return (
-    <Field label={label} hint={hint} error={error} className={className}>
-      {rows ? (
-        <Textarea {...shared} rows={rows} onChange={(event) => onChange(event.target.value)} />
-      ) : (
-        <Input
-          {...shared}
-          size="md"
-          // An address may be a site path ("/courses"), which type="url" would refuse.
-          type="text"
-          inputMode={type === "url" ? "url" : undefined}
-          autoCapitalize={type === "url" ? "none" : undefined}
-          spellCheck={type === "url" ? false : undefined}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </Field>
-  );
-}
-
 /**
- * The fields of one block, by its type (contract 2.3). The parent keeps the value; `index` is the
+ * The fields of one block, by its type (step 20 contract 2.3, step 21 contract 1). The parent keeps the value; `index` is the
  * block's place, which the check's findings are named by.
  */
 export function BlockFields({
@@ -85,19 +35,20 @@ export function BlockFields({
   onChange: (block: EditorBlock) => void;
   tools: BlockTools;
 }) {
-  const t = useTranslations("pages");
-  const { lang } = tools;
+  const { lang, messages } = tools;
+  const m = messages.fields;
   const error = (field: string) => {
     const problem = problemOf(tools.issues, index, field);
-    return problem ? t(`problems.${problem}`) : undefined;
+    return problem ? messages.problems[problem] : undefined;
   };
+  const shared = { onChange, tools, error };
 
   switch (block.type) {
     case "hero":
       return (
         <>
           <TextField
-            label={t("fields.eyebrow")}
+            label={m.eyebrow}
             value={block.eyebrow}
             onChange={(eyebrow) => onChange({ ...block, eyebrow })}
             max={LIMITS.eyebrow}
@@ -105,7 +56,7 @@ export function BlockFields({
             error={error("eyebrow")}
           />
           <TextField
-            label={t("fields.title")}
+            label={m.title}
             value={block.title}
             onChange={(title) => onChange({ ...block, title })}
             max={LIMITS.title}
@@ -114,7 +65,7 @@ export function BlockFields({
             error={error("title")}
           />
           <TextField
-            label={t("fields.lead")}
+            label={m.lead}
             value={block.lead}
             onChange={(lead) => onChange({ ...block, lead })}
             max={LIMITS.lead}
@@ -127,7 +78,7 @@ export function BlockFields({
     case "heading":
       return (
         <div className="flex flex-wrap gap-3.5">
-          <Field label={t("fields.level")} className="flex-[0_1_200px]">
+          <Field label={m.level} className="flex-[0_1_200px]">
             <Select
               size="md"
               value={block.level}
@@ -135,12 +86,12 @@ export function BlockFields({
                 onChange({ ...block, level: event.target.value === "3" ? 3 : 2 })
               }
             >
-              <option value={2}>{t("fields.level2")}</option>
-              <option value={3}>{t("fields.level3")}</option>
+              <option value={2}>{m.level2}</option>
+              <option value={3}>{m.level3}</option>
             </Select>
           </Field>
           <TextField
-            label={t("fields.headingText")}
+            label={m.headingText}
             value={block.text}
             onChange={(text) => onChange({ ...block, text })}
             max={LIMITS.headingText}
@@ -149,6 +100,18 @@ export function BlockFields({
             error={error("text")}
             className="flex-[1_1_280px]"
           />
+          {tools.anchors ? (
+            <TextField
+              label={m.anchor}
+              hint={m.anchorHint}
+              value={block.id}
+              onChange={(id) => onChange({ ...block, id })}
+              max={LIMITS.anchor}
+              mono
+              error={error("id")}
+              className="flex-[1_1_100%]"
+            />
+          ) : null}
         </div>
       );
     case "richText":
@@ -157,22 +120,41 @@ export function BlockFields({
           value={block.source}
           onChange={(source) => onChange({ ...block, source })}
           lang={lang}
+          texts={messages.richText}
           error={error("source")}
         />
       );
+    case "code":
+      return <CodeFields block={block} {...shared} />;
+    case "terminal":
+      return <TerminalFields block={block} {...shared} />;
+    case "callout":
+      return <CalloutFields block={block} {...shared} />;
+    case "table":
+      return <TableFields block={block} {...shared} />;
+    case "tabs":
+      return <TabsFields block={block} index={index} {...shared} />;
+    case "quiz":
+      return <QuizFields block={block} {...shared} />;
+    case "labLink":
+      return <LabLinkFields block={block} {...shared} />;
+    case "visual":
+      return <VisualFields block={block} {...shared} />;
+    case "video":
+      return <VideoFields block={block} {...shared} />;
     case "image":
       return (
         <>
           <ImageField
-            label={t("fields.image")}
+            label={m.image}
             mediaId={block.mediaId}
             onChange={(mediaId) => onChange({ ...block, mediaId })}
             tools={tools}
             error={error("mediaId")}
           />
           <TextField
-            label={t("fields.alt")}
-            hint={t("fields.altHint")}
+            label={m.alt}
+            hint={m.altHint}
             value={block.alt}
             onChange={(alt) => onChange({ ...block, alt })}
             max={LIMITS.alt}
@@ -181,7 +163,7 @@ export function BlockFields({
             error={error("alt")}
           />
           <TextField
-            label={t("fields.caption")}
+            label={m.caption}
             value={block.caption}
             onChange={(caption) => onChange({ ...block, caption })}
             max={LIMITS.caption}
@@ -195,7 +177,7 @@ export function BlockFields({
         <>
           <div className="flex flex-wrap gap-3.5">
             <TextField
-              label={t("fields.name")}
+              label={m.name}
               value={block.name}
               onChange={(name) => onChange({ ...block, name })}
               max={LIMITS.name}
@@ -205,7 +187,7 @@ export function BlockFields({
               className="flex-[1_1_220px]"
             />
             <TextField
-              label={t("fields.role")}
+              label={m.role}
               value={block.role}
               onChange={(role) => onChange({ ...block, role })}
               max={LIMITS.role}
@@ -216,7 +198,7 @@ export function BlockFields({
             />
           </div>
           <TextField
-            label={t("fields.bio")}
+            label={m.bio}
             value={block.bio}
             onChange={(bio) => onChange({ ...block, bio })}
             max={LIMITS.bio}
@@ -225,7 +207,7 @@ export function BlockFields({
             error={error("bio")}
           />
           <ImageField
-            label={t("fields.photo")}
+            label={m.photo}
             mediaId={block.photoMediaId}
             onChange={(photoMediaId) => onChange({ ...block, photoMediaId })}
             tools={tools}
@@ -233,8 +215,8 @@ export function BlockFields({
           />
           {block.photoMediaId ? (
             <TextField
-              label={t("fields.photoAlt")}
-              hint={t("fields.altHint")}
+              label={m.photoAlt}
+              hint={m.altHint}
               value={block.photoAlt}
               onChange={(photoAlt) => onChange({ ...block, photoAlt })}
               max={LIMITS.alt}
@@ -244,18 +226,19 @@ export function BlockFields({
             />
           ) : null}
           <Repeater
-            label={t("fields.links")}
+            texts={messages.rows}
+            label={m.links}
             items={block.links}
             onChange={(links) => onChange({ ...block, links })}
-            itemLabel={(n) => t("fields.linkN", { n })}
-            addLabel={t("fields.addLink")}
+            itemLabel={(n) => fill(m.linkN, { n })}
+            addLabel={m.addLink}
             empty={emptyLink}
             max={LIMITS.links}
           >
             {(link, change, i) => (
               <div className="flex flex-wrap gap-3.5">
                 <TextField
-                  label={t("fields.linkLabel")}
+                  label={m.linkLabel}
                   value={link.label}
                   onChange={(label) => change({ label })}
                   max={LIMITS.linkLabel}
@@ -265,8 +248,8 @@ export function BlockFields({
                   className="flex-[1_1_180px]"
                 />
                 <TextField
-                  label={t("fields.href")}
-                  hint={t("fields.hrefHint")}
+                  label={m.href}
+                  hint={m.hrefHint}
                   value={link.href}
                   onChange={(href) => change({ href })}
                   max={LIMITS.href}
@@ -284,7 +267,7 @@ export function BlockFields({
       return (
         <>
           <TextField
-            label={t("fields.cardsTitle")}
+            label={m.cardsTitle}
             value={block.title}
             onChange={(title) => onChange({ ...block, title })}
             max={LIMITS.title}
@@ -292,18 +275,19 @@ export function BlockFields({
             error={error("title")}
           />
           <Repeater
-            label={t("fields.cards")}
+            texts={messages.rows}
+            label={m.cards}
             items={block.items}
             onChange={(items) => onChange({ ...block, items })}
-            itemLabel={(n) => t("fields.cardN", { n })}
-            addLabel={t("fields.addCard")}
+            itemLabel={(n) => fill(m.cardN, { n })}
+            addLabel={m.addCard}
             empty={emptyCard}
             max={LIMITS.cards}
           >
             {(item, change, i) => (
               <>
                 <TextField
-                  label={t("fields.title")}
+                  label={m.title}
                   value={item.title}
                   onChange={(title) => change({ title })}
                   max={LIMITS.cardTitle}
@@ -312,7 +296,7 @@ export function BlockFields({
                   error={error(`items.${i}.title`)}
                 />
                 <TextField
-                  label={t("fields.text")}
+                  label={m.text}
                   value={item.text}
                   onChange={(text) => change({ text })}
                   max={LIMITS.cardText}
@@ -331,18 +315,19 @@ export function BlockFields({
       return (
         <>
           <Repeater
-            label={t("fields.stats")}
+            texts={messages.rows}
+            label={m.stats}
             items={block.items}
             onChange={(items) => onChange({ ...block, items })}
-            itemLabel={(n) => t("fields.statN", { n })}
-            addLabel={t("fields.addStat")}
+            itemLabel={(n) => fill(m.statN, { n })}
+            addLabel={m.addStat}
             empty={emptyStat}
             max={LIMITS.stats}
           >
             {(item, change, i) => (
               <div className="flex flex-wrap gap-3.5">
                 <TextField
-                  label={t("fields.statValue")}
+                  label={m.statValue}
                   value={item.value}
                   onChange={(value) => change({ value })}
                   max={LIMITS.statValue}
@@ -352,7 +337,7 @@ export function BlockFields({
                   className="flex-[1_1_140px]"
                 />
                 <TextField
-                  label={t("fields.statLabel")}
+                  label={m.statLabel}
                   value={item.label}
                   onChange={(label) => change({ label })}
                   max={LIMITS.statLabel}
@@ -371,7 +356,7 @@ export function BlockFields({
       return (
         <>
           <TextField
-            label={t("fields.title")}
+            label={m.title}
             value={block.title}
             onChange={(title) => onChange({ ...block, title })}
             max={LIMITS.title}
@@ -380,7 +365,7 @@ export function BlockFields({
             error={error("title")}
           />
           <TextField
-            label={t("fields.text")}
+            label={m.text}
             value={block.text}
             onChange={(text) => onChange({ ...block, text })}
             max={LIMITS.ctaText}
@@ -390,7 +375,7 @@ export function BlockFields({
           />
           <div className="flex flex-wrap gap-3.5">
             <TextField
-              label={t("fields.buttonLabel")}
+              label={m.buttonLabel}
               value={block.buttonLabel}
               onChange={(buttonLabel) => onChange({ ...block, buttonLabel })}
               max={LIMITS.buttonLabel}
@@ -400,8 +385,8 @@ export function BlockFields({
               className="flex-[1_1_180px]"
             />
             <TextField
-              label={t("fields.href")}
-              hint={t("fields.hrefHint")}
+              label={m.href}
+              hint={m.hrefHint}
               value={block.href}
               onChange={(href) => onChange({ ...block, href })}
               max={LIMITS.href}
@@ -414,13 +399,4 @@ export function BlockFields({
         </>
       );
   }
-}
-
-/** A problem of a whole list (none, or too many). */
-function ListError({ text }: { text?: string }) {
-  return text ? (
-    <span role="alert" className="text-13 text-danger">
-      {text}
-    </span>
-  ) : null;
 }

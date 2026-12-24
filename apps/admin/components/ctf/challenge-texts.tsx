@@ -120,7 +120,7 @@ export function LanguageTabs({
 /**
  * Title and description per language. Uzbek is the challenge itself and is required; Russian and
  * English are saved once they have a title, and a learner who reads in a language without a text
- * gets the Uzbek one. The description is written like a page's rich text (lib/page-blocks.ts).
+ * gets the Uzbek one. The description is written like a page's rich text (@kubesec/content-editor).
  */
 export function ChallengeTextsForm({ challenge }: { challenge: Challenge }) {
   const t = useTranslations("ctf.challenge");

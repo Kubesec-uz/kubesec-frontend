@@ -21,7 +21,7 @@ import {
   richSource,
 } from "@/lib/ctf";
 import { number, text } from "@/lib/form";
-import { sourceToRichText } from "@/lib/page-blocks";
+import { sourceToRichText } from "@kubesec/content-editor/blocks";
 import { isUuid } from "@/lib/params";
 
 type Event = Schemas["AdminEvent"];

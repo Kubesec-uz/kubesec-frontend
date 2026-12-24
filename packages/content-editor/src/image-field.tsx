@@ -1,11 +1,8 @@
 "use client";
 
-import type { ActionFailure } from "@kubesec/api-client/result";
 import { Button } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
-import { useId, useRef, useState, useTransition } from "react";
-import { FormError } from "@/components/form-error";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "@/lib/page-blocks";
+import { useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "./blocks";
 import type { BlockTools } from "./tools";
 
 /**
@@ -25,17 +22,18 @@ export function ImageField({
   /** Empty while no image is chosen. */
   mediaId: string;
   onChange: (mediaId: string) => void;
-  tools: Pick<BlockTools, "mediaUrl" | "upload">;
+  tools: Pick<BlockTools, "mediaUrl" | "upload" | "messages">;
   error?: string;
   /** A member's photo may be taken away again; an image block is deleted as a whole. */
   removable?: boolean;
 }) {
-  const t = useTranslations("pages.image");
+  const t = tools.messages.image;
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const [refused, setRefused] = useState<"wrongType" | "tooLarge" | null>(null);
-  const [failure, setFailure] = useState<ActionFailure | null>(null);
+  /** Why the API refused the file, as the screen around words it. */
+  const [failure, setFailure] = useState<ReactNode>(null);
 
   const choose = (file: File | undefined) => {
     if (!file) return;
@@ -51,8 +49,8 @@ export function ImageField({
     startTransition(async () => {
       const answer = await tools.upload(file);
       startTransition(() => {
-        if (answer.ok) onChange(answer.data.id);
-        else setFailure(answer);
+        if (answer.ok) onChange(answer.id);
+        else setFailure(answer.error);
       });
     });
   };
@@ -96,26 +94,26 @@ export function ImageField({
           loading={pending}
           onClick={() => input.current?.click()}
         >
-          {mediaId ? t("replace") : t("choose")}
+          {mediaId ? t.replace : t.choose}
         </Button>
         {mediaId && removable ? (
           <Button variant="ghost" size="md" disabled={pending} onClick={() => onChange("")}>
-            {t("remove")}
+            {t.remove}
           </Button>
         ) : null}
       </div>
       <span id={`${id}-hint`} className="text-13 text-subtle">
-        {t("hint")}
+        {t.hint}
       </span>
       <span role="status" className="text-13 text-subtle empty:hidden">
-        {pending ? t("uploading") : null}
+        {pending ? t.uploading : null}
       </span>
       {refused || (error && !mediaId) ? (
         <span role="alert" className="text-13 text-danger">
-          {refused ? t(refused) : error}
+          {refused ? t[refused] : error}
         </span>
       ) : null}
-      <FormError result={failure} />
+      {failure}
     </div>
   );
 }

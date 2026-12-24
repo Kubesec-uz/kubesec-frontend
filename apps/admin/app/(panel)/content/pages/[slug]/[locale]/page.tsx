@@ -1,6 +1,7 @@
-import { AdminPageHeader, Badge, Button, PageBlocks } from "@kubesec/ui";
+import { BlocksView } from "@kubesec/content-editor";
+import { AdminPageHeader, Badge, Button } from "@kubesec/ui";
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -56,8 +57,9 @@ const mediaUrl = (id: string) => `/api/media/${id}`;
 export default async function PageEditorPage({ params, searchParams }: Props) {
   const [{ slug, locale }, { revision: revisionId }] = await Promise.all([params, searchParams]);
   const detail = await loadPage(slug, locale);
-  const [t, adminLocale, viewed] = await Promise.all([
+  const [t, messages, adminLocale, viewed] = await Promise.all([
     getTranslations("pages"),
+    getMessages(),
     getLocale(),
     revisionId && isUuid(revisionId)
       ? loadOptional((api) =>
@@ -154,12 +156,11 @@ export default async function PageEditorPage({ params, searchParams }: Props) {
             ) : null}
           </dl>
           <div className="border-line-strong bg-base rounded-lg border p-6">
-            <PageBlocks
+            <BlocksView
               blocks={viewed.blocks}
               lang={detail.locale}
               mediaUrl={mediaUrl}
-              labels={{ photo: t(`preview.photo.${detail.locale}`) }}
-              heroLevel={2}
+              messages={{ preview: messages.pages.preview, types: messages.pages.types }}
               idPrefix="revision-block"
             />
           </div>

@@ -2,8 +2,22 @@
 
 import type { Schemas } from "@kubesec/api-client";
 import type { ActionResult } from "@kubesec/api-client/result";
+import {
+  blocksWithIssues,
+  BlockListEditor,
+  checkPage,
+  ContentPreview,
+  fromEditor,
+  issuesFromPointers,
+  LIMITS,
+  PAGE_TYPES,
+  problemOf,
+  toEditor,
+  type EditorBlock,
+  type Issue,
+} from "@kubesec/content-editor";
 import { Badge, Button, DataTable, Field, Input, SaveStatus, Textarea } from "@kubesec/ui";
-import { useTranslations } from "next-intl";
+import { useMessages, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -21,21 +35,8 @@ import {
 } from "@/lib/actions/pages";
 import { outlineButton } from "@/lib/buttons";
 import { routes } from "@/lib/navigation";
-import {
-  blocksWithIssues,
-  checkPage,
-  fromEditor,
-  issuesFromPointers,
-  LIMITS,
-  problemOf,
-  toEditor,
-  type EditorBlock,
-  type Issue,
-} from "@/lib/page-blocks";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
 import { pageStateTone } from "@/lib/tones";
-import { BlockListEditor } from "./block-list-editor";
-import { PagePreview } from "./page-preview";
 
 type Revision = Schemas["PageRevision"];
 type RevisionRow = {
@@ -51,10 +52,14 @@ type Doing = "save" | "publish" | "discard" | "restore";
 /** Where the admin app serves an uploaded image (app/api/media/[id]/route.ts). */
 const mediaUrl = (id: string) => `/api/media/${id}`;
 
-async function upload(file: File) {
+/** Sends an image through the Server Action; a refusal is worded as every form error is. */
+export async function uploadImage(file: File) {
   const form = new FormData();
   form.set("file", file);
-  return uploadMedia(form);
+  const answer = await uploadMedia(form);
+  return answer.ok
+    ? ({ ok: true, id: answer.data.id } as const)
+    : ({ ok: false, error: <FormError result={answer} /> } as const);
 }
 
 /** What the form starts with: the draft, else what is published, else nothing. */
@@ -88,6 +93,8 @@ export function PageEditor({
 }) {
   const t = useTranslations("pages");
   const tf = useTranslations("form");
+  // The block editor is a package without texts of its own: it gets this app's.
+  const messages = useMessages().pages;
   const router = useRouter();
   const [generation, setGeneration] = useState(0);
   const [form, setForm] = useState(() => formOf(draft ?? published, 0));
@@ -226,7 +233,15 @@ export function PageEditor({
         <BlockListEditor
           blocks={form.blocks}
           onChange={(blocks) => edit({ blocks })}
-          tools={{ lang: locale, mediaUrl, upload, issues }}
+          tools={{
+            messages,
+            lang: locale,
+            mediaUrl,
+            upload: uploadImage,
+            issues,
+            types: PAGE_TYPES,
+            maxBlocks: LIMITS.blocks,
+          }}
         />
 
         <div className="flex flex-col gap-3">
@@ -282,7 +297,7 @@ export function PageEditor({
         </div>
       </form>
 
-      <PagePreview blocks={form.blocks} lang={locale} mediaUrl={mediaUrl} />
+      <ContentPreview blocks={form.blocks} lang={locale} mediaUrl={mediaUrl} messages={messages} />
 
       <Panel id="history" title={t("history.title")}>
         {revisions.length === 0 ? (

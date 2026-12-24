@@ -15,14 +15,24 @@ import {
   issuesFromPointers,
   LIMITS,
   moveBlock,
+  PAGE_TYPES,
+  READING_TYPES,
   removeBlock,
   replaceBlock,
   richTextToSource,
   sourceToRichText,
   toEditor,
+  adoptAnchors,
+  checkBlocks,
+  issuesInTab,
+  transcriptToLines,
+  withColumn,
+  withoutColumn,
+  withoutRow,
+  withRow,
   type Edit,
   type EditorBlock,
-} from "../lib/page-blocks";
+} from "../src/blocks";
 
 describe("rich text", () => {
   const nodes: PageRichTextNode[] = [
@@ -192,7 +202,10 @@ describe("blocks of a page", () => {
   });
 
   it("are what the renderer takes", () => {
-    const rendered: RenderedBlock[] = fromEditor(toEditor(blocks));
+    // The form answers the API's blocks; those of a page are the ones the renderer knows.
+    const rendered = fromEditor(toEditor(blocks)).filter(
+      (block): block is PageBlock & RenderedBlock => PAGE_TYPES.includes(block.type),
+    );
     expect(rendered).toHaveLength(blocks.length);
   });
 
@@ -270,9 +283,7 @@ describe("blocks of a page", () => {
       expect(block.type).toBe(type);
       expect(isBlank(block)).toBe(true);
     }
-    expect(isBlank({ ...emptyBlock("heading", "k"), type: "heading", level: 2, text: "x" })).toBe(
-      false,
-    );
+    expect(isBlank({ key: "k", type: "heading", level: 2, text: "x", id: "" })).toBe(false);
   });
 });
 
@@ -492,5 +503,208 @@ describe("what the API refused", () => {
         { block: 3, field: "b", problem: "tooLong" },
       ]),
     ).toEqual([1, 3]);
+  });
+});
+
+describe("the blocks of a lesson or docs page", () => {
+  const VISUAL = "00000000-0000-7000-8000-00000000a001";
+  const blocks: PageBlock[] = [
+    { type: "heading", level: 2, text: "NetworkPolicy", id: "networkpolicy" },
+    { type: "richText", nodes: [{ kind: "p", content: ["Matn"] }] },
+    { type: "code", language: "yaml", text: "a:\n\tb: 1\n  c: 2\n", filename: "policy.yaml" },
+    {
+      type: "terminal",
+      prompt: "#",
+      lines: [
+        { kind: "command", text: "kubectl get pods" },
+        { kind: "output", text: "NAME   READY" },
+      ],
+    },
+    {
+      type: "callout",
+      variant: "security",
+      title: "Diqqat",
+      nodes: [{ kind: "p", content: ["Bir ", { text: "ikki", bold: true }] }],
+    },
+    {
+      type: "table",
+      caption: "Izoh",
+      header: [["A"], [{ text: "B", code: true }]],
+      rows: [[["1"], []]],
+    },
+    {
+      type: "tabs",
+      tabs: [
+        { label: "Bir", blocks: [{ type: "heading", level: 3, text: "Ichki", id: "ichki" }] },
+        { label: "Ikki", blocks: [{ type: "code", language: "bash", text: "ls" }] },
+      ],
+    },
+    { type: "quiz", lessonId: "00000000-0000-7000-8000-000000000005" },
+    { type: "labLink", templateId: "pss-fix-privileged", label: "Labni boshlash" },
+    { type: "visual", visualId: VISUAL },
+    { type: "video", lectureId: "00000000-0000-7000-8000-000000000041" },
+    { type: "video", url: "https://video.example/1" },
+  ];
+
+  it("go through the form unchanged, every type", () => {
+    expect(new Set(blocks.map((block) => block.type))).toEqual(
+      new Set(READING_TYPES.filter((type) => type !== "image")),
+    );
+    expect(fromEditor(toEditor(blocks))).toEqual(blocks);
+  });
+
+  it("keep the tabs, the indentation and the line ends of code", () => {
+    const [code] = fromEditor([
+      {
+        key: "a",
+        type: "code",
+        language: "go",
+        text: "\tif x {\r\n\t\treturn\n\t}\n",
+        filename: "",
+      },
+    ]);
+    expect(code).toEqual({ type: "code", language: "go", text: "\tif x {\n\t\treturn\n\t}\n" });
+  });
+
+  it("start empty for every type, and a tab's keys are its block's", () => {
+    for (const type of READING_TYPES) {
+      const block = emptyBlock(type, "k");
+      expect(block.type).toBe(type);
+      expect(isBlank(block)).toBe(true);
+    }
+    const tabs = emptyBlock("tabs", "n3");
+    expect(tabs.type === "tabs" && tabs.tabs.map((tab) => tab.key)).toEqual(["n3t0", "n3t1"]);
+    expect(freeKey([{ key: "x-n0" }], "x-")).toBe("x-n1");
+  });
+
+  it("reads a pasted terminal session: prompt lines are commands", () => {
+    expect(transcriptToLines("$ kubectl get pods\r\nNAME   READY\n\n$ exit\n\n")).toEqual([
+      { kind: "command", text: "kubectl get pods" },
+      { kind: "output", text: "NAME   READY" },
+      { kind: "output", text: "" },
+      { kind: "command", text: "exit" },
+    ]);
+    expect(transcriptToLines("# id\n$ not a command here", "#")).toEqual([
+      { kind: "command", text: "id" },
+      { kind: "output", text: "$ not a command here" },
+    ]);
+    expect(transcriptToLines("")).toEqual([]);
+  });
+
+  it("adds and removes rows and columns of a table", () => {
+    const table = { header: ["a", "b"], rows: [["1", "2"]] };
+    expect(withColumn(table)).toEqual({ header: ["a", "b", ""], rows: [["1", "2", ""]] });
+    expect(withoutColumn(table, 0)).toEqual({ header: ["b"], rows: [["2"]] });
+    expect(withRow(table).rows).toEqual([
+      ["1", "2"],
+      ["", ""],
+    ]);
+    expect(withoutRow(withRow(table), 0).rows).toEqual([["", ""]]);
+  });
+
+  it("takes the anchors the API made, and never changes one that is set", () => {
+    const form = toEditor([
+      { type: "heading", level: 2, text: "Bir" },
+      { type: "heading", level: 2, text: "Ikki", id: "mine" },
+      {
+        type: "tabs",
+        tabs: [{ label: "A", blocks: [{ type: "heading", level: 3, text: "Uch" }] }],
+      },
+    ]);
+    const adopted = adoptAnchors(form, [
+      { type: "heading", level: 2, text: "Bir", id: "bir" },
+      { type: "heading", level: 2, text: "Ikki", id: "ikki" },
+      {
+        type: "tabs",
+        tabs: [{ label: "A", blocks: [{ type: "heading", level: 3, text: "Uch", id: "uch" }] }],
+      },
+    ]);
+    expect(fromEditor(adopted)).toEqual([
+      { type: "heading", level: 2, text: "Bir", id: "bir" },
+      { type: "heading", level: 2, text: "Ikki", id: "mine" },
+      {
+        type: "tabs",
+        tabs: [{ label: "A", blocks: [{ type: "heading", level: 3, text: "Uch", id: "uch" }] }],
+      },
+    ]);
+  });
+
+  it("checks what the contract limits, also inside tabs", () => {
+    expect(checkBlocks(toEditor(blocks), { max: LIMITS.contentBlocks })).toEqual([]);
+    expect(checkBlocks([], { min: 0 })).toEqual([]);
+    expect(checkBlocks([])).toEqual([{ block: null, field: "blocks", problem: "none" }]);
+    const found = checkBlocks(
+      toEditor([
+        { type: "heading", level: 2, text: "A", id: "Not An Anchor" },
+        { type: "heading", level: 2, text: "B", id: "same" },
+        { type: "code", language: "bash", text: "" },
+        { type: "terminal", lines: [] },
+        { type: "table", header: [], rows: [] },
+        {
+          type: "tabs",
+          tabs: [
+            {
+              label: "",
+              blocks: [
+                { type: "heading", level: 3, text: "C", id: "same" },
+                { type: "visual", visualId: "not-an-id" },
+              ],
+            },
+          ],
+        },
+        { type: "quiz", lessonId: "" },
+        { type: "labLink", templateId: "" },
+        { type: "video", url: "http://video.example/1" },
+        { type: "video" },
+      ]),
+    );
+    expect(found).toEqual([
+      { block: 0, field: "id", problem: "anchor" },
+      { block: 2, field: "text", problem: "required" },
+      { block: 3, field: "lines", problem: "none" },
+      { block: 4, field: "header", problem: "none" },
+      { block: 4, field: "rows", problem: "none" },
+      { block: 5, field: "tabs", problem: "none" },
+      { block: 5, field: "tabs.0.label", problem: "required" },
+      { block: 5, field: "tabs.0.blocks.0.id", problem: "duplicate" },
+      { block: 5, field: "tabs.0.blocks.1.visualId", problem: "uuid" },
+      { block: 6, field: "lessonId", problem: "required" },
+      { block: 7, field: "templateId", problem: "required" },
+      { block: 8, field: "url", problem: "https" },
+      { block: 9, field: "lectureId", problem: "required" },
+    ]);
+  });
+
+  it("shows what the API refused at the field, also inside a tab", () => {
+    const issues = issuesFromPointers([
+      "/blocks/13/visualId",
+      "/blocks/2/id",
+      "/blocks/4/nodes/0/content/1/href",
+      "/blocks/5/header/1/0/href",
+      "/blocks/5/rows/3/2/0",
+      "/blocks/6/lines/4/text",
+      "/blocks/7/tabs/1/label",
+      "/blocks/7/tabs/1/blocks/0/nodes/2/content/0",
+      "/blocks/7/tabs/1/blocks/2/templateId",
+      "/blocks/7/tabs/0/blocks/1",
+    ]);
+    expect(issues).toEqual([
+      { block: 13, field: "visualId", problem: "invalid" },
+      { block: 2, field: "id", problem: "invalid" },
+      { block: 4, field: "source", problem: "invalid" },
+      { block: 5, field: "header.1", problem: "invalid" },
+      { block: 5, field: "rows.3.2", problem: "invalid" },
+      { block: 6, field: "lines.4.text", problem: "invalid" },
+      { block: 7, field: "tabs.1.label", problem: "invalid" },
+      { block: 7, field: "tabs.1.blocks.0.source", problem: "invalid" },
+      { block: 7, field: "tabs.1.blocks.2.templateId", problem: "invalid" },
+      { block: 7, field: "tabs.0.blocks.1.type", problem: "invalid" },
+    ]);
+    expect(issuesInTab(issues, 7, 1)).toEqual([
+      { block: 0, field: "source", problem: "invalid" },
+      { block: 2, field: "templateId", problem: "invalid" },
+    ]);
+    expect(issuesInTab(issues, 7, 0)).toEqual([{ block: 1, field: "type", problem: "invalid" }]);
+    expect(blocksWithIssues(issues)).toEqual([2, 4, 5, 6, 7, 13]);
   });
 });
