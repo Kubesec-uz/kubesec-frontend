@@ -1,29 +1,31 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
-import { Field, Input, Textarea } from "@kubesec/ui";
+import { Button, Field, Input, Textarea } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
-import { MarkdownField } from "@/components/forms/markdown-field";
 import { Repeater } from "@/components/forms/repeater";
 import { SlugField, slugOf } from "@/components/forms/slug-field";
 import { QuestionFields } from "@/components/questions/question-fields";
 import { updateLesson } from "@/lib/actions/courses";
-import { docToText, textToDoc } from "@/lib/blocks";
+import { outlineButton } from "@/lib/buttons";
 import { number, text } from "@/lib/form";
 import { emptyQuestion, fromDraft, toDraft } from "@/lib/question";
 
 type Content = Schemas["AdminLessonContent"];
 
-/** The editor of one lesson: its names, and the fields of its kind (the kind cannot change). */
+/**
+ * What a lesson has besides its texts: the slug, and the fields of its kind (a lab's task, a
+ * quiz's questions; the kind cannot change). Since step 21 the title, the short title and the
+ * text are written per language in the content editor, and the length is with the metadata, so
+ * this form sends neither: the API leaves absent fields as they are.
+ */
 export function LessonForm({
-  id,
   lesson,
   slugFixed,
 }: {
-  id: string;
   lesson: Schemas["AdminLessonDetail"];
   slugFixed: boolean;
 }) {
@@ -36,15 +38,12 @@ export function LessonForm({
     content.kind === "quiz" ? content.questions.map(fromDraft) : [],
   );
 
-  const read = (form: FormData): Content => {
+  /** The kind's own content; `null` for a video or text lesson, which has none here. */
+  const read = (form: FormData): Content | null => {
     switch (content.kind) {
-      case "video": {
-        const minutes = number(form, "minutes") ?? 0;
-        const total = minutes * 60 + (number(form, "seconds") ?? 0);
-        return { kind: "video", durationSeconds: total || null };
-      }
+      case "video":
       case "text":
-        return { kind: "text", blocks: textToDoc(text(form, "text")) };
+        return null;
       case "lab":
         return {
           kind: "lab",
@@ -66,51 +65,16 @@ export function LessonForm({
 
   return (
     <ActionForm
-      id={id}
-      save={(form) =>
-        updateLesson(lesson.id, {
-          title: text(form, "title"),
-          shortTitle: text(form, "shortTitle") || null,
-          content: read(form),
+      save={(form) => {
+        const changed = read(form);
+        return updateLesson(lesson.id, {
+          ...(changed ? { content: changed } : {}),
           ...slugOf(form),
-        })
-      }
+        });
+      }}
     >
-      <div className="flex flex-wrap gap-3.5">
-        <Field label={t("fields.title")} className="flex-[2_1_300px]">
-          <Input
-            lang={SOURCE_LANG}
-            size="md"
-            name="title"
-            required
-            maxLength={200}
-            defaultValue={lesson.title}
-          />
-        </Field>
-        <Field
-          label={t("fields.shortTitle")}
-          hint={t("hints.shortTitle")}
-          className="flex-[1_1_220px]"
-        >
-          <Input
-            lang={SOURCE_LANG}
-            size="md"
-            name="shortTitle"
-            maxLength={200}
-            defaultValue={lesson.shortTitle ?? ""}
-          />
-        </Field>
-      </div>
       <SlugField defaultValue={lesson.slug} fixed={slugFixed} />
-      {content.kind === "video" ? <VideoFields seconds={content.durationSeconds ?? 0} /> : null}
-      {content.kind === "text" ? (
-        <MarkdownField
-          name="text"
-          tools={["h2", "code", "inlineCode", "link", "callout"]}
-          rows={18}
-          defaultValue={docToText(content.blocks)}
-        />
-      ) : null}
+      {content.kind === "video" ? <p className="text-14 text-muted m-0">{t("noUpload")}</p> : null}
       {content.kind === "lab" ? (
         <>
           <Field label={t("fields.labName")} hint={t("hints.labName")}>
@@ -231,37 +195,9 @@ export function LessonForm({
           </Repeater>
         </>
       ) : null}
+      <Button type="submit" {...outlineButton} className="self-start px-[22px]">
+        {t("saveSettings")}
+      </Button>
     </ActionForm>
-  );
-}
-
-function VideoFields({ seconds }: { seconds: number }) {
-  const t = useTranslations("lessonEditor");
-  return (
-    <>
-      <div className="flex flex-wrap gap-3.5">
-        <Field label={t("fields.minutes")} className="max-w-[160px]">
-          <Input
-            size="md"
-            type="number"
-            name="minutes"
-            min={0}
-            max={1439}
-            defaultValue={Math.floor(seconds / 60)}
-          />
-        </Field>
-        <Field label={t("fields.seconds")} className="max-w-[160px]">
-          <Input
-            size="md"
-            type="number"
-            name="seconds"
-            min={0}
-            max={59}
-            defaultValue={seconds % 60}
-          />
-        </Field>
-      </div>
-      <p className="text-14 text-muted m-0">{t("noUpload")}</p>
-    </>
   );
 }

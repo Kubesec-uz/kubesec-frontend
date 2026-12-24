@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activeSection, sidebarItems, signInHref, withQuery } from "../lib/navigation";
 
 describe("sidebar", () => {
-  it("has the v2 order with CTF and Jonli darslar between Imtihonlar and Maqolalar, then Sahifalar and Tarjimalar", () => {
+  it("has the v2 order with CTF and Jonli darslar between Imtihonlar and Maqolalar, then Sahifalar, Darsliklar, Koʻrib chiqish and Tarjimalar", () => {
     expect(sidebarItems.map((i) => i.href)).toEqual([
       "/",
       "/users",
@@ -13,6 +13,8 @@ describe("sidebar", () => {
       "/live",
       "/content",
       "/content/pages",
+      "/content/docs",
+      "/content/review",
       "/translations",
       "/payments",
       "/settings",
@@ -28,6 +30,8 @@ describe("sidebar", () => {
     // A section inside another: the longer one wins.
     expect(activeSection("/content")).toBe("/content");
     expect(activeSection("/content/pages")).toBe("/content/pages");
+    expect(activeSection("/content/docs/1")).toBe("/content/docs");
+    expect(activeSection("/content/review")).toBe("/content/review");
     expect(activeSection("/content/pages/about/ru")).toBe("/content/pages");
   });
 });

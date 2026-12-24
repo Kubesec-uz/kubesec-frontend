@@ -42,6 +42,21 @@ export function ReasonDialog({
   );
 }
 
+/** Asks for a note to someone, such as why a text goes back to its author. Not a danger. */
+export function NoteDialog({
+  label,
+  run,
+  ...dialog
+}: DialogProps & { label: string; run: (note: string) => Promise<ActionResult> }) {
+  return (
+    <AskDialog {...dialog} run={run}>
+      <Field label={label}>
+        <Textarea name="answer" rows={4} required maxLength={2000} />
+      </Field>
+    </AskDialog>
+  );
+}
+
 /** Asks whether something may be deleted. */
 export function ConfirmDialog({
   run,

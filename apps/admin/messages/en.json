@@ -29,7 +29,9 @@
     "payments": "Payments",
     "settings": "Settings",
     "translations": "Translations",
-    "ctf": "CTF"
+    "ctf": "CTF",
+    "docs": "Docs",
+    "review": "Review"
   },
   "notFound": {
     "title": "This page was not found in the cluster",
@@ -225,6 +227,19 @@
       "green": "Green",
       "amber": "Amber",
       "rust": "Rust"
+    },
+    "teachers": {
+      "title": "Teachers",
+      "text": "Teachers of the course can write and edit its lessons. An administrator publishes what they send for review.",
+      "search": "Search by name or email",
+      "legend": "Teachers of the course ({count, number} chosen)",
+      "invited": "Invited",
+      "loading": "Loading…",
+      "none": "No teacher with this name found",
+      "failed": "Couldn’t get the list of teachers. Please try again in a moment.",
+      "more": "Show more",
+      "save": "Save teachers",
+      "saved": "Teachers saved"
     }
   },
   "labs": {
@@ -710,7 +725,8 @@
     "addFile": "+ File",
     "questions": "Questions",
     "question": "Question {n}",
-    "addQuestion": "+ New question"
+    "addQuestion": "+ New question",
+    "saveSettings": "Save settings"
   },
   "payment": {
     "title": "Payment",
@@ -1590,6 +1606,255 @@
         "recent": "Table of recent submissions",
         "log": "Table of the submission log"
       }
+    }
+  },
+  "contentEditor": {
+    "languages": "Language of the text",
+    "fallback": "Nothing is published in this language yet. Students who choose it see the Uzbek text until this one is published.",
+    "toReview": "Review queue",
+    "state": {
+      "missing": "Not written",
+      "draft": "Draft",
+      "submitted": "In review",
+      "published": "Published",
+      "superseded": "Replaced"
+    },
+    "text": {
+      "lesson": "Lesson text in this language",
+      "docs": "Page text in this language"
+    },
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "summaryHint": "One or two sentences under the title, up to 600 characters.",
+      "goals": "What the student will learn",
+      "goalsHint": "One goal per line.",
+      "shortTitle": "Short title (optional)",
+      "shortTitleHint": "Shown in the links to the previous and next lesson.",
+      "slug": "URL name (slug) in this language",
+      "slugHint": "Lowercase Latin letters, digits and a hyphen. If left empty, the Uzbek slug is used.",
+      "slugHintUz": "Lowercase Latin letters, digits and a hyphen. The other languages use it until they have their own.",
+      "label": "Name in the navigation (optional)",
+      "labelHint": "If left empty, the title is shown.",
+      "address": "Address of the page after publishing:"
+    },
+    "bar": {
+      "label": "Saving and publishing",
+      "fix": "Not saved. Fix the marked fields.",
+      "fixBlocks": "Blocks with errors: {blocks}.",
+      "unsaved": "There are unsaved changes",
+      "submitted": "This text is in review",
+      "clean": "No unsaved changes",
+      "preview": "Preview",
+      "hidePreview": "Hide preview",
+      "save": "Save draft",
+      "return": "Return with a note",
+      "submit": "Send for review",
+      "publish": "Publish",
+      "discard": "Delete draft"
+    },
+    "said": {
+      "saved": "Draft saved",
+      "submitted": "Sent for review",
+      "published": "Published as version {number}",
+      "discarded": "Draft deleted",
+      "loaded": "The other draft is loaded",
+      "returned": "Returned to the author",
+      "restored": "Version {number} was copied into the draft. It isn’t published yet.",
+      "imported": "The file was read into the draft. It isn’t published yet."
+    },
+    "stale": {
+      "title": "Someone else saved this draft",
+      "text": "{name} saved it on {date}, after you opened this page. Your text is still in the form and hasn’t been saved.",
+      "someone": "Another person",
+      "gone": "The draft was deleted or published after you opened this page. Your text is still in the form and hasn’t been saved.",
+      "load": "Load the other draft",
+      "overwrite": "Save mine as the new draft",
+      "loadConfirm": {
+        "title": "Load the other draft?",
+        "text": "The text you typed in this form will be lost.",
+        "action": "Load"
+      }
+    },
+    "publishConfirm": {
+      "title": "Publish this text?",
+      "text": "The text in the form is saved and students see it at once. The previous version stays in the history.",
+      "action": "Publish"
+    },
+    "discardConfirm": {
+      "title": "Delete the draft?",
+      "text": "Unpublished changes will be lost. The published text doesn’t change.",
+      "action": "Delete"
+    },
+    "returnDialog": {
+      "title": "Return to the author",
+      "text": "The text becomes a draft again and the author sees your note.",
+      "action": "Return",
+      "note": "Note for the author"
+    },
+    "history": {
+      "title": "Publishing history",
+      "empty": "Nothing has been published in this language yet.",
+      "table": "Published versions",
+      "number": "VERSION",
+      "state": "STATUS",
+      "date": "PUBLISHED",
+      "actions": "ACTIONS",
+      "revision": "Version {number}",
+      "view": "View",
+      "viewName": "View: version {number}",
+      "restore": "Restore",
+      "restoreName": "Restore: version {number}",
+      "viewing": "Version {number}, {date}",
+      "close": "Close",
+      "restoreConfirm": {
+        "title": "Restore version {number}?",
+        "text": "Its text is copied into the draft and replaces the current draft. Nothing changes for students: publishing is a separate step.",
+        "action": "Restore"
+      }
+    },
+    "transfer": {
+      "title": "Markdown file",
+      "text": "The text of this language as one Markdown file with front matter. An imported file becomes the draft; it is never published by the import.",
+      "export": "Download Markdown",
+      "nothing": "Nothing is saved in this language yet, so there is nothing to download.",
+      "chooseFile": "Choose a file",
+      "source": "Markdown to import",
+      "sourceHint": "Paste the text of the file here, or choose a file: its text appears here.",
+      "import": "Import into the draft",
+      "tooLarge": "The file is larger than 1 MB.",
+      "failed": "The file wasn’t imported:"
+    },
+    "status": {
+      "title": "Status",
+      "state": "This language",
+      "revision": "Version {number}:",
+      "neverPublished": "Not published in this language yet.",
+      "saved": "Draft saved on {date}.",
+      "savedBy": "Draft saved on {date} by {name}.",
+      "sent": "Sent for review on {date}.",
+      "sentBy": "Sent for review on {date} by {name}.",
+      "returned": "Returned on {date} with this note:",
+      "returnedBy": "Returned on {date} by {name} with this note:",
+      "live": "published on {date}.",
+      "liveBy": "published on {date} by {name}.",
+      "returnedNote": "Returned with this note:"
+    },
+    "review": {
+      "title": "Review",
+      "text": "On the left is what students see now, on the right what was sent for review.",
+      "published": "Published now (version {number})",
+      "publishedNone": "Published now",
+      "first": "Nothing is published in this language yet: this would be the first version.",
+      "submitted": "Sent for review"
+    },
+    "meta": {
+      "title": "Lesson details",
+      "text": "The same in every language. Saved separately from the text, at once.",
+      "level": "Level",
+      "levelOfCourse": "Same as the course",
+      "levels": {
+        "1": "Beginner",
+        "2": "Intermediate",
+        "3": "Advanced"
+      },
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "module": "Module",
+      "order": "Position",
+      "lastChecked": "Last checked",
+      "lastCheckedHint": "The day the statements of the lesson were last checked against the sources.",
+      "prerequisites": "Lessons to finish first",
+      "addPrerequisite": "Add a lesson",
+      "relatedLabs": "Related labs",
+      "addLab": "Add a lab",
+      "sources": "Sources",
+      "sourceN": "Source {n}",
+      "addSource": "Add source",
+      "sourceTitle": "Title",
+      "sourceUrl": "Address",
+      "sourceUrlHint": "Starts with https://.",
+      "https": "The address must start with https://.",
+      "required": "This field is required.",
+      "toolVersions": "Tool versions",
+      "toolN": "Tool {n}",
+      "addTool": "Add tool",
+      "tool": "Tool",
+      "version": "Version",
+      "save": "Save details",
+      "saved": "Details saved",
+      "noneChosen": "Nothing chosen yet",
+      "removeChosen": "Remove: {name}"
+    },
+    "kindForm": {
+      "title": "Lesson settings",
+      "text": "The URL name and what belongs to the lesson’s kind. The same in every language; saved separately from the text."
+    },
+    "docs": {
+      "title": "Docs",
+      "subtitle": "Sections and pages of the docs, with the state of every page in each language",
+      "untitled": "Untitled page",
+      "unnamed": "Unnamed section",
+      "place": "Place in the docs",
+      "topLevel": "Top level",
+      "currentPath": "Current address:",
+      "toTree": "All sections and pages",
+      "section": "Section",
+      "page": "Page",
+      "addSection": "+ Section",
+      "addPage": "+ Page",
+      "addPageIn": "Add a page to: {name}",
+      "addSectionIn": "Add a section to: {name}",
+      "empty": "The docs have no sections or pages yet",
+      "moveUp": "Move up: {name}",
+      "moveDown": "Move down: {name}",
+      "delete": "Delete: {name}",
+      "deleteNo": "Can’t be deleted: it has something under it, or a version of it was published.",
+      "editIn": "Edit: {name},",
+      "named": "Named",
+      "nameMissing": "No name",
+      "nameUzbek": "Uses the Uzbek name",
+      "names": "Names and slugs",
+      "moveTo": "Move to another section: {name}",
+      "moveChoose": "Choose a section…",
+      "move": "Move",
+      "moveHere": "Move: {name}",
+      "namesHint": "A section needs its Uzbek name first. A language without its own name uses the Uzbek one. A slug is lowercase Latin letters, digits and a hyphen.",
+      "nameOf": "Name in {language}",
+      "nameTitle": "Title ({language})",
+      "nameSlug": "Slug ({language})",
+      "saveName": "Save",
+      "required": "This field is required.",
+      "slugRule": "Lowercase Latin letters, digits and a hyphen only.",
+      "said": {
+        "sectionAdded": "Section added. Give it an Uzbek name.",
+        "pageAdded": "Page added",
+        "moved": "Moved: {name}",
+        "named": "Name saved: {language}",
+        "deleted": "Deleted: {name}"
+      },
+      "deleteConfirm": {
+        "title": "Delete from the docs?",
+        "text": "“{name}” and its drafts will be deleted.",
+        "action": "Delete"
+      }
+    },
+    "queue": {
+      "title": "Review",
+      "subtitle": "Lesson and docs texts that were sent for review, the one waiting longest first",
+      "empty": "Nothing is waiting for review",
+      "table": "Texts waiting for review",
+      "text": "TEXT",
+      "first": "First version in this language",
+      "kind": "KIND",
+      "kinds": {
+        "lesson": "Lesson",
+        "doc": "Docs page"
+      },
+      "course": "COURSE",
+      "language": "LANGUAGE",
+      "author": "SENT BY",
+      "submittedAt": "SENT"
     }
   }
 }

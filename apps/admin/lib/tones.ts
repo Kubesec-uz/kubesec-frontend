@@ -27,6 +27,14 @@ export const pageStateTone = {
   missing: "muted",
   superseded: "muted",
 } as const satisfies Record<Schemas["PageLocaleState"] | Schemas["PageRevisionState"], string>;
+/** A lesson or docs page in one language (step 21); a revision in the history adds `superseded`. */
+export const contentStateTone = {
+  published: "green",
+  submitted: "warning",
+  draft: "blue",
+  missing: "muted",
+  superseded: "muted",
+} as const satisfies Record<Schemas["LocaleState"] | Schemas["RevisionState"], string>;
 export const lessonKindTone = {
   video: "muted",
   text: "muted",

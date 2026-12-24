@@ -9,7 +9,14 @@ export const routes = {
   newCourse: "/courses/new",
   course: (id: string) => `/courses/${id}`,
   newLesson: (course: string, module: string) => `/courses/${course}/lessons/new?module=${module}`,
-  lesson: (course: string, lesson: string) => `/courses/${course}/lessons/${lesson}`,
+  /**
+   * The editor of a lesson in one language (step 21): `lang` is the text's language (Uzbek
+   * without it), `review` shows the submitted text beside the published one.
+   */
+  lesson: (course: string, lesson: string, lang?: string, review?: boolean) =>
+    `/courses/${course}/lessons/${lesson}${lang || review ? `?lang=${lang ?? "uz"}${review ? "&review=1" : ""}` : ""}`,
+  lessonRevision: (course: string, lesson: string, lang: string, revision: string) =>
+    `/courses/${course}/lessons/${lesson}?lang=${lang}&revision=${revision}#revision`,
   labs: "/labs",
   labSessions: "/labs/sessions",
   newLabTemplate: "/labs/templates/new",
@@ -32,6 +39,17 @@ export const routes = {
   page: (slug: string, locale: string) => `/content/pages/${slug}/${locale}`,
   pageRevision: (slug: string, locale: string, revision: string) =>
     `/content/pages/${slug}/${locale}?revision=${revision}#revision`,
+  /** Docs (step 21): the tree of sections and pages, and a page's editor per language. */
+  docs: "/content/docs",
+  docsPage: (id: string, lang?: string, review?: boolean) =>
+    `/content/docs/${id}${lang || review ? `?lang=${lang ?? "uz"}${review ? "&review=1" : ""}` : ""}`,
+  docsPageRevision: (id: string, lang: string, revision: string) =>
+    `/content/docs/${id}?lang=${lang}&revision=${revision}#revision`,
+  /** Texts that wait for an administrator: submitted lessons and docs pages (step 21). */
+  review: "/content/review",
+  /** Where a text's Markdown file is downloaded (a route handler, not a page). */
+  contentExport: (kind: "lessons" | "docs", id: string, lang: string) =>
+    `/api/content/${kind}/${id}/${lang}/export`,
   /** CTF (step 20): the section opens on its events. */
   ctf: "/ctf",
   ctfEvents: "/ctf/events",
@@ -84,8 +102,8 @@ export function withQuery(path: string, query: Record<string, string | null | un
 
 /**
  * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "CTF"
- * (step 20) follows the exams; "Sahifalar" (step 20) and "Tarjimalar" (step 19), neither in the
- * design, follow the content.
+ * (step 20) follows the exams; "Sahifalar" (step 20), "Darsliklar" and "Koʻrib chiqish"
+ * (step 21) and "Tarjimalar" (step 19), none of them in the design, follow the content.
  */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
@@ -97,6 +115,8 @@ export const sidebarItems = [
   { key: "live", href: routes.live },
   { key: "content", href: routes.content },
   { key: "pages", href: routes.pages },
+  { key: "docs", href: routes.docs },
+  { key: "review", href: routes.review },
   { key: "translations", href: routes.translations },
   { key: "payments", href: routes.payments },
   { key: "settings", href: routes.settings },

@@ -29,7 +29,9 @@
     "payments": "Toʻlovlar",
     "settings": "Sozlamalar",
     "translations": "Tarjimalar",
-    "ctf": "CTF"
+    "ctf": "CTF",
+    "docs": "Darsliklar",
+    "review": "Koʻrib chiqish"
   },
   "notFound": {
     "title": "Bu sahifa klasterda topilmadi",
@@ -225,6 +227,19 @@
       "green": "Yashil",
       "amber": "Sargʻish",
       "rust": "Qizgʻish"
+    },
+    "teachers": {
+      "title": "Oʻqituvchilar",
+      "text": "Kurs oʻqituvchilari uning darslarini yozishi va tahrirlashi mumkin. Ular koʻrib chiqishga yuborgan matnni administrator nashr qiladi.",
+      "search": "Ism yoki email boʻyicha qidirish",
+      "legend": "Kurs oʻqituvchilari ({count, number} ta tanlangan)",
+      "invited": "Taklif qilingan",
+      "loading": "Yuklanmoqda…",
+      "none": "Bunday ismli oʻqituvchi topilmadi",
+      "failed": "Oʻqituvchilar roʻyxatini olib boʻlmadi. Birozdan soʻng qayta urinib koʻring.",
+      "more": "Yana koʻrsatish",
+      "save": "Oʻqituvchilarni saqlash",
+      "saved": "Oʻqituvchilar saqlandi"
     }
   },
   "labs": {
@@ -710,7 +725,8 @@
     "addFile": "+ Fayl",
     "questions": "Savollar",
     "question": "{n}-savol",
-    "addQuestion": "+ Yangi savol"
+    "addQuestion": "+ Yangi savol",
+    "saveSettings": "Sozlamalarni saqlash"
   },
   "payment": {
     "title": "Toʻlov",
@@ -1590,6 +1606,255 @@
         "recent": "Soʻnggi urinishlar jadvali",
         "log": "Urinishlar jurnali jadvali"
       }
+    }
+  },
+  "contentEditor": {
+    "languages": "Matn tili",
+    "fallback": "Bu tilda hali hech narsa nashr qilinmagan. Shu tilni tanlagan talabalar bu matn nashr qilinguncha oʻzbekcha matnni koʻradi.",
+    "toReview": "Koʻrib chiqish navbati",
+    "state": {
+      "missing": "Yozilmagan",
+      "draft": "Qoralama",
+      "submitted": "Koʻrib chiqilmoqda",
+      "published": "Nashr qilingan",
+      "superseded": "Almashtirilgan"
+    },
+    "text": {
+      "lesson": "Darsning shu tildagi matni",
+      "docs": "Sahifaning shu tildagi matni"
+    },
+    "fields": {
+      "title": "Sarlavha",
+      "summary": "Qisqa tavsif",
+      "summaryHint": "Sarlavha ostidagi bir-ikki gap, 600 belgigacha.",
+      "goals": "Talaba nimani oʻrganadi",
+      "goalsHint": "Har bir maqsad alohida qatorda.",
+      "shortTitle": "Qisqa nomi (ixtiyoriy)",
+      "shortTitleHint": "Oldingi va keyingi dars havolalarida koʻrinadi.",
+      "slug": "Shu tildagi URL nomi (slug)",
+      "slugHint": "Kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, oʻzbekcha slug ishlatiladi.",
+      "slugHintUz": "Kichik lotin harflari, raqamlar va chiziqcha. Boshqa tillar oʻz slugi boʻlguncha shuni ishlatadi.",
+      "label": "Navigatsiyadagi nomi (ixtiyoriy)",
+      "labelHint": "Boʻsh qoldirilsa, sarlavha koʻrsatiladi.",
+      "address": "Nashrdan keyingi sahifa manzili:"
+    },
+    "bar": {
+      "label": "Saqlash va nashr qilish",
+      "fix": "Saqlanmadi. Belgilangan maydonlarni tuzating.",
+      "fixBlocks": "Xato bor bloklar: {blocks}.",
+      "unsaved": "Saqlanmagan oʻzgarishlar bor",
+      "submitted": "Bu matn koʻrib chiqilmoqda",
+      "clean": "Saqlanmagan oʻzgarish yoʻq",
+      "preview": "Oldindan koʻrish",
+      "hidePreview": "Koʻrinishni yashirish",
+      "save": "Qoralamani saqlash",
+      "return": "Izoh bilan qaytarish",
+      "submit": "Koʻrib chiqishga yuborish",
+      "publish": "Nashr qilish",
+      "discard": "Qoralamani oʻchirish"
+    },
+    "said": {
+      "saved": "Qoralama saqlandi",
+      "submitted": "Koʻrib chiqishga yuborildi",
+      "published": "{number}-nashr sifatida nashr qilindi",
+      "discarded": "Qoralama oʻchirildi",
+      "loaded": "Boshqa qoralama yuklandi",
+      "returned": "Muallifga qaytarildi",
+      "restored": "{number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan.",
+      "imported": "Fayl qoralamaga oʻqildi. U hali nashr qilinmagan."
+    },
+    "stale": {
+      "title": "Bu qoralamani boshqa odam saqladi",
+      "text": "{name} uni {date} da, siz bu sahifani ochganingizdan keyin saqladi. Sizning matningiz formada turibdi va saqlanmagan.",
+      "someone": "Boshqa odam",
+      "gone": "Siz bu sahifani ochganingizdan keyin qoralama oʻchirildi yoki nashr qilindi. Sizning matningiz formada turibdi va saqlanmagan.",
+      "load": "Boshqa qoralamani yuklash",
+      "overwrite": "Menikini yangi qoralama sifatida saqlash",
+      "loadConfirm": {
+        "title": "Boshqa qoralama yuklansinmi?",
+        "text": "Bu formaga yozgan matningiz yoʻqoladi.",
+        "action": "Yuklash"
+      }
+    },
+    "publishConfirm": {
+      "title": "Matn nashr qilinsinmi?",
+      "text": "Formadagi matn saqlanadi va talabalar uni darhol koʻradi. Avvalgi nashr tarixda qoladi.",
+      "action": "Nashr qilish"
+    },
+    "discardConfirm": {
+      "title": "Qoralama oʻchirilsinmi?",
+      "text": "Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingan matn oʻzgarmaydi.",
+      "action": "Oʻchirish"
+    },
+    "returnDialog": {
+      "title": "Muallifga qaytarish",
+      "text": "Matn yana qoralama boʻladi va muallif izohingizni koʻradi.",
+      "action": "Qaytarish",
+      "note": "Muallif uchun izoh"
+    },
+    "history": {
+      "title": "Nashrlar tarixi",
+      "empty": "Bu tilda hali hech narsa nashr qilinmagan.",
+      "table": "Nashr qilingan versiyalar",
+      "number": "NASHR",
+      "state": "HOLAT",
+      "date": "NASHR VAQTI",
+      "actions": "AMALLAR",
+      "revision": "{number}-nashr",
+      "view": "Koʻrish",
+      "viewName": "Koʻrish: {number}-nashr",
+      "restore": "Tiklash",
+      "restoreName": "Tiklash: {number}-nashr",
+      "viewing": "{number}-nashr, {date}",
+      "close": "Yopish",
+      "restoreConfirm": {
+        "title": "{number}-nashr tiklansinmi?",
+        "text": "Uning matni qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Talabalar uchun hech narsa oʻzgarmaydi: nashr qilish alohida qadam.",
+        "action": "Tiklash"
+      }
+    },
+    "transfer": {
+      "title": "Markdown fayl",
+      "text": "Shu tildagi matn front matter bilan bitta Markdown fayl sifatida. Import qilingan fayl qoralama boʻladi; import hech qachon nashr qilmaydi.",
+      "export": "Markdownni yuklab olish",
+      "nothing": "Bu tilda hali hech narsa saqlanmagan, shuning uchun yuklab olinadigan narsa yoʻq.",
+      "chooseFile": "Fayl tanlash",
+      "source": "Import qilinadigan Markdown",
+      "sourceHint": "Fayl matnini shu yerga joylang yoki fayl tanlang: uning matni shu yerda chiqadi.",
+      "import": "Qoralamaga import qilish",
+      "tooLarge": "Fayl 1 MB dan katta.",
+      "failed": "Fayl import qilinmadi:"
+    },
+    "status": {
+      "title": "Holat",
+      "state": "Shu til",
+      "revision": "{number}-nashr:",
+      "neverPublished": "Bu tilda hali nashr qilinmagan.",
+      "saved": "Qoralama {date} da saqlangan.",
+      "savedBy": "Qoralama {date} da saqlangan, {name}.",
+      "sent": "{date} da koʻrib chiqishga yuborilgan.",
+      "sentBy": "{date} da koʻrib chiqishga yuborilgan, {name}.",
+      "returned": "{date} da shu izoh bilan qaytarilgan:",
+      "returnedBy": "{date} da shu izoh bilan qaytarilgan, {name}:",
+      "live": "{date} da nashr qilingan.",
+      "liveBy": "{date} da nashr qilingan, {name}.",
+      "returnedNote": "Shu izoh bilan qaytarilgan:"
+    },
+    "review": {
+      "title": "Koʻrib chiqish",
+      "text": "Chapda talabalar hozir koʻrayotgan matn, oʻngda koʻrib chiqishga yuborilgani.",
+      "published": "Hozir nashr qilingan ({number}-nashr)",
+      "publishedNone": "Hozir nashr qilingan",
+      "first": "Bu tilda hali hech narsa nashr qilinmagan: bu birinchi nashr boʻladi.",
+      "submitted": "Koʻrib chiqishga yuborilgan"
+    },
+    "meta": {
+      "title": "Dars maʼlumotlari",
+      "text": "Barcha tillarda bir xil. Matndan alohida, darhol saqlanadi.",
+      "level": "Daraja",
+      "levelOfCourse": "Kursniki bilan bir xil",
+      "levels": {
+        "1": "Boshlangʻich",
+        "2": "Oʻrta",
+        "3": "Yuqori"
+      },
+      "minutes": "Daqiqa",
+      "seconds": "Soniya",
+      "module": "Modul",
+      "order": "Tartib raqami",
+      "lastChecked": "Oxirgi tekshirilgan sana",
+      "lastCheckedHint": "Dars maʼlumotlari manbalar bilan oxirgi marta solishtirilgan kun.",
+      "prerequisites": "Avval tugatiladigan darslar",
+      "addPrerequisite": "Dars qoʻshish",
+      "relatedLabs": "Tegishli lablar",
+      "addLab": "Lab qoʻshish",
+      "sources": "Manbalar",
+      "sourceN": "{n}-manba",
+      "addSource": "Manba qoʻshish",
+      "sourceTitle": "Nomi",
+      "sourceUrl": "Manzil",
+      "sourceUrlHint": "https:// bilan boshlanadi.",
+      "https": "Manzil https:// bilan boshlanishi kerak.",
+      "required": "Bu maydon toʻldirilishi shart.",
+      "toolVersions": "Asbob versiyalari",
+      "toolN": "{n}-asbob",
+      "addTool": "Asbob qoʻshish",
+      "tool": "Asbob",
+      "version": "Versiya",
+      "save": "Maʼlumotlarni saqlash",
+      "saved": "Maʼlumotlar saqlandi",
+      "noneChosen": "Hali hech narsa tanlanmagan",
+      "removeChosen": "Olib tashlash: {name}"
+    },
+    "kindForm": {
+      "title": "Dars sozlamalari",
+      "text": "URL nomi va dars turiga tegishli maydonlar. Barcha tillarda bir xil; matndan alohida saqlanadi."
+    },
+    "docs": {
+      "title": "Darsliklar",
+      "subtitle": "Darsliklarning boʻlim va sahifalari, har bir sahifaning tillardagi holati bilan",
+      "untitled": "Nomsiz sahifa",
+      "unnamed": "Nomsiz boʻlim",
+      "place": "Darsliklardagi oʻrni",
+      "topLevel": "Yuqori daraja",
+      "currentPath": "Hozirgi manzil:",
+      "toTree": "Barcha boʻlim va sahifalar",
+      "section": "Boʻlim",
+      "page": "Sahifa",
+      "addSection": "+ Boʻlim",
+      "addPage": "+ Sahifa",
+      "addPageIn": "Sahifa qoʻshish: {name}",
+      "addSectionIn": "Boʻlim qoʻshish: {name}",
+      "empty": "Darsliklarda hali boʻlim yoki sahifa yoʻq",
+      "moveUp": "Yuqoriga surish: {name}",
+      "moveDown": "Pastga surish: {name}",
+      "delete": "Oʻchirish: {name}",
+      "deleteNo": "Oʻchirib boʻlmaydi: ichida biror narsa bor yoki uning nashri chiqqan.",
+      "editIn": "Tahrirlash: {name},",
+      "named": "Nomlangan",
+      "nameMissing": "Nomi yoʻq",
+      "nameUzbek": "Oʻzbekcha nom ishlatiladi",
+      "names": "Nomlar va sluglar",
+      "moveTo": "Boshqa boʻlimga koʻchirish: {name}",
+      "moveChoose": "Boʻlimni tanlang…",
+      "move": "Koʻchirish",
+      "moveHere": "Koʻchirish: {name}",
+      "namesHint": "Boʻlimga avval oʻzbekcha nom kerak. Oʻz nomi yoʻq til oʻzbekcha nomni ishlatadi. Slug: kichik lotin harflari, raqamlar va chiziqcha.",
+      "nameOf": "{language} tilidagi nom",
+      "nameTitle": "Nomi ({language})",
+      "nameSlug": "Slug ({language})",
+      "saveName": "Saqlash",
+      "required": "Bu maydon toʻldirilishi shart.",
+      "slugRule": "Faqat kichik lotin harflari, raqamlar va chiziqcha.",
+      "said": {
+        "sectionAdded": "Boʻlim qoʻshildi. Unga oʻzbekcha nom bering.",
+        "pageAdded": "Sahifa qoʻshildi",
+        "moved": "Koʻchirildi: {name}",
+        "named": "Nom saqlandi: {language}",
+        "deleted": "Oʻchirildi: {name}"
+      },
+      "deleteConfirm": {
+        "title": "Darsliklardan oʻchirilsinmi?",
+        "text": "“{name}” va uning qoralamalari oʻchiriladi.",
+        "action": "Oʻchirish"
+      }
+    },
+    "queue": {
+      "title": "Koʻrib chiqish",
+      "subtitle": "Koʻrib chiqishga yuborilgan dars va darslik matnlari, eng uzoq kutayotgani birinchi",
+      "empty": "Koʻrib chiqishni kutayotgan matn yoʻq",
+      "table": "Koʻrib chiqishni kutayotgan matnlar",
+      "text": "MATN",
+      "first": "Bu tildagi birinchi nashr",
+      "kind": "TURI",
+      "kinds": {
+        "lesson": "Dars",
+        "doc": "Darslik sahifasi"
+      },
+      "course": "KURS",
+      "language": "TIL",
+      "author": "YUBORGAN",
+      "submittedAt": "YUBORILGAN"
     }
   }
 }
