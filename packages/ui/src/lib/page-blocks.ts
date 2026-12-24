@@ -23,8 +23,11 @@ export type PageHeroBlock = {
   title: string;
   lead?: string | null;
 };
-/** `level` is 2 or 3; any other number is drawn as 2. */
-export type PageHeadingBlock = { type: "heading"; level: number; text: string };
+/**
+ * `level` is 2 or 3; any other number is drawn as 2. `id` is the anchor of a heading in a lesson
+ * or a docs page (the API sets it); the About page's headings have none.
+ */
+export type PageHeadingBlock = { type: "heading"; level: number; text: string; id?: string | null };
 export type PageRichTextBlock = { type: "richText"; nodes: PageRichTextNode[] };
 export type PageImageBlock = {
   type: "image";
@@ -59,6 +62,64 @@ export type PageCtaBlock = {
   href: string;
 };
 
+/*
+ * The reading set (step 21 contract, section 1): what a lesson and a docs page hold besides
+ * headings, rich text and images. Answers to readers add `title`, `slug` and `embedUrl`.
+ */
+export type PageCodeBlock = {
+  type: "code";
+  /** One of the API's list (`bash`, `yaml`, …, `text`). */
+  language: string;
+  text: string;
+  filename?: string | null;
+};
+export type PageTerminalLine = { kind: "command" | "output"; text: string };
+export type PageTerminalBlock = {
+  type: "terminal";
+  lines: PageTerminalLine[];
+  /** `$` when absent. */
+  prompt?: string | null;
+};
+export type PageCalloutVariant = "note" | "warning" | "security";
+export type PageCalloutBlock = {
+  type: "callout";
+  variant: PageCalloutVariant;
+  title?: string | null;
+  nodes: PageRichTextNode[];
+};
+export type PageTableBlock = {
+  type: "table";
+  header: PageInline[][];
+  rows: PageInline[][][];
+  caption?: string | null;
+};
+export type PageTab = { label: string; blocks: PageBlock[] };
+export type PageTabsBlock = { type: "tabs"; tabs: PageTab[] };
+export type PageQuizBlock = {
+  type: "quiz";
+  lessonId: string;
+  slug?: string | null;
+  title?: string | null;
+};
+export type PageLabLinkBlock = {
+  type: "labLink";
+  templateId: string;
+  label?: string | null;
+  title?: string | null;
+};
+export type PageVisualBlock = {
+  type: "visual";
+  visualId: string;
+  slug?: string | null;
+  title?: string | null;
+};
+export type PageVideoBlock = {
+  type: "video";
+  lectureId?: string | null;
+  url?: string | null;
+  embedUrl?: string | null;
+};
+
 export type PageBlock =
   | PageHeroBlock
   | PageHeadingBlock
@@ -67,10 +128,20 @@ export type PageBlock =
   | PageTeamMemberBlock
   | PageCardsBlock
   | PageStatsBlock
-  | PageCtaBlock;
+  | PageCtaBlock
+  | PageCodeBlock
+  | PageTerminalBlock
+  | PageCalloutBlock
+  | PageTableBlock
+  | PageTabsBlock
+  | PageQuizBlock
+  | PageLabLinkBlock
+  | PageVisualBlock
+  | PageVideoBlock;
 
 export type PageBlockType = PageBlock["type"];
 
+/** The types an editable page (About) takes: the step 20 set. */
 export const PAGE_BLOCK_TYPES = [
   "hero",
   "heading",
@@ -82,6 +153,90 @@ export const PAGE_BLOCK_TYPES = [
   "cta",
 ] as const satisfies readonly PageBlockType[];
 
+/** A type of the step 20 set, and a block of it: what the About page and its editor hold. */
+export type EditablePageBlockType = (typeof PAGE_BLOCK_TYPES)[number];
+export type EditablePageBlock = Extract<PageBlock, { type: EditablePageBlockType }>;
+
+/** The types a lesson and a docs page take (contract section 1). */
+export const READING_BLOCK_TYPES = [
+  "heading",
+  "richText",
+  "code",
+  "terminal",
+  "callout",
+  "image",
+  "table",
+  "tabs",
+  "quiz",
+  "labLink",
+  "visual",
+  "video",
+] as const satisfies readonly PageBlockType[];
+
+export type ReadingBlockType = (typeof READING_BLOCK_TYPES)[number];
+/** A block of the reading set. */
+export type ReadingBlock = Extract<PageBlock, { type: ReadingBlockType }>;
+
+const READING: ReadonlySet<string> = new Set(READING_BLOCK_TYPES);
+export const isReadingBlock = (block: PageBlock): block is ReadingBlock => READING.has(block.type);
+
+/** A heading of the "on this page" list. */
+export type OutlineItem = { id: string; level: 2 | 3; text: string };
+
+const ANCHOR = /^[a-z0-9][a-z0-9-]{0,79}$/;
+
+/**
+ * An anchor from a heading's text, for a heading that came without an `id` (a preview of a
+ * draft): lower case, letters and digits, the rest a hyphen. Text without a Latin letter or a
+ * digit gives `section`.
+ */
+export function headingAnchor(text: string): string {
+  const slug = text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+  return slug || "section";
+}
+
+/**
+ * The anchors of the headings in `blocks`, in order: the block's own `id` when it is a valid
+ * one, else one made from its text; a second use of an anchor gets `-2`, `-3`. Headings inside
+ * tabs are left out: a hidden tab cannot be scrolled to.
+ */
+export function headingIds(blocks: readonly PageBlock[]): Map<PageHeadingBlock, string> {
+  const ids = new Map<PageHeadingBlock, string>();
+  const used = new Set<string>();
+  for (const block of blocks) {
+    if (block.type !== "heading") continue;
+    const base = block.id && ANCHOR.test(block.id) ? block.id : headingAnchor(block.text);
+    let id = base;
+    for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
+    used.add(id);
+    ids.set(block, id);
+  }
+  return ids;
+}
+
+/** The "on this page" list of a text: its h2 and h3 headings with their anchors. */
+export function pageOutline(blocks: readonly PageBlock[]): OutlineItem[] {
+  return [...headingIds(blocks)].map(([block, id]) => ({
+    id,
+    level: block.level === 3 ? 3 : 2,
+    text: block.text,
+  }));
+}
+
+/** What "copy" takes from a terminal block: its commands, one per line, without the output. */
+export function terminalCommands(block: PageTerminalBlock): string {
+  return block.lines
+    .filter((line) => line.kind === "command")
+    .map((line) => line.text)
+    .join("\n");
+}
+
 /** What the page lays out as one piece; `index` is the place of its first block in the list. */
 export type PageBlockGroup =
   | {
@@ -90,16 +245,12 @@ export type PageBlockGroup =
       block: PageHeroBlock | PageCardsBlock | PageStatsBlock | PageCtaBlock;
     }
   | { kind: "team"; index: number; heading?: PageHeadingBlock; members: PageTeamMemberBlock[] }
-  | {
-      kind: "prose";
-      index: number;
-      blocks: (PageHeadingBlock | PageRichTextBlock | PageImageBlock)[];
-    };
+  | { kind: "prose"; index: number; blocks: ReadingBlock[] };
 
 /**
  * Team members that follow each other form one grid, and a heading right before them is the
- * grid's title ("Jamoa"). Headings, texts and images that follow each other form one column of
- * text. Every other block stands alone.
+ * grid's title ("Jamoa"). Headings, texts, images and the other reading blocks that follow each other form one column
+ * of text. Every other block stands alone.
  */
 export function groupPageBlocks(blocks: readonly PageBlock[]): PageBlockGroup[] {
   const groups: PageBlockGroup[] = [];
@@ -122,14 +273,16 @@ export function groupPageBlocks(blocks: readonly PageBlock[]): PageBlockGroup[] 
         groups.push({ kind: "team", index, members: [block] });
         return;
       }
-      case "heading":
-      case "richText":
-      case "image":
-        if (last?.kind === "prose") last.blocks.push(block);
-        else groups.push({ kind: "prose", index, blocks: [block] });
+      case "hero":
+      case "cards":
+      case "stats":
+      case "cta":
+        groups.push({ kind: "single", index, block });
         return;
       default:
-        groups.push({ kind: "single", index, block });
+        // Headings, texts, images and the other reading blocks.
+        if (last?.kind === "prose") last.blocks.push(block);
+        else groups.push({ kind: "prose", index, blocks: [block] });
     }
   });
   return groups;

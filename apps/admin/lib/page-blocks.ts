@@ -1,7 +1,17 @@
 import type { Schemas } from "@kubesec/api-client";
-import { isSafeHref, type PageBlockType } from "@kubesec/ui/page-blocks";
+import {
+  isSafeHref,
+  PAGE_BLOCK_TYPES,
+  type EditablePageBlockType as PageBlockType,
+} from "@kubesec/ui/page-blocks";
 
-type PageBlock = Schemas["PageBlock"];
+/**
+ * The About page's blocks (the step 20 set). The API's `PageBlock` also has the reading set of
+ * lessons and docs (step 21), which this editor does not hold.
+ */
+type PageBlock = Extract<Schemas["PageBlock"], { type: PageBlockType }>;
+const EDITABLE: ReadonlySet<string> = new Set(PAGE_BLOCK_TYPES);
+const isEditable = (block: Schemas["PageBlock"]): block is PageBlock => EDITABLE.has(block.type);
 type PageInline = Schemas["PageInline"];
 type PageLink = Schemas["PageLink"];
 type PageRichTextNode = Schemas["PageNode"];
@@ -415,10 +425,10 @@ export function fromEditor(blocks: readonly EditorBlock[]): PageBlock[] {
 
 /** The API's blocks as the form holds them; `key` gives each block its name. */
 export function toEditor(
-  blocks: readonly PageBlock[],
+  blocks: readonly Schemas["PageBlock"][],
   key: (index: number) => string = (index) => `b${index}`,
 ): EditorBlock[] {
-  return blocks.map((block, index): EditorBlock => {
+  return blocks.filter(isEditable).map((block, index): EditorBlock => {
     const k = key(index);
     switch (block.type) {
       case "hero":

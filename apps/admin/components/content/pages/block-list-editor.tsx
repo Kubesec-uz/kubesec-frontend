@@ -1,6 +1,9 @@
 "use client";
 
-import { PAGE_BLOCK_TYPES, type PageBlockType } from "@kubesec/ui/page-blocks";
+import {
+  PAGE_BLOCK_TYPES,
+  type EditablePageBlockType as PageBlockType,
+} from "@kubesec/ui/page-blocks";
 import { Button, cn, Field, Select } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
