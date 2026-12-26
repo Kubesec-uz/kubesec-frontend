@@ -164,6 +164,33 @@ function clean(body: Schemas["PageContent"]): Schemas["PageContent"] {
 
 // ---- Routes ----------------------------------------------------------------------------------
 
+/**
+ * Stores an uploaded image as core-api does (step 20 limits): the type is read from the bytes
+ * and must be the one the request named. `POST /admin/media` and `POST /teach/media` use it.
+ */
+export function storeImage(call: Call): Schemas["Media"] {
+  if (call.bytes.length > IMAGE_MAX_BYTES) throw new Fail(413, "payload-too-large");
+  const contentType = kindOf(call.bytes);
+  if (!contentType || contentType !== call.contentType) {
+    throw new Fail(415, "unsupported-media-type");
+  }
+  const mediaId = randomUUID();
+  media.set(mediaId, new Binary(contentType, call.bytes));
+  // The size of a PNG is in its header; the tests upload nothing else whose size matters.
+  const png = contentType === "image/png";
+  return {
+    id: mediaId,
+    url: mediaUrl(mediaId),
+    contentType,
+    sizeBytes: call.bytes.length,
+    width: png ? call.bytes.readUInt32BE(16) : 1,
+    height: png ? call.bytes.readUInt32BE(20) : 1,
+  };
+}
+
+/** Whether an image with this id was uploaded. */
+export const imageExists = (mediaId: string) => media.has(mediaId);
+
 export function pages(routes: ReturnType<typeof router>) {
   /** The language of the caller's page; like core-api, only for administrators. */
   const languageOf = (call: Call): Languages => {
@@ -279,23 +306,7 @@ export function pages(routes: ReturnType<typeof router>) {
 
   routes.post("/api/v1/admin/media", (call) => {
     if (!signedIn(call).startsWith("admin")) throw new Fail(403, "forbidden");
-    if (call.bytes.length > IMAGE_MAX_BYTES) throw new Fail(413, "payload-too-large");
-    const contentType = kindOf(call.bytes);
-    if (!contentType || contentType !== call.contentType) {
-      throw new Fail(415, "unsupported-media-type");
-    }
-    const mediaId = randomUUID();
-    media.set(mediaId, new Binary(contentType, call.bytes));
-    // The size of a PNG is in its header; the tests upload nothing else whose size matters.
-    const png = contentType === "image/png";
-    return {
-      id: mediaId,
-      url: mediaUrl(mediaId),
-      contentType,
-      sizeBytes: call.bytes.length,
-      width: png ? call.bytes.readUInt32BE(16) : 1,
-      height: png ? call.bytes.readUInt32BE(20) : 1,
-    };
+    return storeImage(call);
   });
 
   // Public

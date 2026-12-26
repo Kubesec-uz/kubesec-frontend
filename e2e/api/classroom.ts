@@ -1,5 +1,6 @@
 import type { Schemas } from "@kubesec/api-client";
 import { COURSE, COURSE_TITLE, lessons } from "./course.ts";
+import { catalogueTemplates } from "./labs.ts";
 import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } from "./http.ts";
 
 /**
@@ -12,6 +13,13 @@ export const CLASS_STUDENT = id(0xa001);
 export const CLASS_TEACHER = id(0xa002);
 export const CLASS_NEW = id(0xa003);
 export const CLASS_CO = id(0xa004);
+/**
+ * A class of another teacher, where the caller is nobody: like core-api, every route of it
+ * answers 404 (it is in no list below, so `byId` does not find it).
+ */
+export const CLASS_OTHER = id(0xa0ff);
+/** The caller's own id (`GET /me`): the author of what they post. */
+const MY_ID = id(0x400);
 export const JOIN_CODE = "JOIN2345";
 const ME = "Aziza Namuna";
 const OWNER = { id: id(0xa100), name: "Sardor Karimov" };
@@ -93,6 +101,21 @@ const stateOf = perUser(() => ({
       author: OWNER,
       body: "Bu haftada tarmoq xavfsizligi mavzusini boshlaymiz.",
       createdAt: "2026-12-10T08:00:00Z",
+    },
+    // The class the caller teaches: one announcement of their own, one of a colleague.
+    {
+      id: id(0xa401),
+      classId: CLASS_TEACHER,
+      author: { id: MY_ID, name: ME },
+      body: "Juma kuni amaliy mashgʻulot boʻladi.",
+      createdAt: "2026-12-11T08:00:00Z",
+    },
+    {
+      id: id(0xa402),
+      classId: CLASS_TEACHER,
+      author: OWNER,
+      body: "Kelasi hafta dars jadvali oʻzgaradi.",
+      createdAt: "2026-12-09T08:00:00Z",
     },
   ] as Schemas["Announcement"][],
   tasks: [
@@ -251,18 +274,34 @@ export function classroom(routes: ReturnType<typeof router>) {
     const created: Schemas["Announcement"] = {
       id: id(0xa410 + mine(call).announcements.length),
       classId: call.params.id!,
-      author: { id: id(0xa101), name: ME },
+      author: { id: MY_ID, name: ME },
       body,
       createdAt: NOW(),
     };
     mine(call).announcements.unshift(created);
     return created;
   });
-  remove("/api/v1/classes/{id}/announcements/{announcement_id}", (call) => {
-    const state = mine(call);
-    state.announcements = state.announcements.filter(
-      ({ id: a }) => a !== call.params.announcement_id,
+  // The author only (backend D-258): a colleague's announcement is 403 for the other teachers.
+  const ownAnnouncement = (call: Call) => {
+    byId(call);
+    const found = mine(call).announcements.find(
+      (one) => one.id === call.params.announcement_id && one.classId === call.params.id,
     );
+    if (!found) throw notFound();
+    if (found.author.id !== MY_ID) throw new Fail(403, "forbidden");
+    return found;
+  };
+  patch("/api/v1/classes/{id}/announcements/{announcement_id}", (call) => {
+    const found = ownAnnouncement(call);
+    const { body } = call.body as Schemas["AnnouncementDraft"];
+    if (!body.trim()) throw new Fail(422, "validation");
+    Object.assign(found, { body, editedAt: NOW() });
+    return found;
+  });
+  remove("/api/v1/classes/{id}/announcements/{announcement_id}", (call) => {
+    const found = ownAnnouncement(call);
+    const state = mine(call);
+    state.announcements = state.announcements.filter((one) => one !== found);
   });
 
   const strip = ({ done: _done, ...rest }: Task): Schemas["Assignment"] => rest;
@@ -274,14 +313,43 @@ export function classroom(routes: ReturnType<typeof router>) {
     byId(call);
     const draft = call.body as Schemas["AssignmentDraft"];
     const lesson = lessons.find(({ id: lessonId }) => lessonId === draft.targetId);
+    const lab = catalogueTemplates.find((template) => template.id === draft.targetId);
+    // As core-api (D-256): a lab is named by a published template, a quiz by a quiz lesson.
+    const unknown =
+      (draft.kind === "lab" && !lab) || (draft.kind === "quiz" && lesson?.kind !== "quiz");
+    if (unknown) {
+      const fail = new Fail(422, "validation");
+      fail.problem.errors = [{ field: "targetId", code: "unknown", message: "unknown target" }];
+      throw fail;
+    }
     const created = task(
       mine(call).tasks.length + 1,
       draft.kind === "course"
         ? target("course", COURSE_TITLE, null)
-        : target("lesson", lesson?.title ?? "Dars", lesson?.kind ?? null, lesson?.slug ?? null),
+        : draft.kind === "lab"
+          ? {
+              id: draft.targetId,
+              kind: "lab",
+              title: lab?.title ?? null,
+              lessonKind: null,
+              courseId: null,
+              courseTitle: null,
+              courseSlug: null,
+              lessonSlug: null,
+            }
+          : {
+              ...target(
+                "lesson",
+                lesson?.title ?? "Dars",
+                lesson?.kind ?? null,
+                lesson?.slug ?? null,
+              ),
+              kind: draft.kind,
+            },
       null,
       "pending",
     );
+    created.classId = call.params.id!;
     created.dueAt = draft.dueAt ?? null;
     created.allowLate = draft.allowLate ?? false;
     mine(call).tasks.push(created);
@@ -301,12 +369,14 @@ export function classroom(routes: ReturnType<typeof router>) {
     byId(call);
     const state = mine(call);
     return page([
-      ...state.announcements.map((announcement): Schemas["FeedItem"] => ({
-        id: announcement.id,
-        kind: "announcement",
-        createdAt: announcement.createdAt,
-        announcement,
-      })),
+      ...state.announcements
+        .filter((announcement) => announcement.classId === call.params.id)
+        .map((announcement): Schemas["FeedItem"] => ({
+          id: announcement.id,
+          kind: "announcement",
+          createdAt: announcement.createdAt,
+          announcement,
+        })),
       ...state.tasks.map((assignment): Schemas["FeedItem"] => ({
         id: id(0xa600 + Number(assignment.id.slice(-2))),
         kind: "assignment",
@@ -359,6 +429,94 @@ export function classroom(routes: ReturnType<typeof router>) {
       .join("\n");
   });
 
+  // Step 21 (backend D-256): the class's teachers only. A student of the class gets 403.
+  const teachersOnly = (call: Call) => {
+    if (byId(call).role === "student") throw new Fail(403, "forbidden");
+    return mine(call);
+  };
+  get("/api/v1/classes/{id}/progress", (call) => {
+    const state = teachersOnly(call);
+    const students = state.members.filter(({ role }) => role === "student").length;
+    const courseId = call.query.get("courseId");
+    const assignedLabs = state.tasks.filter(({ target: t }) => t.kind === "lab");
+    return {
+      students,
+      courses:
+        courseId && courseId !== id(0x102)
+          ? []
+          : [
+              {
+                courseId: id(0x102),
+                slug: COURSE,
+                title: COURSE_TITLE,
+                lessons: lessons.slice(0, 6).map((lesson, i) => ({
+                  lessonId: lesson.id,
+                  slug: lesson.slug,
+                  title: lesson.title,
+                  kind: lesson.kind,
+                  done: Math.max(0, students - i),
+                  started: Math.min(i, students),
+                  averageScorePercent: null,
+                })),
+              },
+            ],
+      // Left out when one course is asked for.
+      labs: courseId
+        ? []
+        : assignedLabs.map(({ target: t }) => ({
+            templateId: t.id,
+            title: t.title,
+            done: 1,
+            started: 2,
+          })),
+    };
+  });
+  get("/api/v1/classes/{id}/students/{user_id}/progress", (call) => {
+    const state = teachersOnly(call);
+    const student = state.members.find(
+      ({ userId, role }) => userId === call.params.user_id && role === "student",
+    );
+    // Not a student of this class.
+    if (!student) throw notFound();
+    const statuses: Schemas["AssignmentStatus"][] = ["done", "late", "pending", "overdue"];
+    return {
+      student: { id: student.userId, name: student.name },
+      joinedAt: student.joinedAt,
+      lastActivityAt: "2026-12-12T10:00:00Z",
+      progressPercent: 67,
+      assignments: state.tasks.map((assignment, i) => ({
+        assignmentId: assignment.id,
+        status: statuses[i % statuses.length]!,
+        completedAt: i % statuses.length < 2 ? "2026-12-05T09:00:00Z" : null,
+      })),
+      courses: [
+        {
+          courseId: id(0x102),
+          slug: COURSE,
+          title: COURSE_TITLE,
+          lessons: lessons.slice(0, 5).map((lesson, i) => ({
+            lessonId: lesson.id,
+            slug: lesson.slug,
+            title: lesson.title,
+            kind: lesson.kind,
+            done: i < 2,
+            completedAt: i < 2 ? "2026-12-05T09:00:00Z" : null,
+            lastActivityAt: i < 3 ? "2026-12-06T09:00:00Z" : null,
+            scorePercent: null,
+          })),
+        },
+      ],
+      labs: state.tasks
+        .filter(({ target: t }) => t.kind === "lab")
+        .map(({ target: t }) => ({
+          templateId: t.id,
+          title: t.title,
+          done: false,
+          passedAt: null,
+          lastActivityAt: null,
+        })),
+    };
+  });
   get("/api/v1/classes/{id}/members", (call) => {
     byId(call);
     return mine(call).members;

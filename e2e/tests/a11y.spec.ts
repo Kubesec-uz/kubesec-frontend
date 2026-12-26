@@ -14,7 +14,7 @@ const widths = [
   { name: "390", width: 390 },
 ];
 
-type Route = { path: string; status?: number; session?: boolean };
+type Route = { path: string; status?: number; session?: boolean; role?: string };
 const all = [
   ...routes.web.map((r: Route) => ({ ...r, app: "web", base: WEB_URL })),
   ...routes.admin.map((r: Route) => ({ ...r, app: "admin", base: ADMIN_URL })),
@@ -36,6 +36,7 @@ for (const locale of locales) {
             app: route.app,
             to: route.app === "admin" ? "/" : "/learn",
             locale,
+            role: route.role,
           });
           // Admin takes the profile's language first (D-19.20), then the cookie.
           if (route.app === "admin") await setProfileLocale(page, user, locale);

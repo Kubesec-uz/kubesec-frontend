@@ -53,6 +53,9 @@ export default defineConfig({
     // Anchored: "visual\.spec" alone would also match visual-admin.spec.ts.
     { name: "visual", testMatch: /\/visual\.spec\.ts$/, use: { baseURL: WEB_URL } },
     { name: "visual-admin", testMatch: /\/visual-admin\.spec\.ts$/, use: { baseURL: ADMIN_URL } },
+    // Step 21: the teacher's area of the web app (and the admin's switch for a teacher's page).
+    { name: "teach", testMatch: /\/teach\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    { name: "teach-content", testMatch: /\/teach-content\.spec\.ts$/, use: { baseURL: WEB_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

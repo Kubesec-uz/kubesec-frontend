@@ -18,7 +18,7 @@ import { fakeChat, localized, moving, signIn, watchErrors } from "./helpers.ts";
  * "essential" exception), and the lab terminal's cursor, its text caret.
  */
 
-type Route = { path: string; status?: number; session?: boolean };
+type Route = { path: string; status?: number; session?: boolean; role?: string };
 type AppRoute = Route & { app: "web" | "admin"; base: string };
 const all: AppRoute[] = [
   ...routes.web.map((r: Route) => ({ ...r, app: "web" as const, base: WEB_URL })),
@@ -41,8 +41,13 @@ async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" |
     reducedMotion,
   });
   await fakeChat(page);
-  if (route.session)
-    await signIn(page, { app: route.app, to: route.app === "admin" ? "/" : "/learn" });
+  if (route.session) {
+    await signIn(page, {
+      app: route.app,
+      to: route.app === "admin" ? "/" : "/learn",
+      role: route.role,
+    });
+  }
   const watch = watchErrors(page);
   const response = await page.goto(route.app === "web" ? localized(route.path) : route.path);
   expect(response?.status()).toBe(route.status ?? 200);

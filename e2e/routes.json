@@ -1,5 +1,5 @@
 {
-  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first. Routes without a design are checked for accessibility and overflow only. The Auth design (login, register, forgot password) is the theme of the identity server (apps/auth-theme); /login here is only its error state, and /register and /forgot-password redirect.",
+  "$comment": "Every route with its design screen (design/screenshots/{desktop,mobile}/<design>.png). `session`: signed in first (`role`: as an account with that role; a learner otherwise). Routes without a design are checked for accessibility and overflow only. The Auth design (login, register, forgot password) is the theme of the identity server (apps/auth-theme); /login here is only its error state, and /register and /forgot-password redirect.",
   "web": [
     {
       "path": "/",
@@ -187,6 +187,57 @@
       "path": "/classes/00000000-0000-7000-8000-00000000a002",
       "design": "TeacherClassroom",
       "session": true
+    },
+    {
+      "path": "/classes/00000000-0000-7000-8000-00000000a002/students/00000000-0000-7000-8000-00000000a110",
+      "session": true
+    },
+    {
+      "path": "/teach",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach?days=30",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content/lessons/00000000-0000-7000-8000-000000007b01",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content/lessons/00000000-0000-7000-8000-000000007b01?lang=ru",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content/lessons/00000000-0000-7000-8000-000000007b03",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content/lessons/new?course=00000000-0000-7000-8000-000000007b00",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/profile",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teachers/namuna-oqituvchi"
+    },
+    {
+      "path": "/teachers/yashirilgan-oqituvchi",
+      "status": 404
     },
     {
       "path": "/join/JOIN2345",

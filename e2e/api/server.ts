@@ -21,6 +21,7 @@ import { live } from "./live.ts";
 import { localeClaimOf, oidc, subjectOf } from "./oidc.ts";
 import { forgetPage, pages } from "./pages.ts";
 import { visual, visualCalls, visualControl } from "./visual.ts";
+import { teach, teachControl } from "./teach.ts";
 
 const port = Number(process.argv[2] ?? 4010);
 const origin = `http://127.0.0.1:${port}`;
@@ -42,6 +43,7 @@ labs(routes);
 labsAdmin(routes);
 pages(routes);
 content(routes);
+teach(routes);
 ctf(routes);
 
 createServer(async (request, response) => {
@@ -126,6 +128,15 @@ createServer(async (request, response) => {
     try {
       const body = JSON.parse(await readBody(request)) as Parameters<typeof contentControl>[1];
       return send(200, contentControl(url.searchParams.get("user") ?? "", body));
+    } catch (error) {
+      return send(error instanceof Fail ? error.problem.status : 400);
+    }
+  }
+  // For the tests: what other people do to a teacher's texts and public page (not an API route).
+  if (url.pathname === "/e2e/teach" && request.method === "POST") {
+    try {
+      const body = JSON.parse(await readBody(request)) as Parameters<typeof teachControl>[1];
+      return send(200, teachControl(url.searchParams.get("user") ?? "", body));
     } catch (error) {
       return send(error instanceof Fail ? error.problem.status : 400);
     }
