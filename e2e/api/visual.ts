@@ -66,7 +66,7 @@ const LAB_TITLES: Record<string, string> = {
 function unfinished(): Data {
   const data = structuredClone(NETWORK_POLICY);
   data.title = { uz: "Pod xavfsizligi: kirish", ru: "Безопасность подов: введение" };
-  data.labTemplate = null;
+  delete data.labTemplate;
   const second = data.steps[1];
   const third = data.steps[2];
   if (second) delete second.title.ru;
@@ -232,6 +232,15 @@ function problemsOf(data: Data): Problem[] {
     if (!value.uz || value.uz.trim() === "") refuse(`${field}/uz`, "required");
     else if (value.uz.length > max) refuse(`${field}/uz`, "length");
   };
+  // The format has no null: what is empty is absent (core-api answers "wrong type" for a null).
+  const noNulls = (value: unknown, field: string) => {
+    if (value === null) refuse(field, "type");
+    else if (Array.isArray(value)) value.forEach((item, i) => noNulls(item, `${field}/${i}`));
+    else if (typeof value === "object") {
+      for (const [key, held] of Object.entries(value)) noNulls(held, `${field}/${key}`);
+    }
+  };
+  noNulls(data, "");
   text(data.title, "/title");
   text(data.summary, "/summary", 600);
   if (!Number.isInteger(data.duration) || data.duration < 1 || data.duration > 240) {

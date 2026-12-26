@@ -193,9 +193,13 @@ describe("texts and problems", () => {
     expect(saved.title).toEqual({ uz: "Sarlavha" });
     expect(saved.goals).toEqual([{ uz: "Maqsad" }]);
     expect(saved.sources).toEqual([]);
-    expect(saved.labTemplate).toBeNull();
-    expect(saved.steps[0]).toMatchObject({ short: null, points: [], code: null });
-    expect(saved.scene.links?.[0]?.label).toBeNull();
+    expect(saved.steps[0]).toMatchObject({ points: [] });
+    // Absent, not null: the API's format has no null, and refuses one as a wrong type.
+    expect(saved).not.toHaveProperty("labTemplate");
+    expect(saved).not.toHaveProperty("lastChecked");
+    for (const key of ["short", "code"]) expect(saved.steps[0]).not.toHaveProperty(key);
+    expect(saved.scene.links?.[0]).not.toHaveProperty("label");
+    expect(JSON.stringify(saved)).not.toContain("null");
   });
 
   it("finds a problem's place from its pointer", () => {

@@ -466,14 +466,22 @@ const trimmed = (text: Localized): Localized => {
   return next;
 };
 
+/** The object without the keys that hold nothing: the API's format has no `null`. */
+function present<T extends object>(value: T): T {
+  const kept = Object.entries(value).filter(([, held]) => held !== null && held !== undefined);
+  return Object.fromEntries(kept) as T;
+}
+
 /**
  * The document as it is sent: texts trimmed, and what the author left empty (a step's short name,
- * a link's label, a point, a goal, the code, the lab) absent, as the format wants it.
+ * a link's label, a point, a goal, the code, the lab, the day it was checked) absent, as the
+ * format wants it: the API refuses a `null` there ("wrong type") as it refuses any other value
+ * that is not the field's own.
  */
 export function forSaving(data: VisualData): VisualData {
   const lab = data.labTemplate?.trim();
   const day = data.lastChecked?.trim();
-  return {
+  return present({
     ...data,
     title: trimmed(data.title),
     summary: trimmed(data.summary),
@@ -490,20 +498,24 @@ export function forSaving(data: VisualData): VisualData {
       grid: data.scene.grid,
       groups: groupsOf(data).map((group) => ({ ...group, label: trimmed(group.label) })),
       nodes: data.scene.nodes.map((node) => ({ ...node, label: trimmed(node.label) })),
-      links: linksOf(data).map((link) => ({
-        ...link,
-        label: isBlank(link.label) || !link.label ? null : trimmed(link.label),
-      })),
+      links: linksOf(data).map((link) =>
+        present({
+          ...link,
+          label: isBlank(link.label) || !link.label ? null : trimmed(link.label),
+        }),
+      ),
     },
-    steps: data.steps.map((step) => ({
-      ...step,
-      short: isBlank(step.short) || !step.short ? null : trimmed(step.short),
-      title: trimmed(step.title),
-      description: trimmed(step.description),
-      points: (step.points ?? []).filter((point) => !isBlank(point)).map(trimmed),
-      code: step.code && step.code.text.trim() !== "" ? step.code : null,
-    })),
-  };
+    steps: data.steps.map((step) =>
+      present({
+        ...step,
+        short: isBlank(step.short) || !step.short ? null : trimmed(step.short),
+        title: trimmed(step.title),
+        description: trimmed(step.description),
+        points: (step.points ?? []).filter((point) => !isBlank(point)).map(trimmed),
+        code: step.code && step.code.text.trim() !== "" ? step.code : null,
+      }),
+    ),
+  });
 }
 
 // ---- Problems ----------------------------------------------------------------------------------
