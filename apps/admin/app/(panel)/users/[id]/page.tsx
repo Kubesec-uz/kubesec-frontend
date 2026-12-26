@@ -6,7 +6,12 @@ import { asContent, Content, contentLang } from "@/components/content";
 import { Facts } from "@/components/facts";
 import { Panel, PanelRow } from "@/components/panel";
 import { PaymentsTable } from "@/components/payments/payments-table";
-import { CompleteLessonForm, RolesForm, UserActions } from "@/components/users/user-actions";
+import {
+  CompleteLessonForm,
+  RolesForm,
+  TeacherPageControl,
+  UserActions,
+} from "@/components/users/user-actions";
 import { load, loadAllCourses, loadCourse } from "@/lib/api";
 import { isUuid, uuidParam } from "@/lib/params";
 import { outlineButton } from "@/lib/buttons";
@@ -121,6 +126,12 @@ export default async function UserPage({ params, searchParams }: Props) {
           )}
         </Panel>
       </div>
+      {identity?.roles.includes("teacher") ? (
+        <Panel id="teacher-page" title={t("teacherPage.title")}>
+          <p className="text-14 text-muted m-0">{t("teacherPage.text")}</p>
+          <TeacherPageControl id={user.id} name={user.displayName} />
+        </Panel>
+      ) : null}
       <Panel id="override" title={t("override.heading")}>
         <p className="text-14 text-muted m-0">{t("override.hint")}</p>
         <form action={routes.user(user.id)} className="flex flex-wrap items-end gap-2.5">

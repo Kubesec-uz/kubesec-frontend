@@ -690,6 +690,16 @@
       "title": "Mark the lesson as complete?",
       "text": "This action can’t be undone from the panel.",
       "done": "Lesson marked as complete"
+    },
+    "teacherPage": {
+      "title": "The teacher’s public page",
+      "text": "A teacher can open a page about themselves on the site. Hidden here, nobody sees it, whatever the teacher chose; the teacher sees this in their own settings. Whether it is hidden now is not shown here.",
+      "hide": "Hide the page",
+      "hideTitle": "Hide the page of {name}?",
+      "hideText": "The page is taken off the site. The action is written to the audit log.",
+      "hidden": "The page is hidden",
+      "show": "Stop hiding it",
+      "shown": "The page is no longer hidden"
     }
   },
   "lessonEditor": {

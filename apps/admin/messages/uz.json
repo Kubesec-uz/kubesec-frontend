@@ -690,6 +690,16 @@
       "title": "Dars bajarilgan deb belgilansinmi?",
       "text": "Bu amalni panel orqali qaytarib boʻlmaydi.",
       "done": "Dars bajarilgan deb belgilandi"
+    },
+    "teacherPage": {
+      "title": "Oʻqituvchining ommaviy sahifasi",
+      "text": "Oʻqituvchi saytda oʻzi haqida sahifa ochishi mumkin. Uni bu yerda yashirsangiz, oʻqituvchi nima tanlaganidan qatʼi nazar, sahifani hech kim koʻrmaydi; oʻqituvchi buni oʻz sozlamalarida koʻradi. Hozir yashirilgan yoki yashirilmagani bu yerda koʻrsatilmaydi.",
+      "hide": "Sahifani yashirish",
+      "hideTitle": "{name} sahifasi yashirilsinmi?",
+      "hideText": "Sahifa saytdan olib tashlanadi. Bu amal audit jurnaliga yoziladi.",
+      "hidden": "Sahifa yashirildi",
+      "show": "Yashirishni bekor qilish",
+      "shown": "Yashirish bekor qilindi"
     }
   },
   "lessonEditor": {

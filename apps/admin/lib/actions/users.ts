@@ -43,6 +43,22 @@ export async function endSessions(id: string): Promise<ActionResult> {
   return change((api) => api.DELETE("/api/v1/admin/users/{id}/sessions", user(id)));
 }
 
+/**
+ * Takes a teacher's public page down, or lets it show again, whatever the teacher chose
+ * (`POST /admin/teachers/{userId}/hide`, backend D-259; audited as `teacher.profile_hide`).
+ */
+export async function hideTeacherPage(
+  id: string,
+  hidden: boolean,
+): Promise<ActionResult<Schemas["TeacherPageHidden"]>> {
+  return change((api) =>
+    api.POST("/api/v1/admin/teachers/{user_id}/hide", {
+      params: { path: { user_id: id } },
+      body: { hidden },
+    }),
+  );
+}
+
 /** Counts one lesson as completed, e.g. a lab that was checked by hand. */
 export async function completeLesson(
   id: string,

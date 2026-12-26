@@ -13,6 +13,7 @@ import {
   blockUser,
   completeLesson,
   endSessions,
+  hideTeacherPage,
   sendInvite,
   sendPasswordReset,
   setRoles,
@@ -148,6 +149,34 @@ export function CompleteLessonForm({
       <span role="status" className="text-14 text-green-light empty:hidden">
         {done ? t("override.done") : null}
       </span>
+    </div>
+  );
+}
+
+/**
+ * The teacher's public page (`/teachers/<slug>` on the site, backend D-259): an administrator
+ * takes it down, or lets it show again. The API does not say whether it is hidden now, so both
+ * buttons are offered and each says what it did; the teacher sees the state on their own form.
+ */
+export function TeacherPageControl({ id, name }: { id: string; name: string }) {
+  const t = useTranslations("user.teacherPage");
+  return (
+    <div className="flex flex-wrap items-start gap-2.5">
+      <ActionButton
+        run={() => hideTeacherPage(id, true)}
+        confirm={{ title: t("hideTitle", { name }), text: t("hideText"), action: t("hide") }}
+        doneLabel={t("hidden")}
+        variant="danger-outline"
+      >
+        {t("hide")}
+      </ActionButton>
+      <ActionButton
+        run={() => hideTeacherPage(id, false)}
+        doneLabel={t("shown")}
+        {...outlineButton}
+      >
+        {t("show")}
+      </ActionButton>
     </div>
   );
 }
