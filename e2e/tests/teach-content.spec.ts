@@ -1,6 +1,7 @@
 import { locales } from "@kubesec/i18n";
 import { expect, test, type Page } from "@playwright/test";
 import { REVIEW_NOTE, TEACH } from "../api/teach.ts";
+import { VISUAL } from "../api/visual.ts";
 import { click, expectAccessible, localized, watchErrors } from "./helpers.ts";
 import { field, fill, teachControl, teacher, WEB } from "./teach.ts";
 
@@ -77,11 +78,14 @@ test("the list: my drafts with their state, my courses with every lesson and lan
   await expect(first.getByRole("link").first()).toContainText(t.state.published);
   await expect(first.getByRole("link").nth(2)).toContainText(t.state.missing);
 
-  // Visual lessons are listed with their state; their editor has its place kept (see lib/teach.ts).
+  // Visual lessons are listed with their state, and each opens in the shared editor.
   const visuals = main.getByRole("table", { name: t.content.visual.title });
-  await expect(visuals.getByRole("row")).toHaveCount(3);
+  await expect(visuals.getByRole("row")).toHaveCount(4);
   await expect(visuals).toContainText(t.state.submitted);
-  await expect(main.getByTestId("visual-editor-slot")).toBeVisible();
+  await expect(visuals.getByRole("link", { name: "Pod xavfsizligi: kirish" })).toHaveAttribute(
+    "href",
+    localized(`/teach/content/visual/${VISUAL.draft}`),
+  );
 
   await click(page, first.getByRole("link").nth(1));
   await page.waitForURL(
@@ -441,8 +445,8 @@ test("a new lesson that shows one of my visual lessons", async ({ page }) => {
   await expect(field(main, t.visual)).toHaveCount(0);
   await field(main, t.kind).selectOption("visual");
   const visual = main.locator('select[name="visualId"]');
-  await expect(visual.getByRole("option")).toHaveText(["[VIZUAL DARS 1]", "[VIZUAL DARS 2]"]);
-  await visual.selectOption({ label: "[VIZUAL DARS 2]" });
+  await expect(visual.getByRole("option")).toHaveCount(3);
+  await visual.selectOption(VISUAL.draft);
   await expectAccessible(page, 1440);
   await click(page, main.getByRole("button", { name: t.submit, exact: true }));
   await page.waitForURL((url) => /\/teach\/content\/lessons\/[0-9a-f-]{36}$/.test(url.pathname));

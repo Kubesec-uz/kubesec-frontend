@@ -11,10 +11,12 @@ import {
 } from "@kubesec/visual-lesson/document";
 import { dump, load } from "js-yaml";
 import { Fail, id, notFound, perUser, signedIn, UZBEK, type Call, type router } from "./http.ts";
+import { rolesOf } from "./oidc.ts";
 
 /**
  * Visual lessons (step 21): the administrator's routes with drafts, review, publishing, history,
- * export and import; the readers' routes; and a small course of its own whose first lesson is a
+ * export and import; a teacher's routes for their own (no publishing, returning or importing; a
+ * copy in review is closed); the readers' routes; and a small course of its own whose first lesson is a
  * visual lesson. The NetworkPolicy lesson is the file of kubesec-backend
  * (`content/visual/network-policy.yaml`, a copy in packages/visual-lesson/test/fixtures); the
  * other samples are made from it. Every signed-in person has their own copy of the
@@ -277,6 +279,13 @@ function labExists(data: Data) {
   }
 }
 
+/**
+ * The visual lessons of a teacher, for the teacher's home and lesson texts (api/teach.ts). The
+ * fixture keeps one list per person: for a teacher it is the list of their own.
+ */
+export const visualSummaries = (user: string): Schemas["VisualSummary"][] =>
+  [...stateOf(user).visuals].sort((a, b) => a.slug.localeCompare(b.slug)).map(summary);
+
 // ---- Readers -----------------------------------------------------------------------------------
 
 /** What readers may open, by slug; `public` says whether a public text shows it. */
@@ -538,6 +547,125 @@ export function visual({ get, post, put, delete: remove }: ReturnType<typeof rou
   });
   get("/api/v1/admin/visual-lessons/{id}/export", (call) => {
     const item = find(call);
+    const shown = item.working ?? live(item);
+    if (!shown) throw new Fail(409, "no-draft");
+    const format = call.query.get("format") === "json" ? "json" : "yaml";
+    const file = { slug: item.slug, data: shown.data };
+    return {
+      slug: item.slug,
+      format,
+      source:
+        format === "json"
+          ? `${JSON.stringify(file, null, 2)}\n`
+          : dump(file, { lineWidth: -1, noRefs: true }),
+    };
+  });
+
+  // ---- Teacher (step 21): their own visual lessons, without publishing, returning, importing ---
+
+  /** The caller's list; 403 without the `teacher` role, administrators too (backend D-255). */
+  const teachers = (call: Call) => {
+    if (!rolesOf(signedIn(call)).includes("teacher")) throw new Fail(403, "forbidden");
+    return mine(call);
+  };
+  /** One of the caller's visual lessons; somebody else's, or none, is 404. */
+  const own = (call: Call): Stored => {
+    teachers(call);
+    return find(call);
+  };
+  /** A copy that waits for review cannot be changed until an administrator returns it. */
+  const open = (item: Stored) => {
+    if (item.working?.state === "submitted") throw new Fail(409, "submitted");
+  };
+
+  get("/api/v1/teach/visual-lessons", (call) =>
+    [...teachers(call).visuals].sort((a, b) => a.slug.localeCompare(b.slug)).map(summary),
+  );
+  get("/api/v1/teach/visual-lessons/schema", (call) => {
+    teachers(call);
+    return {};
+  });
+  post("/api/v1/teach/visual-lessons/validate", (call) => {
+    teachers(call);
+    const { data } = call.body as { data: Data };
+    const errors = problemsOf(data);
+    return { valid: errors.length === 0, errors, languages: languagesOf(data) };
+  });
+  post("/api/v1/teach/visual-lessons", (call) => {
+    const state = teachers(call);
+    const body = call.body as Schemas["NewVisual"];
+    if (!SLUG.test(body.slug)) {
+      throw invalid([{ field: "/slug", code: "format", message: "slug" }]);
+    }
+    if (state.visuals.some((item) => item.slug === body.slug)) throw new Fail(409, "slug-taken");
+    const at = now(state);
+    const created: Stored = {
+      id: randomUUID(),
+      slug: body.slug,
+      createdAt: at,
+      lessons: 0,
+      working: body.data ? revision(checked(body.data), "draft", null, at) : null,
+      revisions: [],
+    };
+    state.visuals.push(created);
+    return detail(created);
+  });
+  get("/api/v1/teach/visual-lessons/{id}", (call) => detail(own(call)));
+  put("/api/v1/teach/visual-lessons/{id}/draft", (call) => {
+    const item = own(call);
+    const state = mine(call);
+    const body = call.body as Schemas["VisualDraft"];
+    open(item);
+    if ((body.baseUpdatedAt ?? null) !== (item.working?.updatedAt ?? null)) {
+      throw new Fail(409, "stale-draft");
+    }
+    const data = checked(body.data);
+    const at = now(state);
+    item.working = item.working
+      ? { ...item.working, data, languages: languagesOf(data), updatedAt: at }
+      : revision(data, "draft", null, at);
+    return item.working;
+  });
+  remove("/api/v1/teach/visual-lessons/{id}/draft", (call) => {
+    const item = own(call);
+    working(item);
+    open(item);
+    item.working = null;
+  });
+  post("/api/v1/teach/visual-lessons/{id}/submit", (call) => {
+    const item = own(call);
+    const state = mine(call);
+    const copy = working(item);
+    open(item);
+    labExists(copy.data);
+    const at = now(state);
+    item.working = {
+      ...copy,
+      state: "submitted",
+      submittedAt: at,
+      submittedBy: ADMIN,
+      reviewNote: null,
+      updatedAt: at,
+    };
+    return item.working;
+  });
+  get("/api/v1/teach/visual-lessons/{id}/revisions/{revision}", (call) => {
+    const item = own(call);
+    const found = [item.working, ...item.revisions].find((r) => r?.id === call.params.revision);
+    if (!found) throw notFound();
+    return found;
+  });
+  post("/api/v1/teach/visual-lessons/{id}/revisions/{revision}/restore", (call) => {
+    const item = own(call);
+    const state = mine(call);
+    const old = item.revisions.find((r) => r.id === call.params.revision);
+    if (!old) throw notFound();
+    open(item);
+    item.working = revision(structuredClone(old.data), "draft", null, now(state));
+    return item.working;
+  });
+  get("/api/v1/teach/visual-lessons/{id}/export", (call) => {
+    const item = own(call);
     const shown = item.working ?? live(item);
     if (!shown) throw new Fail(409, "no-draft");
     const format = call.query.get("format") === "json" ? "json" : "yaml";

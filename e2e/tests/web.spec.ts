@@ -261,8 +261,9 @@ test("lesson: completing a video, a text and a quiz", async ({ page }) => {
   await signIn(page, { to: `${COURSE}/privileged-baseline-restricted` });
   await click(page, page.getByRole("button", { name: "Darsni tugatdim" }));
   await expect(page.getByText("✓ Dars tugatildi")).toBeVisible();
-  // What the API credited (640 before), and the learner goes on from the next lesson's link.
-  const status = page.locator("main [role=status]").first();
+  // What the API credited (640 before), and the learner goes on from the next lesson's link. The
+  // text lesson draws a visual lesson in place, whose player has status lines of its own.
+  const status = page.locator("main [role=status]").filter({ hasText: "Dars tugatildi" });
   await expect(status).toContainText("+10 KUBE");
   await expect(status).toContainText("Jami: 650 KUBE");
   await expect(page.getByRole("link", { name: /^Keyingi:/ })).toBeFocused();

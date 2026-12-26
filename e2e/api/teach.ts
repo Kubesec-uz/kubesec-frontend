@@ -7,11 +7,11 @@ import { Fail, id, notFound, perUser, signedIn, type Call, type router } from ".
 import { LESSON } from "./live.ts";
 import { rolesOf } from "./oidc.ts";
 import { imageExists, storeImage } from "./pages.ts";
-import { VISUAL } from "./visual.ts";
+import { VISUAL, visualSummaries } from "./visual.ts";
 
 /**
  * The teacher's area (step 21): `GET /teach/home`, the texts of the lessons of a course the
- * teacher teaches, their visual lessons, their public page, and the administrator's switch that
+ * teacher teaches, their public page, and the administrator's switch that
  * hides it. Like core-api, every `/teach` route wants the `teacher` role and answers 403 to
  * everyone else, administrators too (backend D-255); a lesson of a course the teacher does not
  * teach is 404. Every teacher has their own copy. The texts are placeholders ("[MATN]"): the
@@ -48,8 +48,6 @@ export const TEACH = {
   quiz: id(0x7b04),
   /** A lesson of another teacher's course. */
   foreign: id(0x7bf1),
-  visualDraft: id(0x7c01),
-  visualSubmitted: id(0x7c02),
 } as const;
 
 /** A public page that exists before any test: its address is taken. */
@@ -143,7 +141,7 @@ const stateOf = perUser(() => ({
                 paragraph("[MATN, 2-NASHR]"),
                 // A visual lesson everyone may read, and one that nobody may yet.
                 { type: "visual", visualId: VISUAL.networkPolicy },
-                { type: "visual", visualId: TEACH.visualDraft },
+                { type: "visual", visualId: VISUAL.draft },
               ],
             },
             "published",
@@ -301,31 +299,6 @@ function clean(body: Draft): Draft {
   }
   return { ...body, title };
 }
-
-const visuals = (): Schemas["VisualSummary"][] => [
-  {
-    id: TEACH.visualDraft,
-    slug: "vizual-dars-1",
-    title: "[VIZUAL DARS 1]",
-    working: "draft",
-    languages: { uz: true, ru: false, en: false },
-    lessons: 0,
-    publishedNumber: null,
-    publishedAt: null,
-    updatedAt: "2026-12-04T09:00:00Z",
-  },
-  {
-    id: TEACH.visualSubmitted,
-    slug: "vizual-dars-2",
-    title: "[VIZUAL DARS 2]",
-    working: "submitted",
-    languages: { uz: true, ru: true, en: true },
-    lessons: 1,
-    publishedNumber: 1,
-    publishedAt: "2026-12-02T09:00:00Z",
-    updatedAt: "2026-12-05T09:00:00Z",
-  },
-];
 
 /** The students who have done nothing for a while, with the days since their last work. */
 const IDLE: { n: number; name: string; days: number; never?: boolean }[] = [
@@ -562,16 +535,19 @@ export function teach(routes: ReturnType<typeof router>) {
           reviewNote: draft.reviewNote,
           updatedAt: draft.updatedAt,
         })),
-        ...visuals().map((visual): Schemas["TeachDraft"] => ({
-          id: visual.id,
-          kind: "visual",
-          locale: "uz",
-          title: visual.title ?? visual.slug,
-          courseTitle: null,
-          state: visual.working === "submitted" ? "submitted" : "draft",
-          reviewNote: null,
-          updatedAt: visual.updatedAt ?? AT,
-        })),
+        // The visual lessons with a working copy (api/visual.ts keeps them).
+        ...visualSummaries(signedIn(call))
+          .filter((visual) => visual.working)
+          .map((visual): Schemas["TeachDraft"] => ({
+            id: visual.id,
+            kind: "visual",
+            locale: "uz",
+            title: visual.title ?? visual.slug,
+            courseTitle: null,
+            state: visual.working === "submitted" ? "submitted" : "draft",
+            reviewNote: null,
+            updatedAt: visual.updatedAt ?? AT,
+          })),
       ],
     };
   });
@@ -662,7 +638,7 @@ export function teach(routes: ReturnType<typeof router>) {
     const title = body.title.trim();
     if (title === "" || title.length > 200) throw refuse("/title", "length");
     if (body.kind !== "text" && body.kind !== "visual") throw refuse("/kind", "kind");
-    const visual = visuals().find((one) => one.id === body.visualId);
+    const visual = visualSummaries(signedIn(call)).find((one) => one.id === body.visualId);
     if (body.kind === "visual" && !visual) throw refuse("/visualId", "unknown-visual");
     const slug = body.slug?.trim() || slugOf(title);
     if (state.parts.some((one) => one.lessons.some((lesson) => lesson.slug === slug))) {
@@ -770,13 +746,6 @@ export function teach(routes: ReturnType<typeof router>) {
   post("/api/v1/teach/media", (call) => {
     mine(call);
     return storeImage(call);
-  });
-
-  // ---- Visual lessons (the list; the editor's routes come with the editor) --------------------
-
-  get("/api/v1/teach/visual-lessons", (call) => {
-    mine(call);
-    return visuals();
   });
 
   // ---- The public page ------------------------------------------------------------------------

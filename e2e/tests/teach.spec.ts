@@ -112,7 +112,9 @@ for (const locale of locales) {
     await expect(returned).toContainText(t.state.returned);
     await expect(returned).toContainText(REVIEW_NOTE);
     await expect(drafts.filter({ hasText: "[DARS 3]" })).toContainText(t.state.submitted);
-    await expect(drafts.filter({ hasText: "[VIZUAL DARS 1]" })).toContainText(t.home.drafts.visual);
+    await expect(drafts.filter({ hasText: "Pod xavfsizligi: kirish" })).toContainText(
+      t.home.drafts.visual,
+    );
 
     await expectAccessible(page, 1440);
     await page.setViewportSize({ width: 390, height: 844 });

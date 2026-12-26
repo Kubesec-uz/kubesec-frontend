@@ -56,6 +56,7 @@ export default defineConfig({
     // Step 21: the teacher's area of the web app (and the admin's switch for a teacher's page).
     { name: "teach", testMatch: /\/teach\.spec\.ts$/, use: { baseURL: WEB_URL } },
     { name: "teach-content", testMatch: /\/teach-content\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    { name: "teach-visual", testMatch: /\/teach-visual\.spec\.ts$/, use: { baseURL: WEB_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

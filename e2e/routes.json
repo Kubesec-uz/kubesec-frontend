@@ -228,6 +228,16 @@
       "role": "teacher"
     },
     {
+      "path": "/teach/content/visual/new",
+      "session": true,
+      "role": "teacher"
+    },
+    {
+      "path": "/teach/content/visual/00000000-0000-7000-8000-000000002201",
+      "session": true,
+      "role": "teacher"
+    },
+    {
       "path": "/teach/profile",
       "session": true,
       "role": "teacher"
