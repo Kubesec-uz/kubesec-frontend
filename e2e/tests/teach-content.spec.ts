@@ -180,6 +180,10 @@ test("a submitted text cannot be changed; a returned one shows the reviewer's no
   await expect(state).toHaveText(uz.teach.state.submitted);
   await expect(main.getByTestId("submitted-note")).toContainText(t.submitted.text);
   await expect(main.getByText("[YUBORILGAN MATN]")).toBeVisible();
+  // A visual lesson in the text is drawn by the reader's renderer, with its player.
+  const embed = main.locator('[data-block="visual"] [data-visual-embed="network-policy"]');
+  await expect(embed.locator("[data-visual-player]")).toBeVisible();
+  await expect(embed.getByRole("button", { name: uz.visual.next })).toBeVisible();
   await expect(title).toHaveCount(0);
   await expect(bar).toHaveCount(0);
 
@@ -205,6 +209,23 @@ test("a published lesson: details closed, history, only my own revision is resto
   // The form starts from what readers have.
   await expect(title).toHaveValue("[DARS 1]");
   await expect(ui.history.getByRole("row")).toHaveCount(3);
+
+  // The preview draws a visual lesson of the text with the reader's player; one that readers
+  // cannot have yet is a short note, and the text around it stays.
+  await click(page, ui.button(t.bar.preview));
+  const preview = main.locator("section", {
+    has: page.getByRole("heading", { name: uz.contentBlocks.preview.title, exact: true }),
+  });
+  await expect(
+    preview.locator('[data-visual-embed="network-policy"] [data-visual-player]'),
+  ).toBeVisible();
+  await expect(preview.locator('[data-visual-embed="missing"]')).toContainText(uz.visual.missing);
+  await expect(preview.getByText("[MATN, 2-NASHR]")).toBeVisible();
+  await expectAccessible(page, 1440);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, 390);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click(page, ui.button(t.bar.hidePreview));
 
   // An earlier revision, drawn as it was.
   await click(

@@ -21,7 +21,7 @@ import {
 import { Badge, Button, DataTable, Field, Input, SaveStatus, Textarea } from "@kubesec/ui";
 import type { Locale } from "@kubesec/i18n";
 import { useMessages, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { FormError } from "@/components/form-error";
 import { ConfirmDialog } from "@/components/teach/confirm-dialog";
 import { Panel } from "@/components/teach/panel";
@@ -90,6 +90,7 @@ export function LessonEditor({
   viewedId,
   hrefs,
   references,
+  visualViews,
   blocksOptional,
 }: {
   id: string;
@@ -102,6 +103,11 @@ export function LessonEditor({
   /** `revision` has `{id}` where the revision's id goes (a function cannot come from the server). */
   hrefs: { self: string; revision: string };
   references: { quizzes: Reference[]; labs: Reference[]; visuals: Reference[] };
+  /**
+   * The visual lessons of the stored text, drawn by the reader's renderer on the server, by
+   * their id. One chosen in the form since has no drawing yet: the preview shows its card.
+   */
+  visualViews: Record<string, ReactNode>;
   /** A video, lab, quiz or visual lesson: the text is an addition and may be empty. */
   blocksOptional: boolean;
 }) {
@@ -338,6 +344,7 @@ export function LessonEditor({
             messages={messages}
             look="reading"
             names={references}
+            renderVisual={(block) => visualViews[block.visualId]}
             titleId="lesson-preview-title"
           />
         </div>

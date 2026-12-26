@@ -1,3 +1,4 @@
+import type { Schemas } from "@kubesec/api-client";
 import type { Reference } from "@kubesec/content-editor";
 import { Badge } from "@kubesec/ui";
 import type { Locale } from "@kubesec/i18n";
@@ -15,6 +16,7 @@ import {
 } from "@/components/teach/lesson-parts";
 import { Panel } from "@/components/teach/panel";
 import { TeachersOnly, TeachShell, teacherSession } from "@/components/teach/teach-shell";
+import { VisualEmbed } from "@/components/visual/visual-embed";
 import { Link } from "@/i18n/navigation";
 import { load, loadOptional } from "@/lib/api";
 import { CONTENT_LANG } from "@/lib/content-lang";
@@ -94,6 +96,23 @@ export default async function TeachLessonPage({ params, searchParams }: Props) {
   const labs: Reference[] = (catalogue?.tracks ?? []).flatMap((track) =>
     track.labs.map((lab) => ({ id: lab.templateId, title: lab.title })),
   );
+  // The visual lessons of the stored text, drawn here by the reader's renderer: the form's
+  // preview is a Client Component and cannot ask the API for them.
+  type Block = Schemas["PageBlock"];
+  const visualBlocks = (blocks: Block[]): Extract<Block, { type: "visual" }>[] =>
+    blocks.flatMap((block) =>
+      block.type === "visual"
+        ? [block]
+        : block.type === "tabs"
+          ? block.tabs.flatMap((tab) => visualBlocks(tab.blocks))
+          : [],
+    );
+  const visualViews = Object.fromEntries(
+    visualBlocks((working ?? published)?.blocks ?? []).map((block) => [
+      block.visualId,
+      <VisualEmbed key={block.visualId} block={block} />,
+    ]),
+  );
   const self = routes.teachLesson(id, locale);
   const withRevision = (revision: string) =>
     `${self}${self.includes("?") ? "&" : "?"}revision=${revision}#revision`;
@@ -160,6 +179,7 @@ export default async function TeachLessonPage({ params, searchParams }: Props) {
                   title: visual.title ?? visual.slug,
                 })),
               }}
+              visualViews={visualViews}
               // Under a video, a lab, a quiz or a visual lesson the text is an addition.
               blocksOptional={summary.kind !== "text"}
             />

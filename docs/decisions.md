@@ -3387,8 +3387,13 @@ the button on `/classes`.
   editor has pages under `/teach/content/visual/…`, and the list's "Yangi vizual dars"
   button and the links of the rows and of the home's drafts appear. Until then the list ends
   with a sentence that says the editor comes later (`data-testid="visual-editor-slot"`).
-- The lesson kind `visual` is known where kinds are listed (admin course editor, the module
-  accordion), with the same lines as the visual editor's branch, so the two merge cleanly.
+- A `visual` block of a lesson's text is drawn by the reader's renderer
+  (`components/visual/visual-embed.tsx`, D-19.76) on the teacher's pages too: in a sent text,
+  in an earlier revision, and in the form's preview. The preview is a Client Component, so
+  the page draws the visual lessons of the stored text on the server and hands them over by
+  id (`ContentPreview` and `BlocksView` of the package take an optional `renderVisual`); one
+  chosen in the form since is the card until the text is saved. They are read through the
+  public route, so a visual lesson readers cannot have yet is the renderer's short note.
 
 — Why: the brief asks for the entry only if the editor is on main; it is not.
 — Reverse: delete `components/teach/visual-lessons.tsx` and the constant.

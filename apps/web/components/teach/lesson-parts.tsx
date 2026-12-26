@@ -4,6 +4,7 @@ import { Badge, badgeVariants, Button, cn } from "@kubesec/ui";
 import { localeNames, locales, type Locale } from "@kubesec/i18n";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Panel } from "@/components/teach/panel";
+import { VisualEmbed } from "@/components/visual/visual-embed";
 import { Link } from "@/i18n/navigation";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { formatters } from "@/lib/format";
@@ -151,6 +152,8 @@ export async function StoredText({
         messages={{ preview: messages.contentBlocks.preview }}
         idPrefix={idPrefix}
         look="reading"
+        // A visual lesson in the text is drawn by the reader's own renderer.
+        renderVisual={(block) => <VisualEmbed block={block} />}
       />
     </div>
   );

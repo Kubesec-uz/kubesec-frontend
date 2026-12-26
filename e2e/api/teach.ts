@@ -7,6 +7,7 @@ import { Fail, id, notFound, perUser, signedIn, type Call, type router } from ".
 import { LESSON } from "./live.ts";
 import { rolesOf } from "./oidc.ts";
 import { imageExists, storeImage } from "./pages.ts";
+import { VISUAL } from "./visual.ts";
 
 /**
  * The teacher's area (step 21): `GET /teach/home`, the texts of the lessons of a course the
@@ -140,6 +141,9 @@ const stateOf = perUser(() => ({
               blocks: [
                 { type: "heading", level: 2, id: "kirish", text: "[SARLAVHA]" },
                 paragraph("[MATN, 2-NASHR]"),
+                // A visual lesson everyone may read, and one that nobody may yet.
+                { type: "visual", visualId: VISUAL.networkPolicy },
+                { type: "visual", visualId: TEACH.visualDraft },
               ],
             },
             "published",
@@ -184,7 +188,14 @@ const stateOf = perUser(() => ({
       key(TEACH.submitted, "uz"),
       {
         working: revision(
-          { title: "[DARS 3]", summary: "", blocks: [paragraph("[YUBORILGAN MATN]")] },
+          {
+            title: "[DARS 3]",
+            summary: "",
+            blocks: [
+              paragraph("[YUBORILGAN MATN]"),
+              { type: "visual", visualId: VISUAL.networkPolicy },
+            ],
+          },
           "submitted",
           { submittedAt: "2026-12-06T09:00:00Z", submittedBy: ME },
         ),
@@ -256,9 +267,14 @@ const emptyMeta = (): Schemas["LessonMeta"] => ({
 /** As core-api: an image block answers with its address. */
 const answered = (one: Revision): Revision => ({
   ...one,
-  blocks: one.blocks.map((block): Block =>
-    block.type === "image" ? { ...block, mediaUrl: `/api/v1/media/${block.mediaId}` } : block,
-  ),
+  blocks: one.blocks.map((block): Block => {
+    if (block.type === "image") return { ...block, mediaUrl: `/api/v1/media/${block.mediaId}` };
+    // A published visual lesson is named by its slug and title (api/visual.ts has one).
+    if (block.type === "visual" && block.visualId === VISUAL.networkPolicy) {
+      return { ...block, slug: "network-policy", title: "[VIZUAL DARS]" };
+    }
+    return block;
+  }),
 });
 
 /**

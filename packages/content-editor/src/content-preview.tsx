@@ -1,10 +1,16 @@
 import type { Schemas } from "@kubesec/api-client";
-import { PageBlocks, ReadingBlocks } from "@kubesec/ui";
+import { PageBlocks, ReadingBlocks, VisualLessonSlot } from "@kubesec/ui";
+import type { ReactNode } from "react";
 import { fromEditor, type EditorBlock } from "./blocks";
 import type { EditorMessages } from "./messages";
 import type { Reference } from "./tools";
 
 type Block = Schemas["PageBlock"];
+/**
+ * Draws a visual lesson in place (the screen's own renderer). `undefined` for one it cannot
+ * draw: that block is then the card every other screen gets.
+ */
+export type RenderVisual = (block: Extract<Block, { type: "visual" }>) => ReactNode | undefined;
 /** `page`: the About page's look; `reading`: the look of a lesson's text and of a docs page. */
 export type PreviewLook = "page" | "reading";
 
@@ -22,6 +28,7 @@ export function BlocksView({
   messages,
   idPrefix,
   look = "page",
+  renderVisual,
 }: {
   blocks: readonly Block[];
   lang: string;
@@ -29,11 +36,24 @@ export function BlocksView({
   messages: Pick<EditorMessages, "preview">;
   idPrefix: string;
   look?: PreviewLook;
+  renderVisual?: RenderVisual;
 }) {
   // The renderer's own words are the public site's, in the language of the text.
   const reading = messages.preview.reading[lang];
   if (look === "reading" && reading) {
-    return <ReadingBlocks blocks={blocks} lang={lang} mediaUrl={mediaUrl} labels={reading} />;
+    return (
+      <ReadingBlocks
+        blocks={blocks}
+        lang={lang}
+        mediaUrl={mediaUrl}
+        labels={reading}
+        renderVisual={
+          renderVisual
+            ? (block) => renderVisual(block) ?? <VisualLessonSlot block={block} labels={reading} />
+            : undefined
+        }
+      />
+    );
   }
   return (
     <PageBlocks
@@ -78,6 +98,7 @@ export function ContentPreview({
   look,
   names = {},
   titleId = "page-preview-title",
+  renderVisual,
 }: {
   blocks: readonly EditorBlock[];
   lang: string;
@@ -87,6 +108,8 @@ export function ContentPreview({
   /** What the quiz and lab pickers offer, for the names on their cards. */
   names?: Names;
   titleId?: string;
+  /** Visual lessons drawn in place, where the screen can (the web app's teacher area). */
+  renderVisual?: RenderVisual;
 }) {
   const t = messages.preview;
   return (
@@ -105,6 +128,7 @@ export function ContentPreview({
             messages={messages}
             idPrefix="preview-block"
             look={look}
+            renderVisual={renderVisual}
           />
         </div>
       )}
