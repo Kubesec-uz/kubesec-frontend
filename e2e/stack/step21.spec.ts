@@ -717,6 +717,10 @@ test("admin: the four visual lesson files are imported on the page and stay draf
   await page.waitForURL(new RegExp(`/content/visual/${UUID}$`));
   copy.id = new RegExp(`/content/visual/(${UUID})`).exec(page.url())?.[1] ?? "";
   await expect(e.state).toHaveText(t.editor.state.draft);
+  // A visual lesson is published from review: sent first, also by an administrator.
+  await expect(e.button(t.editor.publish)).toHaveCount(0);
+  await e.press(t.editor.submit);
+  await expect(e.state).toHaveText(t.editor.state.submitted);
   await click(page, e.button(t.editor.publish));
   await e.confirm("publishConfirm");
   await expect(e.said).toContainText(t.editor.published);
@@ -982,6 +986,12 @@ test("teacher: makes a visual lesson, submits it, and adds a lesson of the cours
   await e.root.getByLabel(t.scene.nodeKind).selectOption("database");
   await click(page, e.button(t.scene.addNode));
   await expect(e.nodes).toHaveCount(2);
+  // Apart from each other, so that the link's mark is not under a node.
+  await e.node("database-1").focus();
+  for (const key of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowRight"]) {
+    await page.keyboard.press(key);
+  }
+  await expect(e.node("database-1")).toHaveAttribute("data-x", "3");
   await e.mode("link");
   await click(page, e.node("pod-1"));
   await click(page, e.node("database-1"));
@@ -994,7 +1004,9 @@ test("teacher: makes a visual lesson, submits it, and adds a lesson of the cours
   await click(page, e.link("pod-1-database-1-1"));
   await expect(e.link("pod-1-database-1-1")).toHaveAttribute("data-state", "ok");
   await e.press(t.editor.validate);
-  await expect(e.problems).toHaveCount(0);
+  expect(
+    await e.problems.evaluateAll((all) => all.map((p) => p.getAttribute("data-problem"))),
+  ).toEqual([]);
   await e.press(t.editor.saveDraft);
   await expect(e.said).toContainText(t.editor.saved);
   await expect(e.state).toHaveText(t.editor.state.draft);
