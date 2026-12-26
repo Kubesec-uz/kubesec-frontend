@@ -1769,6 +1769,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teachers/{user_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Takes a teacher's public page down, or lets it show again (administrators). Audited as
+         *     `teacher.profile_hide`.
+         */
+        post: operations["hide_teacher_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/threads/{id}/hide": {
         parameters: {
             query?: never;
@@ -2450,11 +2470,18 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Deletes an announcement (teachers). */
+        /**
+         * Deletes an announcement (its author, or an administrator). The text is kept in the class's
+         *     announcement audit.
+         */
         delete: operations["delete_class_announcement"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Changes the text of an announcement (its author only). The old text is kept in the class's
+         *     announcement audit. Students are not notified again.
+         */
+        patch: operations["edit_class_announcement"];
         trace?: never;
     };
     "/api/v1/classes/{id}/archive": {
@@ -2484,7 +2511,10 @@ export interface paths {
         /** Assignments of a class, nearest deadline first (no deadline last). */
         get: operations["list_class_assignments"];
         put?: never;
-        /** Assigns a course or lesson (teachers). Students are notified. */
+        /**
+         * Assigns a course, a lesson, a quiz lesson or a lab (teachers). Students are notified. A lab
+         *     counts as done when a session of the student passes after the assignment was given.
+         */
         post: operations["create_class_assignment"];
         delete?: never;
         options?: never;
@@ -2650,6 +2680,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How far the class is with each lesson and lab it has to do (teachers of the class, and
+         *     administrators). A teacher of another class gets 404.
+         */
+        get: operations["class_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classes/{id}/restore": {
         parameters: {
             query?: never;
@@ -2661,6 +2711,26 @@ export interface paths {
         put?: never;
         /** Brings an archived class back (owner or administrator). */
         post: operations["restore_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/students/{user_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One student's work in the class (teachers of the class, and administrators): the lessons and
+         *     labs the class has to do, with what the server checked. A teacher of another class gets 404.
+         */
+        get: operations["class_student_progress"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4531,6 +4601,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teach/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The teacher's home page: classes, live lessons, overdue assignments, students who stopped
+         *     working, and drafts. Only the caller's own classes, lessons and drafts are in it.
+         */
+        get: operations["teacher_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teach/media": {
         parameters: {
             query?: never;
@@ -4545,6 +4635,27 @@ export interface paths {
          *     administrator's upload: PNG, JPEG or WebP, at most 2 MiB and 4000 pixels a side.
          */
         post: operations["teacher_upload_media"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's public page as they saved it. */
+        get: operations["own_teacher_profile"];
+        /**
+         * Saves the caller's public page. It is shown only when `public` is `true`, and never while an
+         *     administrator has taken it down.
+         */
+        put: operations["save_teacher_profile"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4706,6 +4817,26 @@ export interface paths {
         put?: never;
         /** Sends the draft for review. An administrator publishes it or returns it with a note. */
         post: operations["teacher_submit_visual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teachers/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A teacher's public page, for everyone. The text is in the language of `Accept-Language` when
+         *     the teacher wrote one, else in Uzbek.
+         */
+        get: operations["public_teacher"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5810,13 +5941,15 @@ export interface components {
             classId: string;
             /** @description When it was posted (RFC 3339). */
             createdAt: string;
+            /** @description When its author last changed the text (RFC 3339); `null` if never. */
+            editedAt?: string | null;
             /**
              * Format: uuid
              * @description Id.
              */
             id: string;
         };
-        /** @description A new announcement. */
+        /** @description A new announcement, or the new text of one. */
         AnnouncementDraft: {
             /** @description Plain text, 1–4000 characters. */
             body: string;
@@ -5967,11 +6100,11 @@ export interface components {
              * @description Deadline (RFC 3339, in the future); absent or `null` for none.
              */
             dueAt?: string | null;
-            /** @description Course or lesson. */
+            /** @description Course, lesson, quiz or lab. */
             kind: components["schemas"]["TargetKind"];
             /**
-             * Format: uuid
-             * @description The course id or lesson id (must exist and be published).
+             * @description The id of a published course, of a lesson of one (`quiz`: a quiz lesson), or of a
+             *     published lab template.
              */
             targetId: string;
         };
@@ -5994,28 +6127,34 @@ export interface components {
         AssignmentTarget: {
             /**
              * Format: uuid
-             * @description The course (for a lesson: its course).
+             * @description The course (for a lesson or quiz: its course); `null` for a lab.
              */
-            courseId: string;
-            /** @description The course's slug, for links (`/learn/<courseSlug>`); `null` if the course was deleted. */
+            courseId?: string | null;
+            /**
+             * @description The course's slug, for links (`/learn/<courseSlug>`); `null` for a lab, or if the course
+             *     was deleted.
+             */
             courseSlug?: string | null;
-            /** @description For a lesson: the course title. */
+            /** @description For a lesson or quiz: the course title. */
             courseTitle?: string | null;
             /**
-             * Format: uuid
-             * @description The course id or the lesson id.
+             * @description The course id or the lesson id (UUIDs); for a lab its template id, e.g.
+             *     `netpol-default-deny` (the lab's page is `/labs/<id>`).
              */
             id: string;
-            /** @description Course or lesson. */
+            /** @description Course, lesson, quiz (a quiz lesson) or lab (a lab of the catalogue). */
             kind: components["schemas"]["TargetKind"];
-            /** @description For a lesson: `video`, `text`, `lab` or `quiz`. */
+            /** @description For a lesson or quiz: `video`, `text`, `lab` or `quiz`. */
             lessonKind?: string | null;
             /**
-             * @description For a lesson: its slug (`/learn/<courseSlug>/<lessonSlug>`); `null` for a course, or if the
-             *     lesson was deleted.
+             * @description For a lesson or quiz: its slug (`/learn/<courseSlug>/<lessonSlug>`); `null` for a course
+             *     or lab, or if the lesson was deleted.
              */
             lessonSlug?: string | null;
-            /** @description Title of the course or lesson; `null` if it was deleted. */
+            /**
+             * @description Title of the course, lesson or lab; `null` if it was deleted (a lab: no longer
+             *     published).
+             */
             title?: string | null;
         };
         /** @description A file of a challenge. */
@@ -6943,6 +7082,18 @@ export interface components {
              */
             students: number;
         };
+        /** @description The class's progress per lesson. */
+        ClassProgress: {
+            /** @description The assigned lessons, by course. */
+            courses: components["schemas"]["CourseCounts"][];
+            /** @description The assigned labs (left out when `courseId` is given). */
+            labs: components["schemas"]["LabCount"][];
+            /**
+             * Format: int32
+             * @description Number of students.
+             */
+            students: number;
+        };
         /**
          * @description Language of a step's code, for highlighting.
          * @enum {string}
@@ -7147,6 +7298,20 @@ export interface components {
              * @description Length of all videos together.
              */
             videoSeconds: number;
+        };
+        /** @description How far the class is with the assigned lessons of one course. */
+        CourseCounts: {
+            /**
+             * Format: uuid
+             * @description Course id.
+             */
+            courseId: string;
+            /** @description The lessons the class has to do, in course order. */
+            lessons: components["schemas"]["LessonCount"][];
+            /** @description Slug. */
+            slug: string;
+            /** @description Title. */
+            title: string;
         };
         /** @description Course page. */
         CourseDetail: {
@@ -8354,6 +8519,23 @@ export interface components {
             /** @description Task title. */
             title: string;
         };
+        /** @description How far the class is with one assigned lab. */
+        LabCount: {
+            /**
+             * Format: int32
+             * @description Students with a session that passed after the assignment was given.
+             */
+            done: number;
+            /**
+             * Format: int32
+             * @description Students with a session of the lab and none that counts as done.
+             */
+            started: number;
+            /** @description Lab template id. */
+            templateId: string;
+            /** @description Title; `null` if the lab is no longer published. */
+            title?: string | null;
+        };
         /**
          * @description What the learner works in, as the catalogue names it (D-191).
          * @enum {string}
@@ -8798,6 +8980,36 @@ export interface components {
             moduleId: string;
             /** @description Slug. */
             slug: string;
+        };
+        /** @description How far the class is with one lesson. */
+        LessonCount: {
+            /**
+             * Format: int32
+             * @description Quiz lessons: the average of the students' best scores, in percent; `null` when nobody
+             *     submitted, and for other kinds.
+             */
+            averageScorePercent?: number | null;
+            /**
+             * Format: int32
+             * @description Students whose completion is verified.
+             */
+            done: number;
+            /** @description `video`, `text`, `lab` or `quiz`. */
+            kind: string;
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            lessonId: string;
+            /** @description Slug within its course. */
+            slug: string;
+            /**
+             * Format: int32
+             * @description Students who opened the lesson and have not completed it.
+             */
+            started: number;
+            /** @description Title. */
+            title: string;
         };
         /**
          * @description Lesson kind.
@@ -9522,11 +9734,11 @@ export interface components {
             assignmentId: string;
             /** @description Deadline (RFC 3339). */
             dueAt: string;
-            /** @description Course or lesson. */
+            /** @description Course, lesson, quiz or lab. */
             kind: components["schemas"]["TargetKind"];
-            /** @description The lesson's kind (`video`, `text`, `lab`, `quiz`); `null` for a course. */
+            /** @description The lesson's kind (`video`, `text`, `lab`, `quiz`); `null` for a course or a lab. */
             lessonKind?: string | null;
-            /** @description Title of the course or lesson. */
+            /** @description Title of the course, lesson or lab. */
             title: string;
         };
         /** @description The lesson to continue with. */
@@ -9629,6 +9841,26 @@ export interface components {
              * @description Accounts (profiles).
              */
             users: number;
+        };
+        /** @description The teacher's own view of their public page. */
+        OwnTeacherProfile: {
+            /** @description The texts. */
+            bio: components["schemas"]["TeacherBioTexts"];
+            /** @description Whether an administrator took the page down (then nobody sees it, whatever `public` says). */
+            hiddenByAdmin: boolean;
+            /**
+             * Format: uuid
+             * @description The photo's image id.
+             */
+            photoMediaId?: string | null;
+            /** @description Where the photo is served: a path on the API's origin. */
+            photoUrl?: string | null;
+            /** @description Whether the teacher wants the page shown. */
+            public: boolean;
+            /** @description The page's address; `null` until the teacher saved the form. */
+            slug?: string | null;
+            /** @description Last change (RFC 3339); `null` until the teacher saved the form. */
+            updatedAt?: string | null;
         };
         /**
          * @description What a revision belongs to.
@@ -11308,6 +11540,84 @@ export interface components {
             /** @description The key. */
             streamKey: string;
         };
+        /** @description One student's place in the assigned lessons of one course. */
+        StudentCourse: {
+            /**
+             * Format: uuid
+             * @description Course id.
+             */
+            courseId: string;
+            /**
+             * @description The lessons of the course that the class has to do, in course order: all of them when the
+             *     course is assigned, else the assigned lessons and quizzes.
+             */
+            lessons: components["schemas"]["StudentLesson"][];
+            /** @description Slug. */
+            slug: string;
+            /** @description Title. */
+            title: string;
+        };
+        /** @description One student's place in an assigned lab. */
+        StudentLab: {
+            /** @description Whether a session passed after the assignment was given. */
+            done: boolean;
+            /** @description When the student last started or passed a session of the lab (RFC 3339). */
+            lastActivityAt?: string | null;
+            /** @description When that session passed (RFC 3339). */
+            passedAt?: string | null;
+            /** @description Lab template id. */
+            templateId: string;
+            /** @description Title; `null` if the lab is no longer published. */
+            title?: string | null;
+        };
+        /** @description One student's place in one lesson. */
+        StudentLesson: {
+            /** @description When it was verified (RFC 3339). */
+            completedAt?: string | null;
+            /** @description Whether the completion is verified. */
+            done: boolean;
+            /** @description `video`, `text`, `lab` or `quiz`. */
+            kind: string;
+            /** @description The last write to the lesson's progress (RFC 3339); `null` if the student never opened it. */
+            lastActivityAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Lesson id.
+             */
+            lessonId: string;
+            /**
+             * Format: int32
+             * @description Quiz lessons: the best score in percent; `null` without a submission, and for other kinds.
+             */
+            scorePercent?: number | null;
+            /** @description Slug within its course. */
+            slug: string;
+            /** @description Title. */
+            title: string;
+        };
+        /** @description One student's work in a class. */
+        StudentProgress: {
+            /** @description One cell per assignment, oldest first (as a row of the gradebook). */
+            assignments: components["schemas"]["GradebookCell"][];
+            /** @description The assigned lessons, by course. */
+            courses: components["schemas"]["StudentCourse"][];
+            /** @description When they joined the class (RFC 3339). */
+            joinedAt: string;
+            /** @description The assigned labs. */
+            labs: components["schemas"]["StudentLab"][];
+            /**
+             * @description Their last work anywhere on the platform (RFC 3339): a write to a lesson's progress, or a
+             *     lab session started or passed; `null` if there is none.
+             */
+            lastActivityAt?: string | null;
+            /**
+             * Format: int32
+             * @description Share of the class's assignments `done` or `late` (0–100).
+             */
+            progressPercent: number;
+            /** @description The student. */
+            student: components["schemas"]["ClassPerson"];
+        };
         /** @description Where the stream goes, without the key. */
         StudioIngest: {
             /** @description Backup server address. */
@@ -11400,7 +11710,197 @@ export interface components {
          * @description What an assignment points at.
          * @enum {string}
          */
-        TargetKind: "course" | "lesson";
+        TargetKind: "course" | "lesson" | "quiz" | "lab";
+        /** @description An assignment named on the teacher's home page. */
+        TeachAssignment: {
+            /** @description Deadline (RFC 3339). */
+            dueAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Assignment id.
+             */
+            id: string;
+            /** @description Course, lesson, quiz or lab. */
+            kind: components["schemas"]["TargetKind"];
+            /** @description Title of the course, lesson or lab; `null` if it was deleted. */
+            title?: string | null;
+        };
+        /** @description A class on the teacher's home page. */
+        TeachClass: {
+            /**
+             * Format: int32
+             * @description Average share of completed assignments over the students (0–100).
+             */
+            averageProgress: number;
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            id: string;
+            /** @description Name. */
+            name: string;
+            nextLive?: components["schemas"]["TeachLiveLesson"] | null;
+            /**
+             * Format: int32
+             * @description Number of students.
+             */
+            students: number;
+        };
+        /** @description A working copy the teacher wrote or changed last. */
+        TeachDraft: {
+            /**
+             * @description A lesson: the title of its course (Uzbek). `null` for a visual lesson, which belongs to
+             *     no course.
+             */
+            courseTitle?: string | null;
+            /**
+             * Format: uuid
+             * @description The id of the lesson, or of the visual lesson.
+             */
+            id: string;
+            /** @description Lesson or visual lesson. */
+            kind: components["schemas"]["TeachDraftKind"];
+            /** @description Language of the draft. A visual lesson is one document for all languages: `uz`. */
+            locale: components["schemas"]["Locale"];
+            /** @description What the administrator who returned it wrote. */
+            reviewNote?: string | null;
+            /** @description Where it is in the review. */
+            state: components["schemas"]["TeachDraftState"];
+            /** @description Title of the draft; a visual lesson without an Uzbek title yet shows its slug. */
+            title: string;
+            /** @description Last change (RFC 3339). */
+            updatedAt: string;
+        };
+        /**
+         * @description What a draft on the teacher's home page is.
+         * @enum {string}
+         */
+        TeachDraftKind: "lesson" | "visual";
+        /**
+         * @description Where a draft is in the review.
+         * @enum {string}
+         */
+        TeachDraftState: "draft" | "submitted" | "returned";
+        /** @description The teacher's home page. */
+        TeachHome: {
+            /** @description The classes (not archived) the caller is a teacher of, newest first. */
+            classes: components["schemas"]["TeachClass"][];
+            /**
+             * @description The caller's working copies of lessons and of the visual lessons they created, the last
+             *     changed first.
+             */
+            drafts: components["schemas"]["TeachDraft"][];
+            /** @description The caller's live lessons. */
+            live: components["schemas"]["TeachLive"];
+            /** @description Students with an open assignment and no work for `days` days, the longest idle first. */
+            stuck: components["schemas"]["TeachStuck"][];
+            /**
+             * @description Assignments past their deadline with students who have not completed them, the oldest
+             *     deadline first.
+             */
+            toGrade: components["schemas"]["TeachOverdue"][];
+        };
+        /** @description The teacher's own live lessons. */
+        TeachLive: {
+            /** @description On air now, or planned to start before the end of today (Tashkent time), earliest first. */
+            today: components["schemas"]["TeachLiveLesson"][];
+            /** @description Planned for the 14 days after today, earliest first. */
+            upcoming: components["schemas"]["TeachLiveLesson"][];
+        };
+        /** @description A live lesson on the teacher's home page. */
+        TeachLiveLesson: {
+            /** @description Who may watch. */
+            access: components["schemas"]["LiveAccess"];
+            /**
+             * Format: uuid
+             * @description The class it is for.
+             */
+            classId?: string | null;
+            /** @description That class's name. */
+            className?: string | null;
+            /**
+             * Format: int32
+             * @description Planned length in minutes.
+             */
+            durationMin: number;
+            /**
+             * Format: uuid
+             * @description Lesson id (`/live/<id>`).
+             */
+            id: string;
+            /** @description Planned start (RFC 3339). */
+            startsAt: string;
+            /** @description `scheduled` or `live`. */
+            state: components["schemas"]["LectureState"];
+            /** @description Title. */
+            title: string;
+        };
+        /**
+         * @description Work the teacher has to act on: an assignment past its deadline that some students have not
+         *     completed. The platform checks quizzes and labs itself, so nothing waits for a grade (D-257).
+         */
+        TeachOverdue: {
+            /** @description Whether completing it late still counts. */
+            allowLate: boolean;
+            /** @description The assignment; its `dueAt` is set and in the past. */
+            assignment: components["schemas"]["TeachAssignment"];
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            classId: string;
+            /** @description Class name. */
+            className: string;
+            /** @description The students who have not completed it, by name. */
+            missing: components["schemas"]["TeachStudent"][];
+            /**
+             * Format: int32
+             * @description Students of the class.
+             */
+            students: number;
+        };
+        /** @description A student with an open assignment who has done nothing for some days. */
+        TeachStuck: {
+            assignment?: components["schemas"]["TeachAssignment"] | null;
+            /**
+             * Format: uuid
+             * @description Class id.
+             */
+            classId: string;
+            /** @description Class name. */
+            className: string;
+            /**
+             * Format: int64
+             * @description Whole days since that work, or since they joined the class when there is none.
+             */
+            daysIdle: number;
+            /**
+             * @description Their last work anywhere on the platform (RFC 3339): a write to a lesson's progress, or a
+             *     lab session started or passed; `null` if there is none.
+             */
+            lastActivityAt?: string | null;
+            /** @description The student. */
+            student: components["schemas"]["TeachStudent"];
+        };
+        /** @description A person named on the teacher's home page. */
+        TeachStudent: {
+            /**
+             * Format: uuid
+             * @description User id.
+             */
+            id: string;
+            /** @description Display name; `null` if the profile is gone. */
+            name?: string | null;
+        };
+        /** @description A teacher's text about themselves in each language; an empty text means none. */
+        TeacherBioTexts: {
+            /** @description English. */
+            en?: string;
+            /** @description Russian. */
+            ru?: string;
+            /** @description Uzbek: also shown to readers of a language that has no text. */
+            uz?: string;
+        };
         /** @description What a teacher works on. */
         TeacherContent: {
             /** @description The courses the teacher is assigned to. */
@@ -11472,6 +11972,82 @@ export interface components {
             lessons: components["schemas"]["TeacherLesson"][];
             /** @description Title (Uzbek). */
             title: string;
+        };
+        /** @description A teacher's public page. It has no e-mail address and no account id. */
+        TeacherPage: {
+            /**
+             * @description The teacher's text (plain text with line breaks): in the reader's language when there is
+             *     one, else in Uzbek; `null` when there is neither.
+             */
+            bio?: string | null;
+            /** @description The published courses the teacher is assigned to. */
+            courses: components["schemas"]["TeacherPageCourse"][];
+            /**
+             * @description The teacher's live lessons that anyone may watch (`access` `public`), on air or planned
+             *     for the next 60 days, earliest first.
+             */
+            live: components["schemas"]["TeacherPageLive"][];
+            /** @description The language `bio` is in (the reader's when there is no text). */
+            locale: components["schemas"]["Locale"];
+            /** @description `true` when `bio` is the Uzbek text because the reader's language has none. */
+            localeFallback: boolean;
+            /** @description Display name. */
+            name: string;
+            /** @description Where the photo is served: a path on the API's origin. */
+            photoUrl?: string | null;
+            /** @description The page's address. */
+            slug: string;
+        };
+        /** @description A course on a teacher's page. */
+        TeacherPageCourse: {
+            /** @description Slug (`/courses/<slug>`). */
+            slug: string;
+            /** @description Title, in the reader's language when the course has it. */
+            title: string;
+        };
+        /** @description Hiding or showing a teacher's page. */
+        TeacherPageHidden: {
+            /** @description `true` takes the page down; `false` lets the teacher's own choice decide again. */
+            hidden: boolean;
+        };
+        /** @description A live lesson on a teacher's page. */
+        TeacherPageLive: {
+            /**
+             * Format: int32
+             * @description Planned length in minutes.
+             */
+            durationMin: number;
+            /**
+             * Format: uuid
+             * @description Lesson id (`/live/<id>`).
+             */
+            id: string;
+            /** @description Planned start (RFC 3339). */
+            startsAt: string;
+            /** @description `scheduled` or `live`. */
+            state: components["schemas"]["LectureState"];
+            /** @description Title. */
+            title: string;
+        };
+        /** @description What a teacher saves about their public page. */
+        TeacherProfileForm: {
+            /**
+             * @description Plain text, at most 1000 characters a language; line breaks are kept, markup is not
+             *     interpreted.
+             */
+            bio?: components["schemas"]["TeacherBioTexts"];
+            /**
+             * Format: uuid
+             * @description The photo: the id of an image uploaded with `POST /api/v1/teach/media`; `null` for none.
+             */
+            photoMediaId?: string | null;
+            /** @description Show the page to everyone (default `false`). */
+            public?: boolean;
+            /**
+             * @description The page's address, `/teachers/<slug>`: 3 to 41 lowercase Latin letters, digits and
+             *     hyphens, not starting with a hyphen.
+             */
+            slug: string;
         };
         /** @description A member of the caller's team. */
         TeamMember: {
@@ -19499,6 +20075,60 @@ export interface operations {
             };
         };
     };
+    hide_teacher_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The teacher's user id */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherPageHidden"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPageHidden"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The user has not saved a teacher page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     hide_thread: {
         parameters: {
             query?: never;
@@ -21773,7 +22403,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not a teacher of this class */
+            /** @description Not the author */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -21784,6 +22414,80 @@ export interface operations {
             };
             /** @description No such class or announcement */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    edit_class_announcement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description Announcement id */
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementDraft"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not the author */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class or announcement */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The class is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Empty or too long */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21945,7 +22649,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unknown course or lesson, or a deadline in the past */
+            /** @description Unknown course, lesson or lab, a lesson that is not a quiz, or a deadline in the past */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -22502,6 +23206,59 @@ export interface operations {
             };
         };
     };
+    class_progress: {
+        parameters: {
+            query?: {
+                /** @description Only this course (and no labs). */
+                courseId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Counts per lesson and lab */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassProgress"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     restore_class: {
         parameters: {
             query?: never;
@@ -22542,6 +23299,58 @@ export interface operations {
                 };
             };
             /** @description No such class, or not a member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    class_student_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Class id */
+                id: string;
+                /** @description The student's user id */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The student's work */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProgress"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher of this class */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such class, not a member of it, or no such student in it */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -28115,6 +28924,59 @@ export interface operations {
             };
         };
     };
+    teacher_home: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Days without work after which a student with an open assignment is listed in `stuck`
+                 *     (1–60, default 7).
+                 */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The home page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeachHome"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `days` out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     teacher_upload_media: {
         parameters: {
             query?: never;
@@ -28185,6 +29047,104 @@ export interface operations {
             };
             /** @description No object storage (`storage-off`), or it does not answer */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    own_teacher_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profile; `slug` is `null` until it is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnTeacherProfile"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_teacher_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherProfileForm"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnTeacherProfile"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Another teacher has the address (`slug-taken`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid address, a text that is too long, or an unknown image */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28789,6 +29749,38 @@ export interface operations {
             };
             /** @description The document names a lab template that does not exist (`/data/labTemplate`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    public_teacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The page's address */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPage"];
+                };
+            };
+            /** @description No such page: never saved, not public, taken down by an administrator, or its account is no longer a teacher */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
