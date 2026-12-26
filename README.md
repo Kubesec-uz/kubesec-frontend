@@ -19,7 +19,7 @@ next to this one: `../kubesec-backend` and `../kubesec-deploy`.
 | `packages/i18n`           | `@kubesec/i18n`           | The three languages, formatting, and the checks of the catalogues  |
 | `packages/content-editor` | `@kubesec/content-editor` | Block editor and preview for pages, lessons and docs               |
 | `packages/visual-lesson`  | `@kubesec/visual-lesson`  | Renderer and player of visual lessons, with their schema and rules |
-| `packages/visual-editor`  | `@kubesec/visual-editor`  | Editor of visual lessons (used by the admin panel)                 |
+| `packages/visual-editor`  | `@kubesec/visual-editor`  | Editor of visual lessons (admin panel and the teacher's area)      |
 | `content-drafts`          | none                      | Drafts of content that wait for review (see below)                 |
 | `e2e`                     | `@kubesec/e2e`            | Playwright suites, the fixture API and the visual comparison       |
 | `scripts`                 | none                      | `check.sh` (all tests), `serve-standalone.mjs`, `smoke-test.sh`    |
@@ -43,8 +43,9 @@ Why something is built the way it is, is in [docs/decisions.md](docs/decisions.m
 - **The teacher's area** (`/teach`, part of web): for the realm role `teacher` only; anyone else
   who is signed in sees the not-allowed view. It has a home page, the teacher's lesson texts
   (`/teach/content`: the block editor of `@kubesec/content-editor`, with "submit for review" in
-  place of "publish") and the form of the public page (`/teach/profile`). A teacher's visual
-  lessons are listed there with their state; the web app has no editor page for them.
+  place of "publish"), the teacher's own visual lessons (`/teach/content/visual`: the editor of
+  `@kubesec/visual-editor`, without publishing and import) and the form of the public page
+  (`/teach/profile`).
 - **admin:** users, courses and lessons, content (lesson texts, docs, pages, visual lessons, the
   review queue), exams, labs, CTF challenges and events, live lessons, payments, exports,
   translations and settings.
@@ -234,7 +235,6 @@ Each project is one file in `e2e/tests/` (`<project>.spec.ts`):
   with axe and overflow checks at 1440px and 390px. The fixture keeps a copy of the page per
   signed-in person, so the test signs one administrator in to both apps;
   `POST /e2e/pages?user=<name>` takes a language of that person's page away (`e2e/api/pages.ts`).
-
 - **catalogue:** the lab catalogue `/play`.
 - **ctf** and **ctf-admin:** CTF events for learners (joining, challenges, flags, the live
   scoreboard) and their making in the admin panel.
@@ -243,9 +243,9 @@ Each project is one file in `e2e/tests/` (`<project>.spec.ts`):
   from a draft through review to a published revision.
 - **visual** and **visual-admin:** visual lessons for readers in the three languages, and their
   editor in the admin panel.
-- **teach** and **teach-content:** the teacher's area: who may open it, the home page, the class
+- **teach**, **teach-content** and **teach-visual:** the teacher's area: who may open it, the home page, the class
   page, the public page and the administrator's switch that hides it; and a lesson text from a
-  draft to "submit for review".
+  draft to "submit for review"; and the same for a visual lesson.
 - **locale** and **leftovers:** the language switcher, the cookie and the profile's language; and
   that Russian and English pages say nothing in Uzbek.
 - **routes:** every navigation link per role; any 5xx fails.
@@ -290,8 +290,7 @@ pnpm --filter @kubesec/e2e stack
 - step 20 in uz, ru and en (`step20.spec.ts`): the pricing notice, the About page from the admin
   editor to the site (an image in the object store, publishing, history), who gets 403 from the
   admin routes, and a CTF event from its making to the monitor (flags, limits, the live
-  scoreboard, the freeze, an instance challenge on the fake driver).
-
+  scoreboard, the freeze, an instance challenge on the fake driver);
 - the three languages (`languages.spec.ts`, `sign-in-languages.spec.ts`): a learner and an
   administrator use the site in Russian and English, and the sign-in pages and e-mails follow;
 - classes, live lessons (on the stack's fake live provider) and the community screens
