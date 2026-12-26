@@ -3275,36 +3275,6 @@ in `reading-content.tsx`, the `visual/[slug]` route and `components/visual/`.
 — Reverse: delete the fixture file, its lines in `server.ts`, the two projects and specs; the
 drafts are plain files.
 
-### D-19.84 — The editor of visual lessons is a package, `@kubesec/visual-editor`
-
-- The editor moved from `apps/admin` (`components/visual`, `lib/visual.ts` and its unit tests)
-  to `packages/visual-editor`, so the web app can give teachers the same editor inside
-  `/teach`. A package of its own and not an entry of `@kubesec/visual-lesson`: the player's
-  package keeps no dependency on the editor or on `@kubesec/content-editor`, so no page of a
-  learner can pull editor code in. `@kubesec/visual-editor/logic` is the part without React
-  (the document operations, the history, the state tones).
-- The package knows no app. It gets as props:
-  - `actions`: the Server Actions (`save`, `validate`, `reload`, `discard`, `submit`,
-    `restore`, `exportFile`; `publish` and `returnDraft` are optional). `VisualCreate` takes
-    `create` and an optional `importFile`. Optional follows the API: `/api/v1/teach/visual-lessons`
-    has no publish, return, import or review route. Without an optional action its button,
-    dialog or form is not drawn at all;
-  - `hrefs` (`lesson`, `revision(id)`), `lessonHref(id)` of the create form, and `localeNames`;
-  - `texts` in the shape `VisualEditorMessages`, as `@kubesec/content-editor` does it: the
-    admin passes the `visuals` part of its messages with the language names, "Saving…" and the
-    rich text words. `{name}` arguments are filled by the package; no text uses plurals;
-  - `parts`: the app's own `Panel`, `Failure` (why an action failed), `ConfirmDialog`,
-    `ReasonDialog` (only with `returnDraft`) and `UnsavedGuard`, so the editor looks and asks
-    as the rest of each app does.
-- `apps/admin/components/visual` keeps four thin files that pass the admin's actions,
-  addresses, texts and components. Nothing changed for staff: the admin's browser tests of
-  visual lessons pass as they were.
-- The web app is not wired here (the teacher pages are another branch): it adds the package
-  to its dependencies, to `transpilePackages` and as a `@source` line of its `globals.css`.
-
-— Why: one editor for staff and teachers; two copies would drift.
-— Reverse: move `packages/visual-editor/src` back under `apps/admin` and import the admin's
-modules directly again.
 ### D-19.79 — The teacher's area: `/teach`, for the `teacher` role only
 
 - Three pages under one frame (`components/teach/teach-shell.tsx`): the home, the lesson texts
@@ -3378,15 +3348,12 @@ the button on `/classes`.
 — Reverse: delete `/teach/content`, `lib/actions/teach.ts` and the `contentBlocks` and
 `teach.editor` messages; the dependency on `@kubesec/content-editor` goes with them.
 
-### D-19.82 — Visual lessons in the teacher's area: listed, with a slot for the editor
+### D-19.82 — Visual lessons in the teacher's area: the list, and visual blocks in a text
 
 - `/teach/content` lists the teacher's visual lessons (`GET /teach/visual-lessons`) with
-  their state, and the home lists them among the drafts. They open nothing yet.
-- The visual editor is built in another branch of this step. Its place is one constant,
-  `visualEditor` in `apps/web/lib/teach.ts` (now `null`): set its two addresses when the
-  editor has pages under `/teach/content/visual/…`, and the list's "Yangi vizual dars"
-  button and the links of the rows and of the home's drafts appear. Until then the list ends
-  with a sentence that says the editor comes later (`data-testid="visual-editor-slot"`).
+  their state, and the home lists those with a working copy among the drafts. Each opens in
+  the editor of D-19.85; the place that was kept for it (a constant in `lib/teach.ts` and a
+  notice under the list) is gone.
 - A `visual` block of a lesson's text is drawn by the reader's renderer
   (`components/visual/visual-embed.tsx`, D-19.76) on the teacher's pages too: in a sent text,
   in an earlier revision, and in the form's preview. The preview is a Client Component, so
@@ -3395,8 +3362,8 @@ the button on `/classes`.
   chosen in the form since is the card until the text is saved. They are read through the
   public route, so a visual lesson readers cannot have yet is the renderer's short note.
 
-— Why: the brief asks for the entry only if the editor is on main; it is not.
-— Reverse: delete `components/teach/visual-lessons.tsx` and the constant.
+— Why: brief point 4; a teacher sees a visual block as readers will.
+— Reverse: delete `components/teach/visual-lessons.tsx` and the `renderVisual` props.
 
 ### D-19.83 — The teacher's public page, the administrator's switch, fixtures and tests
 
@@ -3421,3 +3388,74 @@ the button on `/classes`.
 — Why: brief points 5 and 7.
 — Reverse: delete the two pages, the admin box, the fixture file, the two specs and their
 projects.
+
+### D-19.84 — The editor of visual lessons is a package, `@kubesec/visual-editor`
+
+- The editor moved from `apps/admin` (`components/visual`, `lib/visual.ts` and its unit tests)
+  to `packages/visual-editor`, so the web app can give teachers the same editor inside
+  `/teach`. A package of its own and not an entry of `@kubesec/visual-lesson`: the player's
+  package keeps no dependency on the editor or on `@kubesec/content-editor`, so no page of a
+  learner can pull editor code in. `@kubesec/visual-editor/logic` is the part without React
+  (the document operations, the history, the state tones).
+- The package knows no app. It gets as props:
+  - `actions`: the Server Actions (`save`, `validate`, `reload`, `discard`, `submit`,
+    `restore`, `exportFile`; `publish` and `returnDraft` are optional). `VisualCreate` takes
+    `create` and an optional `importFile`. Optional follows the API: `/api/v1/teach/visual-lessons`
+    has no publish, return, import or review route. Without an optional action its button,
+    dialog or form is not drawn at all;
+  - `hrefs` (`lesson`, `revision(id)`), `lessonHref(id)` of the create form, and `localeNames`;
+  - `texts` in the shape `VisualEditorMessages`, as `@kubesec/content-editor` does it: the
+    admin passes the `visuals` part of its messages with the language names, "Saving…" and the
+    rich text words. `{name}` arguments are filled by the package; no text uses plurals;
+  - `parts`: the app's own `Panel`, `Failure` (why an action failed), `ConfirmDialog`,
+    `ReasonDialog` (only with `returnDraft`) and `UnsavedGuard`, so the editor looks and asks
+    as the rest of each app does.
+- `apps/admin/components/visual` keeps four thin files that pass the admin's actions,
+  addresses, texts and components. Nothing changed for staff: the admin's browser tests of
+  visual lessons pass as they were.
+- The web app is not wired here (the teacher pages are another branch): it adds the package
+  to its dependencies, to `transpilePackages` and as a `@source` line of its `globals.css`.
+
+— Why: one editor for staff and teachers; two copies would drift.
+— Reverse: move `packages/visual-editor/src` back under `apps/admin` and import the admin's
+modules directly again.
+
+### D-19.85 — Teachers edit their own visual lessons with the shared editor
+
+- Pages: `/teach/content/visual/new` (a slug, then the editor) and
+  `/teach/content/visual/[id]` (the editor, its preview, its history; `?revision=` shows a
+  published revision under the history with the reader's player). They ask for the `teacher`
+  role as the other teacher pages do; a bad id or a visual lesson of somebody else is the
+  API's 404 and the not-found page.
+- The editor is `@kubesec/visual-editor` (D-19.84), wired in one file
+  (`components/teach/visual-editor.tsx`). Its actions (`lib/actions/teach-visual.ts`) call
+  `/api/v1/teach/visual-lessons/…` only: create, read, validate, save with `baseUpdatedAt`,
+  discard, submit, restore, export. `publish`, `returnDraft` and `importFile` are not passed,
+  so the package draws no button, dialog or form for them. After "send to review" the API
+  takes no change (409 `submitted`) and the editor says so in the admin's words.
+- The package opens addresses with Next's own router and `<Link>`, which know no language:
+  the wrapper gives it addresses with the page's language already in them.
+- Parts: the teacher area's `Panel`, the web's `FormError`, a confirm dialog that stays open
+  with the reason when its action is refused, and `components/teach/unsaved-guard.tsx`, the
+  admin panel's guard with this app's dialog (a link, Back and Forward where the browser
+  lets a page hold them, closing the tab). The lesson text editor uses the same guard now,
+  in place of its `beforeunload` question alone.
+- Texts: the web messages have `visualEditor`, a copy of the admin's `visuals` without the
+  parts only staff see (list, review queue, import), with the admin's language names and
+  "Saving…"; the guard's words are the admin's `form.unsaved`. No new wording.
+- On the page of a revision two players stand on one page: the revision's step navigation is
+  named with the revision ("Qadamlar: 1-nashr"), because two landmarks may not share a name.
+- A teacher's own visual lesson, published or not, can be chosen in a `visual` block of a
+  lesson's text and for a new lesson of kind `visual`: both lists are
+  `GET /teach/visual-lessons`, and the API takes a visual lesson of the caller (backend
+  D-253). Readers get it once an administrator has published both.
+- No learner page loads the editor: in the build its chunk is named only by the manifests of
+  the two `/teach/content/visual` pages, and a browser test reads every script the lesson
+  page and the public visual page load.
+- Fixtures: the teacher's routes are in `e2e/api/visual.ts` beside the administrator's, over
+  the same list per signed-in person; `e2e/api/teach.ts` reads that list for the home and for
+  a new lesson. Project `teach-visual`.
+
+— Why: one editor for staff and teachers (D-19.84); a teacher's work goes through review.
+— Reverse: delete the two pages, `components/teach/visual-editor.tsx`,
+`lib/actions/teach-visual.ts`, the `visualEditor` messages and the dependency.

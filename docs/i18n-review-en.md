@@ -1549,6 +1549,38 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `localeOffer.language.uz` | oʻzbek tili | Uzbek | web · localeOffer |
 | `localeOffer.language.ru` | rus tili | Russian | web · localeOffer |
 | `localeOffer.language.en` | ingliz tili | English | web · localeOffer |
+| `visual.eyebrow` | Vizual dars | Visual lesson | web · visual |
+| `visual.player` | Vizual dars: {title} | Visual lesson: {title} | web · visual |
+| `visual.stepOf` | Qadam {step} / {total} | Step {step} / {total} | web · visual |
+| `visual.steps` | Qadamlar | Steps | web · visual |
+| `visual.previous` | Oldingi | Previous | web · visual |
+| `visual.next` | Keyingi qadam | Next step | web · visual |
+| `visual.goals` | Siz nimani oʻrganasiz | What you will learn | web · visual |
+| `visual.goalsDone` | {total} tadan {done} tasi oʻrganildi | {done} of {total} learned | web · visual |
+| `visual.goalDone` | Oʻrganildi | Learned | web · visual |
+| `visual.goalOpen` | Hali emas | Not yet | web · visual |
+| `visual.code` | Kod | Code | web · visual |
+| `visual.copy` | Nusxalash | Copy | web · visual |
+| `visual.copied` | Nusxalandi | Copied | web · visual |
+| `visual.labEyebrow` | Endi oʻzingiz | Your turn | web · visual |
+| `visual.lab` | Lab: {title} | Lab: {title} | web · visual |
+| `visual.completed` | ✓ Dars tugatildi | ✓ Lesson completed | web · visual |
+| `visual.completeFailed` | Dars tugatilgani saqlanmadi. | Could not save that the lesson is completed. | web · visual |
+| `visual.retry` | Qayta urinish | Try again | web · visual |
+| `visual.picture` | Rasm: {title} | Picture: {title} | web · visual |
+| `visual.legend.title` | Belgilar | Legend | web · visual |
+| `visual.legend.ok` | Ruxsat etilgan | Allowed | web · visual |
+| `visual.legend.blocked` | Bloklangan | Blocked | web · visual |
+| `visual.legend.warning` | Xavfli yoʻl | Risky path | web · visual |
+| `visual.legend.wall` | Siyosat devori | Policy wall | web · visual |
+| `visual.meta` | {minutes} daq · {steps} qadam | {minutes} min · {steps, plural, one {# step} other {# steps}} | web · visual |
+| `visual.keys` | Qadamlarni ← va → tugmalari bilan ham almashtirish mumkin. | You can also change steps with the ← and → keys. | web · visual |
+| `visual.fallback` | Bu dars hali bu tilga tarjima qilinmagan, shuning uchun oʻzbek tilida koʻrsatilmoqda. | This lesson has not been translated into this language yet, so it is shown in Uzbek. | web · visual |
+| `visual.sources` | Manbalar | Sources | web · visual |
+| `visual.lastChecked` | Oxirgi tekshiruv: {date} | Last checked: {date} | web · visual |
+| `visual.toolVersions` | Tekshirilgan versiyalar | Checked versions | web · visual |
+| `visual.open` | Alohida sahifada ochish | Open on its own page | web · visual |
+| `visual.missing` | Bu vizual darsni hozir koʻrsatib boʻlmaydi. | This visual lesson cannot be shown right now. | web · visual |
 | `teach.title` | Oʻqituvchi kabineti | Teacher’s home | web · teach |
 | `teach.subtitle` | Sinflaringiz, jonli darslaringiz va dars matnlaringiz bir joyda | Your classes, live lessons and lesson texts in one place | web · teach |
 | `teach.onlyTeachers` | Bu boʻlim oʻqituvchilar uchun. | This area is for teachers. | web · teach |
@@ -1642,7 +1674,6 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `teach.content.visual.changed` | OʻZGARTIRILGAN | CHANGED | web · teach |
 | `teach.content.visual.publishedNumber` | {number}-nashr chiqqan | Revision {number} is published | web · teach |
 | `teach.content.visual.create` | Yangi vizual dars | New visual lesson | web · teach |
-| `teach.content.visual.editorSoon` | Vizual dars muharriri bu boʻlimga keyinroq qoʻshiladi. Hozircha vizual darsni administrator yaratadi va tahrirlaydi. | The visual lesson editor will be added to this area later. For now an administrator creates and edits visual lessons. | web · teach |
 | `teach.content.create.title` | Yangi dars | New lesson | web · teach |
 | `teach.content.create.text` | Dars modul oxiriga qoʻshiladi. Administrator oʻzbekcha matnni nashr qilmaguncha talabalar uni koʻrmaydi. | The lesson is added at the end of a module. Students do not see it until an administrator publishes its Uzbek text. | web · teach |
 | `teach.content.create.course` | Kurs | Course | web · teach |
@@ -1789,6 +1820,10 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `teach.profile.saved` | Sahifa sozlamalari saqlandi | The page’s settings are saved | web · teach |
 | `teach.profile.view` | Sahifani ochish | Open the page | web · teach |
 | `teach.profile.notShown` | Sahifa hozir hech kimga koʻrinmaydi. | Nobody sees the page now. | web · teach |
+| `teach.unsaved.title` | Saqlanmagan oʻzgarishlar | Unsaved changes | web · teach |
+| `teach.unsaved.text` | Bu sahifadagi oʻzgarishlar hali saqlanmagan. Chiqsangiz, ular yoʻqoladi. | The changes on this page haven’t been saved. If you leave, they will be lost. | web · teach |
+| `teach.unsaved.leave` | Saqlamasdan chiqish | Leave without saving | web · teach |
+| `teach.unsaved.cancel` | Bekor qilish | Cancel | web · teach |
 | `teacherPage.eyebrow` | OʻQITUVCHI | TEACHER | web · teacherPage |
 | `teacherPage.description` | {name} — KubeSec.uz oʻqituvchisi | {name}, a teacher at KubeSec.uz | web · teacherPage |
 | `teacherPage.photoAlt` | {name} rasmi | Photo of {name} | web · teacherPage |
@@ -2017,6 +2052,263 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `contentBlocks.preview.reading.en.visualOpen` | Open visual lesson | Open visual lesson | web · contentBlocks |
 | `contentBlocks.preview.reading.en.video` | Video | Video | web · contentBlocks |
 | `contentBlocks.preview.reading.en.videoOpen` | Open video | Open video | web · contentBlocks |
+| `visualEditor.create.title` | Yangi vizual dars | New visual lesson | web · visualEditor |
+| `visualEditor.create.slug` | Slug | Slug | web · visualEditor |
+| `visualEditor.create.slugHint` | Manzilning bir qismi: kichik harf, soʻng kichik harflar, raqamlar va chiziqchalar; 2 dan 60 belgigacha. Keyin oʻzgartirib boʻlmaydi. | Part of the address: a lowercase letter, then lowercase letters, digits and hyphens; 2 to 60 characters. It cannot change later. | web · visualEditor |
+| `visualEditor.create.action` | Yaratish | Create | web · visualEditor |
+| `visualEditor.errors.slug-taken` | Bu slug boshqa vizual darsda bor. | Another visual lesson already has this slug. | web · visualEditor |
+| `visualEditor.errors.no-draft` | Qoralama yoʻq. Avval oʻzgarishlarni qoralama sifatida saqlang. | There is no draft. Save your changes as a draft first. | web · visualEditor |
+| `visualEditor.errors.submitted` | Qoralama allaqachon tekshiruvda. | The draft is already in review. | web · visualEditor |
+| `visualEditor.errors.not-submitted` | Qoralama tekshiruvda emas. Avval uni tekshiruvga yuboring. | The draft is not in review. Send it to review first. | web · visualEditor |
+| `visualEditor.errors.stale-draft` | Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan. | Someone else saved this draft after you opened it. | web · visualEditor |
+| `visualEditor.editor.heading` | Vizual dars: {title} | Visual lesson: {title} | web · visualEditor |
+| `visualEditor.editor.back` | Barcha vizual darslar | All visual lessons | web · visualEditor |
+| `visualEditor.editor.missing` | tarjima qilinmagan | not translated | web · visualEditor |
+| `visualEditor.editor.state.draft` | Qoralama | Draft | web · visualEditor |
+| `visualEditor.editor.state.submitted` | Tekshiruvda | In review | web · visualEditor |
+| `visualEditor.editor.state.published` | Nashr qilingan | Published | web · visualEditor |
+| `visualEditor.editor.state.superseded` | Almashtirilgan | Replaced | web · visualEditor |
+| `visualEditor.editor.state.missing` | Yozilmagan | Not written | web · visualEditor |
+| `visualEditor.editor.status.publishedWorking` | Oʻquvchilar {number}-nashrni koʻradi. Nashr qilinmagan ish nusxasi bor. | Readers see version {number}. There is an unpublished working copy. | web · visualEditor |
+| `visualEditor.editor.status.published` | Oʻquvchilar {number}-nashrni koʻradi. | Readers see version {number}. | web · visualEditor |
+| `visualEditor.editor.status.working` | Hali hech narsa nashr qilinmagan. | Nothing is published yet. | web · visualEditor |
+| `visualEditor.editor.status.nothing` | Hali hech narsa yozilmagan. | Nothing is written yet. | web · visualEditor |
+| `visualEditor.editor.unsaved` | Saqlanmagan oʻzgarishlar bor | Unsaved changes | web · visualEditor |
+| `visualEditor.editor.reviewNote` | Tekshiruvchi izohi: | Reviewer’s note: | web · visualEditor |
+| `visualEditor.editor.languages` | Matnlar tili | Language of the texts | web · visualEditor |
+| `visualEditor.editor.missingCount` | yetishmaydi: {count} | {count} missing | web · visualEditor |
+| `visualEditor.editor.complete` | toʻliq | complete | web · visualEditor |
+| `visualEditor.editor.undo` | Bekor qilish | Undo | web · visualEditor |
+| `visualEditor.editor.redo` | Qaytarish | Redo | web · visualEditor |
+| `visualEditor.editor.validate` | Tekshirish | Check | web · visualEditor |
+| `visualEditor.editor.saveDraft` | Qoralamani saqlash | Save draft | web · visualEditor |
+| `visualEditor.editor.return` | Muallifga qaytarish | Return to author | web · visualEditor |
+| `visualEditor.editor.publish` | Nashr qilish | Publish | web · visualEditor |
+| `visualEditor.editor.submit` | Tekshiruvga yuborish | Send to review | web · visualEditor |
+| `visualEditor.editor.discard` | Qoralamani oʻchirish | Discard draft | web · visualEditor |
+| `visualEditor.editor.exportYaml` | YAML eksport | Export YAML | web · visualEditor |
+| `visualEditor.editor.exportJson` | JSON eksport | Export JSON | web · visualEditor |
+| `visualEditor.editor.keys` | Ctrl+Z oʻzgarishni bekor qiladi, Ctrl+Shift+Z uni qaytaradi. Maydonda strelka tugmalari tanlangan tugunni suradi. | Ctrl+Z undoes a change, Ctrl+Shift+Z redoes it. In the canvas the arrow keys move the chosen node. | web · visualEditor |
+| `visualEditor.editor.saved` | Qoralama saqlandi | Draft saved | web · visualEditor |
+| `visualEditor.editor.valid` | Xato topilmadi | No problems found | web · visualEditor |
+| `visualEditor.editor.submitted` | Tekshiruvga yuborildi | Sent to review | web · visualEditor |
+| `visualEditor.editor.published` | Nashr qilindi | Published | web · visualEditor |
+| `visualEditor.editor.returned` | Muallifga qaytarildi | Returned to the author | web · visualEditor |
+| `visualEditor.editor.discarded` | Qoralama oʻchirildi | Draft discarded | web · visualEditor |
+| `visualEditor.editor.restored` | {number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan. | Version {number} was copied into the draft. It isn’t published yet. | web · visualEditor |
+| `visualEditor.editor.stale.text` | Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan. Oʻzgarishlaringiz saqlanmadi. | Someone else saved this draft after you opened it. Your changes are not saved. | web · visualEditor |
+| `visualEditor.editor.stale.theirs` | Ularning nusxasini yuklash (meniki yoʻqoladi) | Load their copy (mine is lost) | web · visualEditor |
+| `visualEditor.editor.stale.mine` | Menikini ustidan saqlash | Save mine over it | web · visualEditor |
+| `visualEditor.editor.stale.loaded` | Yangiroq nusxa yuklandi | The newer copy is loaded | web · visualEditor |
+| `visualEditor.editor.problems.title` | Tuzatish kerak: {count} | Problems to fix: {count} | web · visualEditor |
+| `visualEditor.editor.problems.invalid` | Bu qiymat qabul qilinmadi. | This value is not accepted. | web · visualEditor |
+| `visualEditor.editor.export.title` | Eksport: {format} | Export: {format} | web · visualEditor |
+| `visualEditor.editor.export.dirty` | Faylda saqlangan nusxa bor. Saqlanmagan oʻzgarishlar unga kirmagan. | The file is the saved copy. Unsaved changes are not in it. | web · visualEditor |
+| `visualEditor.editor.export.source` | Eksport qilingan fayl | The exported file | web · visualEditor |
+| `visualEditor.editor.export.download` | Yuklab olish | Download | web · visualEditor |
+| `visualEditor.editor.export.close` | Yopish | Close | web · visualEditor |
+| `visualEditor.editor.preview` | Koʻrib chiqish: {language} | Preview: {language} | web · visualEditor |
+| `visualEditor.editor.previewHint` | Oʻquvchilar koʻradigan pleyer. Tarjima qilinmagan matn bu yerda oʻzbekcha koʻrsatiladi; tarjima toʻliq boʻlmaguncha oʻquvchilar butun darsni oʻzbekcha oladi. | The player readers get. A text that is not translated yet is shown in Uzbek here; readers get the whole lesson in Uzbek until the translation is complete. | web · visualEditor |
+| `visualEditor.editor.publishConfirm.title` | Vizual dars nashr qilinsinmi? | Publish this visual lesson? | web · visualEditor |
+| `visualEditor.editor.publishConfirm.text` | Oʻquvchilar bu nashrni darhol koʻradi. Avvalgi nashr tarixda qoladi. | Readers will see this version right away. The previous version stays in the history. | web · visualEditor |
+| `visualEditor.editor.publishConfirm.action` | Nashr qilish | Publish | web · visualEditor |
+| `visualEditor.editor.discardConfirm.title` | Qoralama oʻchirilsinmi? | Discard the draft? | web · visualEditor |
+| `visualEditor.editor.discardConfirm.text` | Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingani oʻzgarmaydi. | The unpublished changes will be lost. What is published doesn’t change. | web · visualEditor |
+| `visualEditor.editor.discardConfirm.action` | Oʻchirish | Discard | web · visualEditor |
+| `visualEditor.editor.returnConfirm.title` | Muallifga qaytarilsinmi? | Return to the author? | web · visualEditor |
+| `visualEditor.editor.returnConfirm.text` | Nimani oʻzgartirish kerakligini yozing. Qoralama tekshiruv roʻyxatidan chiqadi. | Write what should be changed. The draft leaves the review list. | web · visualEditor |
+| `visualEditor.editor.returnConfirm.action` | Qaytarish | Return | web · visualEditor |
+| `visualEditor.history.title` | Nashrlar tarixi | Publishing history | web · visualEditor |
+| `visualEditor.history.table` | Nashr qilingan versiyalar | Published versions | web · visualEditor |
+| `visualEditor.history.empty` | Hali hech narsa nashr qilinmagan. | Nothing has been published yet. | web · visualEditor |
+| `visualEditor.history.number` | NASHR | VERSION | web · visualEditor |
+| `visualEditor.history.state` | HOLAT | STATE | web · visualEditor |
+| `visualEditor.history.date` | NASHR VAQTI | PUBLISHED AT | web · visualEditor |
+| `visualEditor.history.actions` | AMALLAR | ACTIONS | web · visualEditor |
+| `visualEditor.history.revision` | {number}-nashr | Version {number} | web · visualEditor |
+| `visualEditor.history.view` | Koʻrish | View | web · visualEditor |
+| `visualEditor.history.viewName` | Koʻrish: {number}-nashr | View: version {number} | web · visualEditor |
+| `visualEditor.history.restore` | Tiklash | Restore | web · visualEditor |
+| `visualEditor.history.restoreName` | Tiklash: {number}-nashr | Restore: version {number} | web · visualEditor |
+| `visualEditor.history.viewing` | {number}-nashr, {date} | Version {number}, {date} | web · visualEditor |
+| `visualEditor.history.close` | Yopish | Close | web · visualEditor |
+| `visualEditor.history.restoreConfirm.title` | {number}-nashr tiklansinmi? | Restore version {number}? | web · visualEditor |
+| `visualEditor.history.restoreConfirm.text` | U qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Oʻquvchilar uchun hech narsa oʻzgarmaydi: nashr qilish alohida qadam. | It will be copied into the draft and replace the current draft. Readers see no change: publishing is a separate step. | web · visualEditor |
+| `visualEditor.history.restoreConfirm.action` | Tiklash | Restore | web · visualEditor |
+| `visualEditor.meta.title` | Dars haqida | About the lesson | web · visualEditor |
+| `visualEditor.meta.lessonTitle` | Sarlavha | Title | web · visualEditor |
+| `visualEditor.meta.summary` | Qisqa tavsif | Summary | web · visualEditor |
+| `visualEditor.meta.duration` | Daqiqa | Minutes | web · visualEditor |
+| `visualEditor.meta.level` | Daraja | Level | web · visualEditor |
+| `visualEditor.meta.levels.1` | 1 · boshlangʻich | 1 · beginner | web · visualEditor |
+| `visualEditor.meta.levels.2` | 2 · oʻrta | 2 · intermediate | web · visualEditor |
+| `visualEditor.meta.levels.3` | 3 · yuqori | 3 · advanced | web · visualEditor |
+| `visualEditor.meta.lastChecked` | Oxirgi tekshiruv | Last checked | web · visualEditor |
+| `visualEditor.meta.lab` | Lab shabloni | Lab template | web · visualEditor |
+| `visualEditor.meta.labHint` | Oxirgi qadamda taklif qilinadigan lab identifikatori; yoʻq boʻlsa boʻsh. Tekshiruvga yuborilganda tekshiriladi. | The id of the lab offered on the last step; empty for none. It is checked when the lesson is sent to review. | web · visualEditor |
+| `visualEditor.meta.goals` | Oʻquvchi nimani bilib oladi | What the learner knows afterwards | web · visualEditor |
+| `visualEditor.meta.goal` | {n}-maqsad | Goal {n} | web · visualEditor |
+| `visualEditor.meta.removeGoal` | {n}-maqsadni oʻchirish | Delete goal {n} | web · visualEditor |
+| `visualEditor.meta.remove` | Oʻchirish | Delete | web · visualEditor |
+| `visualEditor.meta.addGoal` | Maqsad qoʻshish | Add goal | web · visualEditor |
+| `visualEditor.meta.sources` | Manbalar | Sources | web · visualEditor |
+| `visualEditor.meta.sourcesHint` | Dars tasdiqlari tekshirilgan sahifalar. | The pages the statements of the lesson were checked against. | web · visualEditor |
+| `visualEditor.meta.sourceTitle` | {n}-manba: nomi | Source {n}: title | web · visualEditor |
+| `visualEditor.meta.sourceUrl` | {n}-manba: manzili | Source {n}: address | web · visualEditor |
+| `visualEditor.meta.removeSource` | {n}-manbani oʻchirish | Delete source {n} | web · visualEditor |
+| `visualEditor.meta.addSource` | Manba qoʻshish | Add source | web · visualEditor |
+| `visualEditor.meta.versions` | Asboblar versiyalari | Tool versions | web · visualEditor |
+| `visualEditor.meta.tool` | {n}-asbob | Tool {n} | web · visualEditor |
+| `visualEditor.meta.version` | {n}-asbob versiyasi | Version of tool {n} | web · visualEditor |
+| `visualEditor.meta.removeVersion` | {n}-asbobni oʻchirish | Delete tool {n} | web · visualEditor |
+| `visualEditor.meta.addVersion` | Asbob versiyasini qoʻshish | Add tool version | web · visualEditor |
+| `visualEditor.scene.title` | Sahna | Scene | web · visualEditor |
+| `visualEditor.scene.cols` | Ustunlar | Columns | web · visualEditor |
+| `visualEditor.scene.rows` | Qatorlar | Rows | web · visualEditor |
+| `visualEditor.scene.nodeKind` | Tugun turi | Node kind | web · visualEditor |
+| `visualEditor.scene.addNode` | Tugun qoʻshish | Add node | web · visualEditor |
+| `visualEditor.scene.groupKind` | Guruh turi | Group kind | web · visualEditor |
+| `visualEditor.scene.addGroup` | Guruh qoʻshish | Add group | web · visualEditor |
+| `visualEditor.scene.mode` | Maydonda bosish | A press in the canvas | web · visualEditor |
+| `visualEditor.scene.modes.arrange` | Joylashtiradi | Arranges | web · visualEditor |
+| `visualEditor.scene.modes.link` | Bogʻlanish chizadi | Draws a link | web · visualEditor |
+| `visualEditor.scene.modes.states` | Qadam holatlarini belgilaydi | Sets the step’s states | web · visualEditor |
+| `visualEditor.scene.hints.arrange` | Tugunni katakka suring yoki unga fokus qoʻyib, strelka tugmalari bilan suring. Guruh strelkalar bilan suriladi, Shift + strelka bilan kattalashadi. Delete fokusdagi narsani oʻchiradi. | Drag a node to a cell, or focus it and use the arrow keys. A group moves with the arrows and grows with Shift + arrows. Delete removes what has the focus. | web · visualEditor |
+| `visualEditor.scene.hints.linkFrom` | Bogʻlanish boshlanadigan tugunni bosing. | Press the node the link starts from. | web · visualEditor |
+| `visualEditor.scene.hints.linkTo` | Bogʻlanish «{name}» tugunidan boshlanadi. U boradigan tugunni bosing yoki bekor qilish uchun shu tugunning oʻzini bosing. | The link starts from “{name}”. Press the node it goes to, or the same node to cancel. | web · visualEditor |
+| `visualEditor.scene.hints.states` | {step}-qadam: bosish tugun yoki bogʻlanish holatini yoxud guruh devorini oʻzgartiradi. | Step {step}: a press changes the state of a node or link, or a group’s wall. | web · visualEditor |
+| `visualEditor.scene.said.blocked` | «{name}» u yerga surilmaydi. | “{name}” cannot move there. | web · visualEditor |
+| `visualEditor.scene.said.moved` | «{name}»: {x}-ustun, {y}-qator. | “{name}”: column {x}, row {y}. | web · visualEditor |
+| `visualEditor.scene.said.removed` | Oʻchirildi: {name}. | Deleted: {name}. | web · visualEditor |
+| `visualEditor.scene.said.noLink` | Bu bogʻlanishni qoʻshib boʻlmaydi: u allaqachon bor yoki ikki uchi bitta tugun. | This link cannot be added: it exists already, or both ends are the same node. | web · visualEditor |
+| `visualEditor.scene.said.linked` | Bogʻlanish qoʻshildi: {from} → {to}. | Link added: {from} → {to}. | web · visualEditor |
+| `visualEditor.scene.said.linkFrom` | Bogʻlanish «{name}» tugunidan boshlanadi. | The link starts from “{name}”. | web · visualEditor |
+| `visualEditor.scene.said.linkCancelled` | Bogʻlanish bekor qilindi. | Link cancelled. | web · visualEditor |
+| `visualEditor.scene.said.full` | Boʻsh katak qolmadi. | There is no free cell left. | web · visualEditor |
+| `visualEditor.scene.said.added` | Qoʻshildi: {name}. | Added: {name}. | web · visualEditor |
+| `visualEditor.scene.said.state` | {name}: {state}. | {name}: {state}. | web · visualEditor |
+| `visualEditor.scene.inspector.node` | Tugun: {id} | Node: {id} | web · visualEditor |
+| `visualEditor.scene.inspector.group` | Guruh: {id} | Group: {id} | web · visualEditor |
+| `visualEditor.scene.inspector.link` | Bogʻlanish: {from} → {to} | Link: {from} → {to} | web · visualEditor |
+| `visualEditor.scene.label` | Yozuv | Label | web · visualEditor |
+| `visualEditor.scene.kind` | Turi | Kind | web · visualEditor |
+| `visualEditor.scene.column` | Ustun | Column | web · visualEditor |
+| `visualEditor.scene.row` | Qator | Row | web · visualEditor |
+| `visualEditor.scene.width` | Eni | Width | web · visualEditor |
+| `visualEditor.scene.height` | Boʻyi | Height | web · visualEditor |
+| `visualEditor.scene.removeNode` | Tugunni oʻchirish | Delete node | web · visualEditor |
+| `visualEditor.scene.removeGroup` | Guruhni oʻchirish | Delete group | web · visualEditor |
+| `visualEditor.scene.removeLink` | Bogʻlanishni oʻchirish | Delete link | web · visualEditor |
+| `visualEditor.scene.from` | Qayerdan | From | web · visualEditor |
+| `visualEditor.scene.to` | Qayerga | To | web · visualEditor |
+| `visualEditor.scene.linkLabel` | Bogʻlanishdagi yozuv | Label on the link | web · visualEditor |
+| `visualEditor.scene.links` | Bogʻlanishlar: {count} | Links: {count} | web · visualEditor |
+| `visualEditor.scene.linkName` | {from} → {to} | {from} → {to} | web · visualEditor |
+| `visualEditor.scene.removeLinkName` | {from} → {to} bogʻlanishini oʻchirish | Delete link {from} → {to} | web · visualEditor |
+| `visualEditor.scene.remove` | Oʻchirish | Delete | web · visualEditor |
+| `visualEditor.scene.choose` | Tugunni tanlang | Choose a node | web · visualEditor |
+| `visualEditor.scene.addLink` | Bogʻlanish qoʻshish | Add link | web · visualEditor |
+| `visualEditor.canvas.label` | Sahna toʻri: {cols} ustun, {rows} qator | Scene grid, {cols} columns by {rows} rows | web · visualEditor |
+| `visualEditor.canvas.group` | {kind} guruhi «{name}»: {x}-ustun, {y}-qator, eni {w}, boʻyi {h} | Group {kind} “{name}”: column {x}, row {y}, {w} wide, {h} high | web · visualEditor |
+| `visualEditor.canvas.groupWall` | «{name}» atrofidagi siyosat devori | Policy wall around “{name}” | web · visualEditor |
+| `visualEditor.canvas.link` | Bogʻlanish: {from} → {to} | Link {from} → {to} | web · visualEditor |
+| `visualEditor.canvas.linkState` | Bogʻlanish {from} → {to}: {state} | Link {from} → {to}: {state} | web · visualEditor |
+| `visualEditor.canvas.node` | {kind} «{name}»: {x}-ustun, {y}-qator | {kind} “{name}”: column {x}, row {y} | web · visualEditor |
+| `visualEditor.canvas.nodeState` | «{name}»: {state} | “{name}”: {state} | web · visualEditor |
+| `visualEditor.kinds.node.pod` | Pod | Pod | web · visualEditor |
+| `visualEditor.kinds.node.service` | Service | Service | web · visualEditor |
+| `visualEditor.kinds.node.namespace` | Namespace | Namespace | web · visualEditor |
+| `visualEditor.kinds.node.node` | Klaster tuguni | Node | web · visualEditor |
+| `visualEditor.kinds.node.internet` | Internet | Internet | web · visualEditor |
+| `visualEditor.kinds.node.user` | Foydalanuvchi | User | web · visualEditor |
+| `visualEditor.kinds.node.file` | Fayl | File | web · visualEditor |
+| `visualEditor.kinds.node.process` | Jarayon | Process | web · visualEditor |
+| `visualEditor.kinds.node.database` | Maʼlumotlar bazasi | Database | web · visualEditor |
+| `visualEditor.kinds.node.dns` | DNS | DNS | web · visualEditor |
+| `visualEditor.kinds.node.ingress` | Ingress | Ingress | web · visualEditor |
+| `visualEditor.kinds.node.policy` | Siyosat | Policy | web · visualEditor |
+| `visualEditor.kinds.node.secret` | Secret | Secret | web · visualEditor |
+| `visualEditor.kinds.node.configmap` | ConfigMap | ConfigMap | web · visualEditor |
+| `visualEditor.kinds.node.serviceaccount` | ServiceAccount | ServiceAccount | web · visualEditor |
+| `visualEditor.kinds.node.role` | Role | Role | web · visualEditor |
+| `visualEditor.kinds.node.volume` | Tom | Volume | web · visualEditor |
+| `visualEditor.kinds.group.namespace` | Namespace | Namespace | web · visualEditor |
+| `visualEditor.kinds.group.node` | Klaster tuguni | Node | web · visualEditor |
+| `visualEditor.kinds.group.cluster` | Klaster | Cluster | web · visualEditor |
+| `visualEditor.kinds.group.zone` | Zona | Zone | web · visualEditor |
+| `visualEditor.states.link.ok` | ruxsat etilgan | allowed | web · visualEditor |
+| `visualEditor.states.link.blocked` | bloklangan | blocked | web · visualEditor |
+| `visualEditor.states.link.warning` | xavfli | risky | web · visualEditor |
+| `visualEditor.states.link.hidden` | koʻrsatilmaydi | not shown | web · visualEditor |
+| `visualEditor.states.node.normal` | oddiy | normal | web · visualEditor |
+| `visualEditor.states.node.highlight` | ajratilgan | highlighted | web · visualEditor |
+| `visualEditor.states.node.dim` | xiralashgan | dimmed | web · visualEditor |
+| `visualEditor.states.node.hidden` | koʻrsatilmaydi | not shown | web · visualEditor |
+| `visualEditor.steps.title` | Qadamlar | Steps | web · visualEditor |
+| `visualEditor.steps.timeline` | Qadamlar tartibi | Order of the steps | web · visualEditor |
+| `visualEditor.steps.untitled` | Sarlavhasiz | No title | web · visualEditor |
+| `visualEditor.steps.broken` | xato | problem | web · visualEditor |
+| `visualEditor.steps.untranslated` | tarjima qilinmagan | not translated | web · visualEditor |
+| `visualEditor.steps.add` | Qadam qoʻshish | Add step | web · visualEditor |
+| `visualEditor.steps.duplicate` | Qadamdan nusxa olish | Duplicate step | web · visualEditor |
+| `visualEditor.steps.earlier` | Oldinroqqa surish | Move earlier | web · visualEditor |
+| `visualEditor.steps.later` | Keyinroqqa surish | Move later | web · visualEditor |
+| `visualEditor.steps.remove` | Qadamni oʻchirish | Delete step | web · visualEditor |
+| `visualEditor.steps.said.added` | {n}-qadam qoʻshildi. | Step {n} added. | web · visualEditor |
+| `visualEditor.steps.said.duplicated` | {n}-qadam — nusxa. | Step {n} is a copy. | web · visualEditor |
+| `visualEditor.steps.said.moved` | Endi bu {total} tadan {n}-qadam. | The step is now number {n} of {total}. | web · visualEditor |
+| `visualEditor.steps.said.removed` | {n}-qadam oʻchirildi. | Step {n} deleted. | web · visualEditor |
+| `visualEditor.steps.heading` | {n}-qadam, jami {total} ta | Step {n} of {total} | web · visualEditor |
+| `visualEditor.steps.short` | Tugmadagi nom | Name on the button | web · visualEditor |
+| `visualEditor.steps.shortHint` | 40 belgigacha. | Up to 40 characters. | web · visualEditor |
+| `visualEditor.steps.stepTitle` | Sarlavha | Title | web · visualEditor |
+| `visualEditor.steps.text` | Tushuntirish | Explanation | web · visualEditor |
+| `visualEditor.steps.description` | Ekran oʻquvchilari uchun chizma tavsifi | Description of the picture for screen readers | web · visualEditor |
+| `visualEditor.steps.descriptionHint` | Majburiy. Chizmani koʻrmaydiganlar uchun: bu qadamda u nimani koʻrsatadi. | Required. What the picture shows at this step, for people who do not see it. | web · visualEditor |
+| `visualEditor.steps.points` | Qisqa bandlar | Short points | web · visualEditor |
+| `visualEditor.steps.point` | {n}-band | Point {n} | web · visualEditor |
+| `visualEditor.steps.removePoint` | {n}-bandni oʻchirish | Delete point {n} | web · visualEditor |
+| `visualEditor.steps.removeItem` | Oʻchirish | Delete | web · visualEditor |
+| `visualEditor.steps.addPoint` | Band qoʻshish | Add point | web · visualEditor |
+| `visualEditor.steps.codeLanguage` | Kod tili | Code language | web · visualEditor |
+| `visualEditor.steps.code` | Kod | Code | web · visualEditor |
+| `visualEditor.steps.codeHint` | Nusxalash tugmasi bilan koʻrsatiladi; kod boʻlmasa boʻsh. | Shown with a copy button; empty for none. | web · visualEditor |
+| `visualEditor.steps.noScene` | Sahna boʻsh: yuqorida tugun qoʻshing. | The scene is empty: add nodes above. | web · visualEditor |
+| `visualEditor.steps.linkStates` | Bu qadamdagi bogʻlanishlar | Links at this step | web · visualEditor |
+| `visualEditor.steps.noLinks` | Sahnada bogʻlanish yoʻq. | The scene has no links. | web · visualEditor |
+| `visualEditor.steps.linkName` | {from} → {to} | {from} → {to} | web · visualEditor |
+| `visualEditor.steps.nodeStates` | Bu qadamdagi tugunlar | Nodes at this step | web · visualEditor |
+| `visualEditor.steps.noNodes` | Sahnada tugun yoʻq. | The scene has no nodes. | web · visualEditor |
+| `visualEditor.steps.walls` | Siyosat devorlari | Policy walls | web · visualEditor |
+| `visualEditor.steps.noGroups` | Sahnada guruh yoʻq. | The scene has no groups. | web · visualEditor |
+| `visualEditor.player.player` | Vizual dars: {title} | Visual lesson: {title} | web · visualEditor |
+| `visualEditor.player.stepOf` | Qadam {step} / {total} | Step {step} / {total} | web · visualEditor |
+| `visualEditor.player.steps` | Qadamlar | Steps | web · visualEditor |
+| `visualEditor.player.previous` | Oldingi | Previous | web · visualEditor |
+| `visualEditor.player.next` | Keyingi qadam | Next step | web · visualEditor |
+| `visualEditor.player.goals` | Siz nimani oʻrganasiz | What you will learn | web · visualEditor |
+| `visualEditor.player.goalsDone` | {total} tadan {done} tasi oʻrganildi | {done} of {total} learned | web · visualEditor |
+| `visualEditor.player.goalDone` | Oʻrganildi | Learned | web · visualEditor |
+| `visualEditor.player.goalOpen` | Hali emas | Not yet | web · visualEditor |
+| `visualEditor.player.code` | Kod | Code | web · visualEditor |
+| `visualEditor.player.copy` | Nusxalash | Copy | web · visualEditor |
+| `visualEditor.player.copied` | Nusxalandi | Copied | web · visualEditor |
+| `visualEditor.player.labEyebrow` | Endi oʻzingiz | Your turn | web · visualEditor |
+| `visualEditor.player.lab` | Lab: {title} | Lab: {title} | web · visualEditor |
+| `visualEditor.player.completed` | ✓ Dars tugatildi | ✓ Lesson completed | web · visualEditor |
+| `visualEditor.player.completeFailed` | Dars tugatilgani saqlanmadi. | Could not save that the lesson is completed. | web · visualEditor |
+| `visualEditor.player.retry` | Qayta urinish | Try again | web · visualEditor |
+| `visualEditor.player.picture` | Rasm: {title} | Picture: {title} | web · visualEditor |
+| `visualEditor.player.legend.title` | Belgilar | Legend | web · visualEditor |
+| `visualEditor.player.legend.ok` | Ruxsat etilgan | Allowed | web · visualEditor |
+| `visualEditor.player.legend.blocked` | Bloklangan | Blocked | web · visualEditor |
+| `visualEditor.player.legend.warning` | Xavfli yoʻl | Risky path | web · visualEditor |
+| `visualEditor.player.legend.wall` | Siyosat devori | Policy wall | web · visualEditor |
+| `visualEditor.player.empty` | Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak. | Nothing to show yet: the scene needs a node and the lesson a step. | web · visualEditor |
+| `visualEditor.languages.uz` | oʻzbekcha | Uzbek | web · visualEditor |
+| `visualEditor.languages.ru` | ruscha | Russian | web · visualEditor |
+| `visualEditor.languages.en` | inglizcha | English | web · visualEditor |
+| `visualEditor.saving` | Saqlanmoqda… | Saving… | web · visualEditor |
 
 ## admin
 
@@ -2052,6 +2344,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.ctf` | CTF | CTF | admin · nav |
 | `nav.docs` | Darsliklar | Docs | admin · nav |
 | `nav.review` | Koʻrib chiqish | Review | admin · nav |
+| `nav.visual` | Vizual darslar | Visual lessons | admin · nav |
 | `notFound.title` | Bu sahifa klasterda topilmadi | This page was not found in the cluster | admin · notFound |
 | `notFound.text` | Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin. | The link may be outdated or the page may have moved. | admin · notFound |
 | `notFound.home` | Bosh sahifaga qaytish | Back to home | admin · notFound |
@@ -3550,6 +3843,279 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `contentEditor.queue.language` | TIL | LANGUAGE | admin · contentEditor |
 | `contentEditor.queue.author` | YUBORGAN | SENT BY | admin · contentEditor |
 | `contentEditor.queue.submittedAt` | YUBORILGAN | SENT | admin · contentEditor |
+| `visuals.title` | Vizual darslar | Visual lessons | admin · visuals |
+| `visuals.subtitle` | Qadamma-qadam chizmalar: uch tildagi bitta hujjat | Step-by-step pictures: one document in three languages | admin · visuals |
+| `visuals.review.title` | Tekshiruvni kutmoqda: {count} | Waiting for review: {count} | admin · visuals |
+| `visuals.review.first` | Yangi dars | New lesson | admin · visuals |
+| `visuals.review.update` | Yangi nashr | New version | admin · visuals |
+| `visuals.review.sent` | Yuborilgan: {date} | Sent {date} | admin · visuals |
+| `visuals.list.table` | Vizual darslar, ularning tillari va holati | Visual lessons, their languages and state | admin · visuals |
+| `visuals.list.lesson` | DARS | LESSON | admin · visuals |
+| `visuals.list.languages` | TILLAR | LANGUAGES | admin · visuals |
+| `visuals.list.state` | HOLAT | STATE | admin · visuals |
+| `visuals.list.lessons` | KURS DARSLARI | COURSE LESSONS | admin · visuals |
+| `visuals.list.present` | toʻliq | complete | admin · visuals |
+| `visuals.list.absent` | toʻliq emas | not complete | admin · visuals |
+| `visuals.list.published` | {number}-nashr · {date} | Version {number} · {date} | admin · visuals |
+| `visuals.list.empty` | Hali vizual dars yoʻq. Birinchisini quyida yarating. | There are no visual lessons yet. Create the first one below. | admin · visuals |
+| `visuals.create.title` | Yangi vizual dars | New visual lesson | admin · visuals |
+| `visuals.create.slug` | Slug | Slug | admin · visuals |
+| `visuals.create.slugHint` | Manzilning bir qismi: kichik harf, soʻng kichik harflar, raqamlar va chiziqchalar; 2 dan 60 belgigacha. Keyin oʻzgartirib boʻlmaydi. | Part of the address: a lowercase letter, then lowercase letters, digits and hyphens; 2 to 60 characters. It cannot change later. | admin · visuals |
+| `visuals.create.action` | Yaratish | Create | admin · visuals |
+| `visuals.import.title` | Fayldan import | Import from a file | admin · visuals |
+| `visuals.import.file` | YAML yoki JSON fayl | YAML or JSON file | admin · visuals |
+| `visuals.import.fileHint` | «Eksport» yozadigan koʻrinishdagi fayl: slug va data kalitlari bilan. Slug mavjud boʻlsa, fayl uning yangi qoralamasi boʻladi. Hech narsa nashr qilinmaydi. | A file as “Export” writes it, with the keys slug and data. A slug that exists gets the file as its new draft. Nothing is published. | admin · visuals |
+| `visuals.import.source` | Fayl matni | File contents | admin · visuals |
+| `visuals.import.action` | Import qilish | Import | admin · visuals |
+| `visuals.errors.slug-taken` | Bu slug boshqa vizual darsda bor. | Another visual lesson already has this slug. | admin · visuals |
+| `visuals.errors.no-draft` | Qoralama yoʻq. Avval oʻzgarishlarni qoralama sifatida saqlang. | There is no draft. Save your changes as a draft first. | admin · visuals |
+| `visuals.errors.submitted` | Qoralama allaqachon tekshiruvda. | The draft is already in review. | admin · visuals |
+| `visuals.errors.not-submitted` | Qoralama tekshiruvda emas. Avval uni tekshiruvga yuboring. | The draft is not in review. Send it to review first. | admin · visuals |
+| `visuals.errors.stale-draft` | Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan. | Someone else saved this draft after you opened it. | admin · visuals |
+| `visuals.editor.heading` | Vizual dars: {title} | Visual lesson: {title} | admin · visuals |
+| `visuals.editor.back` | Barcha vizual darslar | All visual lessons | admin · visuals |
+| `visuals.editor.missing` | tarjima qilinmagan | not translated | admin · visuals |
+| `visuals.editor.state.draft` | Qoralama | Draft | admin · visuals |
+| `visuals.editor.state.submitted` | Tekshiruvda | In review | admin · visuals |
+| `visuals.editor.state.published` | Nashr qilingan | Published | admin · visuals |
+| `visuals.editor.state.superseded` | Almashtirilgan | Replaced | admin · visuals |
+| `visuals.editor.state.missing` | Yozilmagan | Not written | admin · visuals |
+| `visuals.editor.status.publishedWorking` | Oʻquvchilar {number}-nashrni koʻradi. Nashr qilinmagan ish nusxasi bor. | Readers see version {number}. There is an unpublished working copy. | admin · visuals |
+| `visuals.editor.status.published` | Oʻquvchilar {number}-nashrni koʻradi. | Readers see version {number}. | admin · visuals |
+| `visuals.editor.status.working` | Hali hech narsa nashr qilinmagan. | Nothing is published yet. | admin · visuals |
+| `visuals.editor.status.nothing` | Hali hech narsa yozilmagan. | Nothing is written yet. | admin · visuals |
+| `visuals.editor.unsaved` | Saqlanmagan oʻzgarishlar bor | Unsaved changes | admin · visuals |
+| `visuals.editor.reviewNote` | Tekshiruvchi izohi: | Reviewer’s note: | admin · visuals |
+| `visuals.editor.languages` | Matnlar tili | Language of the texts | admin · visuals |
+| `visuals.editor.missingCount` | yetishmaydi: {count} | {count} missing | admin · visuals |
+| `visuals.editor.complete` | toʻliq | complete | admin · visuals |
+| `visuals.editor.undo` | Bekor qilish | Undo | admin · visuals |
+| `visuals.editor.redo` | Qaytarish | Redo | admin · visuals |
+| `visuals.editor.validate` | Tekshirish | Check | admin · visuals |
+| `visuals.editor.saveDraft` | Qoralamani saqlash | Save draft | admin · visuals |
+| `visuals.editor.return` | Muallifga qaytarish | Return to author | admin · visuals |
+| `visuals.editor.publish` | Nashr qilish | Publish | admin · visuals |
+| `visuals.editor.submit` | Tekshiruvga yuborish | Send to review | admin · visuals |
+| `visuals.editor.discard` | Qoralamani oʻchirish | Discard draft | admin · visuals |
+| `visuals.editor.exportYaml` | YAML eksport | Export YAML | admin · visuals |
+| `visuals.editor.exportJson` | JSON eksport | Export JSON | admin · visuals |
+| `visuals.editor.keys` | Ctrl+Z oʻzgarishni bekor qiladi, Ctrl+Shift+Z uni qaytaradi. Maydonda strelka tugmalari tanlangan tugunni suradi. | Ctrl+Z undoes a change, Ctrl+Shift+Z redoes it. In the canvas the arrow keys move the chosen node. | admin · visuals |
+| `visuals.editor.saved` | Qoralama saqlandi | Draft saved | admin · visuals |
+| `visuals.editor.valid` | Xato topilmadi | No problems found | admin · visuals |
+| `visuals.editor.submitted` | Tekshiruvga yuborildi | Sent to review | admin · visuals |
+| `visuals.editor.published` | Nashr qilindi | Published | admin · visuals |
+| `visuals.editor.returned` | Muallifga qaytarildi | Returned to the author | admin · visuals |
+| `visuals.editor.discarded` | Qoralama oʻchirildi | Draft discarded | admin · visuals |
+| `visuals.editor.restored` | {number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan. | Version {number} was copied into the draft. It isn’t published yet. | admin · visuals |
+| `visuals.editor.stale.text` | Siz ochganingizdan keyin bu qoralamani boshqa kishi saqlagan. Oʻzgarishlaringiz saqlanmadi. | Someone else saved this draft after you opened it. Your changes are not saved. | admin · visuals |
+| `visuals.editor.stale.theirs` | Ularning nusxasini yuklash (meniki yoʻqoladi) | Load their copy (mine is lost) | admin · visuals |
+| `visuals.editor.stale.mine` | Menikini ustidan saqlash | Save mine over it | admin · visuals |
+| `visuals.editor.stale.loaded` | Yangiroq nusxa yuklandi | The newer copy is loaded | admin · visuals |
+| `visuals.editor.problems.title` | Tuzatish kerak: {count} | Problems to fix: {count} | admin · visuals |
+| `visuals.editor.problems.invalid` | Bu qiymat qabul qilinmadi. | This value is not accepted. | admin · visuals |
+| `visuals.editor.export.title` | Eksport: {format} | Export: {format} | admin · visuals |
+| `visuals.editor.export.dirty` | Faylda saqlangan nusxa bor. Saqlanmagan oʻzgarishlar unga kirmagan. | The file is the saved copy. Unsaved changes are not in it. | admin · visuals |
+| `visuals.editor.export.source` | Eksport qilingan fayl | The exported file | admin · visuals |
+| `visuals.editor.export.download` | Yuklab olish | Download | admin · visuals |
+| `visuals.editor.export.close` | Yopish | Close | admin · visuals |
+| `visuals.editor.preview` | Koʻrib chiqish: {language} | Preview: {language} | admin · visuals |
+| `visuals.editor.previewHint` | Oʻquvchilar koʻradigan pleyer. Tarjima qilinmagan matn bu yerda oʻzbekcha koʻrsatiladi; tarjima toʻliq boʻlmaguncha oʻquvchilar butun darsni oʻzbekcha oladi. | The player readers get. A text that is not translated yet is shown in Uzbek here; readers get the whole lesson in Uzbek until the translation is complete. | admin · visuals |
+| `visuals.editor.publishConfirm.title` | Vizual dars nashr qilinsinmi? | Publish this visual lesson? | admin · visuals |
+| `visuals.editor.publishConfirm.text` | Oʻquvchilar bu nashrni darhol koʻradi. Avvalgi nashr tarixda qoladi. | Readers will see this version right away. The previous version stays in the history. | admin · visuals |
+| `visuals.editor.publishConfirm.action` | Nashr qilish | Publish | admin · visuals |
+| `visuals.editor.discardConfirm.title` | Qoralama oʻchirilsinmi? | Discard the draft? | admin · visuals |
+| `visuals.editor.discardConfirm.text` | Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingani oʻzgarmaydi. | The unpublished changes will be lost. What is published doesn’t change. | admin · visuals |
+| `visuals.editor.discardConfirm.action` | Oʻchirish | Discard | admin · visuals |
+| `visuals.editor.returnConfirm.title` | Muallifga qaytarilsinmi? | Return to the author? | admin · visuals |
+| `visuals.editor.returnConfirm.text` | Nimani oʻzgartirish kerakligini yozing. Qoralama tekshiruv roʻyxatidan chiqadi. | Write what should be changed. The draft leaves the review list. | admin · visuals |
+| `visuals.editor.returnConfirm.action` | Qaytarish | Return | admin · visuals |
+| `visuals.history.title` | Nashrlar tarixi | Publishing history | admin · visuals |
+| `visuals.history.table` | Nashr qilingan versiyalar | Published versions | admin · visuals |
+| `visuals.history.empty` | Hali hech narsa nashr qilinmagan. | Nothing has been published yet. | admin · visuals |
+| `visuals.history.number` | NASHR | VERSION | admin · visuals |
+| `visuals.history.state` | HOLAT | STATE | admin · visuals |
+| `visuals.history.date` | NASHR VAQTI | PUBLISHED AT | admin · visuals |
+| `visuals.history.actions` | AMALLAR | ACTIONS | admin · visuals |
+| `visuals.history.revision` | {number}-nashr | Version {number} | admin · visuals |
+| `visuals.history.view` | Koʻrish | View | admin · visuals |
+| `visuals.history.viewName` | Koʻrish: {number}-nashr | View: version {number} | admin · visuals |
+| `visuals.history.restore` | Tiklash | Restore | admin · visuals |
+| `visuals.history.restoreName` | Tiklash: {number}-nashr | Restore: version {number} | admin · visuals |
+| `visuals.history.viewing` | {number}-nashr, {date} | Version {number}, {date} | admin · visuals |
+| `visuals.history.close` | Yopish | Close | admin · visuals |
+| `visuals.history.restoreConfirm.title` | {number}-nashr tiklansinmi? | Restore version {number}? | admin · visuals |
+| `visuals.history.restoreConfirm.text` | U qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Oʻquvchilar uchun hech narsa oʻzgarmaydi: nashr qilish alohida qadam. | It will be copied into the draft and replace the current draft. Readers see no change: publishing is a separate step. | admin · visuals |
+| `visuals.history.restoreConfirm.action` | Tiklash | Restore | admin · visuals |
+| `visuals.meta.title` | Dars haqida | About the lesson | admin · visuals |
+| `visuals.meta.lessonTitle` | Sarlavha | Title | admin · visuals |
+| `visuals.meta.summary` | Qisqa tavsif | Summary | admin · visuals |
+| `visuals.meta.duration` | Daqiqa | Minutes | admin · visuals |
+| `visuals.meta.level` | Daraja | Level | admin · visuals |
+| `visuals.meta.levels.1` | 1 · boshlangʻich | 1 · beginner | admin · visuals |
+| `visuals.meta.levels.2` | 2 · oʻrta | 2 · intermediate | admin · visuals |
+| `visuals.meta.levels.3` | 3 · yuqori | 3 · advanced | admin · visuals |
+| `visuals.meta.lastChecked` | Oxirgi tekshiruv | Last checked | admin · visuals |
+| `visuals.meta.lab` | Lab shabloni | Lab template | admin · visuals |
+| `visuals.meta.labHint` | Oxirgi qadamda taklif qilinadigan lab identifikatori; yoʻq boʻlsa boʻsh. Tekshiruvga yuborilganda tekshiriladi. | The id of the lab offered on the last step; empty for none. It is checked when the lesson is sent to review. | admin · visuals |
+| `visuals.meta.goals` | Oʻquvchi nimani bilib oladi | What the learner knows afterwards | admin · visuals |
+| `visuals.meta.goal` | {n}-maqsad | Goal {n} | admin · visuals |
+| `visuals.meta.removeGoal` | {n}-maqsadni oʻchirish | Delete goal {n} | admin · visuals |
+| `visuals.meta.remove` | Oʻchirish | Delete | admin · visuals |
+| `visuals.meta.addGoal` | Maqsad qoʻshish | Add goal | admin · visuals |
+| `visuals.meta.sources` | Manbalar | Sources | admin · visuals |
+| `visuals.meta.sourcesHint` | Dars tasdiqlari tekshirilgan sahifalar. | The pages the statements of the lesson were checked against. | admin · visuals |
+| `visuals.meta.sourceTitle` | {n}-manba: nomi | Source {n}: title | admin · visuals |
+| `visuals.meta.sourceUrl` | {n}-manba: manzili | Source {n}: address | admin · visuals |
+| `visuals.meta.removeSource` | {n}-manbani oʻchirish | Delete source {n} | admin · visuals |
+| `visuals.meta.addSource` | Manba qoʻshish | Add source | admin · visuals |
+| `visuals.meta.versions` | Asboblar versiyalari | Tool versions | admin · visuals |
+| `visuals.meta.tool` | {n}-asbob | Tool {n} | admin · visuals |
+| `visuals.meta.version` | {n}-asbob versiyasi | Version of tool {n} | admin · visuals |
+| `visuals.meta.removeVersion` | {n}-asbobni oʻchirish | Delete tool {n} | admin · visuals |
+| `visuals.meta.addVersion` | Asbob versiyasini qoʻshish | Add tool version | admin · visuals |
+| `visuals.scene.title` | Sahna | Scene | admin · visuals |
+| `visuals.scene.cols` | Ustunlar | Columns | admin · visuals |
+| `visuals.scene.rows` | Qatorlar | Rows | admin · visuals |
+| `visuals.scene.nodeKind` | Tugun turi | Node kind | admin · visuals |
+| `visuals.scene.addNode` | Tugun qoʻshish | Add node | admin · visuals |
+| `visuals.scene.groupKind` | Guruh turi | Group kind | admin · visuals |
+| `visuals.scene.addGroup` | Guruh qoʻshish | Add group | admin · visuals |
+| `visuals.scene.mode` | Maydonda bosish | A press in the canvas | admin · visuals |
+| `visuals.scene.modes.arrange` | Joylashtiradi | Arranges | admin · visuals |
+| `visuals.scene.modes.link` | Bogʻlanish chizadi | Draws a link | admin · visuals |
+| `visuals.scene.modes.states` | Qadam holatlarini belgilaydi | Sets the step’s states | admin · visuals |
+| `visuals.scene.hints.arrange` | Tugunni katakka suring yoki unga fokus qoʻyib, strelka tugmalari bilan suring. Guruh strelkalar bilan suriladi, Shift + strelka bilan kattalashadi. Delete fokusdagi narsani oʻchiradi. | Drag a node to a cell, or focus it and use the arrow keys. A group moves with the arrows and grows with Shift + arrows. Delete removes what has the focus. | admin · visuals |
+| `visuals.scene.hints.linkFrom` | Bogʻlanish boshlanadigan tugunni bosing. | Press the node the link starts from. | admin · visuals |
+| `visuals.scene.hints.linkTo` | Bogʻlanish «{name}» tugunidan boshlanadi. U boradigan tugunni bosing yoki bekor qilish uchun shu tugunning oʻzini bosing. | The link starts from “{name}”. Press the node it goes to, or the same node to cancel. | admin · visuals |
+| `visuals.scene.hints.states` | {step}-qadam: bosish tugun yoki bogʻlanish holatini yoxud guruh devorini oʻzgartiradi. | Step {step}: a press changes the state of a node or link, or a group’s wall. | admin · visuals |
+| `visuals.scene.said.blocked` | «{name}» u yerga surilmaydi. | “{name}” cannot move there. | admin · visuals |
+| `visuals.scene.said.moved` | «{name}»: {x}-ustun, {y}-qator. | “{name}”: column {x}, row {y}. | admin · visuals |
+| `visuals.scene.said.removed` | Oʻchirildi: {name}. | Deleted: {name}. | admin · visuals |
+| `visuals.scene.said.noLink` | Bu bogʻlanishni qoʻshib boʻlmaydi: u allaqachon bor yoki ikki uchi bitta tugun. | This link cannot be added: it exists already, or both ends are the same node. | admin · visuals |
+| `visuals.scene.said.linked` | Bogʻlanish qoʻshildi: {from} → {to}. | Link added: {from} → {to}. | admin · visuals |
+| `visuals.scene.said.linkFrom` | Bogʻlanish «{name}» tugunidan boshlanadi. | The link starts from “{name}”. | admin · visuals |
+| `visuals.scene.said.linkCancelled` | Bogʻlanish bekor qilindi. | Link cancelled. | admin · visuals |
+| `visuals.scene.said.full` | Boʻsh katak qolmadi. | There is no free cell left. | admin · visuals |
+| `visuals.scene.said.added` | Qoʻshildi: {name}. | Added: {name}. | admin · visuals |
+| `visuals.scene.said.state` | {name}: {state}. | {name}: {state}. | admin · visuals |
+| `visuals.scene.inspector.node` | Tugun: {id} | Node: {id} | admin · visuals |
+| `visuals.scene.inspector.group` | Guruh: {id} | Group: {id} | admin · visuals |
+| `visuals.scene.inspector.link` | Bogʻlanish: {from} → {to} | Link: {from} → {to} | admin · visuals |
+| `visuals.scene.label` | Yozuv | Label | admin · visuals |
+| `visuals.scene.kind` | Turi | Kind | admin · visuals |
+| `visuals.scene.column` | Ustun | Column | admin · visuals |
+| `visuals.scene.row` | Qator | Row | admin · visuals |
+| `visuals.scene.width` | Eni | Width | admin · visuals |
+| `visuals.scene.height` | Boʻyi | Height | admin · visuals |
+| `visuals.scene.removeNode` | Tugunni oʻchirish | Delete node | admin · visuals |
+| `visuals.scene.removeGroup` | Guruhni oʻchirish | Delete group | admin · visuals |
+| `visuals.scene.removeLink` | Bogʻlanishni oʻchirish | Delete link | admin · visuals |
+| `visuals.scene.from` | Qayerdan | From | admin · visuals |
+| `visuals.scene.to` | Qayerga | To | admin · visuals |
+| `visuals.scene.linkLabel` | Bogʻlanishdagi yozuv | Label on the link | admin · visuals |
+| `visuals.scene.links` | Bogʻlanishlar: {count} | Links: {count} | admin · visuals |
+| `visuals.scene.linkName` | {from} → {to} | {from} → {to} | admin · visuals |
+| `visuals.scene.removeLinkName` | {from} → {to} bogʻlanishini oʻchirish | Delete link {from} → {to} | admin · visuals |
+| `visuals.scene.remove` | Oʻchirish | Delete | admin · visuals |
+| `visuals.scene.choose` | Tugunni tanlang | Choose a node | admin · visuals |
+| `visuals.scene.addLink` | Bogʻlanish qoʻshish | Add link | admin · visuals |
+| `visuals.canvas.label` | Sahna toʻri: {cols} ustun, {rows} qator | Scene grid, {cols} columns by {rows} rows | admin · visuals |
+| `visuals.canvas.group` | {kind} guruhi «{name}»: {x}-ustun, {y}-qator, eni {w}, boʻyi {h} | Group {kind} “{name}”: column {x}, row {y}, {w} wide, {h} high | admin · visuals |
+| `visuals.canvas.groupWall` | «{name}» atrofidagi siyosat devori | Policy wall around “{name}” | admin · visuals |
+| `visuals.canvas.link` | Bogʻlanish: {from} → {to} | Link {from} → {to} | admin · visuals |
+| `visuals.canvas.linkState` | Bogʻlanish {from} → {to}: {state} | Link {from} → {to}: {state} | admin · visuals |
+| `visuals.canvas.node` | {kind} «{name}»: {x}-ustun, {y}-qator | {kind} “{name}”: column {x}, row {y} | admin · visuals |
+| `visuals.canvas.nodeState` | «{name}»: {state} | “{name}”: {state} | admin · visuals |
+| `visuals.kinds.node.pod` | Pod | Pod | admin · visuals |
+| `visuals.kinds.node.service` | Service | Service | admin · visuals |
+| `visuals.kinds.node.namespace` | Namespace | Namespace | admin · visuals |
+| `visuals.kinds.node.node` | Klaster tuguni | Node | admin · visuals |
+| `visuals.kinds.node.internet` | Internet | Internet | admin · visuals |
+| `visuals.kinds.node.user` | Foydalanuvchi | User | admin · visuals |
+| `visuals.kinds.node.file` | Fayl | File | admin · visuals |
+| `visuals.kinds.node.process` | Jarayon | Process | admin · visuals |
+| `visuals.kinds.node.database` | Maʼlumotlar bazasi | Database | admin · visuals |
+| `visuals.kinds.node.dns` | DNS | DNS | admin · visuals |
+| `visuals.kinds.node.ingress` | Ingress | Ingress | admin · visuals |
+| `visuals.kinds.node.policy` | Siyosat | Policy | admin · visuals |
+| `visuals.kinds.node.secret` | Secret | Secret | admin · visuals |
+| `visuals.kinds.node.configmap` | ConfigMap | ConfigMap | admin · visuals |
+| `visuals.kinds.node.serviceaccount` | ServiceAccount | ServiceAccount | admin · visuals |
+| `visuals.kinds.node.role` | Role | Role | admin · visuals |
+| `visuals.kinds.node.volume` | Tom | Volume | admin · visuals |
+| `visuals.kinds.group.namespace` | Namespace | Namespace | admin · visuals |
+| `visuals.kinds.group.node` | Klaster tuguni | Node | admin · visuals |
+| `visuals.kinds.group.cluster` | Klaster | Cluster | admin · visuals |
+| `visuals.kinds.group.zone` | Zona | Zone | admin · visuals |
+| `visuals.states.link.ok` | ruxsat etilgan | allowed | admin · visuals |
+| `visuals.states.link.blocked` | bloklangan | blocked | admin · visuals |
+| `visuals.states.link.warning` | xavfli | risky | admin · visuals |
+| `visuals.states.link.hidden` | koʻrsatilmaydi | not shown | admin · visuals |
+| `visuals.states.node.normal` | oddiy | normal | admin · visuals |
+| `visuals.states.node.highlight` | ajratilgan | highlighted | admin · visuals |
+| `visuals.states.node.dim` | xiralashgan | dimmed | admin · visuals |
+| `visuals.states.node.hidden` | koʻrsatilmaydi | not shown | admin · visuals |
+| `visuals.steps.title` | Qadamlar | Steps | admin · visuals |
+| `visuals.steps.timeline` | Qadamlar tartibi | Order of the steps | admin · visuals |
+| `visuals.steps.untitled` | Sarlavhasiz | No title | admin · visuals |
+| `visuals.steps.broken` | xato | problem | admin · visuals |
+| `visuals.steps.untranslated` | tarjima qilinmagan | not translated | admin · visuals |
+| `visuals.steps.add` | Qadam qoʻshish | Add step | admin · visuals |
+| `visuals.steps.duplicate` | Qadamdan nusxa olish | Duplicate step | admin · visuals |
+| `visuals.steps.earlier` | Oldinroqqa surish | Move earlier | admin · visuals |
+| `visuals.steps.later` | Keyinroqqa surish | Move later | admin · visuals |
+| `visuals.steps.remove` | Qadamni oʻchirish | Delete step | admin · visuals |
+| `visuals.steps.said.added` | {n}-qadam qoʻshildi. | Step {n} added. | admin · visuals |
+| `visuals.steps.said.duplicated` | {n}-qadam — nusxa. | Step {n} is a copy. | admin · visuals |
+| `visuals.steps.said.moved` | Endi bu {total} tadan {n}-qadam. | The step is now number {n} of {total}. | admin · visuals |
+| `visuals.steps.said.removed` | {n}-qadam oʻchirildi. | Step {n} deleted. | admin · visuals |
+| `visuals.steps.heading` | {n}-qadam, jami {total} ta | Step {n} of {total} | admin · visuals |
+| `visuals.steps.short` | Tugmadagi nom | Name on the button | admin · visuals |
+| `visuals.steps.shortHint` | 40 belgigacha. | Up to 40 characters. | admin · visuals |
+| `visuals.steps.stepTitle` | Sarlavha | Title | admin · visuals |
+| `visuals.steps.text` | Tushuntirish | Explanation | admin · visuals |
+| `visuals.steps.description` | Ekran oʻquvchilari uchun chizma tavsifi | Description of the picture for screen readers | admin · visuals |
+| `visuals.steps.descriptionHint` | Majburiy. Chizmani koʻrmaydiganlar uchun: bu qadamda u nimani koʻrsatadi. | Required. What the picture shows at this step, for people who do not see it. | admin · visuals |
+| `visuals.steps.points` | Qisqa bandlar | Short points | admin · visuals |
+| `visuals.steps.point` | {n}-band | Point {n} | admin · visuals |
+| `visuals.steps.removePoint` | {n}-bandni oʻchirish | Delete point {n} | admin · visuals |
+| `visuals.steps.removeItem` | Oʻchirish | Delete | admin · visuals |
+| `visuals.steps.addPoint` | Band qoʻshish | Add point | admin · visuals |
+| `visuals.steps.codeLanguage` | Kod tili | Code language | admin · visuals |
+| `visuals.steps.code` | Kod | Code | admin · visuals |
+| `visuals.steps.codeHint` | Nusxalash tugmasi bilan koʻrsatiladi; kod boʻlmasa boʻsh. | Shown with a copy button; empty for none. | admin · visuals |
+| `visuals.steps.noScene` | Sahna boʻsh: yuqorida tugun qoʻshing. | The scene is empty: add nodes above. | admin · visuals |
+| `visuals.steps.linkStates` | Bu qadamdagi bogʻlanishlar | Links at this step | admin · visuals |
+| `visuals.steps.noLinks` | Sahnada bogʻlanish yoʻq. | The scene has no links. | admin · visuals |
+| `visuals.steps.linkName` | {from} → {to} | {from} → {to} | admin · visuals |
+| `visuals.steps.nodeStates` | Bu qadamdagi tugunlar | Nodes at this step | admin · visuals |
+| `visuals.steps.noNodes` | Sahnada tugun yoʻq. | The scene has no nodes. | admin · visuals |
+| `visuals.steps.walls` | Siyosat devorlari | Policy walls | admin · visuals |
+| `visuals.steps.noGroups` | Sahnada guruh yoʻq. | The scene has no groups. | admin · visuals |
+| `visuals.player.player` | Vizual dars: {title} | Visual lesson: {title} | admin · visuals |
+| `visuals.player.stepOf` | Qadam {step} / {total} | Step {step} / {total} | admin · visuals |
+| `visuals.player.steps` | Qadamlar | Steps | admin · visuals |
+| `visuals.player.previous` | Oldingi | Previous | admin · visuals |
+| `visuals.player.next` | Keyingi qadam | Next step | admin · visuals |
+| `visuals.player.goals` | Siz nimani oʻrganasiz | What you will learn | admin · visuals |
+| `visuals.player.goalsDone` | {total} tadan {done} tasi oʻrganildi | {done} of {total} learned | admin · visuals |
+| `visuals.player.goalDone` | Oʻrganildi | Learned | admin · visuals |
+| `visuals.player.goalOpen` | Hali emas | Not yet | admin · visuals |
+| `visuals.player.code` | Kod | Code | admin · visuals |
+| `visuals.player.copy` | Nusxalash | Copy | admin · visuals |
+| `visuals.player.copied` | Nusxalandi | Copied | admin · visuals |
+| `visuals.player.labEyebrow` | Endi oʻzingiz | Your turn | admin · visuals |
+| `visuals.player.lab` | Lab: {title} | Lab: {title} | admin · visuals |
+| `visuals.player.completed` | ✓ Dars tugatildi | ✓ Lesson completed | admin · visuals |
+| `visuals.player.completeFailed` | Dars tugatilgani saqlanmadi. | Could not save that the lesson is completed. | admin · visuals |
+| `visuals.player.retry` | Qayta urinish | Try again | admin · visuals |
+| `visuals.player.picture` | Rasm: {title} | Picture: {title} | admin · visuals |
+| `visuals.player.legend.title` | Belgilar | Legend | admin · visuals |
+| `visuals.player.legend.ok` | Ruxsat etilgan | Allowed | admin · visuals |
+| `visuals.player.legend.blocked` | Bloklangan | Blocked | admin · visuals |
+| `visuals.player.legend.warning` | Xavfli yoʻl | Risky path | admin · visuals |
+| `visuals.player.legend.wall` | Siyosat devori | Policy wall | admin · visuals |
+| `visuals.player.empty` | Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak. | Nothing to show yet: the scene needs a node and the lesson a step. | admin · visuals |
 
 ## auth-theme (sign-in)
 
