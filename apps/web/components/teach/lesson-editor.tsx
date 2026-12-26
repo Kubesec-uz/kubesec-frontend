@@ -21,10 +21,11 @@ import {
 import { Badge, Button, DataTable, Field, Input, SaveStatus, Textarea } from "@kubesec/ui";
 import type { Locale } from "@kubesec/i18n";
 import { useMessages, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { FormError } from "@/components/form-error";
 import { ConfirmDialog } from "@/components/teach/confirm-dialog";
 import { Panel } from "@/components/teach/panel";
+import { UnsavedGuard } from "@/components/teach/unsaved-guard";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   discardLessonDraft,
@@ -133,14 +134,6 @@ export function LessonEditor({
   const [previewing, setPreviewing] = useState(false);
   const [pending, startTransition] = useTransition();
   const preview = useRef<HTMLDivElement>(null);
-
-  // Closing or reloading the tab with unsaved text: the browser asks.
-  useEffect(() => {
-    if (!dirty) return;
-    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", ask);
-    return () => window.removeEventListener("beforeunload", ask);
-  }, [dirty]);
 
   const edit = (changed: Partial<Form>) => {
     setForm((old) => ({ ...old, ...changed }));
@@ -257,6 +250,8 @@ export function LessonEditor({
         Only the text fields are in the form (Enter saves, and the bar's button belongs to it).
         The blocks keep their values in this component, so they need no form around them.
       */}
+      {/* Leaving with unsaved text asks first: a link, Back, closing the tab. */}
+      <UnsavedGuard dirty={dirty} />
       <form
         id="lesson-text-form"
         noValidate

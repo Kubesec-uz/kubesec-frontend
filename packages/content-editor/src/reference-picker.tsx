@@ -75,7 +75,7 @@ export function ReferencePicker({
             <option value={value}>{fill(texts.unknown, { id: value })}</option>
           ) : null}
           {shown.map((option) => (
-            <option key={option.id} value={option.id}>
+            <option key={option.id} value={option.id} lang={option.lang}>
               {option.title}
             </option>
           ))}

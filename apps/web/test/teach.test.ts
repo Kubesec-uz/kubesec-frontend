@@ -15,7 +15,6 @@ import {
   stateTone,
   stuckDays,
   TEACHER_SLUG,
-  visualEditor,
 } from "../lib/teach";
 
 describe("the state of a text for its author", () => {
@@ -137,11 +136,5 @@ describe("assignments that name a lab or a quiz", () => {
     expect(lessonState({ done: true, lastActivityAt: null })).toBe("done");
     expect(lessonState({ done: false, lastActivityAt: "2026-12-01T09:00:00Z" })).toBe("started");
     expect(lessonState({ done: false })).toBe("notStarted");
-  });
-});
-
-describe("the place kept for the visual lesson editor", () => {
-  it("is empty until the editor is merged", () => {
-    expect(visualEditor).toBeNull();
   });
 });

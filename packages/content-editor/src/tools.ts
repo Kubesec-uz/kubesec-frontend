@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import type { BlockType, Issue } from "./blocks";
 import type { EditorMessages } from "./messages";
 
-/** Something a block can point at: a quiz lesson, a lab template, a recording, a visual lesson. */
-export type Reference = { id: string; title: string };
+/**
+ * Something a block can point at: a quiz lesson, a lab template, a recording, a visual lesson.
+ * `lang` is the language of the title where the screen around it is in another one.
+ */
+export type Reference = { id: string; title: string; lang?: string };
 
 /** How an upload went: the id of the stored image, or what to show instead. */
 export type UploadResult = { ok: true; id: string } | { ok: false; error: ReactNode };

@@ -2197,8 +2197,7 @@
         "used": "IN LESSONS",
         "changed": "CHANGED",
         "publishedNumber": "Revision {number} is published",
-        "create": "New visual lesson",
-        "editorSoon": "The visual lesson editor will be added to this area later. For now an administrator creates and edits visual lessons."
+        "create": "New visual lesson"
       },
       "create": {
         "title": "New lesson",
@@ -2382,6 +2381,12 @@
       "saved": "The page’s settings are saved",
       "view": "Open the page",
       "notShown": "Nobody sees the page now."
+    },
+    "unsaved": {
+      "title": "Unsaved changes",
+      "text": "The changes on this page haven’t been saved. If you leave, they will be lost.",
+      "leave": "Leave without saving",
+      "cancel": "Cancel"
     }
   },
   "teacherPage": {
@@ -2655,5 +2660,328 @@
         }
       }
     }
+  },
+  "visualEditor": {
+    "create": {
+      "title": "New visual lesson",
+      "slug": "Slug",
+      "slugHint": "Part of the address: a lowercase letter, then lowercase letters, digits and hyphens; 2 to 60 characters. It cannot change later.",
+      "action": "Create"
+    },
+    "errors": {
+      "slug-taken": "Another visual lesson already has this slug.",
+      "no-draft": "There is no draft. Save your changes as a draft first.",
+      "submitted": "The draft is already in review.",
+      "not-submitted": "The draft is not in review. Send it to review first.",
+      "stale-draft": "Someone else saved this draft after you opened it."
+    },
+    "editor": {
+      "heading": "Visual lesson: {title}",
+      "back": "All visual lessons",
+      "missing": "not translated",
+      "state": {
+        "draft": "Draft",
+        "submitted": "In review",
+        "published": "Published",
+        "superseded": "Replaced",
+        "missing": "Not written"
+      },
+      "status": {
+        "publishedWorking": "Readers see version {number}. There is an unpublished working copy.",
+        "published": "Readers see version {number}.",
+        "working": "Nothing is published yet.",
+        "nothing": "Nothing is written yet."
+      },
+      "unsaved": "Unsaved changes",
+      "reviewNote": "Reviewer’s note:",
+      "languages": "Language of the texts",
+      "missingCount": "{count} missing",
+      "complete": "complete",
+      "undo": "Undo",
+      "redo": "Redo",
+      "validate": "Check",
+      "saveDraft": "Save draft",
+      "return": "Return to author",
+      "publish": "Publish",
+      "submit": "Send to review",
+      "discard": "Discard draft",
+      "exportYaml": "Export YAML",
+      "exportJson": "Export JSON",
+      "keys": "Ctrl+Z undoes a change, Ctrl+Shift+Z redoes it. In the canvas the arrow keys move the chosen node.",
+      "saved": "Draft saved",
+      "valid": "No problems found",
+      "submitted": "Sent to review",
+      "published": "Published",
+      "returned": "Returned to the author",
+      "discarded": "Draft discarded",
+      "restored": "Version {number} was copied into the draft. It isn’t published yet.",
+      "stale": {
+        "text": "Someone else saved this draft after you opened it. Your changes are not saved.",
+        "theirs": "Load their copy (mine is lost)",
+        "mine": "Save mine over it",
+        "loaded": "The newer copy is loaded"
+      },
+      "problems": {
+        "title": "Problems to fix: {count}",
+        "invalid": "This value is not accepted."
+      },
+      "export": {
+        "title": "Export: {format}",
+        "dirty": "The file is the saved copy. Unsaved changes are not in it.",
+        "source": "The exported file",
+        "download": "Download",
+        "close": "Close"
+      },
+      "preview": "Preview: {language}",
+      "previewHint": "The player readers get. A text that is not translated yet is shown in Uzbek here; readers get the whole lesson in Uzbek until the translation is complete.",
+      "publishConfirm": {
+        "title": "Publish this visual lesson?",
+        "text": "Readers will see this version right away. The previous version stays in the history.",
+        "action": "Publish"
+      },
+      "discardConfirm": {
+        "title": "Discard the draft?",
+        "text": "The unpublished changes will be lost. What is published doesn’t change.",
+        "action": "Discard"
+      },
+      "returnConfirm": {
+        "title": "Return to the author?",
+        "text": "Write what should be changed. The draft leaves the review list.",
+        "action": "Return"
+      }
+    },
+    "history": {
+      "title": "Publishing history",
+      "table": "Published versions",
+      "empty": "Nothing has been published yet.",
+      "number": "VERSION",
+      "state": "STATE",
+      "date": "PUBLISHED AT",
+      "actions": "ACTIONS",
+      "revision": "Version {number}",
+      "view": "View",
+      "viewName": "View: version {number}",
+      "restore": "Restore",
+      "restoreName": "Restore: version {number}",
+      "viewing": "Version {number}, {date}",
+      "close": "Close",
+      "restoreConfirm": {
+        "title": "Restore version {number}?",
+        "text": "It will be copied into the draft and replace the current draft. Readers see no change: publishing is a separate step.",
+        "action": "Restore"
+      }
+    },
+    "meta": {
+      "title": "About the lesson",
+      "lessonTitle": "Title",
+      "summary": "Summary",
+      "duration": "Minutes",
+      "level": "Level",
+      "levels": {
+        "1": "1 · beginner",
+        "2": "2 · intermediate",
+        "3": "3 · advanced"
+      },
+      "lastChecked": "Last checked",
+      "lab": "Lab template",
+      "labHint": "The id of the lab offered on the last step; empty for none. It is checked when the lesson is sent to review.",
+      "goals": "What the learner knows afterwards",
+      "goal": "Goal {n}",
+      "removeGoal": "Delete goal {n}",
+      "remove": "Delete",
+      "addGoal": "Add goal",
+      "sources": "Sources",
+      "sourcesHint": "The pages the statements of the lesson were checked against.",
+      "sourceTitle": "Source {n}: title",
+      "sourceUrl": "Source {n}: address",
+      "removeSource": "Delete source {n}",
+      "addSource": "Add source",
+      "versions": "Tool versions",
+      "tool": "Tool {n}",
+      "version": "Version of tool {n}",
+      "removeVersion": "Delete tool {n}",
+      "addVersion": "Add tool version"
+    },
+    "scene": {
+      "title": "Scene",
+      "cols": "Columns",
+      "rows": "Rows",
+      "nodeKind": "Node kind",
+      "addNode": "Add node",
+      "groupKind": "Group kind",
+      "addGroup": "Add group",
+      "mode": "A press in the canvas",
+      "modes": {
+        "arrange": "Arranges",
+        "link": "Draws a link",
+        "states": "Sets the step’s states"
+      },
+      "hints": {
+        "arrange": "Drag a node to a cell, or focus it and use the arrow keys. A group moves with the arrows and grows with Shift + arrows. Delete removes what has the focus.",
+        "linkFrom": "Press the node the link starts from.",
+        "linkTo": "The link starts from “{name}”. Press the node it goes to, or the same node to cancel.",
+        "states": "Step {step}: a press changes the state of a node or link, or a group’s wall."
+      },
+      "said": {
+        "blocked": "“{name}” cannot move there.",
+        "moved": "“{name}”: column {x}, row {y}.",
+        "removed": "Deleted: {name}.",
+        "noLink": "This link cannot be added: it exists already, or both ends are the same node.",
+        "linked": "Link added: {from} → {to}.",
+        "linkFrom": "The link starts from “{name}”.",
+        "linkCancelled": "Link cancelled.",
+        "full": "There is no free cell left.",
+        "added": "Added: {name}.",
+        "state": "{name}: {state}."
+      },
+      "inspector": {
+        "node": "Node: {id}",
+        "group": "Group: {id}",
+        "link": "Link: {from} → {to}"
+      },
+      "label": "Label",
+      "kind": "Kind",
+      "column": "Column",
+      "row": "Row",
+      "width": "Width",
+      "height": "Height",
+      "removeNode": "Delete node",
+      "removeGroup": "Delete group",
+      "removeLink": "Delete link",
+      "from": "From",
+      "to": "To",
+      "linkLabel": "Label on the link",
+      "links": "Links: {count}",
+      "linkName": "{from} → {to}",
+      "removeLinkName": "Delete link {from} → {to}",
+      "remove": "Delete",
+      "choose": "Choose a node",
+      "addLink": "Add link"
+    },
+    "canvas": {
+      "label": "Scene grid, {cols} columns by {rows} rows",
+      "group": "Group {kind} “{name}”: column {x}, row {y}, {w} wide, {h} high",
+      "groupWall": "Policy wall around “{name}”",
+      "link": "Link {from} → {to}",
+      "linkState": "Link {from} → {to}: {state}",
+      "node": "{kind} “{name}”: column {x}, row {y}",
+      "nodeState": "“{name}”: {state}"
+    },
+    "kinds": {
+      "node": {
+        "pod": "Pod",
+        "service": "Service",
+        "namespace": "Namespace",
+        "node": "Node",
+        "internet": "Internet",
+        "user": "User",
+        "file": "File",
+        "process": "Process",
+        "database": "Database",
+        "dns": "DNS",
+        "ingress": "Ingress",
+        "policy": "Policy",
+        "secret": "Secret",
+        "configmap": "ConfigMap",
+        "serviceaccount": "ServiceAccount",
+        "role": "Role",
+        "volume": "Volume"
+      },
+      "group": {
+        "namespace": "Namespace",
+        "node": "Node",
+        "cluster": "Cluster",
+        "zone": "Zone"
+      }
+    },
+    "states": {
+      "link": {
+        "ok": "allowed",
+        "blocked": "blocked",
+        "warning": "risky",
+        "hidden": "not shown"
+      },
+      "node": {
+        "normal": "normal",
+        "highlight": "highlighted",
+        "dim": "dimmed",
+        "hidden": "not shown"
+      }
+    },
+    "steps": {
+      "title": "Steps",
+      "timeline": "Order of the steps",
+      "untitled": "No title",
+      "broken": "problem",
+      "untranslated": "not translated",
+      "add": "Add step",
+      "duplicate": "Duplicate step",
+      "earlier": "Move earlier",
+      "later": "Move later",
+      "remove": "Delete step",
+      "said": {
+        "added": "Step {n} added.",
+        "duplicated": "Step {n} is a copy.",
+        "moved": "The step is now number {n} of {total}.",
+        "removed": "Step {n} deleted."
+      },
+      "heading": "Step {n} of {total}",
+      "short": "Name on the button",
+      "shortHint": "Up to 40 characters.",
+      "stepTitle": "Title",
+      "text": "Explanation",
+      "description": "Description of the picture for screen readers",
+      "descriptionHint": "Required. What the picture shows at this step, for people who do not see it.",
+      "points": "Short points",
+      "point": "Point {n}",
+      "removePoint": "Delete point {n}",
+      "removeItem": "Delete",
+      "addPoint": "Add point",
+      "codeLanguage": "Code language",
+      "code": "Code",
+      "codeHint": "Shown with a copy button; empty for none.",
+      "noScene": "The scene is empty: add nodes above.",
+      "linkStates": "Links at this step",
+      "noLinks": "The scene has no links.",
+      "linkName": "{from} → {to}",
+      "nodeStates": "Nodes at this step",
+      "noNodes": "The scene has no nodes.",
+      "walls": "Policy walls",
+      "noGroups": "The scene has no groups."
+    },
+    "player": {
+      "player": "Visual lesson: {title}",
+      "stepOf": "Step {step} / {total}",
+      "steps": "Steps",
+      "previous": "Previous",
+      "next": "Next step",
+      "goals": "What you will learn",
+      "goalsDone": "{done} of {total} learned",
+      "goalDone": "Learned",
+      "goalOpen": "Not yet",
+      "code": "Code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "labEyebrow": "Your turn",
+      "lab": "Lab: {title}",
+      "completed": "✓ Lesson completed",
+      "completeFailed": "Could not save that the lesson is completed.",
+      "retry": "Try again",
+      "picture": "Picture: {title}",
+      "legend": {
+        "title": "Legend",
+        "ok": "Allowed",
+        "blocked": "Blocked",
+        "warning": "Risky path",
+        "wall": "Policy wall"
+      },
+      "empty": "Nothing to show yet: the scene needs a node and the lesson a step."
+    },
+    "languages": {
+      "uz": "Uzbek",
+      "ru": "Russian",
+      "en": "English"
+    },
+    "saving": "Saving…"
   }
 }

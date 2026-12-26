@@ -361,6 +361,9 @@ importers:
       '@kubesec/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@kubesec/visual-editor':
+        specifier: workspace:*
+        version: link:../../packages/visual-editor
       '@kubesec/visual-lesson':
         specifier: workspace:*
         version: link:../../packages/visual-lesson

@@ -84,18 +84,3 @@ export const isSource = (source: Schemas["Source"]) =>
   source.title.trim() !== "" && /^https:\/\/[^\s/]+/i.test(source.url.trim());
 export const isToolVersion = (tool: Schemas["ToolVersion"]) =>
   tool.tool.trim() !== "" && tool.version.trim() !== "";
-
-/**
- * SLOT for the visual lesson editor of the teacher's area. The editor component is built in
- * another part of step 21 and is not merged here yet, so a visual lesson is listed with its
- * state and opens nothing, and "new visual lesson" is not offered. When the editor is merged:
- * give it pages under `/teach/content/visual/…` over `/api/v1/teach/visual-lessons/…`, and set
- * these two addresses. The list (`components/teach/visual-lessons.tsx`) and the drafts of the
- * teacher's home (`app/[locale]/(app)/teach/page.tsx`) then link by themselves.
- */
-export const visualEditor: {
-  /** The editor of one visual lesson. */
-  lesson: (id: string) => string;
-  /** The form of a new visual lesson. */
-  create: string;
-} | null = null;

@@ -26,6 +26,7 @@ describe("routes", () => {
       "/live/studio",
       "/teach",
       "/teach/content/lessons/1",
+      "/teach/content/visual/new",
     ])
       expect(isProtected(path)).toBe(true);
     for (const path of [

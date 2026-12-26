@@ -5,7 +5,8 @@ import { Panel } from "@/components/teach/panel";
 import { Link } from "@/i18n/navigation";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { formatters } from "@/lib/format";
-import { stateTone, visualEditor, type TextState } from "@/lib/teach";
+import { routes } from "@/lib/routes";
+import { stateTone, type TextState } from "@/lib/teach";
 
 type Visual = Schemas["VisualSummary"];
 
@@ -15,8 +16,8 @@ const stateOf = (visual: Visual): TextState =>
 
 /**
  * The visual lessons the teacher created (`GET /teach/visual-lessons`), each with its state.
- * The editor is the SLOT described at `visualEditor` in `lib/teach.ts`: until it is set, a row
- * opens nothing, there is no "new visual lesson" button, and a line says why.
+ * A row opens the lesson in the shared editor (`/teach/content/visual/[id]`, D-19.85); the
+ * button under the list makes a new one.
  */
 export async function VisualLessons({ visuals }: { visuals: Visual[] }) {
   const [t, ts, f] = await Promise.all([
@@ -32,22 +33,22 @@ export async function VisualLessons({ visuals }: { visuals: Visual[] }) {
         const name = visual.title ? (
           <span lang={CONTENT_LANG}>{visual.title}</span>
         ) : (
-          <span className="font-mono">{visual.slug}</span>
+          <span className="font-mono" data-i18n-skip="">
+            {visual.slug}
+          </span>
         );
         return (
           <span className="flex flex-col gap-0.5">
-            {visualEditor ? (
-              <Link
-                href={visualEditor.lesson(visual.id)}
-                className="text-fg hover:text-accent-hover touch-target underline underline-offset-2"
-              >
-                {name}
-              </Link>
-            ) : (
-              <span className="text-fg">{name}</span>
-            )}
+            <Link
+              href={routes.teachVisual(visual.id)}
+              className="text-fg hover:text-accent-hover touch-target underline underline-offset-2"
+            >
+              {name}
+            </Link>
             {visual.title ? (
-              <span className="text-12 text-subtle font-mono">{visual.slug}</span>
+              <span className="text-12 text-subtle font-mono" data-i18n-skip="">
+                {visual.slug}
+              </span>
             ) : null}
           </span>
         );
@@ -96,15 +97,9 @@ export async function VisualLessons({ visuals }: { visuals: Visual[] }) {
           minWidth={560}
         />
       )}
-      {visualEditor ? (
-        <Button asChild variant="outline" size="md" className="self-start">
-          <Link href={visualEditor.create}>{t("create")}</Link>
-        </Button>
-      ) : (
-        <p className="text-14 text-muted m-0" data-testid="visual-editor-slot">
-          {t("editorSoon")}
-        </p>
-      )}
+      <Button asChild variant="outline" size="md" className="self-start">
+        <Link href={routes.teachNewVisual}>{t("create")}</Link>
+      </Button>
     </Panel>
   );
 }

@@ -94,7 +94,7 @@ export default async function TeachLessonPage({ params, searchParams }: Props) {
     title: lessonTitle(lesson, pageLocale as Locale).title,
   });
   const labs: Reference[] = (catalogue?.tracks ?? []).flatMap((track) =>
-    track.labs.map((lab) => ({ id: lab.templateId, title: lab.title })),
+    track.labs.map((lab) => ({ id: lab.templateId, title: lab.title, lang: CONTENT_LANG })),
   );
   // The visual lessons of the stored text, drawn here by the reader's renderer: the form's
   // preview is a Client Component and cannot ask the API for them.
@@ -177,6 +177,7 @@ export default async function TeachLessonPage({ params, searchParams }: Props) {
                 visuals: (visuals ?? []).map((visual) => ({
                   id: visual.id,
                   title: visual.title ?? visual.slug,
+                  lang: CONTENT_LANG,
                 })),
               }}
               visualViews={visualViews}

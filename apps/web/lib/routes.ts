@@ -44,6 +44,11 @@ export const routes = {
     `/teach/content/lessons/${id}${lang && lang !== "uz" ? `?lang=${lang}` : ""}`,
   /** The form of a new lesson in a course the teacher teaches. */
   teachNewLesson: (courseId: string) => `/teach/content/lessons/new?course=${courseId}`,
+  /** The editor of one of the teacher's visual lessons, and the form of a new one. */
+  teachVisual: (id: string) => `/teach/content/visual/${id}`,
+  teachVisualRevision: (id: string, revision: string) =>
+    `/teach/content/visual/${id}?revision=${revision}#revision`,
+  teachNewVisual: "/teach/content/visual/new",
   teachProfile: "/teach/profile",
   /** A teacher's public page (only when the teacher made it public). */
   teacherPage: (slug: string) => `/teachers/${slug}`,

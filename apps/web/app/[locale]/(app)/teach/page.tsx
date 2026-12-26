@@ -155,25 +155,17 @@ export default async function TeachHomePage({ searchParams }: { searchParams: Se
                           {t(`drafts.${draft.kind}`)} · {draft.locale.toUpperCase()}
                         </span>
                       </span>
-                      {draft.kind === "lesson" ? (
-                        <Link
-                          href={routes.teachLesson(draft.id, draft.locale)}
-                          lang={draft.locale}
-                          className="text-15 text-fg hover:text-accent-hover touch-target font-semibold wrap-anywhere underline underline-offset-2"
-                        >
-                          {draft.title}
-                        </Link>
-                      ) : (
-                        // The visual lesson editor of the teacher's area is not built yet: a
-                        // visual draft is listed with its state and opens nothing (see
-                        // components/teach/visual-lessons.tsx for the slot).
-                        <span
-                          lang={draft.locale}
-                          className="text-15 text-fg font-semibold wrap-anywhere"
-                        >
-                          {draft.title}
-                        </span>
-                      )}
+                      <Link
+                        href={
+                          draft.kind === "lesson"
+                            ? routes.teachLesson(draft.id, draft.locale)
+                            : routes.teachVisual(draft.id)
+                        }
+                        lang={draft.locale}
+                        className="text-15 text-fg hover:text-accent-hover touch-target font-semibold wrap-anywhere underline underline-offset-2"
+                      >
+                        {draft.title}
+                      </Link>
                       {draft.courseTitle ? (
                         <span lang={CONTENT_LANG} className="text-13 text-muted">
                           {draft.courseTitle}
