@@ -1171,6 +1171,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `classes.gradebook.filter.all` | Barchasi | All | web · classes |
 | `classes.gradebook.filter.late` | Kechikkanlar | Late | web · classes |
 | `classes.gradebook.filter.missing` | Topshirmaganlar | Not submitted | web · classes |
+| `classes.gradebook.studentProgress` | {name}: progressni ochish | {name}: open progress | web · classes |
 | `classes.assign.title` | Topshiriq berish | Give an assignment | web · classes |
 | `classes.assign.kind` | Turi | Type | web · classes |
 | `classes.assign.lesson` | Dars | Lesson | web · classes |
@@ -1180,6 +1181,14 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `classes.assign.allowLate` | Kechikib topshirishga ruxsat | Allow late submissions | web · classes |
 | `classes.assign.submit` | Topshiriqni yuborish | Send assignment | web · classes |
 | `classes.assign.sent` | Topshiriq yuborildi | Assignment sent | web · classes |
+| `classes.assign.lab` | Lab | Lab | web · classes |
+| `classes.assign.quiz` | Test | Quiz | web · classes |
+| `classes.assign.pickLab` | Labni tanlang | Choose a lab | web · classes |
+| `classes.assign.pickQuiz` | Testni tanlang | Choose a quiz | web · classes |
+| `classes.assign.noLabs` | Nashr qilingan lab yoʻq. | There are no published labs. | web · classes |
+| `classes.assign.noQuizzes` | Bu kursda test yoʻq. | This course has no quiz. | web · classes |
+| `classes.assign.dueHint` | Toshkent vaqti bilan. Boʻsh qoldirilsa, topshiriq muddatsiz boʻladi. | Tashkent time. Left empty, the assignment has no deadline. | web · classes |
+| `classes.assign.labNote` | Lab topshiriq berilgan paytdan keyin oʻtilgandagina bajarilgan hisoblanadi. | A lab counts only when it is passed after the assignment was made. | web · classes |
 | `classes.announce.title` | Eʼlon yozish | Write an announcement | web · classes |
 | `classes.announce.label` | Eʼlon matni | Announcement text | web · classes |
 | `classes.announce.placeholder` | Sinfga savol yoki izoh yozing… | Write a question or comment to the class… | web · classes |
@@ -1207,6 +1216,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `classes.roster.removeTitle` | <content>{name}</content> sinfdan chiqarilsinmi? | Remove <content>{name}</content> from the class? | web · classes |
 | `classes.roster.removeText` | Talaba sinfni koʻrmaydi; natijalari saqlanadi. | The student will no longer see the class; their results are kept. | web · classes |
 | `classes.roster.cancel` | Bekor qilish | Cancel | web · classes |
+| `classes.roster.progress` | Progress | Progress | web · classes |
+| `classes.roster.progressOf` | Progress: {name} | Progress: {name} | web · classes |
 | `classes.menu.archive` | Sinfni arxivlash | Archive class | web · classes |
 | `classes.menu.restore` | Arxivdan qaytarish | Restore from archive | web · classes |
 | `classes.menu.leave` | Sinfdan chiqish | Leave class | web · classes |
@@ -1245,6 +1256,62 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `classes.openLesson` | Darsni ochish | Open lesson | web · classes |
 | `classes.noNextLive` | Rejalashtirilgan dars yoʻq. | No lessons scheduled. | web · classes |
 | `classes.scheduleLive` | Jonli dars rejalashtirish | Schedule a live lesson | web · classes |
+| `classes.progressByLesson.title` | Darslar boʻyicha progress | Progress by lesson | web · classes |
+| `classes.progressByLesson.text` | Topshiriqlarda koʻrsatilgan kurslarning darslari va lablar: nechta talaba tugatgan va nechtasi faqat boshlagan. | The lessons of the assigned courses and the assigned labs: how many students completed each and how many only started. | web · classes |
+| `classes.progressByLesson.empty` | Topshiriq berilgach, bu yerda darslar boʻyicha progress koʻrinadi. | Once there are assignments, progress by lesson is shown here. | web · classes |
+| `classes.progressByLesson.course` | Kurs | Course | web · classes |
+| `classes.progressByLesson.allCourses` | Barcha kurslar va lablar | All courses and labs | web · classes |
+| `classes.progressByLesson.show` | Koʻrsatish | Show | web · classes |
+| `classes.progressByLesson.lesson` | DARS | LESSON | web · classes |
+| `classes.progressByLesson.lab` | LAB | LAB | web · classes |
+| `classes.progressByLesson.done` | TUGATGAN | COMPLETED | web · classes |
+| `classes.progressByLesson.started` | BOSHLAGAN | STARTED | web · classes |
+| `classes.progressByLesson.score` | OʻRTACHA BALL | AVERAGE SCORE | web · classes |
+| `classes.progressByLesson.of` | {n}/{total} | {n}/{total} | web · classes |
+| `classes.progressByLesson.lessonsOf` | {title}: darslar | {title}: lessons | web · classes |
+| `classes.progressByLesson.labs` | Berilgan lablar | Assigned labs | web · classes |
+| `classes.progressByLesson.deletedLab` | Oʻchirilgan lab | Deleted lab | web · classes |
+| `classes.student.back` | ← Sinfga qaytish | ← Back to the class | web · classes |
+| `classes.student.title` | {name}: progress | {name}: progress | web · classes |
+| `classes.student.unnamed` | Ismsiz talaba | Unnamed student | web · classes |
+| `classes.student.progress` | Topshiriqlar bajarilishi | Assignments completed | web · classes |
+| `classes.student.joined` | Sinfga qoʻshilgan | Joined the class | web · classes |
+| `classes.student.last` | Oxirgi faollik | Last activity | web · classes |
+| `classes.student.never` | Hali yoʻq | None yet | web · classes |
+| `classes.student.assignments` | Topshiriqlar | Assignments | web · classes |
+| `classes.student.noAssignments` | Bu sinfda hali topshiriq yoʻq. | This class has no assignments yet. | web · classes |
+| `classes.student.assignment` | TOPSHIRIQ | ASSIGNMENT | web · classes |
+| `classes.student.due` | MUDDAT | DUE | web · classes |
+| `classes.student.status` | HOLAT | STATUS | web · classes |
+| `classes.student.completed` | BAJARILGAN | COMPLETED | web · classes |
+| `classes.student.lessonsOf` | {title}: darslar | {title}: lessons | web · classes |
+| `classes.student.lesson` | DARS | LESSON | web · classes |
+| `classes.student.state` | HOLAT | STATE | web · classes |
+| `classes.student.score` | ENG YAXSHI BALL | BEST SCORE | web · classes |
+| `classes.student.activity` | OXIRGI FAOLLIK | LAST ACTIVITY | web · classes |
+| `classes.student.done` | Tugatgan | Completed | web · classes |
+| `classes.student.started` | Boshlagan | Started | web · classes |
+| `classes.student.notStarted` | Boshlamagan | Not started | web · classes |
+| `classes.student.labs` | Berilgan lablar | Assigned labs | web · classes |
+| `classes.student.lab` | LAB | LAB | web · classes |
+| `classes.student.passed` | Oʻtgan | Passed | web · classes |
+| `classes.student.deleted` | Oʻchirilgan material | Deleted material | web · classes |
+| `classes.announcements.title` | Eʼlonlar | Announcements | web · classes |
+| `classes.announcements.empty` | Hozircha eʼlon yoʻq. | No announcements yet. | web · classes |
+| `classes.announcements.edited` | tahrirlangan: {date} | edited: {date} | web · classes |
+| `classes.announcements.edit` | Tahrirlash | Edit | web · classes |
+| `classes.announcements.editOf` | Eʼlonni tahrirlash: {date} | Edit the announcement of {date} | web · classes |
+| `classes.announcements.delete` | Oʻchirish | Delete | web · classes |
+| `classes.announcements.deleteOf` | Eʼlonni oʻchirish: {date} | Delete the announcement of {date} | web · classes |
+| `classes.announcements.editTitle` | Eʼlonni tahrirlash | Edit the announcement | web · classes |
+| `classes.announcements.editText` | Talabalar eʼlon tahrirlanganini va qachon tahrirlanganini koʻradi. | Students see that the announcement was edited, and when. | web · classes |
+| `classes.announcements.body` | Eʼlon matni | Text of the announcement | web · classes |
+| `classes.announcements.save` | Saqlash | Save | web · classes |
+| `classes.announcements.saved` | Eʼlon saqlandi | The announcement is saved | web · classes |
+| `classes.announcements.deleteTitle` | Eʼlon oʻchirilsinmi? | Delete the announcement? | web · classes |
+| `classes.announcements.deleteText` | Eʼlon sinf lentasidan olib tashlanadi. Buni qaytarib boʻlmaydi. | The announcement is removed from the class feed. This cannot be undone. | web · classes |
+| `classes.announcements.deleted` | Eʼlon oʻchirildi | The announcement is deleted | web · classes |
+| `classes.announcements.cancel` | Bekor qilish | Cancel | web · classes |
 | `live.title` | Jonli darslar | Live lessons | web · live |
 | `live.subtitle` | Maʼruzalar jadvali, hozirgi efir va dars yozuvlari | Lecture schedule, the current stream and lesson recordings | web · live |
 | `live.pageLabel` | Jonli dars | Live lesson | web · live |
@@ -1482,6 +1549,474 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `localeOffer.language.uz` | oʻzbek tili | Uzbek | web · localeOffer |
 | `localeOffer.language.ru` | rus tili | Russian | web · localeOffer |
 | `localeOffer.language.en` | ingliz tili | English | web · localeOffer |
+| `teach.title` | Oʻqituvchi kabineti | Teacher’s home | web · teach |
+| `teach.subtitle` | Sinflaringiz, jonli darslaringiz va dars matnlaringiz bir joyda | Your classes, live lessons and lesson texts in one place | web · teach |
+| `teach.onlyTeachers` | Bu boʻlim oʻqituvchilar uchun. | This area is for teachers. | web · teach |
+| `teach.toClasses` | Sinfxonalarim | My classes | web · teach |
+| `teach.mode` | Oʻqituvchi kabineti | Teacher’s home | web · teach |
+| `teach.nav.label` | Oʻqituvchi boʻlimi | Teacher’s area | web · teach |
+| `teach.nav.home` | Umumiy koʻrinish | Overview | web · teach |
+| `teach.nav.content` | Dars matnlari | Lesson texts | web · teach |
+| `teach.nav.profile` | Ommaviy sahifa | Public page | web · teach |
+| `teach.state.missing` | Yozilmagan | Not written | web · teach |
+| `teach.state.draft` | Qoralama | Draft | web · teach |
+| `teach.state.submitted` | Koʻrib chiqilmoqda | In review | web · teach |
+| `teach.state.returned` | Qaytarilgan | Returned | web · teach |
+| `teach.state.published` | Nashr qilingan | Published | web · teach |
+| `teach.state.superseded` | Almashtirilgan | Superseded | web · teach |
+| `teach.kind.video` | Video | Video | web · teach |
+| `teach.kind.text` | Matn | Text | web · teach |
+| `teach.kind.lab` | Lab | Lab | web · teach |
+| `teach.kind.quiz` | Test | Quiz | web · teach |
+| `teach.kind.visual` | Vizual dars | Visual lesson | web · teach |
+| `teach.home.classes.title` | Sinflarim | My classes | web · teach |
+| `teach.home.classes.empty` | Hozircha siz oʻqitadigan sinf yoʻq. | You don’t teach any class yet. | web · teach |
+| `teach.home.classes.create` | Sinf yaratish | Create a class | web · teach |
+| `teach.home.classes.students` | {n, plural, other {# talaba}} | {n, plural, one {# student} other {# students}} | web · teach |
+| `teach.home.classes.average` | Oʻrtacha bajarilish | Average completion | web · teach |
+| `teach.home.classes.nextLive` | Keyingi jonli dars: {date} | Next live lesson: {date} | web · teach |
+| `teach.home.classes.onAir` | Jonli dars hozir efirda | A live lesson is on air now | web · teach |
+| `teach.home.classes.noLive` | Jonli dars rejalashtirilmagan | No live lesson planned | web · teach |
+| `teach.home.live.title` | Jonli darslarim | My live lessons | web · teach |
+| `teach.home.live.today` | Bugun | Today | web · teach |
+| `teach.home.live.upcoming` | Keyingi 14 kun | Next 14 days | web · teach |
+| `teach.home.live.noneToday` | Bugun jonli darsingiz yoʻq. | You have no live lesson today. | web · teach |
+| `teach.home.live.noneUpcoming` | Keyingi 14 kunga dars rejalashtirilmagan. | Nothing is planned for the next 14 days. | web · teach |
+| `teach.home.live.onAir` | EFIRDA | ON AIR | web · teach |
+| `teach.home.live.minutes` | {n} daqiqa | {n} min | web · teach |
+| `teach.home.live.studio` | Studiyani ochish | Open the studio | web · teach |
+| `teach.home.live.studioFor` | Studiyani ochish: {title} | Open the studio: {title} | web · teach |
+| `teach.home.live.schedule` | Dars rejalashtirish | Plan a lesson | web · teach |
+| `teach.home.live.open` | Hammaga ochiq | Open to everyone | web · teach |
+| `teach.home.overdue.title` | Muddati oʻtgan topshiriqlar | Overdue assignments | web · teach |
+| `teach.home.overdue.text` | Muddati oʻtgan va hali hamma bajarmagan topshiriqlar. Testlar va lablarni platforma oʻzi tekshiradi, shuning uchun bu yerda baho qoʻyilmaydi. | Assignments past their deadline that not everyone has completed. The platform checks quizzes and labs itself, so there is nothing to grade here. | web · teach |
+| `teach.home.overdue.empty` | Muddati oʻtgan topshiriq yoʻq. | No overdue assignments. | web · teach |
+| `teach.home.overdue.due` | Muddat: {date} | Due: {date} | web · teach |
+| `teach.home.overdue.missing` | {total} talabadan {n} tasi bajarmagan | {n} of {total} students have not completed it | web · teach |
+| `teach.home.overdue.late` | Kechikib bajarish hisobga olinadi | Late completion still counts | web · teach |
+| `teach.home.overdue.noLate` | Kechikib bajarish hisobga olinmaydi | Late completion does not count | web · teach |
+| `teach.home.overdue.deleted` | Oʻchirilgan material | Deleted material | web · teach |
+| `teach.home.overdue.names` | Bajarmagan talabalar | Students who have not completed it | web · teach |
+| `teach.home.overdue.unnamed` | Ismsiz talaba | Unnamed student | web · teach |
+| `teach.home.overdue.openClass` | Sinfni ochish | Open the class | web · teach |
+| `teach.home.stuck.title` | Toʻxtab qolgan talabalar | Students who have stopped | web · teach |
+| `teach.home.stuck.text` | Ochiq topshirigʻi bor va {days} kun yoki undan koʻp vaqt davomida hech narsa qilmagan talabalar. | Students with an open assignment who have done nothing for {days} days or more. | web · teach |
+| `teach.home.stuck.days` | Faol boʻlmagan kunlar | Days without activity | web · teach |
+| `teach.home.stuck.option` | {n} kun | {n, plural, one {# day} other {# days}} | web · teach |
+| `teach.home.stuck.empty` | Bunday talaba yoʻq. | No such students. | web · teach |
+| `teach.home.stuck.idle` | {n} kun faol emas | {n, plural, one {# day} other {# days}} idle | web · teach |
+| `teach.home.stuck.last` | Oxirgi faollik: {date} | Last activity: {date} | web · teach |
+| `teach.home.stuck.never` | Hali hech narsa qilmagan | Has not done anything yet | web · teach |
+| `teach.home.stuck.assignment` | Ochiq topshiriq: <content>{title}</content> | Open assignment: <content>{title}</content> | web · teach |
+| `teach.home.stuck.open` | Progressini koʻrish | View progress | web · teach |
+| `teach.home.stuck.openFor` | Progressini koʻrish: {name} | View progress: {name} | web · teach |
+| `teach.home.drafts.title` | Qoralamalarim | My drafts | web · teach |
+| `teach.home.drafts.empty` | Hozircha qoralamangiz yoʻq. | You have no drafts yet. | web · teach |
+| `teach.home.drafts.lesson` | Dars matni | Lesson text | web · teach |
+| `teach.home.drafts.visual` | Vizual dars | Visual lesson | web · teach |
+| `teach.home.drafts.note` | Koʻrib chiquvchining izohi: | The reviewer’s note: | web · teach |
+| `teach.home.drafts.updated` | Oʻzgartirilgan: {date} | Changed: {date} | web · teach |
+| `teach.home.drafts.all` | Barcha dars matnlari | All lesson texts | web · teach |
+| `teach.content.title` | Dars matnlari | Lesson texts | web · teach |
+| `teach.content.subtitle` | Siz oʻqitadigan kurslarning darslari. Matnni yozing va koʻrib chiqishga yuboring: uni administrator nashr qiladi. | The lessons of the courses you teach. Write a text and send it for review: an administrator publishes it. | web · teach |
+| `teach.content.drafts` | Qoralamalarim | My drafts | web · teach |
+| `teach.content.noDrafts` | Hozircha qoralamangiz yoʻq. Quyidagi kurslardan darsni tanlang. | You have no drafts yet. Pick a lesson from the courses below. | web · teach |
+| `teach.content.courses` | Kurslarim | My courses | web · teach |
+| `teach.content.noCourses` | Sizga hali kurs biriktirilmagan. Kursga oʻqituvchini administrator biriktiradi. | No course is assigned to you yet. An administrator assigns teachers to a course. | web · teach |
+| `teach.content.lessons` | {title} darslari | Lessons of {title} | web · teach |
+| `teach.content.lesson` | DARS | LESSON | web · teach |
+| `teach.content.kind` | TUR | KIND | web · teach |
+| `teach.content.languages` | TILLAR | LANGUAGES | web · teach |
+| `teach.content.untitled` | Nomsiz dars | Untitled lesson | web · teach |
+| `teach.content.newLesson` | Yangi dars | New lesson | web · teach |
+| `teach.content.newLessonIn` | Yangi dars: {title} | New lesson: {title} | web · teach |
+| `teach.content.edit` | <content>{language}</content> matnini ochish: {title} | Open the <content>{language}</content> text: {title} | web · teach |
+| `teach.content.note` | Koʻrib chiquvchining izohi: | The reviewer’s note: | web · teach |
+| `teach.content.updated` | Oʻzgartirilgan: {date} | Changed: {date} | web · teach |
+| `teach.content.visual.title` | Vizual darslarim | My visual lessons | web · teach |
+| `teach.content.visual.text` | Siz yaratgan vizual darslar va ularning holati. | The visual lessons you created and where they stand. | web · teach |
+| `teach.content.visual.empty` | Hozircha vizual dars yaratmagansiz. | You have not created a visual lesson yet. | web · teach |
+| `teach.content.visual.name` | VIZUAL DARS | VISUAL LESSON | web · teach |
+| `teach.content.visual.state` | HOLAT | STATE | web · teach |
+| `teach.content.visual.used` | DARSLARDA | IN LESSONS | web · teach |
+| `teach.content.visual.changed` | OʻZGARTIRILGAN | CHANGED | web · teach |
+| `teach.content.visual.publishedNumber` | {number}-nashr chiqqan | Revision {number} is published | web · teach |
+| `teach.content.visual.create` | Yangi vizual dars | New visual lesson | web · teach |
+| `teach.content.visual.editorSoon` | Vizual dars muharriri bu boʻlimga keyinroq qoʻshiladi. Hozircha vizual darsni administrator yaratadi va tahrirlaydi. | The visual lesson editor will be added to this area later. For now an administrator creates and edits visual lessons. | web · teach |
+| `teach.content.create.title` | Yangi dars | New lesson | web · teach |
+| `teach.content.create.text` | Dars modul oxiriga qoʻshiladi. Administrator oʻzbekcha matnni nashr qilmaguncha talabalar uni koʻrmaydi. | The lesson is added at the end of a module. Students do not see it until an administrator publishes its Uzbek text. | web · teach |
+| `teach.content.create.course` | Kurs | Course | web · teach |
+| `teach.content.create.module` | Modul | Module | web · teach |
+| `teach.content.create.name` | Darsning oʻzbekcha nomi | The lesson’s Uzbek title | web · teach |
+| `teach.content.create.kind` | Dars turi | Kind of lesson | web · teach |
+| `teach.content.create.kindText` | Matnli dars | Text lesson | web · teach |
+| `teach.content.create.kindVisual` | Vizual dars | Visual lesson | web · teach |
+| `teach.content.create.visual` | Vizual dars | Visual lesson | web · teach |
+| `teach.content.create.noVisuals` | Vizual dars qoʻshish uchun avval vizual dars yaratilgan boʻlishi kerak. | To add a visual lesson, the visual lesson itself has to exist first. | web · teach |
+| `teach.content.create.slug` | URL nomi (ixtiyoriy) | Name in the address (optional) | web · teach |
+| `teach.content.create.slugHint` | Kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, nomdan yasaladi. | Lowercase Latin letters, digits and hyphens. Left empty, it is made from the title. | web · teach |
+| `teach.content.create.slugTaken` | Bu kursda shunday URL nomli dars bor. | This course already has a lesson with this name in its address. | web · teach |
+| `teach.content.create.submit` | Dars yaratish | Create the lesson | web · teach |
+| `teach.content.create.back` | Dars matnlariga qaytish | Back to the lesson texts | web · teach |
+| `teach.editor.back` | ← Dars matnlari | ← Lesson texts | web · teach |
+| `teach.editor.languages` | Matn tili | Language of the text | web · teach |
+| `teach.editor.fallback` | Bu tilda hali hech narsa nashr qilinmagan. Shu tilni tanlagan talabalar bu matn nashr qilinguncha oʻzbekcha matnni koʻradi. | Nothing is published in this language yet. Students who chose it get the Uzbek text until this one is published. | web · teach |
+| `teach.editor.text` | Darsning shu tildagi matni | The lesson’s text in this language | web · teach |
+| `teach.editor.fields.title` | Sarlavha | Title | web · teach |
+| `teach.editor.fields.summary` | Qisqa tavsif | Summary | web · teach |
+| `teach.editor.fields.summaryHint` | Sarlavha ostidagi bir-ikki gap, 600 belgigacha. | A sentence or two under the title, up to 600 characters. | web · teach |
+| `teach.editor.fields.goals` | Talaba nimani oʻrganadi | What the student learns | web · teach |
+| `teach.editor.fields.goalsHint` | Har bir maqsad alohida qatorda. | One goal per line. | web · teach |
+| `teach.editor.fields.shortTitle` | Qisqa nomi (ixtiyoriy) | Short title (optional) | web · teach |
+| `teach.editor.fields.shortTitleHint` | Oldingi va keyingi dars havolalarida koʻrinadi. | Shown in the links to the previous and the next lesson. | web · teach |
+| `teach.editor.problems.required` | Bu maydonni toʻldiring. | Fill in this field. | web · teach |
+| `teach.editor.problems.tooLong` | Matn juda uzun. | The text is too long. | web · teach |
+| `teach.editor.problems.tooMany` | Koʻpi bilan 12 ta maqsad. | At most 12 goals. | web · teach |
+| `teach.editor.bar.label` | Saqlash va yuborish | Save and send | web · teach |
+| `teach.editor.bar.fix` | Saqlanmadi. Belgilangan maydonlarni tuzating. | Not saved. Fix the marked fields. | web · teach |
+| `teach.editor.bar.fixBlocks` | Xato bor bloklar: {blocks}. | Blocks with problems: {blocks}. | web · teach |
+| `teach.editor.bar.unsaved` | Saqlanmagan oʻzgarishlar bor | There are unsaved changes | web · teach |
+| `teach.editor.bar.clean` | Saqlanmagan oʻzgarish yoʻq | No unsaved changes | web · teach |
+| `teach.editor.bar.preview` | Oldindan koʻrish | Preview | web · teach |
+| `teach.editor.bar.hidePreview` | Koʻrinishni yashirish | Hide the preview | web · teach |
+| `teach.editor.bar.save` | Qoralamani saqlash | Save draft | web · teach |
+| `teach.editor.bar.saving` | Saqlanmoqda… | Saving… | web · teach |
+| `teach.editor.bar.submit` | Koʻrib chiqishga yuborish | Submit for review | web · teach |
+| `teach.editor.bar.discard` | Qoralamani oʻchirish | Discard the draft | web · teach |
+| `teach.editor.said.saved` | Qoralama saqlandi | Draft saved | web · teach |
+| `teach.editor.said.submitted` | Koʻrib chiqishga yuborildi | Sent for review | web · teach |
+| `teach.editor.said.discarded` | Qoralama oʻchirildi | Draft discarded | web · teach |
+| `teach.editor.said.loaded` | Boshqa qoralama yuklandi | The other draft is loaded | web · teach |
+| `teach.editor.said.restored` | {number}-nashr qoralamaga koʻchirildi. U hali nashr qilinmagan. | Revision {number} is copied into the draft. It is not published yet. | web · teach |
+| `teach.editor.submitted.title` | Bu matn koʻrib chiqilmoqda | This text is in review | web · teach |
+| `teach.editor.submitted.text` | Administrator uni nashr qilmaguncha yoki izoh bilan qaytarmaguncha matnni oʻzgartirib boʻlmaydi. Quyida yuborilgan matn talabalar koʻradigan koʻrinishda. | The text cannot be changed until an administrator publishes it or returns it with a note. Below is what was sent, as students will see it. | web · teach |
+| `teach.editor.submitted.sent` | {date} da yuborilgan. | Sent on {date}. | web · teach |
+| `teach.editor.returned.title` | Matn izoh bilan qaytarildi | The text was returned with a note | web · teach |
+| `teach.editor.returned.at` | {date} da qaytarilgan. | Returned on {date}. | web · teach |
+| `teach.editor.returned.text` | Matnni tuzatib, yana koʻrib chiqishga yuboring. | Correct the text and send it for review again. | web · teach |
+| `teach.editor.stale.title` | Bu qoralamani boshqa odam saqladi | Someone else saved this draft | web · teach |
+| `teach.editor.stale.text` | U {date} da, siz bu sahifani ochganingizdan keyin saqlangan. Sizning matningiz formada turibdi va saqlanmagan. | It was saved on {date}, after you opened this page. Your text is still in the form and is not saved. | web · teach |
+| `teach.editor.stale.gone` | Siz bu sahifani ochganingizdan keyin qoralama oʻchirildi yoki nashr qilindi. Sizning matningiz formada turibdi va saqlanmagan. | After you opened this page the draft was discarded or published. Your text is still in the form and is not saved. | web · teach |
+| `teach.editor.stale.load` | Boshqa qoralamani yuklash | Load the other draft | web · teach |
+| `teach.editor.stale.overwrite` | Menikini yangi qoralama sifatida saqlash | Save mine as the new draft | web · teach |
+| `teach.editor.stale.loadConfirm.title` | Boshqa qoralama yuklansinmi? | Load the other draft? | web · teach |
+| `teach.editor.stale.loadConfirm.text` | Bu formaga yozgan matningiz yoʻqoladi. | What you typed in this form will be lost. | web · teach |
+| `teach.editor.stale.loadConfirm.action` | Yuklash | Load | web · teach |
+| `teach.editor.discardConfirm.title` | Qoralama oʻchirilsinmi? | Discard the draft? | web · teach |
+| `teach.editor.discardConfirm.text` | Nashr qilinmagan oʻzgarishlar yoʻqoladi. Nashr qilingan matn oʻzgarmaydi. | Unpublished changes are lost. The published text stays as it is. | web · teach |
+| `teach.editor.discardConfirm.action` | Oʻchirish | Discard | web · teach |
+| `teach.editor.cancel` | Bekor qilish | Cancel | web · teach |
+| `teach.editor.status.title` | Holat | State | web · teach |
+| `teach.editor.status.state` | Shu til | This language | web · teach |
+| `teach.editor.status.revision` | {number}-nashr {date} da nashr qilingan. | Revision {number} was published on {date}. | web · teach |
+| `teach.editor.status.neverPublished` | Bu tilda hali nashr qilinmagan. | Not published in this language yet. | web · teach |
+| `teach.editor.status.saved` | Qoralama {date} da saqlangan. | The draft was saved on {date}. | web · teach |
+| `teach.editor.history.title` | Nashrlar tarixi | Publishing history | web · teach |
+| `teach.editor.history.empty` | Bu tilda hali hech narsa nashr qilinmagan. | Nothing is published in this language yet. | web · teach |
+| `teach.editor.history.text` | Faqat oʻzingiz yozgan nashrni qoralamaga tiklay olasiz. | You can restore into the draft only a revision you wrote. | web · teach |
+| `teach.editor.history.table` | Nashr qilingan versiyalar | Published revisions | web · teach |
+| `teach.editor.history.number` | NASHR | REVISION | web · teach |
+| `teach.editor.history.state` | HOLAT | STATE | web · teach |
+| `teach.editor.history.date` | NASHR VAQTI | PUBLISHED | web · teach |
+| `teach.editor.history.actions` | AMALLAR | ACTIONS | web · teach |
+| `teach.editor.history.revision` | {number}-nashr | Revision {number} | web · teach |
+| `teach.editor.history.view` | Koʻrish | View | web · teach |
+| `teach.editor.history.viewName` | Koʻrish: {number}-nashr | View: revision {number} | web · teach |
+| `teach.editor.history.restore` | Tiklash | Restore | web · teach |
+| `teach.editor.history.restoreName` | Tiklash: {number}-nashr | Restore: revision {number} | web · teach |
+| `teach.editor.history.viewing` | {number}-nashr, {date} | Revision {number}, {date} | web · teach |
+| `teach.editor.history.close` | Yopish | Close | web · teach |
+| `teach.editor.history.notYours` | Bu nashrni boshqa odam yozgan, uni tiklay olmaysiz. | Someone else wrote this revision; you cannot restore it. | web · teach |
+| `teach.editor.history.restoreConfirm.title` | {number}-nashr tiklansinmi? | Restore revision {number}? | web · teach |
+| `teach.editor.history.restoreConfirm.text` | Uning matni qoralamaga koʻchiriladi va hozirgi qoralama oʻrnini egallaydi. Talabalar uchun hech narsa oʻzgarmaydi. | Its text is copied into the draft and replaces the current draft. Nothing changes for students. | web · teach |
+| `teach.editor.history.restoreConfirm.action` | Tiklash | Restore | web · teach |
+| `teach.editor.meta.title` | Dars maʼlumotlari | Lesson details | web · teach |
+| `teach.editor.meta.text` | Barcha tillarda bir xil. Matndan alohida, darhol saqlanadi. | The same in every language. Saved at once, apart from the text. | web · teach |
+| `teach.editor.meta.locked` | Dars nashr qilingan, shuning uchun bu maʼlumotlarni faqat administrator oʻzgartiradi. | The lesson is published, so only an administrator changes these details. | web · teach |
+| `teach.editor.meta.level` | Daraja | Level | web · teach |
+| `teach.editor.meta.levelOfCourse` | Kursniki bilan bir xil | The same as the course | web · teach |
+| `teach.editor.meta.levels.1` | Boshlangʻich | Beginner | web · teach |
+| `teach.editor.meta.levels.2` | Oʻrta | Intermediate | web · teach |
+| `teach.editor.meta.levels.3` | Yuqori | Advanced | web · teach |
+| `teach.editor.meta.minutes` | Davomiyligi, daqiqa | Length, minutes | web · teach |
+| `teach.editor.meta.lastChecked` | Oxirgi tekshirilgan sana | Last checked on | web · teach |
+| `teach.editor.meta.prerequisites` | Avval oʻtilishi kerak darslar | Lessons to take first | web · teach |
+| `teach.editor.meta.noLessons` | Kursda boshqa dars yoʻq. | The course has no other lessons. | web · teach |
+| `teach.editor.meta.labs` | Bogʻliq lablar | Related labs | web · teach |
+| `teach.editor.meta.noLabs` | Lab topilmadi. | No labs found. | web · teach |
+| `teach.editor.meta.sources` | Manbalar | Sources | web · teach |
+| `teach.editor.meta.sourceN` | {n}-manba | Source {n} | web · teach |
+| `teach.editor.meta.sourceTitle` | Nomi | Title | web · teach |
+| `teach.editor.meta.sourceUrl` | Manzili (https://…) | Address (https://…) | web · teach |
+| `teach.editor.meta.addSource` | Manba qoʻshish | Add a source | web · teach |
+| `teach.editor.meta.tools` | Vosita versiyalari | Tool versions | web · teach |
+| `teach.editor.meta.toolN` | {n}-vosita | Tool {n} | web · teach |
+| `teach.editor.meta.tool` | Vosita | Tool | web · teach |
+| `teach.editor.meta.version` | Versiya | Version | web · teach |
+| `teach.editor.meta.addTool` | Vosita qoʻshish | Add a tool | web · teach |
+| `teach.editor.meta.remove` | Olib tashlash | Remove | web · teach |
+| `teach.editor.meta.removeN` | Olib tashlash: {name} | Remove: {name} | web · teach |
+| `teach.editor.meta.incomplete` | Har bir manbada nom va https:// bilan boshlanadigan manzil, har bir vositada nom va versiya boʻlishi kerak. | Every source needs a title and an address that starts with https://, every tool a name and a version. | web · teach |
+| `teach.editor.meta.none` | Koʻrsatilmagan | Not given | web · teach |
+| `teach.editor.meta.save` | Maʼlumotlarni saqlash | Save details | web · teach |
+| `teach.editor.meta.saved` | Maʼlumotlar saqlandi | Details saved | web · teach |
+| `teach.profile.title` | Ommaviy sahifam | My public page | web · teach |
+| `teach.profile.subtitle` | Oʻqituvchi sifatida siz haqingizdagi sahifa. Uni koʻrsatish yoki koʻrsatmaslikni oʻzingiz hal qilasiz. | A page about you as a teacher. You decide whether it is shown. | web · teach |
+| `teach.profile.hidden.title` | Sahifangizni administrator yashirgan | An administrator has hidden your page | web · teach |
+| `teach.profile.hidden.text` | Quyidagi sozlamadan qatʼi nazar, sahifani hozir hech kim koʻrmaydi. Buni faqat administrator bekor qila oladi. | Nobody sees the page now, whatever is chosen below. Only an administrator can undo this. | web · teach |
+| `teach.profile.slug` | Sahifa manzili | Address of the page | web · teach |
+| `teach.profile.slugHint` | 3 tadan 41 tagacha kichik lotin harfi, raqam yoki chiziqcha; chiziqcha bilan boshlanmaydi. | 3 to 41 lowercase Latin letters, digits or hyphens; it does not start with a hyphen. | web · teach |
+| `teach.profile.slugBad` | Manzil 3–41 ta kichik lotin harfi, raqam yoki chiziqchadan iborat boʻlishi kerak. | The address must be 3–41 lowercase Latin letters, digits or hyphens. | web · teach |
+| `teach.profile.slugTaken` | Bu manzil band. Boshqasini tanlang. | This address is taken. Choose another one. | web · teach |
+| `teach.profile.address` | Sahifangiz manzili: | Your page’s address: | web · teach |
+| `teach.profile.public` | Sahifamni hammaga koʻrsatish | Make my page public | web · teach |
+| `teach.profile.publicHint` | Oʻchirilgan boʻlsa, sahifani hech kim koʻrmaydi. Sahifada ismingiz, rasmingiz, matningiz, kurslaringiz va hammaga ochiq jonli darslaringiz koʻrinadi; email manzilingiz koʻrsatilmaydi. | When off, nobody sees the page. It shows your name, photo, text, courses and the live lessons open to everyone; your email is not shown. | web · teach |
+| `teach.profile.photo` | Rasm | Photo | web · teach |
+| `teach.profile.photoHint` | PNG, JPEG yoki WebP, 2 MB gacha. Rasm tavsifi sifatida ismingiz ishlatiladi. | PNG, JPEG or WebP, up to 2 MB. Your name is used as the photo’s description. | web · teach |
+| `teach.profile.photoChoose` | Rasm tanlash | Choose a photo | web · teach |
+| `teach.profile.photoReplace` | Rasmni almashtirish | Replace the photo | web · teach |
+| `teach.profile.photoRemove` | Rasmni olib tashlash | Remove the photo | web · teach |
+| `teach.profile.photoNone` | Rasm yoʻq | No photo | web · teach |
+| `teach.profile.photoCurrent` | Hozirgi rasm | Current photo | web · teach |
+| `teach.profile.photoUploading` | Rasm yuklanmoqda… | Uploading the photo… | web · teach |
+| `teach.profile.photoUploaded` | Rasm yuklandi. Saqlash tugmasini bosing. | The photo is uploaded. Press Save. | web · teach |
+| `teach.profile.photoWrongType` | Faqat PNG, JPEG yoki WebP rasm. | PNG, JPEG or WebP images only. | web · teach |
+| `teach.profile.photoTooLarge` | Rasm 2 MB dan katta. | The photo is larger than 2 MB. | web · teach |
+| `teach.profile.bio` | Oʻzingiz haqingizda | About you | web · teach |
+| `teach.profile.bioHint` | Oddiy matn, har bir tilda 1000 belgigacha. Qator boshlari saqlanadi. Tilda matn boʻlmasa, oʻquvchi oʻzbekcha matnni koʻradi. | Plain text, up to 1000 characters a language. Line breaks are kept. Without a text in a language, the reader gets the Uzbek one. | web · teach |
+| `teach.profile.bioIn` | Matn: <content>{language}</content> | Text: <content>{language}</content> | web · teach |
+| `teach.profile.save` | Saqlash | Save | web · teach |
+| `teach.profile.saved` | Sahifa sozlamalari saqlandi | The page’s settings are saved | web · teach |
+| `teach.profile.view` | Sahifani ochish | Open the page | web · teach |
+| `teach.profile.notShown` | Sahifa hozir hech kimga koʻrinmaydi. | Nobody sees the page now. | web · teach |
+| `teacherPage.eyebrow` | OʻQITUVCHI | TEACHER | web · teacherPage |
+| `teacherPage.description` | {name} — KubeSec.uz oʻqituvchisi | {name}, a teacher at KubeSec.uz | web · teacherPage |
+| `teacherPage.photoAlt` | {name} rasmi | Photo of {name} | web · teacherPage |
+| `teacherPage.fallback` | Bu matn hali tilingizga tarjima qilinmagan, shuning uchun oʻzbekcha koʻrsatilmoqda. | This text is not translated into your language yet, so it is shown in Uzbek. | web · teacherPage |
+| `teacherPage.about` | Oʻqituvchi haqida | About the teacher | web · teacherPage |
+| `teacherPage.noBio` | Oʻqituvchi hali oʻzi haqida yozmagan. | The teacher has not written about themselves yet. | web · teacherPage |
+| `teacherPage.courses` | Kurslari | Courses | web · teacherPage |
+| `teacherPage.noCourses` | Hozircha nashr qilingan kursi yoʻq. | No published courses yet. | web · teacherPage |
+| `teacherPage.live` | Yaqin ochiq jonli darslari | Upcoming open live lessons | web · teacherPage |
+| `teacherPage.noLive` | Yaqin 60 kunda ochiq jonli dars rejalashtirilmagan. | No open live lesson is planned for the next 60 days. | web · teacherPage |
+| `teacherPage.onAir` | EFIRDA | ON AIR | web · teacherPage |
+| `teacherPage.minutes` | {n} daqiqa | {n} min | web · teacherPage |
+| `contentBlocks.blocks.title` | Bloklar | Blocks | web · contentBlocks |
+| `contentBlocks.blocks.empty` | Sahifada hali blok yoʻq. Birinchisini pastda qoʻshing. | The page has no blocks yet. Add the first one below. | web · contentBlocks |
+| `contentBlocks.blocks.label` | {n}-blok: {type} | Block {n}: {type} | web · contentBlocks |
+| `contentBlocks.blocks.addType` | Blok turi | Block type | web · contentBlocks |
+| `contentBlocks.blocks.add` | Blok qoʻshish | Add block | web · contentBlocks |
+| `contentBlocks.blocks.moveUp` | Yuqoriga surish: {name} | Move up: {name} | web · contentBlocks |
+| `contentBlocks.blocks.moveDown` | Pastga surish: {name} | Move down: {name} | web · contentBlocks |
+| `contentBlocks.blocks.remove` | Oʻchirish: {name} | Delete: {name} | web · contentBlocks |
+| `contentBlocks.blocks.moved` | {type} bloki endi {position}-oʻrinda, jami {total} ta. | The {type} block is now at position {position} of {total}. | web · contentBlocks |
+| `contentBlocks.blocks.added` | Qoʻshildi: {name}. | Added: {name}. | web · contentBlocks |
+| `contentBlocks.blocks.removed` | Oʻchirildi: {name}. | Deleted: {name}. | web · contentBlocks |
+| `contentBlocks.blocks.full` | Sahifada koʻpi bilan {max} ta blok boʻlishi mumkin. | A page can have at most {max} blocks. | web · contentBlocks |
+| `contentBlocks.blocks.removeConfirm.title` | Blok oʻchirilsinmi? | Delete this block? | web · contentBlocks |
+| `contentBlocks.blocks.removeConfirm.text` | “{name}” matni qoralamadan olib tashlanadi. | The text of “{name}” will be removed from the draft. | web · contentBlocks |
+| `contentBlocks.blocks.removeConfirm.action` | Oʻchirish | Delete | web · contentBlocks |
+| `contentBlocks.blocks.removeConfirm.cancel` | Bekor qilish | Cancel | web · contentBlocks |
+| `contentBlocks.blocks.refused` | Server bu blokni qabul qilmadi. | The server didn’t accept this block. | web · contentBlocks |
+| `contentBlocks.types.hero` | Bosh qism | Hero | web · contentBlocks |
+| `contentBlocks.types.heading` | Sarlavha | Heading | web · contentBlocks |
+| `contentBlocks.types.richText` | Matn | Text | web · contentBlocks |
+| `contentBlocks.types.image` | Rasm | Image | web · contentBlocks |
+| `contentBlocks.types.teamMember` | Jamoa aʼzosi | Team member | web · contentBlocks |
+| `contentBlocks.types.cards` | Kartochkalar | Cards | web · contentBlocks |
+| `contentBlocks.types.stats` | Raqamlar | Numbers | web · contentBlocks |
+| `contentBlocks.types.cta` | Chaqiriq | Call to action | web · contentBlocks |
+| `contentBlocks.types.code` | Kod | Code | web · contentBlocks |
+| `contentBlocks.types.terminal` | Terminal | Terminal | web · contentBlocks |
+| `contentBlocks.types.callout` | Eslatma | Callout | web · contentBlocks |
+| `contentBlocks.types.table` | Jadval | Table | web · contentBlocks |
+| `contentBlocks.types.tabs` | Tablar | Tabs | web · contentBlocks |
+| `contentBlocks.types.quiz` | Test | Quiz | web · contentBlocks |
+| `contentBlocks.types.labLink` | Lab havolasi | Lab link | web · contentBlocks |
+| `contentBlocks.types.visual` | Vizual dars | Visual lesson | web · contentBlocks |
+| `contentBlocks.types.video` | Video | Video | web · contentBlocks |
+| `contentBlocks.fields.eyebrow` | Sarlavha ustidagi yozuv | Line above the title | web · contentBlocks |
+| `contentBlocks.fields.title` | Sarlavha | Title | web · contentBlocks |
+| `contentBlocks.fields.lead` | Kirish matni | Lead text | web · contentBlocks |
+| `contentBlocks.fields.level` | Daraja | Level | web · contentBlocks |
+| `contentBlocks.fields.level2` | 2-daraja (boʻlim) | Level 2 (section) | web · contentBlocks |
+| `contentBlocks.fields.level3` | 3-daraja (kichik boʻlim) | Level 3 (subsection) | web · contentBlocks |
+| `contentBlocks.fields.headingText` | Sarlavha matni | Heading text | web · contentBlocks |
+| `contentBlocks.fields.text` | Matn | Text | web · contentBlocks |
+| `contentBlocks.fields.image` | Rasm fayli | Image file | web · contentBlocks |
+| `contentBlocks.fields.alt` | Rasm tavsifi (alt) | Image description (alt) | web · contentBlocks |
+| `contentBlocks.fields.altHint` | Rasmni koʻrmaydiganlar uchun: unda nima tasvirlangan. Har bir tilda alohida yoziladi. | For people who can’t see the image: what it shows. Written separately in each language. | web · contentBlocks |
+| `contentBlocks.fields.caption` | Rasm ostidagi izoh | Caption under the image | web · contentBlocks |
+| `contentBlocks.fields.name` | Ism | Name | web · contentBlocks |
+| `contentBlocks.fields.role` | Lavozim | Role | web · contentBlocks |
+| `contentBlocks.fields.bio` | Qisqa maʼlumot | Short bio | web · contentBlocks |
+| `contentBlocks.fields.photo` | Surat | Photo | web · contentBlocks |
+| `contentBlocks.fields.photoAlt` | Surat tavsifi (alt) | Photo description (alt) | web · contentBlocks |
+| `contentBlocks.fields.links` | Havolalar | Links | web · contentBlocks |
+| `contentBlocks.fields.linkN` | {n}-havola | Link {n} | web · contentBlocks |
+| `contentBlocks.fields.addLink` | Havola qoʻshish | Add link | web · contentBlocks |
+| `contentBlocks.fields.linkLabel` | Havola matni | Link text | web · contentBlocks |
+| `contentBlocks.fields.href` | Manzil | Address | web · contentBlocks |
+| `contentBlocks.fields.hrefHint` | https://…, mailto:…, #boʻlim yoki sayt ichidagi yoʻl (/courses). | https://…, mailto:…, #section or a path on this site (/courses). | web · contentBlocks |
+| `contentBlocks.fields.cardsTitle` | Blok sarlavhasi (ixtiyoriy) | Block title (optional) | web · contentBlocks |
+| `contentBlocks.fields.cards` | Kartochkalar | Cards | web · contentBlocks |
+| `contentBlocks.fields.cardN` | {n}-kartochka | Card {n} | web · contentBlocks |
+| `contentBlocks.fields.addCard` | Kartochka qoʻshish | Add card | web · contentBlocks |
+| `contentBlocks.fields.stats` | Raqamlar | Numbers | web · contentBlocks |
+| `contentBlocks.fields.statN` | {n}-raqam | Number {n} | web · contentBlocks |
+| `contentBlocks.fields.addStat` | Raqam qoʻshish | Add number | web · contentBlocks |
+| `contentBlocks.fields.statValue` | Qiymat | Value | web · contentBlocks |
+| `contentBlocks.fields.statLabel` | Izoh | Label | web · contentBlocks |
+| `contentBlocks.fields.buttonLabel` | Tugma matni | Button text | web · contentBlocks |
+| `contentBlocks.fields.anchor` | Langar (anchor) | Anchor | web · contentBlocks |
+| `contentBlocks.fields.anchorHint` | Shu sarlavhaga havoladagi # dan keyingi qism: kichik lotin harflari, raqamlar va chiziqcha. Boʻsh qoldirilsa, saqlashda matndan yasaladi. Nashrdan keyin oʻzgartirmang, aks holda unga olib boruvchi havolalar buziladi. | The part after # in a link to this heading: lowercase Latin letters, digits and hyphens. If left empty, it’s made from the text on saving. Don’t change it after publishing, or links to it will break. | web · contentBlocks |
+| `contentBlocks.fields.language` | Til | Language | web · contentBlocks |
+| `contentBlocks.fields.filename` | Fayl nomi (ixtiyoriy) | File name (optional) | web · contentBlocks |
+| `contentBlocks.fields.filenameHint` | Kod ustida koʻrinadi, masalan policy.yaml. | Shown above the code, for example policy.yaml. | web · contentBlocks |
+| `contentBlocks.fields.code` | Kod | Code | web · contentBlocks |
+| `contentBlocks.fields.codeHint` | Yozilganidek saqlanadi: qator uzilishlari, chekinishlar va tablar oʻzgarmaydi. | Saved as written: line breaks, indentation and tabs are kept. | web · contentBlocks |
+| `contentBlocks.fields.prompt` | Taklif belgisi (ixtiyoriy) | Prompt (optional) | web · contentBlocks |
+| `contentBlocks.fields.promptHint` | Buyruq oldidagi belgi. Boʻsh qoldirilsa, $ ishlatiladi. | The sign before a command. Empty means $. | web · contentBlocks |
+| `contentBlocks.fields.lines` | Qatorlar | Lines | web · contentBlocks |
+| `contentBlocks.fields.lineN` | {n}-qator | Line {n} | web · contentBlocks |
+| `contentBlocks.fields.lineKind` | turi | kind | web · contentBlocks |
+| `contentBlocks.fields.command` | Buyruq | Command | web · contentBlocks |
+| `contentBlocks.fields.output` | Natija | Output | web · contentBlocks |
+| `contentBlocks.fields.lineText` | matni | text | web · contentBlocks |
+| `contentBlocks.fields.addLine` | Qator qoʻshish | Add line | web · contentBlocks |
+| `contentBlocks.fields.removeLine` | Oʻchirish: {name} | Delete: {name} | web · contentBlocks |
+| `contentBlocks.fields.transcript` | Terminal yozuvini joylash | Paste a terminal session | web · contentBlocks |
+| `contentBlocks.fields.transcriptHint` | Taklif belgisi va boʻsh joy bilan boshlanadigan qatorlar ($ kubectl get pods) buyruq boʻladi, qolganlari natija. | Lines that start with the prompt and a space ($ kubectl get pods) become commands, the rest become output. | web · contentBlocks |
+| `contentBlocks.fields.useTranscript` | Qatorlarga aylantirish | Turn into lines | web · contentBlocks |
+| `contentBlocks.fields.variant` | Turi | Kind | web · contentBlocks |
+| `contentBlocks.fields.variants.note` | Eslatma | Note | web · contentBlocks |
+| `contentBlocks.fields.variants.warning` | Ogohlantirish | Warning | web · contentBlocks |
+| `contentBlocks.fields.variants.security` | Xavfsizlik | Security | web · contentBlocks |
+| `contentBlocks.fields.calloutTitle` | Sarlavha (ixtiyoriy) | Title (optional) | web · contentBlocks |
+| `contentBlocks.fields.tableCaption` | Jadval izohi (ixtiyoriy) | Table caption (optional) | web · contentBlocks |
+| `contentBlocks.fields.table` | Jadval kataklari | Table cells | web · contentBlocks |
+| `contentBlocks.fields.tableHint` | Birinchi qator sarlavha qatori. Katakda **qalin**, _kursiv_, `kod` va [matn](manzil) yozish mumkin. | The first row is the header. In a cell you can use **bold**, _italic_, `code` and [text](address). | web · contentBlocks |
+| `contentBlocks.fields.headerCell` | Sarlavha, {column}-ustun | Header, column {column} | web · contentBlocks |
+| `contentBlocks.fields.cell` | {row}-qator, {column}-ustun | Row {row}, column {column} | web · contentBlocks |
+| `contentBlocks.fields.addRow` | Qator qoʻshish | Add row | web · contentBlocks |
+| `contentBlocks.fields.addColumn` | Ustun qoʻshish | Add column | web · contentBlocks |
+| `contentBlocks.fields.removeRow` | {n}-qatorni oʻchirish | Delete row {n} | web · contentBlocks |
+| `contentBlocks.fields.removeColumn` | {n}-ustunni oʻchirish | Delete column {n} | web · contentBlocks |
+| `contentBlocks.fields.tabs` | Tablar | Tabs | web · contentBlocks |
+| `contentBlocks.fields.tabN` | {n}-tab | Tab {n} | web · contentBlocks |
+| `contentBlocks.fields.tabLabel` | nomi | label | web · contentBlocks |
+| `contentBlocks.fields.addTab` | Tab qoʻshish | Add tab | web · contentBlocks |
+| `contentBlocks.fields.removeTab` | Oʻchirish: {name} | Delete: {name} | web · contentBlocks |
+| `contentBlocks.fields.tabBlocks` | Bloklar: {name} | Blocks of {name} | web · contentBlocks |
+| `contentBlocks.fields.tabEmpty` | Bu tabda hali blok yoʻq. Birinchisini pastda qoʻshing. | This tab has no blocks yet. Add the first one below. | web · contentBlocks |
+| `contentBlocks.fields.quiz` | Test darsi | Quiz lesson | web · contentBlocks |
+| `contentBlocks.fields.lab` | Lab shabloni | Lab template | web · contentBlocks |
+| `contentBlocks.fields.labLabel` | Havola matni (ixtiyoriy) | Link text (optional) | web · contentBlocks |
+| `contentBlocks.fields.labLabelHint` | Boʻsh qoldirilsa, lab nomi koʻrsatiladi. | If left empty, the lab’s title is shown. | web · contentBlocks |
+| `contentBlocks.fields.visual` | Vizual dars ID raqami | Visual lesson ID | web · contentBlocks |
+| `contentBlocks.fields.visualHint` | Vizual darsning ID raqamini joylang. Server uning borligini matn koʻrib chiqishga yuborilganda yoki nashr qilinganda tekshiradi. | Paste the ID of the visual lesson. The server checks that it exists when the text is sent for review or published. | web · contentBlocks |
+| `contentBlocks.fields.videoSource` | Video manbasi | Video source | web · contentBlocks |
+| `contentBlocks.fields.videoLecture` | Jonli dars yozuvi | Recording of a live lesson | web · contentBlocks |
+| `contentBlocks.fields.videoUrl` | Manzil (https) | Address (https) | web · contentBlocks |
+| `contentBlocks.fields.lecture` | Jonli dars | Live lesson | web · contentBlocks |
+| `contentBlocks.fields.url` | Video manzili | Video address | web · contentBlocks |
+| `contentBlocks.fields.urlHint` | https:// bilan boshlanadi. Server faqat ruxsat etilgan xostlarni qabul qiladi. | Starts with https://. The server accepts only the hosts it allows. | web · contentBlocks |
+| `contentBlocks.picker.search` | Nomi yoki ID boʻyicha qidirish | Search by title or ID | web · contentBlocks |
+| `contentBlocks.picker.choose` | Tanlang… | Choose… | web · contentBlocks |
+| `contentBlocks.picker.none` | Tanlash uchun hech narsa yoʻq | Nothing to choose from | web · contentBlocks |
+| `contentBlocks.picker.unknown` | {id} (roʻyxatda yoʻq) | {id} (not in the list) | web · contentBlocks |
+| `contentBlocks.picker.count` | Koʻrsatilgan: {shown} / {total} | Shown: {shown} of {total} | web · contentBlocks |
+| `contentBlocks.rows.none` | Hali qoʻshilmagan | Nothing added yet | web · contentBlocks |
+| `contentBlocks.rows.actionsFor` | Amallar: {name} | Actions: {name} | web · contentBlocks |
+| `contentBlocks.rows.moveUp` | Yuqoriga surish | Move up | web · contentBlocks |
+| `contentBlocks.rows.moveDown` | Pastga surish | Move down | web · contentBlocks |
+| `contentBlocks.rows.delete` | Oʻchirish | Delete | web · contentBlocks |
+| `contentBlocks.problems.required` | Bu maydon toʻldirilishi shart. | This field is required. | web · contentBlocks |
+| `contentBlocks.problems.tooLong` | Matn juda uzun. | The text is too long. | web · contentBlocks |
+| `contentBlocks.problems.unsafeHref` | Bu manzilga ruxsat yoʻq. https://…, mailto:…, #boʻlim yoki / bilan boshlanadigan yoʻl yozing. | This address isn’t allowed. Use https://…, mailto:…, #section or a path that starts with /. | web · contentBlocks |
+| `contentBlocks.problems.tooMany` | Juda koʻp. Bir nechtasini oʻchiring. | Too many. Delete some. | web · contentBlocks |
+| `contentBlocks.problems.none` | Kamida bittasi kerak. | At least one is needed. | web · contentBlocks |
+| `contentBlocks.problems.invalid` | Server bu qiymatni qabul qilmadi. | The server didn’t accept this value. | web · contentBlocks |
+| `contentBlocks.problems.anchor` | Faqat kichik lotin harflari, raqamlar va chiziqcha; harf yoki raqam bilan boshlansin. | Use lowercase Latin letters, digits and hyphens only, starting with a letter or digit. | web · contentBlocks |
+| `contentBlocks.problems.duplicate` | Boshqa sarlavhada shu langar bor. | Another heading already has this anchor. | web · contentBlocks |
+| `contentBlocks.problems.https` | Manzil https:// bilan boshlanishi kerak. | The address must start with https://. | web · contentBlocks |
+| `contentBlocks.problems.uuid` | Bu ID emas. ID 00000000-0000-0000-0000-000000000000 koʻrinishida boʻladi. | This isn’t an ID. An ID looks like 00000000-0000-0000-0000-000000000000. | web · contentBlocks |
+| `contentBlocks.image.choose` | Rasm tanlash | Choose image | web · contentBlocks |
+| `contentBlocks.image.replace` | Rasmni almashtirish | Replace image | web · contentBlocks |
+| `contentBlocks.image.remove` | Rasmni olib tashlash | Remove image | web · contentBlocks |
+| `contentBlocks.image.hint` | PNG, JPEG yoki WebP, koʻpi bilan 2 MB. | PNG, JPEG or WebP, up to 2 MB. | web · contentBlocks |
+| `contentBlocks.image.uploading` | Rasm yuklanmoqda… | Uploading the image… | web · contentBlocks |
+| `contentBlocks.image.wrongType` | Bu fayl turi qabul qilinmaydi. PNG, JPEG yoki WebP tanlang. | This file type isn’t accepted. Choose a PNG, JPEG or WebP. | web · contentBlocks |
+| `contentBlocks.image.tooLarge` | Fayl 2 MB dan katta. | The file is larger than 2 MB. | web · contentBlocks |
+| `contentBlocks.richText.toolbar` | Formatlash | Formatting | web · contentBlocks |
+| `contentBlocks.richText.tools.bold` | Qalin | Bold | web · contentBlocks |
+| `contentBlocks.richText.tools.italic` | Kursiv | Italic | web · contentBlocks |
+| `contentBlocks.richText.tools.code` | Kod | Code | web · contentBlocks |
+| `contentBlocks.richText.tools.link` | Havola | Link | web · contentBlocks |
+| `contentBlocks.richText.tools.ul` | Roʻyxat | List | web · contentBlocks |
+| `contentBlocks.richText.tools.ol` | Raqamli roʻyxat | Numbered list | web · contentBlocks |
+| `contentBlocks.richText.label` | Matn | Text | web · contentBlocks |
+| `contentBlocks.richText.hint` | Abzaslar orasida boʻsh qator qoldiring. **qalin**, _kursiv_, `kod`, [matn](manzil); roʻyxat qatori “- ” yoki “1. ” bilan boshlanadi. Belgining oʻzini yozish uchun oldiga \\ qoʻying. | Leave an empty line between paragraphs. **bold**, _italic_, `code`, [text](address); a list line starts with “- ” or “1. ”. To write the sign itself, put \\ before it. | web · contentBlocks |
+| `contentBlocks.richText.placeholder` | Matnni shu yerga yozing… | Write the text here… | web · contentBlocks |
+| `contentBlocks.preview.title` | Koʻrinishi | Preview | web · contentBlocks |
+| `contentBlocks.preview.empty` | Hozircha koʻrsatadigan narsa yoʻq. | Nothing to show yet. | web · contentBlocks |
+| `contentBlocks.preview.photo.uz` | Rasm | Rasm | web · contentBlocks |
+| `contentBlocks.preview.photo.ru` | Фото | Фото | web · contentBlocks |
+| `contentBlocks.preview.photo.en` | Photo | Photo | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.copy` | Nusxalash | Nusxalash | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.copied` | Nusxalandi | Nusxalandi | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.copyCode` | Kodni nusxalash | Kodni nusxalash | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.copyCommands` | Buyruqlarni nusxalash | Buyruqlarni nusxalash | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.terminal` | Terminal | Terminal | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.table` | Jadval | Jadval | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.headingLink` | Boʻlimga havola | Boʻlimga havola | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.callout.note` | Eslatma | Eslatma | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.callout.warning` | Ogohlantirish | Ogohlantirish | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.callout.security` | Xavfsizlik | Xavfsizlik | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.quiz` | Test | Test | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.quizOpen` | Testni ochish | Testni ochish | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.lab` | Lab | Lab | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.labOpen` | Lablarni ochish | Lablarni ochish | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.visual` | Vizual dars | Vizual dars | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.visualOpen` | Vizual darsni ochish | Vizual darsni ochish | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.video` | Video | Video | web · contentBlocks |
+| `contentBlocks.preview.reading.uz.videoOpen` | Videoni ochish | Videoni ochish | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.copy` | Копировать | Копировать | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.copied` | Скопировано | Скопировано | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.copyCode` | Копировать код | Копировать код | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.copyCommands` | Копировать команды | Копировать команды | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.terminal` | Терминал | Терминал | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.table` | Таблица | Таблица | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.headingLink` | Ссылка на раздел | Ссылка на раздел | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.callout.note` | Примечание | Примечание | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.callout.warning` | Предупреждение | Предупреждение | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.callout.security` | Безопасность | Безопасность | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.quiz` | Тест | Тест | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.quizOpen` | Открыть тест | Открыть тест | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.lab` | Лабораторная | Лабораторная | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.labOpen` | Открыть лабораторные | Открыть лабораторные | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.visual` | Визуальный урок | Визуальный урок | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.visualOpen` | Открыть визуальный урок | Открыть визуальный урок | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.video` | Видео | Видео | web · contentBlocks |
+| `contentBlocks.preview.reading.ru.videoOpen` | Открыть видео | Открыть видео | web · contentBlocks |
+| `contentBlocks.preview.reading.en.copy` | Copy | Copy | web · contentBlocks |
+| `contentBlocks.preview.reading.en.copied` | Copied | Copied | web · contentBlocks |
+| `contentBlocks.preview.reading.en.copyCode` | Copy code | Copy code | web · contentBlocks |
+| `contentBlocks.preview.reading.en.copyCommands` | Copy commands | Copy commands | web · contentBlocks |
+| `contentBlocks.preview.reading.en.terminal` | Terminal | Terminal | web · contentBlocks |
+| `contentBlocks.preview.reading.en.table` | Table | Table | web · contentBlocks |
+| `contentBlocks.preview.reading.en.headingLink` | Link to section | Link to section | web · contentBlocks |
+| `contentBlocks.preview.reading.en.callout.note` | Note | Note | web · contentBlocks |
+| `contentBlocks.preview.reading.en.callout.warning` | Warning | Warning | web · contentBlocks |
+| `contentBlocks.preview.reading.en.callout.security` | Security | Security | web · contentBlocks |
+| `contentBlocks.preview.reading.en.quiz` | Quiz | Quiz | web · contentBlocks |
+| `contentBlocks.preview.reading.en.quizOpen` | Open quiz | Open quiz | web · contentBlocks |
+| `contentBlocks.preview.reading.en.lab` | Lab | Lab | web · contentBlocks |
+| `contentBlocks.preview.reading.en.labOpen` | Open labs | Open labs | web · contentBlocks |
+| `contentBlocks.preview.reading.en.visual` | Visual lesson | Visual lesson | web · contentBlocks |
+| `contentBlocks.preview.reading.en.visualOpen` | Open visual lesson | Open visual lesson | web · contentBlocks |
+| `contentBlocks.preview.reading.en.video` | Video | Video | web · contentBlocks |
+| `contentBlocks.preview.reading.en.videoOpen` | Open video | Open video | web · contentBlocks |
 
 ## admin
 
@@ -1610,6 +2145,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `courseEditor.kind.text` | matn | text | admin · courseEditor |
 | `courseEditor.kind.lab` | lab | lab | admin · courseEditor |
 | `courseEditor.kind.quiz` | test | quiz | admin · courseEditor |
+| `courseEditor.kind.visual` | vizual | visual | admin · courseEditor |
 | `courseEditor.details` | Kurs maʼlumotlari | Course details | admin · courseEditor |
 | `courseEditor.fields.name` | Nomi | Name | admin · courseEditor |
 | `courseEditor.fields.code` | Kod | Code | admin · courseEditor |
@@ -2012,6 +2548,14 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `user.override.title` | Dars bajarilgan deb belgilansinmi? | Mark the lesson as complete? | admin · user |
 | `user.override.text` | Bu amalni panel orqali qaytarib boʻlmaydi. | This action can’t be undone from the panel. | admin · user |
 | `user.override.done` | Dars bajarilgan deb belgilandi | Lesson marked as complete | admin · user |
+| `user.teacherPage.title` | Oʻqituvchining ommaviy sahifasi | The teacher’s public page | admin · user |
+| `user.teacherPage.text` | Oʻqituvchi saytda oʻzi haqida sahifa ochishi mumkin. Uni bu yerda yashirsangiz, oʻqituvchi nima tanlaganidan qatʼi nazar, sahifani hech kim koʻrmaydi; oʻqituvchi buni oʻz sozlamalarida koʻradi. Hozir yashirilgan yoki yashirilmagani bu yerda koʻrsatilmaydi. | A teacher can open a page about themselves on the site. Hidden here, nobody sees it, whatever the teacher chose; the teacher sees this in their own settings. Whether it is hidden now is not shown here. | admin · user |
+| `user.teacherPage.hide` | Sahifani yashirish | Hide the page | admin · user |
+| `user.teacherPage.hideTitle` | {name} sahifasi yashirilsinmi? | Hide the page of {name}? | admin · user |
+| `user.teacherPage.hideText` | Sahifa saytdan olib tashlanadi. Bu amal audit jurnaliga yoziladi. | The page is taken off the site. The action is written to the audit log. | admin · user |
+| `user.teacherPage.hidden` | Sahifa yashirildi | The page is hidden | admin · user |
+| `user.teacherPage.show` | Yashirishni bekor qilish | Stop hiding it | admin · user |
+| `user.teacherPage.shown` | Yashirish bekor qilindi | The page is no longer hidden | admin · user |
 | `lessonEditor.newTitle` | Yangi dars | New lesson | admin · lessonEditor |
 | `lessonEditor.lesson` | Dars | Lesson | admin · lessonEditor |
 | `lessonEditor.create` | Yaratish | Create | admin · lessonEditor |

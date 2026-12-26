@@ -3305,3 +3305,112 @@ drafts are plain files.
 — Why: one editor for staff and teachers; two copies would drift.
 — Reverse: move `packages/visual-editor/src` back under `apps/admin` and import the admin's
 modules directly again.
+### D-19.79 — The teacher's area: `/teach`, for the `teacher` role only
+
+- Three pages under one frame (`components/teach/teach-shell.tsx`): the home, the lesson texts
+  and the public page, with a segmented navigation between them. No board draws them: the
+  frame is the learner's dashboard's, the boxes are the class pages' cards and tables.
+- The pages ask for the `teacher` role themselves (`teacherSession()`); anyone else who is
+  signed in gets the app's not-allowed view and no API call is made. The API decides again:
+  every `/teach` route answers 403 without the role, administrators included (backend D-255).
+- The way in is a button on `/classes` ("Oʻqituvchi kabineti"), shown to teachers only, next
+  to "create a class". The header's navigation is the same for every role and stays so.
+- The home is one answer (`GET /teach/home`): my classes (students, average, next live
+  lesson), today's and the coming live lessons with a link to the studio, the overdue
+  assignments, the students who stopped, my drafts with their state and the reviewer's note.
+  `toGrade` is titled "Muddati oʻtgan topshiriqlar" and says that nothing is graded by hand
+  (backend D-257). The days of "stopped" are a choice of 3, 7, 14 or 30 in the address
+  (`?days=`); anything else is 7.
+
+— Why: brief points 2 and 6.
+— Reverse: delete `app/[locale]/(app)/teach`, `components/teach`, the `teach` messages and
+the button on `/classes`.
+
+### D-19.80 — The class page for teachers: progress, lab and quiz assignments, announcements
+
+- Progress by lesson (`components/classes/class-progress.tsx`, `GET /classes/{id}/progress`):
+  a table per course of the assignments and one of the assigned labs, with how many finished
+  and how many only started. With assignments from more than one course a selector narrows
+  the view (`?course=`, a plain GET form, so it works without scripts).
+- One student's progress is a page, not a drawer:
+  `/classes/[id]/students/[userId]`, linked from the roster, the gradebook, and the home's
+  lists. A page has an address the teacher can keep, and a drawer over a wide table does not
+  fit 390 px. Somebody who is not a student of the class is the API's 404.
+- "Assign" takes four targets: a lesson, a course, a quiz lesson (the lessons of the chosen
+  course that are quizzes) and a lab of the catalogue (`GET /labs/catalogue`), each with a
+  deadline in Tashkent time and "late allowed" (backend D-256). The gradebook and its CSV
+  are unchanged.
+- The teacher's page lists the class's announcements; the author changes or deletes their
+  own (backend D-258), a colleague's is only shown, and a changed one says when.
+
+— Why: brief point 3.
+— Reverse: remove the two components, the student page and the two kinds from
+`assignment-form.tsx`.
+
+### D-19.81 — The teacher's lesson editor: the package's editor in a web frame
+
+- `/teach/content` lists my drafts and, per course I teach, every lesson with the state of
+  its three languages; `/teach/content/lessons/[id]?lang=` edits one language;
+  `/teach/content/lessons/new?course=` adds a text lesson (or a visual one, when the teacher
+  has a visual lesson) to a module.
+- The blocks, the preview and the checks are `@kubesec/content-editor`, the same code as the
+  admin panel's. The frame around them (`components/teach/lesson-editor.tsx`) is the web
+  app's own: the admin's frame is not in the package, uses the admin's actions and messages,
+  and has "Publish". The editor's words come from the web messages (`contentBlocks`, a copy
+  of the admin's `pages` block texts, and `teach.editor`).
+- The bar has preview, save draft, "Koʻrib chiqishga yuborish" and delete draft; no publish,
+  no Markdown import or export. Sending saves the form first when it differs.
+- A sent text is drawn read-only with the reader's renderer and its state; the API would
+  refuse a save anyway (409 `submitted`). A returned text is a draft again with the
+  reviewer's note above it; the note stays until the text is sent again.
+- A draft somebody else saved meanwhile (409 `stale-draft`) is not overwritten: the form
+  keeps what was typed and offers "load theirs" or "save mine as the new draft".
+- The details all languages share (level, minutes, prerequisites, labs, sources, tools) are a
+  form while the Uzbek text was never published, and a read-only summary after (409
+  `lesson-published`). History lists the published revisions; "restore" is refused by the API
+  for a revision somebody else wrote (403), and the page says so.
+- Images go through `POST /teach/media` (2 MB, PNG, JPEG or WebP) and are shown through the
+  app's own `/api/media/[id]`.
+
+— Why: brief point 4.
+— Reverse: delete `/teach/content`, `lib/actions/teach.ts` and the `contentBlocks` and
+`teach.editor` messages; the dependency on `@kubesec/content-editor` goes with them.
+
+### D-19.82 — Visual lessons in the teacher's area: listed, with a slot for the editor
+
+- `/teach/content` lists the teacher's visual lessons (`GET /teach/visual-lessons`) with
+  their state, and the home lists them among the drafts. They open nothing yet.
+- The visual editor is built in another branch of this step. Its place is one constant,
+  `visualEditor` in `apps/web/lib/teach.ts` (now `null`): set its two addresses when the
+  editor has pages under `/teach/content/visual/…`, and the list's "Yangi vizual dars"
+  button and the links of the rows and of the home's drafts appear. Until then the list ends
+  with a sentence that says the editor comes later (`data-testid="visual-editor-slot"`).
+- The lesson kind `visual` is known where kinds are listed (admin course editor, the module
+  accordion), with the same lines as the visual editor's branch, so the two merge cleanly.
+
+— Why: the brief asks for the entry only if the editor is on main; it is not.
+— Reverse: delete `components/teach/visual-lessons.tsx` and the constant.
+
+### D-19.83 — The teacher's public page, the administrator's switch, fixtures and tests
+
+- `/teach/profile`: an address (3 to 41 lower-case letters, digits and hyphens; "taken" is
+  said at the field), a switch that shows the page (off by default), a photo (its alternative
+  text is the teacher's name), and a plain text in uz, ru and en. A page an administrator
+  took down says so above the form.
+- `/teachers/[slug]` (public): photo or initials, name, text, published courses, the coming
+  public live lessons. A language without a text shows the Uzbek one, marked with its
+  language and a notice. The API answers 404 for a page that is not public or was taken
+  down, so such a page is the not-found page and `noindex` is never needed on a page that
+  shows. It is not in the sitemap: the API has no list of public teacher pages.
+- Admin, a user's page: a box "Oʻqituvchining ommaviy sahifasi" for accounts with the
+  teacher role, with "hide" (asks first) and "undo" (`POST /admin/teachers/{id}/hide`). Two
+  buttons, not a switch: the API does not tell the panel whether a page is hidden now.
+- Fixtures: `e2e/api/teach.ts` (home, texts with every state, visual list, profile, public
+  page, `/e2e/teach` for what other people do) and additions to `e2e/api/classroom.ts`
+  (progress routes, lab and quiz targets, announcements by author, a class that answers
+  404). Their texts are placeholders. `e2e/routes.json` has a `role` field; the route-driven
+  suites sign in with it. Projects `teach` and `teach-content`, anchored at their file names.
+
+— Why: brief points 5 and 7.
+— Reverse: delete the two pages, the admin box, the fixture file, the two specs and their
+projects.
