@@ -175,7 +175,9 @@ describe("texts and problems", () => {
   it("drops an emptied translation and what was left empty when saving", () => {
     expect(withText({ uz: "a", ru: "b" }, "ru", "")).toEqual({ uz: "a" });
     expect(withText(null, "en", "x")).toEqual({ uz: "", en: "x" });
-    let data = scene();
+    // A third pod, placed outside the namespace: it has no group.
+    let data = placeNode(addNode(scene(), "pod")!.data, "pod-3", 5, 4);
+    expect(data.scene.nodes[2]).toMatchObject({ x: 5, y: 4, group: null });
     data = {
       ...data,
       title: { uz: "  Sarlavha ", ru: " " },
@@ -199,6 +201,8 @@ describe("texts and problems", () => {
     expect(saved).not.toHaveProperty("lastChecked");
     for (const key of ["short", "code"]) expect(saved.steps[0]).not.toHaveProperty(key);
     expect(saved.scene.links?.[0]).not.toHaveProperty("label");
+    expect(saved.scene.nodes[0]).toHaveProperty("group", "namespace-1");
+    expect(saved.scene.nodes[2]).not.toHaveProperty("group");
     expect(JSON.stringify(saved)).not.toContain("null");
   });
 

@@ -474,9 +474,9 @@ function present<T extends object>(value: T): T {
 
 /**
  * The document as it is sent: texts trimmed, and what the author left empty (a step's short name,
- * a link's label, a point, a goal, the code, the lab, the day it was checked) absent, as the
- * format wants it: the API refuses a `null` there ("wrong type") as it refuses any other value
- * that is not the field's own.
+ * a link's label, a point, a goal, the code, the lab, the day it was checked) and the group of a
+ * node that stands in none absent, as the format wants it: the API refuses a `null` there
+ * ("wrong type") as it refuses any other value that is not the field's own.
  */
 export function forSaving(data: VisualData): VisualData {
   const lab = data.labTemplate?.trim();
@@ -497,7 +497,7 @@ export function forSaving(data: VisualData): VisualData {
     scene: {
       grid: data.scene.grid,
       groups: groupsOf(data).map((group) => ({ ...group, label: trimmed(group.label) })),
-      nodes: data.scene.nodes.map((node) => ({ ...node, label: trimmed(node.label) })),
+      nodes: data.scene.nodes.map((node) => present({ ...node, label: trimmed(node.label) })),
       links: linksOf(data).map((link) =>
         present({
           ...link,
