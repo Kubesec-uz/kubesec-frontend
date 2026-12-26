@@ -29,7 +29,7 @@ import {
   toggleWall,
   undo,
   withText,
-} from "@/lib/visual";
+} from "../src/logic";
 
 /** Two pods in a namespace with a link, built the way the editor builds it. */
 function scene(): VisualData {

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Panel } from "@/components/panel";
-import { VisualCreate, VisualImport } from "@/components/visual/visual-create";
+import { VisualCreate } from "@/components/visual/visual-create";
 import { localeNames, locales } from "@/i18n/config";
 import { load } from "@/lib/api";
 import { formatsFor } from "@/lib/format";
@@ -143,7 +143,6 @@ export default async function VisualLessonsPage() {
         <EmptyState title={t("list.empty")} />
       )}
       <VisualCreate />
-      <VisualImport />
     </>
   );
 }

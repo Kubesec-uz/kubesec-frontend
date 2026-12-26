@@ -16,6 +16,7 @@ const config: NextConfig = {
     "@kubesec/i18n",
     "@kubesec/ui",
     "@kubesec/tokens",
+    "@kubesec/visual-editor",
     "@kubesec/visual-lesson",
   ],
   poweredByHeader: false,

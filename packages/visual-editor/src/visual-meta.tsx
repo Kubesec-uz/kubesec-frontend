@@ -2,10 +2,9 @@
 
 import { Field, Input, Select } from "@kubesec/ui";
 import type { Localized, VisualData } from "@kubesec/visual-lesson/document";
-import { useTranslations } from "next-intl";
-import { Panel } from "@/components/panel";
-import { LIMITS } from "@/lib/visual";
+import { LIMITS } from "./logic";
 import { LocalField, problemLine, RowButton, type Tools } from "./visual-fields";
+import { useParts, useTexts } from "./context";
 
 const replaced = <T,>(list: readonly T[], index: number, item: T): T[] =>
   list.map((old, i) => (i === index ? item : old));
@@ -23,7 +22,8 @@ const whole = (value: string, old: number) => {
  * from (sources, the day they were last checked, the tool versions they were checked with).
  */
 export function VisualMeta({ tools }: { tools: Tools }) {
-  const t = useTranslations("visuals.meta");
+  const t = useTexts("meta");
+  const { Panel } = useParts();
   const { data, edit } = tools;
   const goals = data.goals ?? [];
   const sources = data.sources ?? [];

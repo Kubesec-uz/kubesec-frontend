@@ -10,8 +10,8 @@ import {
   type NodeState,
   type VisualData,
 } from "@kubesec/visual-lesson";
-import { useTranslations } from "next-intl";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useTexts } from "./context";
 
 /** One cell of the editor's grid, in pixels. The canvas scrolls inside its box when it is wider. */
 export const CELL = 64;
@@ -95,9 +95,9 @@ export function VisualCanvas({
   onLinkState: (id: string) => void;
   onWall: (id: string) => void;
 }) {
-  const t = useTranslations("visuals.canvas");
-  const tk = useTranslations("visuals.kinds");
-  const ts = useTranslations("visuals.states");
+  const t = useTexts("canvas");
+  const tk = useTexts("kinds");
+  const ts = useTexts("states");
   const board = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; moved: boolean } | null>(
     null,

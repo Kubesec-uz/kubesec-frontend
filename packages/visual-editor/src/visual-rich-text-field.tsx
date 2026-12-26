@@ -3,8 +3,8 @@
 import type { Schemas } from "@kubesec/api-client";
 import { RichTextField, richTextToSource, sourceToRichText } from "@kubesec/content-editor";
 import type { RichNode } from "@kubesec/visual-lesson/document";
-import { useMessages } from "next-intl";
 import { useState } from "react";
+import { useAllTexts } from "./context";
 
 type PageNode = Schemas["PageNode"];
 
@@ -13,8 +13,8 @@ type PageNode = Schemas["PageNode"];
  *
  * This is the ONE place where the visual-lesson editor edits rich text (step 21, D-19.77). It
  * takes and gives the document's own nodes; inside is the rich-text field of
- * `packages/content-editor`, the one pages, lessons and docs pages are written with, and its
- * words (the `pages` messages).
+ * `packages/content-editor`, the one pages, lessons and docs pages are written with, with the
+ * words the app passes for it (`richText` of the editor's texts).
  */
 export function VisualRichTextField({
   value,
@@ -27,7 +27,7 @@ export function VisualRichTextField({
   lang: string;
   error?: string;
 }) {
-  const texts = useMessages().pages.richText;
+  const texts = useAllTexts().richText;
   // The text as typed is kept beside the nodes it stands for: "**bold" is not yet a node, and
   // must not be rewritten under the cursor. Other nodes (undo, another language) reset it.
   const [held, setHeld] = useState(() => ({ nodes: value, source: toSource(value) }));

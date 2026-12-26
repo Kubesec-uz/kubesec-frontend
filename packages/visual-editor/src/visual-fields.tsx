@@ -2,9 +2,9 @@
 
 import { Field, Input, Textarea } from "@kubesec/ui";
 import type { Language, Localized, VisualData } from "@kubesec/visual-lesson/document";
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { problemsAt, withText, type Problem } from "@/lib/visual";
+import { problemsAt, withText, type Problem } from "./logic";
+import { useTexts } from "./context";
 
 /** What every part of the editor gets: the document, the language shown, and how to change it. */
 export type Tools = {
@@ -50,7 +50,7 @@ export function TextLabel({
   pointer: string;
   children: ReactNode;
 }) {
-  const t = useTranslations("visuals.editor");
+  const t = useTexts("editor");
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
       <span>{children}</span>

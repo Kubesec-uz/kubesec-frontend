@@ -5,4 +5,5 @@
 /* Scan the shared component sources for class names. */
 @source "../../../packages/ui/src";
 @source "../../../packages/content-editor/src";
+@source "../../../packages/visual-editor/src";
 @source "../../../packages/visual-lesson/src";

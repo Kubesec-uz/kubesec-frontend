@@ -1,3 +1,4 @@
+import type { Schemas } from "@kubesec/api-client";
 import {
   LINK_STATES,
   NODE_STATES,
@@ -554,3 +555,12 @@ export function placeOf(pointer: string): Place {
 /** A language is the same in two pointers lists; the count is what the tab shows. */
 export const missingIn = (pointers: readonly string[], pointer: string): boolean =>
   pointers.includes(pointer);
+
+/** The tone of a state's badge: the working copy, what is published, a revision in the history. */
+export const visualStateTone = {
+  draft: "blue",
+  submitted: "warning",
+  published: "green",
+  superseded: "muted",
+  missing: "muted",
+} as const satisfies Record<Schemas["VisualRevisionState"] | "missing", string>;

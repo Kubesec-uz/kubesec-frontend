@@ -10,8 +10,6 @@ import {
   type LinkState,
   type NodeState,
 } from "@kubesec/visual-lesson";
-import { useTranslations } from "next-intl";
-import { Panel } from "@/components/panel";
 import {
   addStep,
   changeStep,
@@ -24,9 +22,10 @@ import {
   setNodeState,
   toggleWall,
   withRich,
-} from "@/lib/visual";
+} from "./logic";
 import { LocalField, problemLine, RowButton, TextLabel, type Tools } from "./visual-fields";
 import { VisualRichTextField } from "./visual-rich-text-field";
+import { useParts, useTexts } from "./context";
 
 /**
  * The steps of the lesson: their order (add, copy, move, delete) and, for the chosen step, its
@@ -44,7 +43,8 @@ export function VisualSteps({
   onIndex: (index: number) => void;
   say: (text: string) => void;
 }) {
-  const t = useTranslations("visuals.steps");
+  const t = useTexts("steps");
+  const { Panel } = useParts();
   const { data, edit, language } = tools;
   const total = data.steps.length;
   const step = data.steps[index];
@@ -342,8 +342,8 @@ function StepStates({
   index: number;
   labels: { nodeName: (id: string) => string; groupName: (id: string) => string };
 }) {
-  const t = useTranslations("visuals.steps");
-  const ts = useTranslations("visuals.states");
+  const t = useTexts("steps");
+  const ts = useTexts("states");
   const { data, edit } = tools;
   const step = data.steps[index];
   if (!step) return null;

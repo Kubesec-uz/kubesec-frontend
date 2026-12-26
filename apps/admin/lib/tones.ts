@@ -35,14 +35,8 @@ export const contentStateTone = {
   missing: "muted",
   superseded: "muted",
 } as const satisfies Record<Schemas["LocaleState"] | Schemas["RevisionState"], string>;
-/** A visual lesson (step 21): its working copy, what is published, a revision in the history. */
-export const visualStateTone = {
-  draft: "blue",
-  submitted: "warning",
-  published: "green",
-  superseded: "muted",
-  missing: "muted",
-} as const satisfies Record<Schemas["VisualRevisionState"] | "missing", string>;
+/** A visual lesson (step 21): the tones live with its editor, which web shares. */
+export { visualStateTone } from "@kubesec/visual-editor/logic";
 export const lessonKindTone = {
   video: "muted",
   text: "muted",

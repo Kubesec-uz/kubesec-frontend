@@ -8,9 +8,7 @@ import {
   type GroupKind,
   type NodeKind,
 } from "@kubesec/visual-lesson";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Panel } from "@/components/panel";
 import {
   addGroup,
   addLink,
@@ -30,9 +28,10 @@ import {
   setLinkState,
   setNodeState,
   toggleWall,
-} from "@/lib/visual";
+} from "./logic";
 import { VisualCanvas, type CanvasMode, type Selection } from "./visual-canvas";
 import { LocalField, problemLine, RowButton, type Tools } from "./visual-fields";
+import { useParts, useTexts } from "./context";
 
 const MODES: readonly CanvasMode[] = ["arrange", "link", "states"];
 
@@ -66,9 +65,10 @@ export function VisualSceneEditor({
   /** Says what happened, for people who do not see the canvas. */
   say: (text: string) => void;
 }) {
-  const t = useTranslations("visuals.scene");
-  const tk = useTranslations("visuals.kinds");
-  const ts = useTranslations("visuals.states");
+  const t = useTexts("scene");
+  const { Panel } = useParts();
+  const tk = useTexts("kinds");
+  const ts = useTexts("states");
   const { data, edit, language } = tools;
   const [nodeKind, setNodeKind] = useState<NodeKind>("pod");
   const [groupKind, setGroupKind] = useState<GroupKind>("namespace");
