@@ -345,6 +345,81 @@ test("the teacher's public page: an address, a photo, a text; shown only when as
   errors.expectNone();
 });
 
+/** A PNG of `bytes` bytes: the 1×1 picture, then padding the decoder never reads. */
+const pngOf = (bytes: number) => Buffer.concat([PNG, Buffer.alloc(bytes - PNG.length)]);
+const MIB = 1024 * 1024;
+
+test("a photo between 1 and 2 MiB is taken; a larger one is refused in plain words", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const t = uz.teach.profile;
+  await teacher(page, "/teach/profile");
+  const main = page.getByRole("main");
+  const file = main.getByTestId("profile-photo-file");
+
+  // Over the API's limit: said at the field, and nothing is sent.
+  await file.setInputFiles({
+    name: "katta.png",
+    mimeType: "image/png",
+    buffer: pngOf(2 * MIB + 1),
+  });
+  await expect(main.getByText(t.photoTooLarge)).toBeVisible();
+  await expect(main.getByText(t.photoUploaded)).toHaveCount(0);
+
+  // Under it, but over the 1 MB a Server Action takes unless the app says otherwise.
+  await file.setInputFiles({ name: "men.png", mimeType: "image/png", buffer: pngOf(1.5 * MIB) });
+  await expect(main.getByText(t.photoUploaded)).toBeVisible();
+  await expect(main.getByText(t.photoTooLarge)).toHaveCount(0);
+  await expect(main.getByRole("img", { name: t.photoCurrent })).toBeVisible();
+  errors.expectNone();
+});
+
+test("progress by course: with assignments from two courses there is a selector", async ({
+  page,
+}) => {
+  const t = uz.classes;
+  await teacher(page, CLASS);
+  const main = page.getByRole("main");
+  const progress = main.locator("#progress");
+  const table = (title: string) =>
+    progress.getByRole("table", { name: fill(t.progressByLesson.lessonsOf, { title }) });
+  // One course so far: nothing to choose from.
+  await expect(progress.getByRole("button", { name: t.progressByLesson.show })).toHaveCount(0);
+
+  const form = main.locator("form", {
+    has: page.getByRole("button", { name: t.assign.submit, exact: true }),
+  });
+  await field(form, t.assign.kind).selectOption("course");
+  await field(form, t.assign.course).selectOption({ label: "NetworkPolicy amalda" });
+  await click(page, form.getByRole("button", { name: t.assign.submit, exact: true }));
+  await expect(page.getByText(t.assign.sent, { exact: true }).first()).toBeVisible();
+
+  await expect(table("Pod Security Standards")).toBeVisible();
+  await expect(table("NetworkPolicy amalda").getByRole("row")).toHaveCount(3);
+  const course = field(progress, t.progressByLesson.course);
+  await expect(course.getByRole("option")).toHaveText([
+    t.progressByLesson.allCourses,
+    "Pod Security Standards",
+    "NetworkPolicy amalda",
+  ]);
+  await course.selectOption({ label: "NetworkPolicy amalda" });
+  await click(page, progress.getByRole("button", { name: t.progressByLesson.show, exact: true }));
+  await page.waitForURL((url) => url.searchParams.get("course") === id(0x103));
+  await expect(table("NetworkPolicy amalda")).toBeVisible();
+  await expect(table("Pod Security Standards")).toHaveCount(0);
+  await expect(course).toHaveValue(id(0x103));
+  await expectAccessible(page, 1440);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, 390);
+
+  // And back to everything.
+  await course.selectOption({ label: t.progressByLesson.allCourses });
+  await click(page, progress.getByRole("button", { name: t.progressByLesson.show, exact: true }));
+  await expect(table("Pod Security Standards")).toBeVisible();
+  await expect(table("NetworkPolicy amalda")).toBeVisible();
+});
+
 test("a page that is not public is not found; the seeded one is", async ({ page }) => {
   expect((await page.goto(localized("/teachers/hech-kim-yoq")))?.status()).toBe(404);
   expect((await page.goto(localized(`/teachers/${SEED_TEACHER}`)))?.status()).toBe(200);

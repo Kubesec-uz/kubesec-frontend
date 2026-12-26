@@ -1,4 +1,5 @@
 import type { Schemas } from "@kubesec/api-client";
+import { courses as catalogueCourses } from "./catalog.ts";
 import { COURSE, COURSE_TITLE, lessons } from "./course.ts";
 import { catalogueTemplates } from "./labs.ts";
 import { Fail, id, notFound, page, perUser, signedIn, type Call, type router } from "./http.ts";
@@ -322,10 +323,20 @@ export function classroom(routes: ReturnType<typeof router>) {
       fail.problem.errors = [{ field: "targetId", code: "unknown", message: "unknown target" }];
       throw fail;
     }
+    // A whole course of the catalogue: the progress view then has two courses to choose from.
+    const named =
+      draft.kind === "course"
+        ? catalogueCourses.find((course) => course.id === draft.targetId)
+        : undefined;
     const created = task(
       mine(call).tasks.length + 1,
       draft.kind === "course"
-        ? target("course", COURSE_TITLE, null)
+        ? {
+            ...target("course", named?.title ?? COURSE_TITLE, null),
+            courseId: named?.id ?? id(0x102),
+            courseTitle: named?.title ?? COURSE_TITLE,
+            courseSlug: named?.slug ?? COURSE,
+          }
         : draft.kind === "lab"
           ? {
               id: draft.targetId,
@@ -441,25 +452,37 @@ export function classroom(routes: ReturnType<typeof router>) {
     const assignedLabs = state.tasks.filter(({ target: t }) => t.kind === "lab");
     return {
       students,
-      courses:
-        courseId && courseId !== id(0x102)
-          ? []
-          : [
-              {
-                courseId: id(0x102),
-                slug: COURSE,
-                title: COURSE_TITLE,
-                lessons: lessons.slice(0, 6).map((lesson, i) => ({
-                  lessonId: lesson.id,
-                  slug: lesson.slug,
-                  title: lesson.title,
-                  kind: lesson.kind,
-                  done: Math.max(0, students - i),
-                  started: Math.min(i, students),
-                  averageScorePercent: null,
-                })),
-              },
-            ],
+      // The courses the assignments name; `courseId` narrows the answer to one of them.
+      courses: [
+        ...new Map(
+          state.tasks.flatMap(({ target: t }) =>
+            t.courseId && t.courseTitle && t.courseSlug
+              ? [
+                  [
+                    t.courseId,
+                    { id: t.courseId, title: t.courseTitle, slug: t.courseSlug },
+                  ] as const,
+                ]
+              : [],
+          ),
+        ).values(),
+      ]
+        .filter((course) => !courseId || course.id === courseId)
+        .map((course) => ({
+          courseId: course.id,
+          slug: course.slug,
+          title: course.title,
+          // The fixture knows the lessons of one course; another gets its first two.
+          lessons: lessons.slice(0, course.id === id(0x102) ? 6 : 2).map((lesson, i) => ({
+            lessonId: lesson.id,
+            slug: lesson.slug,
+            title: lesson.title,
+            kind: lesson.kind,
+            done: Math.max(0, students - i),
+            started: Math.min(i, students),
+            averageScorePercent: null,
+          })),
+        })),
       // Left out when one course is asked for.
       labs: courseId
         ? []

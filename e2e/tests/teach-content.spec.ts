@@ -318,6 +318,123 @@ test("a new lesson in my course starts as an Uzbek draft", async ({ page }) => {
   errors.expectNone();
 });
 
+/** A 1×1 PNG, and one padded to `bytes` bytes (the decoder never reads the padding). */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const pngOf = (bytes: number) => Buffer.concat([PNG, Buffer.alloc(bytes - PNG.length)]);
+const MIB = 1024 * 1024;
+
+test("what the API refuses is shown at its block; an image of 1.5 MiB is taken, a larger one is not", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await teacher(page, lessonPath(TEACH.draft));
+  const { t, b, main, blocks, bar, save, said } = editor(page);
+  const add = async (type: string) => {
+    const count = await blocks.count();
+    await main.getByLabel(b.blocks.addType).last().selectOption(type);
+    await click(page, main.getByRole("button", { name: b.blocks.add, exact: true }).last());
+    await expect(blocks).toHaveCount(count + 1);
+    return blocks.nth(count);
+  };
+
+  // A rule only the API knows (the fixture refuses the text "[422]" with a pointer to it).
+  const heading = await add("heading");
+  await field(heading, b.fields.headingText).fill("[422]");
+  await save();
+  await expect(heading.getByRole("alert")).toBeVisible();
+  await expect(bar.getByRole("alert")).toContainText(fill(t.bar.fixBlocks, { blocks: 2 }));
+  await expect(blocks.first().getByRole("alert")).toHaveCount(0);
+  await expectAccessible(page, 1440);
+  await field(heading, b.fields.headingText).fill("[SARLAVHA]");
+
+  const image = await add("image");
+  const file = image.locator('input[type="file"]');
+  await file.setInputFiles({
+    name: "katta.png",
+    mimeType: "image/png",
+    buffer: pngOf(2 * MIB + 1),
+  });
+  await expect(image.getByText(b.image.tooLarge)).toBeVisible();
+  await expect(image.locator("img")).toHaveCount(0);
+  // Over the 1 MB a Server Action takes unless the app says otherwise.
+  await file.setInputFiles({ name: "rasm.png", mimeType: "image/png", buffer: pngOf(1.5 * MIB) });
+  await expect(image.locator("img")).toBeVisible();
+  await expect(image.getByText(b.image.tooLarge)).toHaveCount(0);
+  await field(image, b.fields.alt).fill("[RASM TAVSIFI]");
+  await save();
+  await expect(said(t.said.saved)).toBeVisible();
+  await page.reload();
+  await expect(blocks).toHaveCount(3);
+  await expect(blocks.nth(2).locator("img")).toBeVisible();
+  errors.expectNone();
+});
+
+test("the details every language shares are saved by themselves, while nothing is published", async ({
+  page,
+}) => {
+  await teacher(page, lessonPath(TEACH.draft));
+  const { t, main } = editor(page);
+  const m = t.meta;
+  const meta = main.locator("section", { has: page.getByRole("heading", { name: m.title }) });
+  const saveMeta = () => click(page, meta.getByRole("button", { name: m.save, exact: true }));
+
+  await field(meta, m.level).selectOption("2");
+  await field(meta, m.minutes).fill("25");
+  await click(page, meta.getByRole("checkbox", { name: "[DARS 1]" }));
+  // A source needs a title and an https address: said before anything is sent.
+  await click(page, meta.getByRole("button", { name: m.addSource, exact: true }));
+  const source = meta.getByRole("group", { name: fill(m.sourceN, { n: 1 }) });
+  await field(source, m.sourceTitle).fill("[MANBA]");
+  await field(source, m.sourceUrl).fill("http://example.test/a");
+  await saveMeta();
+  await expect(meta.getByText(m.incomplete)).toBeVisible();
+  await field(source, m.sourceUrl).fill("https://example.test/a");
+  await click(page, meta.getByRole("button", { name: m.addTool, exact: true }));
+  const tool = meta.getByRole("group", { name: fill(m.toolN, { n: 1 }) });
+  await field(tool, m.tool).fill("kubectl");
+  await field(tool, m.version).fill("1.30");
+  await saveMeta();
+  await expect(meta.getByRole("status").filter({ hasText: m.saved })).toBeVisible();
+  await expectAccessible(page, 1440);
+
+  // Stored, and the same in another language of the lesson.
+  await page.goto(localized(lessonPath(TEACH.draft, "ru")));
+  await expect(field(meta, m.level)).toHaveValue("2");
+  await expect(field(meta, m.minutes)).toHaveValue("25");
+  await expect(meta.getByRole("checkbox", { name: "[DARS 1]" })).toBeChecked();
+  await expect(field(source, m.sourceUrl)).toHaveValue("https://example.test/a");
+  await expect(field(tool, m.version)).toHaveValue("1.30");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, 390);
+});
+
+test("a new lesson that shows one of my visual lessons", async ({ page }) => {
+  const t = uz.teach.content.create;
+  await teacher(page, `/teach/content/lessons/new?course=${TEACH.course}`);
+  const main = page.getByRole("main");
+  await main.getByLabel(t.name).fill("[VIZUAL DARS SAHIFASI]");
+  // The visual lesson is asked for only for that kind.
+  await expect(field(main, t.visual)).toHaveCount(0);
+  await field(main, t.kind).selectOption("visual");
+  const visual = main.locator('select[name="visualId"]');
+  await expect(visual.getByRole("option")).toHaveText(["[VIZUAL DARS 1]", "[VIZUAL DARS 2]"]);
+  await visual.selectOption({ label: "[VIZUAL DARS 2]" });
+  await expectAccessible(page, 1440);
+  await click(page, main.getByRole("button", { name: t.submit, exact: true }));
+  await page.waitForURL((url) => /\/teach\/content\/lessons\/[0-9a-f-]{36}$/.test(url.pathname));
+  await expect(editor(page).title).toHaveValue("[VIZUAL DARS SAHIFASI]");
+  await expect(page.getByText(uz.teach.kind.visual, { exact: true }).first()).toBeVisible();
+
+  await page.goto(localized("/teach/content"));
+  const row = page.getByRole("main").getByTestId("content-lesson").filter({
+    hasText: "[VIZUAL DARS SAHIFASI]",
+  });
+  await expect(row).toContainText(uz.teach.kind.visual);
+});
+
 test("a lesson of a course I do not teach is not found", async ({ page }) => {
   await teacher(page, "/teach/content");
   expect((await page.goto(localized(lessonPath(TEACH.foreign))))?.status()).toBe(404);
