@@ -291,6 +291,9 @@ pnpm --filter @kubesec/e2e stack
   editor to the site (an image in the object store, publishing, history), who gets 403 from the
   admin routes, and a CTF event from its making to the monitor (flags, limits, the live
   scoreboard, the freeze, an instance challenge on the fake driver);
+- step 21 in uz, ru and en (`step21.spec.ts`): the imported lesson drafts in the admin editor, a
+  course, a docs page and visual lessons from writing to reading, the teacher's area with review,
+  and what a learner may not open; it needs the drafts of kubesec-backend's `content/` imported;
 - the three languages (`languages.spec.ts`, `sign-in-languages.spec.ts`): a learner and an
   administrator use the site in Russian and English, and the sign-in pages and e-mails follow;
 - classes, live lessons (on the stack's fake live provider) and the community screens
@@ -302,7 +305,8 @@ The suite creates new accounts in that stack. It reads these variables:
 | Variable                 | What it is                                                                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `KUBESEC_DEPLOY_ENV`     | The stack's settings file. Default `../kubesec-deploy/.env`. The addresses, the development password and the one-time-code secret come from it. |
-| `KUBESEC_STACK_PSQL`     | A command that takes SQL on stdin, run in `../kubesec-deploy`. Without it the step 20 checks that read the database are skipped.                |
+| `KUBESEC_STACK_PSQL`     | A command that takes SQL on stdin, run in `../kubesec-deploy`. Without it the step 20 checks that read the database and step 21 are skipped.    |
+| `KUBESEC_CONTENT_DIR`    | kubesec-backend's `content/` directory, whose files step 21 compares and imports. Default `../kubesec-backend/content`.                         |
 | `KUBESEC_LABS_DRIVER`    | `real` when the stack runs a real lab cluster: `labs-real.spec.ts` runs in place of the fake-driver lab tests.                                  |
 | `KUBESEC_LAB_KUBECONFIG` | With `real`: the lab cluster's admin kubeconfig, for `kubectl` (on `PATH`).                                                                     |
 

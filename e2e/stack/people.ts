@@ -52,7 +52,14 @@ export async function signInStaff(
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Parol", { exact: true }).fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Bir martalik kodni kiriting" })).toBeVisible();
+  // The code's page speaks the profile's language, which an interrupted run may have left
+  // Russian or English: back to Uzbek with the page's own language links.
+  const codePage = page.getByRole("heading", { name: "Bir martalik kodni kiriting" });
+  await expect(page.getByRole("textbox").nth(5)).toBeVisible();
+  if (!(await codePage.isVisible())) {
+    await page.getByRole("link", { name: "Oʻzbekcha", exact: true }).click();
+  }
+  await expect(codePage).toBeVisible();
   const code = await freshStaffCode();
   await page.getByLabel("Kod raqami").first().click();
   await page.keyboard.type(code);
@@ -64,4 +71,26 @@ export async function signInStaff(
       !/^(\/(uz|ru|en))?\/(login|signin)(\/|$)/.test(url.pathname),
   );
   return { context, page };
+}
+
+type Staff = Awaited<ReturnType<typeof signInStaff>>;
+const signedIn = new Map<string, Staff>();
+
+/**
+ * As `signInStaff`, but once per login and app for the tests of a file that share the person:
+ * later calls get the same context and page, while that page is open (`options` count the first
+ * time only). A staff sign-in costs up to 30 s.
+ */
+export async function staffOnce(
+  browser: Browser,
+  email: string,
+  app: "web" | "admin" = "web",
+  options: BrowserContextOptions = {},
+) {
+  const key = `${email} ${app}`;
+  const known = signedIn.get(key);
+  if (known && !known.page.isClosed()) return known;
+  const made = await signInStaff(browser, email, app, options);
+  signedIn.set(key, made);
+  return made;
 }

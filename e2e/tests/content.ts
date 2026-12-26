@@ -79,7 +79,8 @@ export function editor(page: Page, ui: Locale = "uz") {
       );
       return group;
     },
-    title: main.getByLabel(t.fields.title, { exact: true }),
+    /** The text's title: the first field of that name (in English a source has a "Title" too). */
+    title: main.getByLabel(t.fields.title, { exact: true }).first(),
     button: (name: string) => bar.getByRole("button", { name, exact: true }),
     save: () => click(page, bar.getByRole("button", { name: t.bar.save, exact: true })),
     async publish() {

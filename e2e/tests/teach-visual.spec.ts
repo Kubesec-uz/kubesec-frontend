@@ -5,6 +5,7 @@ import { VISUAL, VISUAL_COURSE, VISUAL_LESSON } from "../api/visual.ts";
 import { API_URL } from "./env.ts";
 import { click, expectAccessible, localized, signIn, watchErrors } from "./helpers.ts";
 import { fill, teacher, WEB } from "./teach.ts";
+import { visualEditor, writeStep } from "./visual-editor.ts";
 
 /**
  * A teacher's own visual lessons (step 21, D-19.85): the shared editor of
@@ -18,46 +19,9 @@ const NEW = "/teach/content/visual/new";
 const editorPath = (id: string) => `/teach/content/visual/${id}`;
 const uz = WEB.uz;
 
-/** The editor's texts in the page's language, and the parts of the page the tests use. */
-function editor(page: Page, ui: Locale = "uz") {
-  const t = WEB[ui].visualEditor;
-  const main = page.getByRole("main");
-  const root = main.locator("[data-visual-editor]");
-  const button = (name: string) => main.getByRole("button", { name, exact: true });
-  return {
-    t,
-    main,
-    root,
-    button,
-    field: (pointer: string) => root.locator(`[data-field="${pointer}"]`),
-    node: (id: string) => root.locator(`[data-canvas] [data-node="${id}"]`),
-    link: (id: string) => root.locator(`[data-canvas] [data-link="${id}"]`),
-    nodes: root.locator("[data-canvas] [data-node]"),
-    links: root.locator("[data-canvas] [data-link]"),
-    timeline: root.locator("[data-timeline] button"),
-    stepForm: root.locator("[data-step-form]"),
-    state: main.getByTestId("visual-state"),
-    dirty: main.getByTestId("visual-dirty"),
-    problems: root.locator("[data-problems] [data-problem]"),
-    /** What the editor said after an action ("✓ Draft saved"). */
-    said: root.locator("[data-toolbar] > [role=status]").first(),
-    mode: (mode: keyof typeof t.scene.modes) =>
-      click(page, root.getByText(t.scene.modes[mode], { exact: true })),
-    /** Presses a button of the toolbar and waits until the editor has the answer. */
-    async press(name: string) {
-      await click(page, button(name));
-      await expect(root).not.toHaveAttribute("data-busy");
-    },
-  };
-}
+/** The editor with the web app's texts in `ui`. */
+const editor = (page: Page, ui: Locale = "uz") => visualEditor(page, WEB[ui].visualEditor);
 type Editor = ReturnType<typeof editor>;
-
-/** Fills a step's required texts. */
-async function writeStep(e: Editor, index: number, title: string) {
-  await e.field(`/steps/${index}/title`).fill(title);
-  await e.stepForm.locator("textarea").first().fill(`${title}: tushuntirish.`);
-  await e.field(`/steps/${index}/description`).fill(`${title}: rasm tavsifi.`);
-}
 
 /** Staff's controls: none of them may be on a teacher's page. */
 async function expectNoStaffControls(e: Editor) {

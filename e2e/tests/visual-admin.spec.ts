@@ -13,6 +13,7 @@ import {
   signIn,
   watchErrors,
 } from "./helpers.ts";
+import { visualEditor, writeStep } from "./visual-editor.ts";
 
 /**
  * The editor of visual lessons (step 21) against the fixture API (api/visual.ts), which keeps a
@@ -36,58 +37,9 @@ async function open(page: Page, ui: Locale, to: string) {
   return user;
 }
 
-/** The editor's texts in the admin's language, and the parts of the page the tests use. */
-function editor(page: Page, ui: Locale) {
-  const t = ADMIN[ui].visuals;
-  const main = page.getByRole("main");
-  const root = main.locator("[data-visual-editor]");
-  const button = (name: string) => main.getByRole("button", { name, exact: true });
-  return {
-    t,
-    main,
-    root,
-    button,
-    field: (pointer: string) => root.locator(`[data-field="${pointer}"]`),
-    node: (id: string) => root.locator(`[data-canvas] [data-node="${id}"]`),
-    group: (id: string) => root.locator(`[data-canvas] [data-group="${id}"]`),
-    link: (id: string) => root.locator(`[data-canvas] [data-link="${id}"]`),
-    nodes: root.locator("[data-canvas] [data-node]"),
-    links: root.locator("[data-canvas] [data-link]"),
-    timeline: root.locator("[data-timeline] button"),
-    stepForm: root.locator("[data-step-form]"),
-    state: main.getByTestId("visual-state"),
-    dirty: main.getByTestId("visual-dirty"),
-    problems: root.locator("[data-problems] [data-problem]"),
-    /** What the editor said after an action ("✓ Draft saved"). */
-    said: root.locator("[data-toolbar] > [role=status]").first(),
-    mode: (mode: keyof typeof t.scene.modes) =>
-      click(page, root.getByText(t.scene.modes[mode], { exact: true })),
-    language: (language: Locale) => root.locator(`button[data-language="${language}"]`),
-    /** Presses a button of the toolbar and waits until the editor has the answer. */
-    async press(name: string) {
-      await click(page, button(name));
-      await expect(root).not.toHaveAttribute("data-busy");
-    },
-    async save() {
-      await click(page, button(t.editor.saveDraft));
-      await expect(root).not.toHaveAttribute("data-busy");
-    },
-    async confirm(what: "publishConfirm" | "discardConfirm") {
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toContainText(t.editor[what].title);
-      await click(page, dialog.getByRole("button", { name: t.editor[what].action, exact: true }));
-      await expect(dialog).toHaveCount(0);
-    },
-  };
-}
+/** The editor with the admin app's texts in `ui`. */
+const editor = (page: Page, ui: Locale) => visualEditor(page, ADMIN[ui].visuals);
 type Editor = ReturnType<typeof editor>;
-
-/** Fills a step's required texts. */
-async function writeStep(e: Editor, index: number, title: string) {
-  await e.field(`/steps/${index}/title`).fill(title);
-  await e.stepForm.locator("textarea").first().fill(`${title}: tushuntirish.`);
-  await e.field(`/steps/${index}/description`).fill(`${title}: rasm tavsifi.`);
-}
 
 /** Drags a node with the real mouse to the middle of a cell of the canvas. */
 async function dragTo(page: Page, e: Editor, node: Locator, x: number, y: number) {

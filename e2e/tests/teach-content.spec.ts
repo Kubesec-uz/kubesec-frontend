@@ -1,9 +1,9 @@
 import { locales } from "@kubesec/i18n";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { REVIEW_NOTE, TEACH } from "../api/teach.ts";
 import { VISUAL } from "../api/visual.ts";
 import { click, expectAccessible, localized, watchErrors } from "./helpers.ts";
-import { field, fill, teachControl, teacher, WEB } from "./teach.ts";
+import { field, fill, lessonEditor as editor, teachControl, teacher, WEB } from "./teach.ts";
 
 /**
  * The texts of lessons in the teacher's area (step 21) against the fixture API (api/teach.ts):
@@ -16,47 +16,6 @@ import { field, fill, teachControl, teacher, WEB } from "./teach.ts";
 const uz = WEB.uz;
 const lessonPath = (lesson: string, language?: string) =>
   `/teach/content/lessons/${lesson}${language ? `?lang=${language}` : ""}`;
-
-/** The parts of the editor page the tests use, in the page's language. */
-function editor(page: Page, ui: keyof typeof WEB = "uz") {
-  const t = WEB[ui].teach.editor;
-  const b = WEB[ui].contentBlocks;
-  const main = page.getByRole("main");
-  const blocks = main.locator("li[data-block]:not(li[data-block] li[data-block])");
-  const bar = main.getByRole("region", { name: t.bar.label, exact: true });
-  const dialog = page.getByRole("dialog");
-  return {
-    t,
-    b,
-    main,
-    blocks,
-    bar,
-    dialog,
-    title: field(main.locator("#lesson-text-form"), t.fields.title),
-    button: (name: string) => bar.getByRole("button", { name, exact: true }),
-    save: () => click(page, bar.getByRole("button", { name: t.bar.save, exact: true })),
-    said: (text: string) => bar.getByRole("status").filter({ hasText: text }),
-    state: main.getByTestId("content-state"),
-    language: (language: string) =>
-      main.getByRole("navigation", { name: t.languages }).locator(`[data-language="${language}"]`),
-    history: main.getByRole("table", { name: t.history.table }),
-    async confirm(action: string) {
-      await click(page, dialog.getByRole("button", { name: action, exact: true }));
-      await expect(dialog).toHaveCount(0);
-    },
-    /** Adds a text block at the end and fills it. */
-    async addText(text: string) {
-      const count = await blocks.count();
-      await main.getByLabel(b.blocks.addType).last().selectOption("richText");
-      await click(page, main.getByRole("button", { name: b.blocks.add, exact: true }).last());
-      await expect(blocks).toHaveCount(count + 1);
-      await blocks
-        .nth(count)
-        .getByLabel(new RegExp(`^${b.fields.text}`))
-        .fill(text);
-    },
-  };
-}
 
 test("the list: my drafts with their state, my courses with every lesson and language", async ({
   page,
