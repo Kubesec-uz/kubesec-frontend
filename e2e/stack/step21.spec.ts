@@ -406,13 +406,7 @@ test("admin: a draft saved in another session is not overwritten: the editor ask
 test("admin: a first draft saved in another session is not overwritten either", async ({
   browser,
 }) => {
-  // Known bug, kubesec-backend crates/catalog/src/adapters/content.rs, save_draft: the working
-  // copy is compared with `baseUpdatedAt` only when that is given (`if let Some(base)`), and an
-  // editor opened on a text without a working copy has none to give (it sends null). A draft
-  // somebody else saved since is then replaced without a question. The visual lessons' save
-  // (adapters/visual.rs) compares the two as they are, null included. When the API does the
-  // same here this test passes and the line below goes.
-  test.fail();
+  // The editor was opened on a text without a working copy, so it has none to name (backend D-260).
   test.setTimeout(120_000);
   const page = await administrator(browser);
   const second = elsewhere!.page;

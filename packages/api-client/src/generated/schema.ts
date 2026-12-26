@@ -7156,8 +7156,9 @@ export interface components {
         /** @description What an author writes of a lesson or docs page in one language. */
         ContentDraft: {
             /**
-             * @description `updatedAt` of the working copy this text was written from. When the working copy has
-             *     been saved by someone since, the answer is 409 `stale-draft`. Absent: no check.
+             * @description `updatedAt` of the working copy this text was written from; absent or `null` when there
+             *     was none. When the working copy is another one by now, or there is one where there was
+             *     none, the answer is 409 `stale-draft`.
              */
             baseUpdatedAt?: string | null;
             /**

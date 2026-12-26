@@ -628,7 +628,8 @@ export function content(routes: ReturnType<typeof router>) {
     const { text, kind, locale } = textAt(call);
     const body = call.body as Draft;
     const draft = clean(kind, locale, body);
-    if (body.baseUpdatedAt != null && body.baseUpdatedAt !== text.working?.updatedAt) {
+    // No base means "there was no working copy when I opened it" (backend D-260).
+    if ((body.baseUpdatedAt ?? null) !== (text.working?.updatedAt ?? null)) {
       throw new Fail(409, "stale-draft", "The working copy was saved by someone else");
     }
     return write(text, draft);
