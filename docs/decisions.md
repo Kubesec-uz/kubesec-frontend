@@ -3370,7 +3370,9 @@ the button on `/classes`.
   `lesson-published`). History lists the published revisions; "restore" is refused by the API
   for a revision somebody else wrote (403), and the page says so.
 - Images go through `POST /teach/media` (2 MB, PNG, JPEG or WebP) and are shown through the
-  app's own `/api/media/[id]`.
+  app's own `/api/media/[id]`. They pass a Server Action, so the web app raises
+  `serverActions.bodySizeLimit` to 3 MB, as the admin app does: the default of 1 MB refused
+  every image between 1 and 2 MiB.
 
 — Why: brief point 4.
 — Reverse: delete `/teach/content`, `lib/actions/teach.ts` and the `contentBlocks` and

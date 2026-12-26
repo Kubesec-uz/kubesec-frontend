@@ -25,6 +25,9 @@ const config: NextConfig = {
     agentUpgrade: false,
     // app/global-not-found.tsx: the 404 outside the [locale] root layout (next-intl error-files docs).
     globalNotFound: true,
+    // A teacher's image (a lesson's picture, the photo of the public page) goes through a
+    // Server Action (lib/actions/teach.ts): the API takes 2 MiB, the default limit here is 1 MB.
+    serverActions: { bodySizeLimit: "3mb" },
   },
 };
 
