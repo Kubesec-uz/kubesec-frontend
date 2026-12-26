@@ -95,7 +95,11 @@ export function CourseTeachers({ course, chosen: saved }: { course: string; chos
           if (event.key === "Enter") event.preventDefault();
         }}
       />
-      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+      <fieldset
+        // The list is being read: assistive technology waits, and so do the browser tests.
+        aria-busy={state === "loading" || undefined}
+        className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
+      >
         <legend id={legend} className="text-14 text-body mb-2 p-0">
           {t("legend", { count: chosen.length })}
         </legend>

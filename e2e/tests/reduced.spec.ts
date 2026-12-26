@@ -60,6 +60,11 @@ async function open(browser: Browser, route: AppRoute, reducedMotion: "reduce" |
   // first answer (history, pinned message, questions, viewers) or given up.
   await expect(page.locator(".skeleton-group")).toHaveCount(0);
   await expect(page.locator('[data-chat="connecting"]')).toHaveCount(0);
+  // The same for what else the page reads once it runs: a CTF event's stream writes its line
+  // ("the page updates itself") when it opens, and a list that is being read says so
+  // (`aria-busy`). A screenshot before that differs from one after it, whatever moves.
+  await expect(page.locator('[data-live="connecting"]')).toHaveCount(0);
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
