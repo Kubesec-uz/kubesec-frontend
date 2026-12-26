@@ -102,6 +102,7 @@ export function VisualPlayer({
   renderLabLink,
   headingLevel = 2,
   lang,
+  langOf,
   className,
 }: {
   lesson: VisualLesson;
@@ -119,9 +120,15 @@ export function VisualPlayer({
   headingLevel?: 2 | 3;
   /** The language of the lesson's texts (`lesson.locale`), when it is not the page's. */
   lang?: string;
+  /**
+   * The language of one text (a string, or a step's text nodes) when it is not `lang`: the
+   * editor's preview shows an untranslated text in Uzbek and says so.
+   */
+  langOf?: (value: unknown) => string | undefined;
   className?: string;
 }) {
   const id = useId();
+  const at = (value: unknown) => langOf?.(value) ?? lang;
   const total = lesson.steps.length;
   const clamp = (value: number) => Math.min(Math.max(value, 0), total - 1);
   const [index, setIndex] = useState(() => clamp(initialStep));
@@ -256,6 +263,7 @@ export function VisualPlayer({
             step={step}
             id={`${id}scene`}
             lang={lang}
+            langOf={langOf}
             labels={{ picture: labels.picture(step.title) }}
           />
         </div>
@@ -265,7 +273,7 @@ export function VisualPlayer({
               <span className="text-13 text-subtle">{labels.stepOf(current + 1, total)}</span>
               {step.short ? (
                 <span
-                  lang={lang}
+                  lang={at(step.short)}
                   className="border-line-accent bg-accent-soft text-12 text-accent-hover rounded-pill border px-2.5 py-0.5 font-semibold"
                 >
                   {step.short}
@@ -273,13 +281,13 @@ export function VisualPlayer({
               ) : null}
             </div>
             <Heading
-              lang={lang}
+              lang={at(step.title)}
               className="font-heading text-20 text-fg m-0 leading-[1.25] font-bold wrap-anywhere"
             >
               {step.title}
             </Heading>
             <div
-              lang={lang}
+              lang={at(step.text)}
               className="text-15 text-muted flex flex-col gap-2.5 leading-[1.65] wrap-anywhere"
             >
               <RichText nodes={step.text} />
@@ -289,6 +297,7 @@ export function VisualPlayer({
                 {step.points.map((point, i) => (
                   <li
                     key={i}
+                    lang={at(point)}
                     className="text-14 text-body flex gap-2.5 leading-normal wrap-anywhere"
                   >
                     <span
@@ -357,7 +366,7 @@ export function VisualPlayer({
                         <span className="visually-hidden">
                           {done ? labels.goalDone : labels.goalOpen}:{" "}
                         </span>
-                        <span lang={lang}>{goal}</span>
+                        <span lang={at(goal)}>{goal}</span>
                       </span>
                     </li>
                   );
@@ -399,7 +408,10 @@ export function VisualPlayer({
                   )}
                 >
                   <span>{i + 1}</span>{" "}
-                  <span lang={lang} className="@max-[42rem]:visually-hidden">
+                  <span
+                    lang={at(item.short ?? item.title)}
+                    className="@max-[42rem]:visually-hidden"
+                  >
                     {item.short ?? item.title}
                   </span>
                 </button>
@@ -411,7 +423,8 @@ export function VisualPlayer({
             data-current-step
             className="text-13 text-body m-0 px-1 @[42rem]:hidden"
           >
-            {current + 1}. <span lang={lang}>{step.short ?? step.title}</span>
+            {current + 1}.{" "}
+            <span lang={at(step.short ?? step.title)}>{step.short ?? step.title}</span>
           </p>
         </div>
         <div className="flex flex-none flex-wrap gap-2.5">
@@ -433,7 +446,7 @@ export function VisualPlayer({
       <div aria-live="polite" aria-atomic="true" className="visually-hidden" data-announcement>
         {announcement ? (
           <>
-            {announcement.where}. <span lang={lang}>{announcement.what}</span>
+            {announcement.where}. <span lang={at(step.title)}>{announcement.what}</span>
           </>
         ) : null}
       </div>

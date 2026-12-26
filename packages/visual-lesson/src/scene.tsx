@@ -93,7 +93,7 @@ function Mark({ state, at }: { state: Exclude<LinkState, "hidden">; at: Point })
 }
 
 /** The floor of a group: a platform for a namespace or a node, an outline for a cluster or zone. */
-function Platform({ group }: { group: SceneGroup }) {
+function Platform({ group, lang }: { group: SceneGroup; lang?: string }) {
   const [far, right, near, left] = corners(group.x, group.y, group.w, group.h);
   const down = (p: Point): Point => ({ x: p.x, y: round(p.y + 12.6) });
   const outline = group.kind === "cluster" || group.kind === "zone";
@@ -147,6 +147,7 @@ function Platform({ group }: { group: SceneGroup }) {
         x={name.x}
         y={name.y}
         transform={`rotate(30 ${name.x} ${name.y})`}
+        lang={lang}
         className="fill-subtle font-mono"
         fontSize={11}
       >
@@ -197,6 +198,7 @@ export function VisualScene({
   labels,
   id,
   lang,
+  langOf,
   className,
 }: {
   scene: Scene;
@@ -206,6 +208,8 @@ export function VisualScene({
   id: string;
   /** The language of the lesson's texts, when it is not the page's. */
   lang?: string;
+  /** The language of one text when it is not `lang` (the editor's preview of a translation). */
+  langOf?: (value: unknown) => string | undefined;
   className?: string;
 }) {
   const centers = new Map(scene.nodes.map((node) => [node.id, cellCenter(node.x, node.y)]));
@@ -233,9 +237,11 @@ export function VisualScene({
     >
       {/* The name is the page's words around the step's title; the rest is the lesson's. */}
       <title id={`${id}-name`}>{labels.picture}</title>
-      <desc id={`${id}-desc`}>{step.description}</desc>
+      <desc id={`${id}-desc`} lang={langOf?.(step.description)}>
+        {step.description}
+      </desc>
       {groups.map((group) => (
-        <Platform key={group.id} group={group} />
+        <Platform key={group.id} group={group} lang={langOf?.(group.label)} />
       ))}
       {groups.map((group) => (
         <Wall key={group.id} group={group} shown={step.walls.includes(group.id)} />
@@ -275,6 +281,7 @@ export function VisualScene({
               paintOrder="stroke"
               strokeWidth={3}
               strokeLinejoin="round"
+              lang={langOf?.(node.label)}
               className="fill-fg stroke-base font-body"
             >
               {node.label}
@@ -313,6 +320,7 @@ export function VisualScene({
                 paintOrder="stroke"
                 strokeWidth={3}
                 strokeLinejoin="round"
+                lang={langOf?.(link.label)}
                 className="fill-muted stroke-base font-mono"
               >
                 {link.label}

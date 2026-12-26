@@ -9,6 +9,36 @@ import {
 } from "@kubesec/visual-lesson";
 import { useTranslations } from "next-intl";
 
+type Text = { uz: unknown; ru?: unknown; en?: unknown } | null | undefined;
+
+/**
+ * The Uzbek texts the preview shows where a language has none (strings, and the node lists of
+ * steps' texts by identity), so that each is marked `lang="uz"` and read as Uzbek.
+ */
+function uzbekShown(data: VisualData, language: "ru" | "en"): Set<unknown> {
+  const shown = new Set<unknown>();
+  const check = (text: Text) => {
+    if (!text) return;
+    const own = text[language];
+    const has = typeof own === "string" ? own !== "" : Array.isArray(own) && own.length > 0;
+    if (!has) shown.add(text.uz);
+  };
+  check(data.title);
+  check(data.summary);
+  data.goals?.forEach(check);
+  data.scene.groups?.forEach((group) => check(group.label));
+  data.scene.nodes.forEach((node) => check(node.label));
+  data.scene.links?.forEach((link) => check(link.label));
+  for (const step of data.steps) {
+    check(step.short);
+    check(step.title);
+    check(step.text);
+    check(step.description);
+    step.points?.forEach(check);
+  }
+  return shown;
+}
+
 /**
  * A document drawn by the player readers get, in one language. A text the language lacks is
  * shown in Uzbek, so an unfinished translation can still be looked at; readers never get such a
@@ -61,6 +91,7 @@ export function VisualPreview({
       wall: t("legend.wall"),
     },
   };
+  const uzbek = language === "uz" ? null : uzbekShown(data, language);
   if (lesson.steps.length === 0 || lesson.scene.nodes.length === 0) {
     return <p className="text-14 text-muted m-0">{t("empty")}</p>;
   }
@@ -73,6 +104,7 @@ export function VisualPreview({
       initialStep={Math.min(step, lesson.steps.length - 1)}
       headingLevel={3}
       lang={language}
+      langOf={uzbek ? (value) => (uzbek.has(value) ? "uz" : undefined) : undefined}
     />
   );
 }
