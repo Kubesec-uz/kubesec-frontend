@@ -21,6 +21,9 @@ export type TargetBadge = {
 /** The badge of an assignment: a course, or the lesson's own kind (D-71). */
 export function targetBadge({ kind, lessonKind }: Pick<AssignmentTarget, "kind" | "lessonKind">) {
   if (kind === "course") return { key: "course", tone: "green" } satisfies TargetBadge;
+  // A lab of the catalogue and a quiz lesson named as such (step 21): their own badges.
+  if (kind === "lab") return { key: "lab", tone: "blue" } satisfies TargetBadge;
+  if (kind === "quiz") return { key: "quiz", tone: "warning" } satisfies TargetBadge;
   switch (lessonKind) {
     case "lab":
       return { key: "lab", tone: "blue" } satisfies TargetBadge;
@@ -113,12 +116,14 @@ export const tashkentTime = (value: string): string | null =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? `${value}:00+05:00` : null;
 
 /**
- * Where a student opens an assignment: the lesson itself (labs on their own screen), or the
- * course. `null` when the course or lesson is gone.
+ * Where a student opens an assignment: the lesson itself (labs on their own screen), the lab
+ * catalogue for an assigned lab, or the course. `null` when the course or lesson is gone.
  */
 export function assignmentHref(
   target: Pick<AssignmentTarget, "kind" | "courseSlug" | "lessonSlug" | "lessonKind">,
 ): string | null {
+  // A lab of the catalogue belongs to no course: it is started from the lab catalogue.
+  if (target.kind === "lab") return routes.play;
   if (!target.courseSlug) return null;
   if (target.kind === "course") return `${routes.learn}/${target.courseSlug}`;
   if (!target.lessonSlug) return null;
@@ -126,4 +131,19 @@ export function assignmentHref(
     slug: target.lessonSlug,
     kind: target.lessonKind ?? "",
   });
+}
+
+/** What an assignment points at (backend D-256): a lab's `targetId` is its template id. */
+export const TARGET_KINDS = ["lesson", "course", "quiz", "lab"] as const;
+export type TargetKind = (typeof TARGET_KINDS)[number];
+export const isTargetKind = (value: string): value is TargetKind =>
+  (TARGET_KINDS as readonly string[]).includes(value);
+
+/** Where a lesson of the class's progress stands for one student. */
+export function lessonState(lesson: {
+  done: boolean;
+  lastActivityAt?: string | null;
+}): "done" | "started" | "notStarted" {
+  if (lesson.done) return "done";
+  return lesson.lastActivityAt ? "started" : "notStarted";
 }

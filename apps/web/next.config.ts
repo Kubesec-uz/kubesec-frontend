@@ -12,6 +12,7 @@ const config: NextConfig = {
   transpilePackages: [
     "@kubesec/api-client",
     "@kubesec/auth",
+    "@kubesec/content-editor",
     "@kubesec/i18n",
     "@kubesec/ui",
     "@kubesec/tokens",

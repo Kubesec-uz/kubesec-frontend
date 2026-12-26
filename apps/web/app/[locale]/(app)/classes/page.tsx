@@ -7,7 +7,9 @@ import { CreateClass } from "@/components/classes/create-class";
 import { JoinForm } from "@/components/classes/join-form";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { EmptyResults } from "@/components/empty-results";
+import { getSessionUser } from "@/auth";
 import { load, loadOptional } from "@/lib/api";
+import { isTeacher } from "@/lib/roles";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,8 +22,10 @@ type Search = Promise<{ tab?: string }>;
 /** Classrooms.dc.html — /classes (`?tab=archive` lists archived classes). */
 export default async function ClassesPage({ searchParams }: { searchParams: Search }) {
   const archive = (await searchParams).tab === "archive";
-  const [t, active, archived, live] = await Promise.all([
+  const [t, tt, user, active, archived, live] = await Promise.all([
     getTranslations("classes"),
+    getTranslations("teach"),
+    getSessionUser(),
     load((api) => api.GET("/api/v1/me/classes", { params: { query: { archived: false } } })),
     load((api) => api.GET("/api/v1/me/classes", { params: { query: { archived: true } } })),
     loadOptional((api) => api.GET("/api/v1/live", { params: { query: { state: "live" } } })),
@@ -43,7 +47,15 @@ export default async function ClassesPage({ searchParams }: { searchParams: Sear
             </h1>
             <p className="text-16 text-muted m-0">{t("subtitle")}</p>
           </div>
-          <CreateClass />
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* The board's "Oʻqituvchi rejimi" pill: for teachers, the way into their area. */}
+            {isTeacher(user) ? (
+              <Button asChild variant="outline" size="md">
+                <Link href={routes.teach}>{tt("mode")}</Link>
+              </Button>
+            ) : null}
+            <CreateClass />
+          </div>
         </section>
       </div>
       <main className="max-w-page mx-auto box-content flex flex-col gap-6 px-6 pt-2 pb-16">

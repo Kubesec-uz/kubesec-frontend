@@ -34,6 +34,19 @@ export const routes = {
   /** The teacher's way into the studio: the lesson on air, else the next one. */
   liveStudio: "/live/studio",
   studio: (id: string) => `/live/${id}/studio`,
+  /** One student's work in a class, for the class's teachers (step 21). */
+  classStudent: (id: string, userId: string) => `/classes/${id}/students/${userId}`,
+  /** The teacher's area (step 21): home, the texts of their lessons, their public page's form. */
+  teach: "/teach",
+  teachContent: "/teach/content",
+  /** The editor of a lesson's text in one language (`?lang=`, Uzbek without it). */
+  teachLesson: (id: string, lang?: string) =>
+    `/teach/content/lessons/${id}${lang && lang !== "uz" ? `?lang=${lang}` : ""}`,
+  /** The form of a new lesson in a course the teacher teaches. */
+  teachNewLesson: (courseId: string) => `/teach/content/lessons/new?course=${courseId}`,
+  teachProfile: "/teach/profile",
+  /** A teacher's public page (only when the teacher made it public). */
+  teacherPage: (slug: string) => `/teachers/${slug}`,
   /** The teacher's gradebook as a file (a route handler streams the API's CSV). */
   gradebookCsv: (id: string) => `/classes/${id}/gradebook.csv`,
   /** "Topshiriqli lablar": the lab catalogue, the first of /play's tabs. */
@@ -146,6 +159,7 @@ const PROTECTED = [
   routes.ctf,
   routes.profile,
   routes.classes,
+  routes.teach,
   routes.settings,
   routes.notifications,
   routes.checkout,

@@ -6,7 +6,8 @@ import { revalidateLocalized } from "@/lib/revalidate";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { submit } from "@/lib/api";
-import { normalizeCode, tashkentTime } from "@/lib/classroom";
+import { isTargetKind, normalizeCode, tashkentTime } from "@/lib/classroom";
+import { isUuid } from "@/lib/params";
 import { routes } from "@/lib/routes";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -61,6 +62,38 @@ export async function postAnnouncement(
   return result;
 }
 
+/** Changes the text of the caller's own announcement (backend D-258: the author only). */
+export async function editAnnouncement(
+  classId: string,
+  announcementId: string,
+  _previous: ActionResult | null,
+  form: FormData,
+): Promise<ActionResult> {
+  const body = text(form, "body");
+  if (!body) return { ok: false, error: "validation" };
+  const result = await submit((api) =>
+    api.PATCH("/api/v1/classes/{id}/announcements/{announcement_id}", {
+      params: { path: { id: classId, announcement_id: announcementId } },
+      body: { body },
+    }),
+  );
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
+  return result;
+}
+
+export async function deleteAnnouncement(
+  classId: string,
+  announcementId: string,
+): Promise<ActionResult> {
+  const result = await submit((api) =>
+    api.DELETE("/api/v1/classes/{id}/announcements/{announcement_id}", {
+      params: { path: { id: classId, announcement_id: announcementId } },
+    }),
+  );
+  if (result.ok) revalidateLocalized(routes.classPage(classId));
+  return result;
+}
+
 export async function createAssignment(
   classId: string,
   _previous: ActionResult | null,
@@ -68,8 +101,9 @@ export async function createAssignment(
 ): Promise<ActionResult> {
   const kind = text(form, "kind");
   const targetId = text(form, "targetId");
-  if ((kind !== "course" && kind !== "lesson") || !targetId) {
-    return { ok: false, error: "validation" };
+  // A lab is named by its template id; a course, a lesson and a quiz lesson by a UUID (D-256).
+  if (!isTargetKind(kind) || !targetId || (kind !== "lab" && !isUuid(targetId))) {
+    return { ok: false, error: "validation", fields: ["targetId"] };
   }
   const due = text(form, "dueAt");
   const dueAt = due ? tashkentTime(due) : null;

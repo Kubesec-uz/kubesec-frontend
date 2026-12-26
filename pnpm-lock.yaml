@@ -349,6 +349,9 @@ importers:
       '@kubesec/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@kubesec/content-editor':
+        specifier: workspace:*
+        version: link:../../packages/content-editor
       '@kubesec/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

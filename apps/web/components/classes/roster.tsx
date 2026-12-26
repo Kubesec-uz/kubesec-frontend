@@ -16,9 +16,11 @@ import {
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { inLang } from "@/components/content";
+import { Link } from "@/i18n/navigation";
 import { changeRole, removeMember } from "@/lib/actions/classroom";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { useFormat } from "@/lib/format";
+import { routes } from "@/lib/routes";
 
 /** The roster: the owner changes roles; teachers remove students (the owner stays). */
 export function Roster({
@@ -75,9 +77,21 @@ export function Roster({
       align: "right",
       cell: (m) =>
         m.owner ? null : (
-          <Button variant="danger-outline" size="compact" onClick={() => setRemoving(m)}>
-            {t("remove")}
-          </Button>
+          <span className="flex flex-wrap justify-end gap-2.5">
+            {m.role === "student" ? (
+              <Button asChild variant="outline" size="compact">
+                <Link
+                  href={routes.classStudent(classId, m.userId)}
+                  aria-label={t("progressOf", { name: m.name ?? "" })}
+                >
+                  {t("progress")}
+                </Link>
+              </Button>
+            ) : null}
+            <Button variant="danger-outline" size="compact" onClick={() => setRemoving(m)}>
+              {t("remove")}
+            </Button>
+          </span>
         ),
     },
   ];
@@ -92,7 +106,7 @@ export function Roster({
         columns={columns}
         rows={members}
         rowKey={(m) => m.userId}
-        minWidth={520}
+        minWidth={620}
       />
       {failed ? (
         <p role="alert" className="text-14 text-warning m-0">

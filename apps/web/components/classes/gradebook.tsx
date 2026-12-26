@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { EmptyResetButton, EmptyResults } from "@/components/empty-results";
 import { StatusBadge } from "@/components/classes/status-badge";
+import { Link } from "@/i18n/navigation";
 import { filterGradebook, type GradeFilter } from "@/lib/classroom";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import { useFormat } from "@/lib/format";
@@ -38,7 +39,16 @@ export function Gradebook({
     {
       key: "name",
       header: t("student"),
-      cell: (row) => (row.name ? <span lang={CONTENT_LANG}>{row.name}</span> : "—"),
+      // The student's own page: their lessons, labs and scores (step 21).
+      cell: (row) => (
+        <Link
+          href={routes.classStudent(classId, row.userId)}
+          aria-label={t("studentProgress", { name: row.name ?? "—" })}
+          className="text-fg hover:text-accent-hover touch-target underline underline-offset-2"
+        >
+          {row.name ? <span lang={CONTENT_LANG}>{row.name}</span> : "—"}
+        </Link>
+      ),
     },
     ...gradebook.columns.map((column): Column<Schemas["GradebookRow"]> => ({
       key: column.assignmentId,

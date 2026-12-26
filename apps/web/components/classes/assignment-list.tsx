@@ -36,7 +36,7 @@ export function AssignmentList({
                 <span lang={CONTENT_LANG} className="text-15 text-fg font-semibold">
                   {target.title ?? target.courseTitle}
                 </span>
-                {target.kind === "lesson" && target.courseTitle ? (
+                {(target.kind === "lesson" || target.kind === "quiz") && target.courseTitle ? (
                   <span lang={CONTENT_LANG} className="text-12 text-subtle">
                     {target.courseTitle}
                   </span>

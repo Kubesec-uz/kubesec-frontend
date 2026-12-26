@@ -24,6 +24,8 @@ describe("routes", () => {
       "/join/ABCD2345",
       "/live/1/studio",
       "/live/studio",
+      "/teach",
+      "/teach/content/lessons/1",
     ])
       expect(isProtected(path)).toBe(true);
     for (const path of [
@@ -38,6 +40,7 @@ describe("routes", () => {
       "/joined",
       "/community",
       "/community/threads/1",
+      "/teachers/aziza",
     ])
       expect(isProtected(path)).toBe(false);
   });

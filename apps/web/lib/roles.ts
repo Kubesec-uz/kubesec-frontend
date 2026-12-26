@@ -14,3 +14,6 @@ export const hasRole = (user: WithRoles, role: string) => Boolean(user?.roles.in
 /** Teachers host live lessons; administrators may open every studio (core-api's studio rule). */
 export const canHostLive = (user: WithRoles) =>
   hasRole(user, TEACHER_ROLE) || hasRole(user, adminRole());
+
+/** The teacher's area (`/teach`): the `teacher` role only, as core-api's `/teach` routes (D-255). */
+export const isTeacher = (user: WithRoles) => hasRole(user, TEACHER_ROLE);

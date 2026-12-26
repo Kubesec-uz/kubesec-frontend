@@ -4,10 +4,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { AnnouncementForm } from "@/components/classes/announcement-form";
+import { AnnouncementList } from "@/components/classes/announcement-list";
 import { AssignmentForm } from "@/components/classes/assignment-form";
 import { AssignmentList } from "@/components/classes/assignment-list";
 import { ClassHero } from "@/components/classes/class-hero";
 import { ClassMenu } from "@/components/classes/class-menu";
+import { ClassProgress } from "@/components/classes/class-progress";
 import { Feed } from "@/components/classes/feed";
 import { Gradebook } from "@/components/classes/gradebook";
 import { InviteCard } from "@/components/classes/invite-card";
@@ -17,13 +19,13 @@ import { Roster } from "@/components/classes/roster";
 import { load, loadOptional } from "@/lib/api";
 import { contentLang } from "@/lib/content-lang";
 import { formatters } from "@/lib/format";
-import { uuidParam } from "@/lib/params";
+import { isUuid, uuidParam } from "@/lib/params";
 import { mergeFeed, upcomingDeadlines } from "@/lib/classroom";
 import { allCatalogCourses } from "@/lib/courses";
 import { routes } from "@/lib/routes";
 
 type Params = Promise<{ id: string }>;
-type Search = Promise<{ tab?: string }>;
+type Search = Promise<{ tab?: string; course?: string }>;
 
 const TABS = ["feed", "assignments", "live", "progress", "members"] as const;
 type Tab = (typeof TABS)[number];
@@ -43,12 +45,12 @@ export default async function ClassPage({
   searchParams: Search;
 }) {
   const id = uuidParam((await params).id);
-  const { tab } = await searchParams;
+  const { tab, course } = await searchParams;
   const detail = await load((api) => api.GET("/api/v1/classes/{id}", { params: { path: { id } } }));
   return detail.role === "student" ? (
     <StudentClass id={id} tab={TABS.find((item) => item === tab) ?? "feed"} />
   ) : (
-    <TeacherClass id={id} />
+    <TeacherClass id={id} courseId={course && isUuid(course) ? course : null} />
   );
 }
 
@@ -196,24 +198,59 @@ async function StudentClass({ id, tab }: { id: string; tab: Tab }) {
   );
 }
 
-async function TeacherClass({ id }: { id: string }) {
+async function TeacherClass({ id, courseId }: { id: string; courseId: string | null }) {
   const path = { params: { path: { id } } };
-  const [t, f, me, detail, gradebook, assignments, members, lessons, courses, attendance] =
-    await Promise.all([
-      getTranslations("classes"),
-      getLocale().then(formatters),
-      load((api) => api.GET("/api/v1/me")),
-      load((api) => api.GET("/api/v1/classes/{id}", path)),
-      load((api) => api.GET("/api/v1/classes/{id}/gradebook", path)),
-      load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
-      load((api) => api.GET("/api/v1/classes/{id}/members", path)),
-      load((api) => api.GET("/api/v1/live", { params: { query: { classId: id } } })),
-      allCatalogCourses(),
-      loadOptional((api) =>
-        api.GET("/api/v1/live/attendance", { params: { query: { classId: id } } }),
-      ),
-    ]);
+  const [
+    t,
+    f,
+    me,
+    detail,
+    gradebook,
+    assignments,
+    members,
+    lessons,
+    courses,
+    attendance,
+    feed,
+    progress,
+    catalogue,
+  ] = await Promise.all([
+    getTranslations("classes"),
+    getLocale().then(formatters),
+    load((api) => api.GET("/api/v1/me")),
+    load((api) => api.GET("/api/v1/classes/{id}", path)),
+    load((api) => api.GET("/api/v1/classes/{id}/gradebook", path)),
+    load((api) => api.GET("/api/v1/classes/{id}/assignments", path)),
+    load((api) => api.GET("/api/v1/classes/{id}/members", path)),
+    load((api) => api.GET("/api/v1/live", { params: { query: { classId: id } } })),
+    allCatalogCourses(),
+    loadOptional((api) =>
+      api.GET("/api/v1/live/attendance", { params: { query: { classId: id } } }),
+    ),
+    load((api) =>
+      api.GET("/api/v1/classes/{id}/feed", { params: { path: { id }, query: { limit: 50 } } }),
+    ),
+    // `courseId` narrows the answer to one course (and leaves the labs out, D-256).
+    load((api) =>
+      api.GET("/api/v1/classes/{id}/progress", {
+        params: { path: { id }, query: courseId ? { courseId } : {} },
+      }),
+    ),
+    // The published labs, for an assignment that names a lab.
+    loadOptional((api) => api.GET("/api/v1/labs/catalogue")),
+  ]);
   const { summary } = gradebook;
+  const announcements = feed.items.flatMap((item) =>
+    item.announcement ? [item.announcement] : [],
+  );
+  const labs = (catalogue?.tracks ?? []).flatMap((track) =>
+    track.labs.map((lab) => ({ id: lab.templateId, title: lab.title })),
+  );
+  // The courses the assignments name: what the progress view can be narrowed to.
+  const assigned = new Map<string, string>();
+  for (const { target } of assignments) {
+    if (target.courseId && target.courseTitle) assigned.set(target.courseId, target.courseTitle);
+  }
   // Roles and archiving belong to the owner; an administrator outside the class counts as one.
   const isOwner = detail.role === null || me.id === detail.owner.id;
   const next = lessons
@@ -250,6 +287,12 @@ async function TeacherClass({ id }: { id: string }) {
               </h2>
               <AssignmentList assignments={assignments} teacher />
             </section>
+            <ClassProgress
+              progress={progress}
+              courses={[...assigned].map(([courseId, title]) => ({ id: courseId, title }))}
+              courseId={courseId}
+            />
+            <AnnouncementList classId={id} announcements={announcements} me={me.id} />
             <Roster classId={id} members={members} canChangeRoles={isOwner} />
           </div>
           <aside aria-label={t("side")} className="flex min-w-0 flex-col gap-5">
@@ -291,7 +334,7 @@ async function TeacherClass({ id }: { id: string }) {
                 <h2 id="assign-title" className="font-heading text-18 text-fg m-0 font-bold">
                   {t("assign.title")}
                 </h2>
-                <AssignmentForm classId={id} courses={courses} />
+                <AssignmentForm classId={id} courses={courses} labs={labs} />
               </section>
             </Card>
             <Card tone="surface" asChild className="flex flex-col gap-3 p-5">
