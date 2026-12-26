@@ -398,6 +398,22 @@ test("the language tabs say what a translation lacks, and the fields say where",
   await click(page, e.language("en"));
   await expect(e.field("/steps/2/title")).toHaveValue("");
   await expect(e.root.locator("[data-preview] [data-step-panel]")).toContainText(uzbek);
+  // What is shown in Uzbek says so (WCAG 3.1.2); what is translated is English.
+  const panel = e.root.locator("[data-preview] [data-step-panel]");
+  await expect(panel.getByRole("heading")).toHaveAttribute("lang", "uz");
+  await click(page, e.timeline.nth(0));
+  await expect(panel.getByRole("heading")).toHaveAttribute("lang", "en");
+});
+
+test("the review queue of texts also lists the visual lessons that wait", async ({ page }) => {
+  await open(page, "en", "/content/review");
+  const e = editor(page, "en");
+  const waiting = e.main.locator("[data-visual-review] li");
+  await expect(waiting).toHaveCount(1);
+  await expect(waiting).toContainText(e.t.review.first);
+  await click(page, waiting.getByRole("link", { name: "Service'dan podgacha" }));
+  await page.waitForURL(editorPath(VISUAL.submitted));
+  await expect(e.state).toHaveText(e.t.editor.state.submitted);
 });
 
 test("a draft somebody else saved in between is not overwritten without a question", async ({

@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { loadNames } from "@/components/content/editor/parts";
+import { Panel } from "@/components/panel";
 import { localeNames } from "@/i18n/config";
-import { load } from "@/lib/api";
+import { load, loadOptional } from "@/lib/api";
 import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { bodyCell, cellBadge, primaryCell } from "@/lib/table";
@@ -28,12 +29,16 @@ const hrefOf = (item: Item) =>
 /**
  * /content/review — not designed (step 21): the texts of lessons and docs pages that were sent
  * for review, the one waiting longest first. Each opens in its editor with what readers have now
- * beside what was sent.
+ * beside what was sent. Under them are the visual lessons that wait (they have a queue of their
+ * own in the API), each a link to its editor.
  */
 export default async function ReviewQueuePage() {
-  const [items, t, locale] = await Promise.all([
+  const [items, visuals, t, tv, locale] = await Promise.all([
     load((api) => api.GET("/api/v1/admin/content/review")),
+    // Visual lessons have a queue of their own in the API; this page shows both.
+    loadOptional((api) => api.GET("/api/v1/admin/visual-lessons/review")),
     getTranslations("contentEditor"),
+    getTranslations("visuals.review"),
     getLocale(),
   ]);
   const f = formatsFor(locale);
@@ -115,6 +120,33 @@ export default async function ReviewQueuePage() {
           ]}
         />
       )}
+      {visuals && visuals.length > 0 ? (
+        <Panel id="visual-review" title={tv("title", { count: visuals.length })}>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" data-visual-review>
+            {[...visuals]
+              .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+              .map((item) => (
+                <li
+                  key={item.revision}
+                  className="text-14 text-body flex flex-wrap items-center gap-2.5"
+                >
+                  <Link
+                    href={routes.visualLesson(item.id)}
+                    className="text-accent hover:text-accent-hover touch-target underline underline-offset-2"
+                  >
+                    <span lang="uz">{item.title || item.slug}</span>
+                  </Link>
+                  <Badge tone={item.first ? "blue" : "muted"}>
+                    {tv(item.first ? "first" : "update")}
+                  </Badge>
+                  <span className="text-13 text-subtle">
+                    {tv("sent", { date: f.dateTime(item.submittedAt) })}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </Panel>
+      ) : null}
     </>
   );
 }

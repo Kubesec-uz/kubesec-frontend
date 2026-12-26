@@ -123,7 +123,13 @@ export function ContentEditor({
   hrefs: { self: string; revision: string; export: string };
   /** The block types "add" offers. */
   types: readonly BlockType[];
-  references: { quizzes: Reference[]; labs: Reference[]; lectures: Reference[] };
+  references: {
+    quizzes: Reference[];
+    labs: Reference[];
+    lectures: Reference[];
+    /** The visual lessons; without the list the block takes an id as text. */
+    visuals?: Reference[];
+  };
   /** A video, lab or quiz lesson: the text is an addition and may be empty. */
   blocksOptional: boolean;
   /** A docs page: its slug in this language and the address that makes. */

@@ -3230,8 +3230,16 @@ in `reading-content.tsx`, the `visual/[slug]` route and `components/visual/`.
   field. Submit and publish save first when the form has changes; publish, discard and
   restore ask; return asks for the note.
 - Rich text: ONE component, `components/visual/visual-rich-text-field.tsx`, takes and gives
-  the document's nodes. Inside it is the page editor's plain-text field with its toolbar. To
-  use `packages/content-editor` instead, replace the inside of that component only.
+  the document's nodes. Inside it is the rich-text field of `packages/content-editor`, the
+  one pages, lessons and docs pages are written with.
+- The preview shows a text the tab's language lacks in Uzbek and marks it `lang="uz"`
+  (WCAG 3.1.2): the player and the scene take `langOf`, which the preview answers for the
+  Uzbek texts it fell back to.
+- Elsewhere in the admin app: the `visual` block of the text editors chooses from
+  `GET /admin/visual-lessons` (title, slug and state; `lib/visual-references.ts` passes the
+  list in through the editor's `references`, so `packages/content-editor` stays app-free and
+  falls back to a typed id without the list), and `/content/review` lists the visual lessons
+  that wait under the texts, each a link to this editor.
 - Export shows the saved file (YAML or JSON) with a download link; import is on the list
   page and always leaves a draft.
 
@@ -3255,8 +3263,12 @@ in `reading-content.tsx`, the `visual/[slug]` route and `components/visual/`.
   in its `sources`; `lastChecked` is 2026-12-24. The unit tests validate them and the
   NetworkPolicy lesson against the schema copy and the rules, and check the Uzbek
   typography.
-- The API client is generated from the backend's OpenAPI at f008cd3 (visual lessons); the
-  regeneration made `LessonKind` wider, which needed one line each in a few admin and ui
+- The `reduced` project compared two screenshots before everything the page reads had
+  arrived: the line of a CTF event's stream (`data-live="connecting"`) and the teacher list
+  of a course (now `aria-busy` while it loads) came in between, under load only. Its "page is
+  loaded" wait now includes both, as it already did for the chat of a live lesson.
+- The API client is generated from the backend's OpenAPI of 925953f (visual lessons and the
+  teacher pages); the regeneration made `LessonKind` wider, which needed one line each in a few admin and ui
   files (`visual` in the kind tones, labels and the accordion glyph).
 
 — Why: the suites run without core-api, and content waits for review before it is published.

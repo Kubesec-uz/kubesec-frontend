@@ -1,7 +1,7 @@
 import { locales } from "@kubesec/i18n";
 import { expect, test } from "@playwright/test";
-import { VISUAL } from "../api/content.ts";
 import { id } from "../api/http.ts";
+import { VISUAL } from "../api/visual.ts";
 import { ADMIN, editor, field, fill, otherEditor, signInAs } from "./content.ts";
 import { click, expectAccessible, watchErrors } from "./helpers.ts";
 
@@ -133,31 +133,35 @@ for (const language of locales) {
     await field(lab, f.lab).selectOption("pss-fix-privileged");
     await field(lab, f.labLabel).fill("[LAB HAVOLASI]");
 
-    // A visual lesson is named by its id; what is not an id never leaves the form.
+    // A visual lesson is chosen from the list of them, by title, slug and state; a block
+    // without a choice never leaves the form.
     const visual = await add("visual");
-    await field(visual, f.visual).fill("vizual-1");
+    await expect(
+      field(visual, f.visual).locator("option", {
+        hasText: "NetworkPolicy qanday ishlaydi (network-policy",
+      }),
+    ).toHaveCount(1);
     const video = await add("video");
     await field(video, f.videoSource).selectOption("url");
     await field(video, f.url).fill("https://example.test/video");
     await expect(blocks).toHaveCount(before + 12);
 
     await save();
-    await expect(visual.getByText(p.problems.uuid)).toBeVisible();
+    await expect(visual.getByText(p.problems.required)).toBeVisible();
     await expect(bar.getByRole("alert")).toContainText(t.bar.fix);
 
-    // An id the server does not know, and a value it refuses inside a tab: each said at its field.
-    await field(visual, f.visual).fill(id(0x7999));
+    // A value the server refuses inside a tab is said at its field.
+    await field(visual, f.visual).selectOption(VISUAL.networkPolicy);
     await save();
-    await expect(visual.getByText(p.problems.invalid)).toBeVisible();
+    await expect(visual.getByText(p.problems.required)).toHaveCount(0);
     await expect(tab(2).getByText(p.problems.invalid)).toBeVisible();
     await expect(tab(1).getByText(p.problems.invalid)).toHaveCount(0);
     await expect(heading.getByText(p.problems.invalid)).toHaveCount(0);
     await expect(bar.getByRole("alert")).toContainText(
-      fill(t.bar.fixBlocks, { blocks: `${before + 8}, ${before + 11}` }),
+      fill(t.bar.fixBlocks, { blocks: `${before + 8}` }),
     );
     await expect(said(t.said.saved)).toHaveCount(0);
 
-    await field(visual, f.visual).fill(VISUAL);
     await field(tab(2), f.code).fill("apiVersion: v1");
     await save();
     await expect(said(t.said.saved)).toBeVisible();
@@ -224,7 +228,7 @@ for (const language of locales) {
       .getByRole("group")
       .first();
     await expect(field(moved, f.url)).toHaveValue("https://example.test/video");
-    await expect(field(blocks.last(), f.visual)).toHaveValue(VISUAL);
+    await expect(field(blocks.last(), f.visual)).toHaveValue(VISUAL.networkPolicy);
     // The language has a working copy now; readers still get what was published (Uzbek only).
     await expect(ui.state).toHaveText(t.state[language === "uz" ? "published" : "draft"]);
     errors.expectNone();

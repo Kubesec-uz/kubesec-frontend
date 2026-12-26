@@ -1,10 +1,10 @@
 "use client";
 
 import type { Schemas } from "@kubesec/api-client";
+import { RichTextField, richTextToSource, sourceToRichText } from "@kubesec/content-editor";
 import type { RichNode } from "@kubesec/visual-lesson/document";
+import { useMessages } from "next-intl";
 import { useState } from "react";
-import { RichTextField } from "@/components/content/pages/rich-text-field";
-import { richTextToSource, sourceToRichText } from "@/lib/page-blocks";
 
 type PageNode = Schemas["PageNode"];
 
@@ -12,9 +12,9 @@ type PageNode = Schemas["PageNode"];
  * The text of a step: paragraphs and lists with bold, italic, code and links.
  *
  * This is the ONE place where the visual-lesson editor edits rich text (step 21, D-19.77). It
- * takes and gives the document's own nodes, so another editor (packages/content-editor) can
- * replace what is inside without a change anywhere else. For now it is the plain-text field of
- * the page editor: a textarea with a toolbar, whose signs lib/page-blocks.ts reads.
+ * takes and gives the document's own nodes; inside is the rich-text field of
+ * `packages/content-editor`, the one pages, lessons and docs pages are written with, and its
+ * words (the `pages` messages).
  */
 export function VisualRichTextField({
   value,
@@ -27,6 +27,7 @@ export function VisualRichTextField({
   lang: string;
   error?: string;
 }) {
+  const texts = useMessages().pages.richText;
   // The text as typed is kept beside the nodes it stands for: "**bold" is not yet a node, and
   // must not be rewritten under the cursor. Other nodes (undo, another language) reset it.
   const [held, setHeld] = useState(() => ({ nodes: value, source: toSource(value) }));
@@ -34,6 +35,7 @@ export function VisualRichTextField({
   return (
     <RichTextField
       lang={lang}
+      texts={texts}
       error={error}
       value={held.source}
       onChange={(source) => {

@@ -21,6 +21,7 @@ import { editedLocale, nodeTitle, sectionPath, stateOf, trailOf } from "@/lib/co
 import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { isUuid, uuidParam } from "@/lib/params";
+import { loadVisualReferences } from "@/lib/visual-references";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -79,6 +80,7 @@ export default async function DocsPageEditor({ params, searchParams }: Props) {
     getLocale(),
   ]);
   const f = formatsFor(adminLocale);
+  const visuals = await loadVisualReferences();
   const working = text.working ?? null;
   const published = text.published ?? null;
   const names = await loadNames([
@@ -146,7 +148,7 @@ export default async function DocsPageEditor({ params, searchParams }: Props) {
           export: routes.contentExport("docs", id, locale),
         }}
         types={DOC_TYPES}
-        references={{ quizzes: [], labs, lectures: recordings }}
+        references={{ quizzes: [], labs, lectures: recordings, visuals }}
         blocksOptional={false}
         docs={{
           sectionPath: sectionPath(sections, locale),

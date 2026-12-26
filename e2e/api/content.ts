@@ -3,6 +3,7 @@ import type { Schemas } from "@kubesec/api-client";
 import { isLocale, locales } from "@kubesec/i18n";
 import { adminState } from "./admin.ts";
 import { Fail, id, notFound, perUser, signedIn, type Call, type router } from "./http.ts";
+import { VISUAL as VISUALS } from "./visual.ts";
 
 /**
  * The texts of lessons and docs pages for the admin panel (step 21): a working copy and the
@@ -28,6 +29,8 @@ const ME = id(0x7003);
 const OTHER = id(0x7001);
 /** The one visual the fixture knows; any other id is refused at its field. */
 export const VISUAL = id(0x7901);
+/** The visual lessons of api/visual.ts, which the editor's picker lists. */
+const LISTED: ReadonlySet<string> = new Set(Object.values(VISUALS));
 const DOC_LEVELS = 4;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -239,7 +242,7 @@ function checkBlocks(blocks: Block[], at: string, refuse: Refuse) {
       if (value === "[422]") refuse(`${here}/${field}`);
     }
     if (block.type === "image" && block.alt.trim() === "") refuse(`${here}/alt`, "length");
-    if (block.type === "visual" && block.visualId !== VISUAL) {
+    if (block.type === "visual" && block.visualId !== VISUAL && !LISTED.has(block.visualId)) {
       refuse(`${here}/visualId`, "unknown-visual");
     }
     if (block.type === "video" && block.url && !block.url.startsWith("https://")) {

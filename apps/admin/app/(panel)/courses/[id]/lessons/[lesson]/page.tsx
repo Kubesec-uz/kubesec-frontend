@@ -25,6 +25,7 @@ import { formatsFor } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { isUuid, uuidParam } from "@/lib/params";
 import { lessonKindTone } from "@/lib/tones";
+import { loadVisualReferences } from "@/lib/visual-references";
 
 type Props = {
   params: Promise<{ id: string; lesson: string }>;
@@ -84,6 +85,7 @@ export default async function LessonEditorPage({ params, searchParams }: Props) 
       getLocale(),
     ]);
   const f = formatsFor(adminLocale);
+  const visuals = await loadVisualReferences();
   const working = text.working ?? null;
   const published = text.published ?? null;
   const names = await loadNames([
@@ -160,6 +162,7 @@ export default async function LessonEditorPage({ params, searchParams }: Props) 
             .map((item) => ({ id: item.id, title: item.title })),
           labs,
           lectures: recordings,
+          visuals,
         }}
         // Under a video, a lab or a quiz the text is an addition.
         blocksOptional={kind !== "text"}
