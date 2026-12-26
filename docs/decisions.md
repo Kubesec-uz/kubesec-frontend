@@ -3274,3 +3274,34 @@ in `reading-content.tsx`, the `visual/[slug]` route and `components/visual/`.
 — Why: the suites run without core-api, and content waits for review before it is published.
 — Reverse: delete the fixture file, its lines in `server.ts`, the two projects and specs; the
 drafts are plain files.
+
+### D-19.84 — The editor of visual lessons is a package, `@kubesec/visual-editor`
+
+- The editor moved from `apps/admin` (`components/visual`, `lib/visual.ts` and its unit tests)
+  to `packages/visual-editor`, so the web app can give teachers the same editor inside
+  `/teach`. A package of its own and not an entry of `@kubesec/visual-lesson`: the player's
+  package keeps no dependency on the editor or on `@kubesec/content-editor`, so no page of a
+  learner can pull editor code in. `@kubesec/visual-editor/logic` is the part without React
+  (the document operations, the history, the state tones).
+- The package knows no app. It gets as props:
+  - `actions`: the Server Actions (`save`, `validate`, `reload`, `discard`, `submit`,
+    `restore`, `exportFile`; `publish` and `returnDraft` are optional). `VisualCreate` takes
+    `create` and an optional `importFile`. Optional follows the API: `/api/v1/teach/visual-lessons`
+    has no publish, return, import or review route. Without an optional action its button,
+    dialog or form is not drawn at all;
+  - `hrefs` (`lesson`, `revision(id)`), `lessonHref(id)` of the create form, and `localeNames`;
+  - `texts` in the shape `VisualEditorMessages`, as `@kubesec/content-editor` does it: the
+    admin passes the `visuals` part of its messages with the language names, "Saving…" and the
+    rich text words. `{name}` arguments are filled by the package; no text uses plurals;
+  - `parts`: the app's own `Panel`, `Failure` (why an action failed), `ConfirmDialog`,
+    `ReasonDialog` (only with `returnDraft`) and `UnsavedGuard`, so the editor looks and asks
+    as the rest of each app does.
+- `apps/admin/components/visual` keeps four thin files that pass the admin's actions,
+  addresses, texts and components. Nothing changed for staff: the admin's browser tests of
+  visual lessons pass as they were.
+- The web app is not wired here (the teacher pages are another branch): it adds the package
+  to its dependencies, to `transpilePackages` and as a `@source` line of its `globals.css`.
+
+— Why: one editor for staff and teachers; two copies would drift.
+— Reverse: move `packages/visual-editor/src` back under `apps/admin` and import the admin's
+modules directly again.
