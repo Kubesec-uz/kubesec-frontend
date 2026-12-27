@@ -12,6 +12,7 @@ import { ctf, ctfControl, ctfStream } from "./ctf.ts";
 import { catalog } from "./catalog.ts";
 import { content, contentControl } from "./content.ts";
 import { docs } from "./docs.ts";
+import { feedback, feedbackReceived } from "./feedback.ts";
 import { forum } from "./forum.ts";
 import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
 import { control, labEvents, labs } from "./labs.ts";
@@ -45,6 +46,7 @@ pages(routes);
 content(routes);
 teach(routes);
 ctf(routes);
+feedback(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -99,6 +101,11 @@ createServer(async (request, response) => {
     } catch (error) {
       return send(error instanceof Fail ? error.problem.status : 400);
     }
+  }
+
+  // For the tests: what core-api got from the feedback dialog with this text (not an API route).
+  if (url.pathname === "/e2e/feedback") {
+    return send(200, { received: feedbackReceived(url.searchParams.get("text") ?? "") });
   }
 
   // For the tests: a user's settings, the profile language among them (not an API route).

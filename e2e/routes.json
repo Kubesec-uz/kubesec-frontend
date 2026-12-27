@@ -531,6 +531,14 @@
     {
       "path": "/content/visual/00000000-0000-7000-8000-000000002202",
       "session": true
+    },
+    {
+      "path": "/feedback",
+      "session": true
+    },
+    {
+      "path": "/feedback/00000000-0000-7000-8000-000000009701",
+      "session": true
     }
   ]
 }

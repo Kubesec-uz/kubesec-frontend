@@ -67,12 +67,12 @@ export function forgetPage(user: string, locale: unknown) {
 
 // ---- Images ----------------------------------------------------------------------------------
 
-const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 /** Uploads, and the image of the sample lesson and docs page (reading.ts). */
 const media = new Map<string, Binary>([[SAMPLE_IMAGE, sampleImage]]);
 
 /** The type the bytes themselves say (core-api reads the same signatures). */
-function kindOf(bytes: Buffer): Schemas["ImageKind"] | null {
+export function kindOf(bytes: Buffer): Schemas["ImageKind"] | null {
   if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) return "image/png";
   if (bytes.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex"))) return "image/jpeg";
   const riff = bytes.subarray(0, 4).toString("latin1") === "RIFF";
