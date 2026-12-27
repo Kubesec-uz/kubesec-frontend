@@ -254,6 +254,8 @@ Each project is one file in `e2e/tests/` (`<project>.spec.ts`):
 - **routes:** every navigation link per role; any 5xx fails.
 - **headers:** the security headers of a page, a 404, a redirect and an API route of both apps, and
   every route in the three languages without a violation of its Content-Security-Policy (D-19.89).
+- **feedback:** the feedback dialog signed in and out, the screens without its button, and the
+  messages in the admin app.
 - **billing-off:** the web app without billing offers no checkout.
 
 The routes that the route-driven projects (a11y, reduced, visual comparison) walk are in

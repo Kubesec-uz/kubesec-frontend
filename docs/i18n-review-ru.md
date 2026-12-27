@@ -2341,6 +2341,22 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `visualEditor.languages.ru` | ruscha | русский | web · visualEditor |
 | `visualEditor.languages.en` | inglizcha | английский | web · visualEditor |
 | `visualEditor.saving` | Saqlanmoqda… | Сохранение… | web · visualEditor |
+| `feedback.open` | Fikr bildirish | Оставить отзыв | web · feedback |
+| `feedback.title` | Fikr bildirish | Оставить отзыв | web · feedback |
+| `feedback.lead` | Bu sahifada nima ishlamadi yoki nimani yaxshilash mumkin? | Что на этой странице не работает или что можно улучшить? | web · feedback |
+| `feedback.text` | Fikringiz | Ваш отзыв | web · feedback |
+| `feedback.textMissing` | Fikringizni yozing. | Напишите ваш отзыв. | web · feedback |
+| `feedback.page` | Sahifa manzili (oʻzi yuboriladi) | Адрес страницы (отправится сам) | web · feedback |
+| `feedback.screenshot` | Skrinshot (ixtiyoriy) | Скриншот (необязательно) | web · feedback |
+| `feedback.screenshotChoose` | Rasm tanlash | Выбрать изображение | web · feedback |
+| `feedback.screenshotReplace` | Boshqa rasm | Другое изображение | web · feedback |
+| `feedback.screenshotRemove` | Rasmni olib tashlash | Убрать изображение | web · feedback |
+| `feedback.screenshotHint` | PNG, JPEG yoki WebP, 2 MB gacha. | PNG, JPEG или WebP, до 2 МБ. | web · feedback |
+| `feedback.wrongType` | Bu fayl mos emas: PNG, JPEG yoki WebP rasm tanlang. | Этот файл не подходит: выберите изображение PNG, JPEG или WebP. | web · feedback |
+| `feedback.tooLarge` | Rasm juda katta: 2 MB gacha boʻlishi kerak. | Изображение слишком большое: допускается до 2 МБ. | web · feedback |
+| `feedback.privacy` | Xabar va rasmni faqat administratorlar koʻradi. Hisobingizga kirgan boʻlsangiz, ism va emailingiz ham ularga koʻrinadi. Parol va maxfiy kodlarni yubormang. | Сообщение и изображение видят только администраторы. Если вы вошли в аккаунт, они увидят также ваше имя и email. Не отправляйте пароли и секретные коды. | web · feedback |
+| `feedback.send` | Yuborish | Отправить | web · feedback |
+| `feedback.sent` | Rahmat! Fikringiz yuborildi. | Спасибо! Ваш отзыв отправлен. | web · feedback |
 
 ## admin
 
@@ -2377,6 +2393,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.docs` | Darsliklar | Документация | admin · nav |
 | `nav.review` | Koʻrib chiqish | Проверка | admin · nav |
 | `nav.visual` | Vizual darslar | Визуальные уроки | admin · nav |
+| `nav.feedback` | Fikrlar | Отзывы | admin · nav |
 | `notFound.title` | Bu sahifa klasterda topilmadi | Эта страница не найдена в кластере | admin · notFound |
 | `notFound.text` | Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin. | Возможно, ссылка устарела или страницу перенесли. | admin · notFound |
 | `notFound.home` | Bosh sahifaga qaytish | Вернуться на главную | admin · notFound |
@@ -4195,6 +4212,39 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `visuals.player.legend.warning` | Xavfli yoʻl | Опасный путь | admin · visuals |
 | `visuals.player.legend.wall` | Siyosat devori | Стена политики | admin · visuals |
 | `visuals.player.empty` | Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak. | Пока нечего показать: сцене нужен узел, а уроку — шаг. | admin · visuals |
+| `feedback.title` | Fikrlar | Отзывы | admin · feedback |
+| `feedback.subtitle` | Saytdagi “Fikr bildirish” tugmasi orqali kelgan xabarlar | Сообщения, отправленные кнопкой «Оставить отзыв» на сайте | admin · feedback |
+| `feedback.filters` | Holat boʻyicha | По состоянию | admin · feedback |
+| `feedback.senders` | Yuboruvchi boʻyicha | По отправителю | admin · feedback |
+| `feedback.all` | Hammasi | Все | admin · feedback |
+| `feedback.status.open` | Ochiq | Открыто | admin · feedback |
+| `feedback.status.done` | Bajarilgan | Выполнено | admin · feedback |
+| `feedback.sender.account` | Hisob bilan | С аккаунтом | admin · feedback |
+| `feedback.sender.visitor` | Hisobsiz | Без аккаунта | admin · feedback |
+| `feedback.search` | Matn yoki sahifa manzili boʻyicha qidirish | Поиск по тексту или адресу страницы | admin · feedback |
+| `feedback.empty` | Xabar yoʻq | Сообщений нет | admin · feedback |
+| `feedback.visitor` | Hisobsiz tashrif buyuruvchi | Посетитель без аккаунта | admin · feedback |
+| `feedback.columns.text` | Xabar | Сообщение | admin · feedback |
+| `feedback.columns.page` | Sahifa | Страница | admin · feedback |
+| `feedback.columns.sender` | Yuboruvchi | Отправитель | admin · feedback |
+| `feedback.columns.sent` | Yuborilgan | Отправлено | admin · feedback |
+| `feedback.columns.status` | Holat | Состояние | admin · feedback |
+| `feedback.withScreenshot` | Skrinshot bor | Есть скриншот | admin · feedback |
+| `feedback.one` | Fikr | Отзыв | admin · feedback |
+| `feedback.breadcrumb` | Fikrlar / xabar | Отзывы / сообщение | admin · feedback |
+| `feedback.message` | Xabar | Сообщение | admin · feedback |
+| `feedback.details` | Tafsilotlar | Подробности | admin · feedback |
+| `feedback.screenshot` | Skrinshot | Скриншот | admin · feedback |
+| `feedback.screenshotAlt` | Xabarga biriktirilgan skrinshot | Скриншот, приложенный к сообщению | admin · feedback |
+| `feedback.screenshotMissing` | Rasm saqlanmagan: xabar rasmsiz qoldi. | Изображение не сохранилось: сообщение осталось без него. | admin · feedback |
+| `feedback.openImage` | Rasmni alohida ochish | Открыть изображение отдельно | admin · feedback |
+| `feedback.email` | Email | Email | admin · feedback |
+| `feedback.done` | Bajarilgan vaqti | Выполнено | admin · feedback |
+| `feedback.markDone` | Bajarildi deb belgilash | Отметить выполненным | admin · feedback |
+| `feedback.reopen` | Qayta ochish | Открыть снова | admin · feedback |
+| `feedback.delete` | Oʻchirish | Удалить | admin · feedback |
+| `feedback.deleteTitle` | Xabar oʻchirilsinmi? | Удалить сообщение? | admin · feedback |
+| `feedback.deleteText` | Xabar va uning rasmi butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. | Сообщение и его изображение будут удалены навсегда. Отменить это нельзя. | admin · feedback |
 
 ## auth-theme (sign-in)
 

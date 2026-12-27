@@ -3591,3 +3591,44 @@ studio's end dialog and the "Record" switch say the same to the teacher, and the
   before, the buttons were cut off there (`DataTable` clips from 760px on).
 - Fixtures: `e2e/api/live.ts` keeps a video per lesson with its choice and last change. Project
   `live-video`.
+
+### D-19.96 — The feedback dialog
+
+DECISION (2026-12-27, step 22, part 3; no design board) — A round 44px button at the bottom right,
+under everything else that uses that corner, opens a dialog of `packages/ui` (a sheet on a phone):
+the text, the page's address as it will be sent, an optional screenshot, and who will see it.
+
+- The address is the path alone, with `…` for the code after `/join/` and `/verify/`. core-api drops
+  the same again (backend D-295); the page does it so that the person sees what is sent.
+- A chosen screenshot shows its name and no picture: the policy has no `blob:` in `img-src`
+  (D-19.90), and one preview is no reason to change that.
+- The text is never lost: a click beside the dialog does not close it, and a refusal, an expired
+  session or a lost connection leave it in the form with the reason.
+- `lib/visitor.ts` vouches for the visitor's address with `KUBESEC_WEB_SECRET` (backend D-296), the
+  mechanism of the sign-up with a code.
+
+### D-19.97 — Screens without the feedback button
+
+DECISION (2026-12-27, step 22, part 3) — `offersFeedback` leaves it out where people work to the edges
+of the screen: lessons (video, visual player, quiz), lab workspaces, a running exam, live rooms and
+the studio, visual lessons, the teacher's editors, and the developers' pages.
+
+- On every other page it lies over the content while one scrolls, and at the end of the page on no
+  control: `e2e/tests/feedback.spec.ts` checks this for the routes of `e2e/routes.json` a visitor or
+  a learner can open, on a phone and on a desktop.
+  — Rejected: the button in the header or the footer (some screens have neither); moving it on lesson
+  pages (every corner is used by something on a phone). Feedback about a lesson is sent from the
+  course's page.
+
+### D-19.98 — "Fikrlar" in the admin app
+
+DECISION (2026-12-27, step 22, part 3; no design board) — `/feedback` looks like `/users`: search,
+status and sender as links, a table. `/feedback/[id]` has the text, the details and the screenshot,
+"done" or "open again", and delete, which asks first.
+
+- Texts are React text with their line breaks, never markup; the page's address is a link to the
+  site, unless a code was left out of it.
+- The screenshot comes from `/api/feedback/{id}/screenshot`, which asks core-api with the
+  administrator's own token and answers `private, no-store`. No image optimizer sees it.
+- If the image cannot be deleted, core-api keeps the message and says so (backend D-297); the dialog
+  closes and the page shows it.

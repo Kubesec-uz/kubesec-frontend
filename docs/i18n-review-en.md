@@ -2341,6 +2341,22 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `visualEditor.languages.ru` | ruscha | Russian | web · visualEditor |
 | `visualEditor.languages.en` | inglizcha | English | web · visualEditor |
 | `visualEditor.saving` | Saqlanmoqda… | Saving… | web · visualEditor |
+| `feedback.open` | Fikr bildirish | Send feedback | web · feedback |
+| `feedback.title` | Fikr bildirish | Send feedback | web · feedback |
+| `feedback.lead` | Bu sahifada nima ishlamadi yoki nimani yaxshilash mumkin? | What doesn’t work on this page, or what could be better? | web · feedback |
+| `feedback.text` | Fikringiz | Your feedback | web · feedback |
+| `feedback.textMissing` | Fikringizni yozing. | Write your feedback. | web · feedback |
+| `feedback.page` | Sahifa manzili (oʻzi yuboriladi) | Page address (sent automatically) | web · feedback |
+| `feedback.screenshot` | Skrinshot (ixtiyoriy) | Screenshot (optional) | web · feedback |
+| `feedback.screenshotChoose` | Rasm tanlash | Choose an image | web · feedback |
+| `feedback.screenshotReplace` | Boshqa rasm | Another image | web · feedback |
+| `feedback.screenshotRemove` | Rasmni olib tashlash | Remove the image | web · feedback |
+| `feedback.screenshotHint` | PNG, JPEG yoki WebP, 2 MB gacha. | PNG, JPEG or WebP, up to 2 MB. | web · feedback |
+| `feedback.wrongType` | Bu fayl mos emas: PNG, JPEG yoki WebP rasm tanlang. | This file won’t work: choose a PNG, JPEG or WebP image. | web · feedback |
+| `feedback.tooLarge` | Rasm juda katta: 2 MB gacha boʻlishi kerak. | The image is too large: 2 MB at most. | web · feedback |
+| `feedback.privacy` | Xabar va rasmni faqat administratorlar koʻradi. Hisobingizga kirgan boʻlsangiz, ism va emailingiz ham ularga koʻrinadi. Parol va maxfiy kodlarni yubormang. | Only administrators see the message and the image. If you’re signed in, they also see your name and email. Don’t send passwords or secret codes. | web · feedback |
+| `feedback.send` | Yuborish | Send | web · feedback |
+| `feedback.sent` | Rahmat! Fikringiz yuborildi. | Thank you! Your feedback has been sent. | web · feedback |
 
 ## admin
 
@@ -2377,6 +2393,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `nav.docs` | Darsliklar | Docs | admin · nav |
 | `nav.review` | Koʻrib chiqish | Review | admin · nav |
 | `nav.visual` | Vizual darslar | Visual lessons | admin · nav |
+| `nav.feedback` | Fikrlar | Feedback | admin · nav |
 | `notFound.title` | Bu sahifa klasterda topilmadi | This page was not found in the cluster | admin · notFound |
 | `notFound.text` | Havola eskirgan yoki sahifa koʻchirilgan boʻlishi mumkin. | The link may be outdated or the page may have moved. | admin · notFound |
 | `notFound.home` | Bosh sahifaga qaytish | Back to home | admin · notFound |
@@ -4195,6 +4212,39 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `visuals.player.legend.warning` | Xavfli yoʻl | Risky path | admin · visuals |
 | `visuals.player.legend.wall` | Siyosat devori | Policy wall | admin · visuals |
 | `visuals.player.empty` | Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak. | Nothing to show yet: the scene needs a node and the lesson a step. | admin · visuals |
+| `feedback.title` | Fikrlar | Feedback | admin · feedback |
+| `feedback.subtitle` | Saytdagi “Fikr bildirish” tugmasi orqali kelgan xabarlar | Messages sent with the “Send feedback” button on the site | admin · feedback |
+| `feedback.filters` | Holat boʻyicha | By status | admin · feedback |
+| `feedback.senders` | Yuboruvchi boʻyicha | By sender | admin · feedback |
+| `feedback.all` | Hammasi | All | admin · feedback |
+| `feedback.status.open` | Ochiq | Open | admin · feedback |
+| `feedback.status.done` | Bajarilgan | Done | admin · feedback |
+| `feedback.sender.account` | Hisob bilan | With an account | admin · feedback |
+| `feedback.sender.visitor` | Hisobsiz | Without an account | admin · feedback |
+| `feedback.search` | Matn yoki sahifa manzili boʻyicha qidirish | Search by text or page address | admin · feedback |
+| `feedback.empty` | Xabar yoʻq | No messages | admin · feedback |
+| `feedback.visitor` | Hisobsiz tashrif buyuruvchi | Visitor without an account | admin · feedback |
+| `feedback.columns.text` | Xabar | Message | admin · feedback |
+| `feedback.columns.page` | Sahifa | Page | admin · feedback |
+| `feedback.columns.sender` | Yuboruvchi | Sender | admin · feedback |
+| `feedback.columns.sent` | Yuborilgan | Sent | admin · feedback |
+| `feedback.columns.status` | Holat | Status | admin · feedback |
+| `feedback.withScreenshot` | Skrinshot bor | Has a screenshot | admin · feedback |
+| `feedback.one` | Fikr | Feedback | admin · feedback |
+| `feedback.breadcrumb` | Fikrlar / xabar | Feedback / message | admin · feedback |
+| `feedback.message` | Xabar | Message | admin · feedback |
+| `feedback.details` | Tafsilotlar | Details | admin · feedback |
+| `feedback.screenshot` | Skrinshot | Screenshot | admin · feedback |
+| `feedback.screenshotAlt` | Xabarga biriktirilgan skrinshot | Screenshot attached to the message | admin · feedback |
+| `feedback.screenshotMissing` | Rasm saqlanmagan: xabar rasmsiz qoldi. | The image was not saved: the message has none. | admin · feedback |
+| `feedback.openImage` | Rasmni alohida ochish | Open the image on its own | admin · feedback |
+| `feedback.email` | Email | Email | admin · feedback |
+| `feedback.done` | Bajarilgan vaqti | Done at | admin · feedback |
+| `feedback.markDone` | Bajarildi deb belgilash | Mark as done | admin · feedback |
+| `feedback.reopen` | Qayta ochish | Reopen | admin · feedback |
+| `feedback.delete` | Oʻchirish | Delete | admin · feedback |
+| `feedback.deleteTitle` | Xabar oʻchirilsinmi? | Delete the message? | admin · feedback |
+| `feedback.deleteText` | Xabar va uning rasmi butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. | The message and its image will be deleted for good. This can’t be undone. | admin · feedback |
 
 ## auth-theme (sign-in)
 
