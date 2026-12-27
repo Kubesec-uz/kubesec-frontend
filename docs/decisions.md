@@ -3536,6 +3536,7 @@ The apps leave that out: it would bind hosts they do not serve.
 
 — Why: a scan that always reports a known false positive gets ignored.
 — Reverse: delete the file.
+
 ### D-19.86 — Teachers see and choose what a lesson's YouTube video becomes
 
 - Studio of a YouTube lesson: a card "Video on YouTube" under the settings. It shows the privacy
