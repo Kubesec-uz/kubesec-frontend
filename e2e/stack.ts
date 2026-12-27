@@ -17,6 +17,9 @@ const env = (url: string, client: string) => ({
   AUTH_KEYCLOAK_ID: client,
   AUTH_KEYCLOAK_ISSUER: `${API_URL}/realms/kubesec`,
   KUBESEC_API_URL: API_URL,
+  // The fixture API plays both WebSocket servers, at a host that is not under the site's own.
+  KUBESEC_PUBLIC_API_URL: API_URL,
+  KUBESEC_TERMINAL_PUBLIC_URL: API_URL.replace("http:", "ws:"),
 });
 
 const serve = (app: string, url: string) =>

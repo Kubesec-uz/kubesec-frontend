@@ -34,6 +34,8 @@ export default defineConfig({
     { name: "a11y", testMatch: /a11y\.spec\.ts/ },
     { name: "reduced", testMatch: /reduced\.spec\.ts/ },
     { name: "segmented", testMatch: /segmented\.spec\.ts/ },
+    // Step 22: the security headers of both apps, and no violation of their policies.
+    { name: "headers", testMatch: /\/headers\.spec\.ts$/ },
     { name: "routes", testMatch: /routes\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "locale", testMatch: /locale\.spec\.ts/, use: { baseURL: WEB_URL } },
     { name: "leftovers", testMatch: /leftovers\.spec\.ts/, use: { baseURL: WEB_URL } },
