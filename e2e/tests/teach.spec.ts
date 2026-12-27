@@ -6,7 +6,7 @@ import { id } from "../api/http.ts";
 import { LESSON } from "../api/live.ts";
 import { REVIEW_NOTE, SEED_TEACHER } from "../api/teach.ts";
 import { ADMIN_URL } from "./env.ts";
-import { click, expectAccessible, localized, signIn, watchErrors } from "./helpers.ts";
+import { click, expectAccessible, localized, signIn, watchErrors, middleOf } from "./helpers.ts";
 import { field, fill, teachControl, teacher, WEB } from "./teach.ts";
 
 /**
@@ -218,6 +218,8 @@ test("an assignment that names a lab, and one that names a quiz, with a deadline
   });
   const sent = page.getByText(t.sent, { exact: true });
 
+  // A choice made before React hydrates the form is lost.
+  await middleOf(field(form, t.kind));
   await field(form, t.kind).selectOption("lab");
   await expect(form.getByText(t.labNote)).toBeVisible();
   await form.getByLabel(t.pickLab).selectOption({ label: "Pod loglarini oʻqing" });
@@ -392,6 +394,8 @@ test("progress by course: with assignments from two courses there is a selector"
   const form = main.locator("form", {
     has: page.getByRole("button", { name: t.assign.submit, exact: true }),
   });
+  // A choice made before React hydrates the form is lost.
+  await middleOf(field(form, t.assign.kind));
   await field(form, t.assign.kind).selectOption("course");
   await field(form, t.assign.course).selectOption({ label: "NetworkPolicy amalda" });
   await click(page, form.getByRole("button", { name: t.assign.submit, exact: true }));
