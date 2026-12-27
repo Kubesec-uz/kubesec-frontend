@@ -2649,7 +2649,7 @@ DECISION (2026-12-23) — GitHub Actions no longer runs the tests on a push.
 
 — Why: the owner, 2026-12-23: the organisation's Actions minutes ran out; the tests should run on
 the developer's machine. The images stay in Actions because the production server's Watchtower
-follows the `main` images in GHCR (kubesec-deploy docs/production.md); one job instead of three
+follows the `main` images in GHCR (until backend D-280: a deploy names a commit); one job instead of three
 saves the runner start, checkout and image download the scan job needed. Backend D-225 does the
 same.
 — Reverse: restore `.github/workflows/ci.yml` from before this commit (checks → e2e, image →
