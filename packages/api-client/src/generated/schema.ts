@@ -1120,6 +1120,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages of the feedback button, newest first. */
+        get: operations["list_feedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/feedback/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One message. */
+        get: operations["feedback_detail"];
+        put?: never;
+        post?: never;
+        /**
+         * Deletes a message with its screenshot.
+         * @description When the storage does not delete the screenshot, nothing is deleted: the message stays and can
+         *     be deleted again.
+         */
+        delete: operations["delete_feedback"];
+        options?: never;
+        head?: never;
+        /** Marks a message done, or opens it again. */
+        patch: operations["set_feedback_status"];
+        trace?: never;
+    };
+    "/api/v1/admin/feedback/{id}/screenshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The screenshot of a message. It has no other address. */
+        get: operations["feedback_screenshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/labs": {
         parameters: {
             query?: never;
@@ -3322,6 +3379,28 @@ export interface paths {
          *     course and a plan that includes it.
          */
         post: operations["start_attempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends feedback about a page.
+         * @description Open to everybody. Signed in, the message has the sender's account; signed out, it has nothing
+         *     that names the visitor. A screenshot is an image as `POST /admin/media` takes them, but private:
+         *     only administrators can load it.
+         */
+        post: operations["send_feedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5575,6 +5654,65 @@ export interface components {
             status: components["schemas"]["ExamStatus"];
             /** @description Title. */
             title: string;
+        };
+        /** @description A message from the feedback button. */
+        AdminFeedback: {
+            /** @description When it was sent (RFC 3339). */
+            createdAt: string;
+            /** @description When it was marked done (RFC 3339). */
+            doneAt?: string | null;
+            /** @description The administrator who marked it done; `null` when open or when the account is unknown. */
+            doneBy?: string | null;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * @description Path of the page it is about, without query string and fragment. `…` stands for a code
+             *     that was left out.
+             */
+            page: string;
+            screenshot?: components["schemas"]["AdminFeedbackScreenshot"] | null;
+            /** @description Open or done. */
+            status: components["schemas"]["FeedbackStatus"];
+            /** @description What the person wrote: plain text, to be shown as text. */
+            text: string;
+            user?: components["schemas"]["AdminFeedbackUser"] | null;
+        };
+        /** @description The facts of an attached screenshot; the picture is at `/admin/feedback/{id}/screenshot`. */
+        AdminFeedbackScreenshot: {
+            /** @description Whether there is a picture to load: `false` when sending it was cut off. */
+            available: boolean;
+            /** @description Media type, decided from the file itself. */
+            contentType: components["schemas"]["ImageKind"];
+            /**
+             * Format: int32
+             * @description Height in pixels.
+             */
+            height: number;
+            /**
+             * Format: int32
+             * @description Size in bytes.
+             */
+            sizeBytes: number;
+            /**
+             * Format: int32
+             * @description Width in pixels.
+             */
+            width: number;
+        };
+        /** @description Who sent a message. */
+        AdminFeedbackUser: {
+            /** @description Display name; `null` when the account has no profile any more. */
+            displayName?: string | null;
+            /** @description E-mail. */
+            email?: string | null;
+            /**
+             * Format: uuid
+             * @description Keycloak user id.
+             */
+            id: string;
         };
         /** @description A hint, for an administrator. */
         AdminHint: {
@@ -8283,6 +8421,11 @@ export interface components {
             /** @description Cursor of the next page; `null` at the end. */
             nextCursor?: string | null;
         };
+        /**
+         * @description Whether an administrator is through with a message.
+         * @enum {string}
+         */
+        FeedbackStatus: "open" | "done";
         /** @description One invalid field, as the response carries it. */
         FieldError: {
             /** @description Machine-readable reason, e.g. `length` or `required`. */
@@ -10474,6 +10617,36 @@ export interface components {
             nextCursor?: string | null;
         };
         /** @description One page of results. */
+        Page_AdminFeedback: {
+            /** @description Items of this page. */
+            items: {
+                /** @description When it was sent (RFC 3339). */
+                createdAt: string;
+                /** @description When it was marked done (RFC 3339). */
+                doneAt?: string | null;
+                /** @description The administrator who marked it done; `null` when open or when the account is unknown. */
+                doneBy?: string | null;
+                /**
+                 * Format: uuid
+                 * @description Id.
+                 */
+                id: string;
+                /**
+                 * @description Path of the page it is about, without query string and fragment. `…` stands for a code
+                 *     that was left out.
+                 */
+                page: string;
+                screenshot?: components["schemas"]["AdminFeedbackScreenshot"] | null;
+                /** @description Open or done. */
+                status: components["schemas"]["FeedbackStatus"];
+                /** @description What the person wrote: plain text, to be shown as text. */
+                text: string;
+                user?: components["schemas"]["AdminFeedbackUser"] | null;
+            }[];
+            /** @description Cursor for the next page; `null` on the last page. */
+            nextCursor?: string | null;
+        };
+        /** @description One page of results. */
         Page_AdminPayment: {
             /** @description Items of this page. */
             items: {
@@ -11627,6 +11800,13 @@ export interface components {
          * @enum {string}
          */
         Scoring: "static" | "dynamic";
+        /** @description An attached image. */
+        Screenshot: {
+            /** @description `image/png`, `image/jpeg` or `image/webp`; the file has to be of this type. */
+            contentType: string;
+            /** @description The file in base64 (RFC 4648 with padding), at most 2 MiB before encoding. */
+            data: string;
+        };
         /** @description The name of a section in one language. */
         SectionName: {
             /** @description Slug: lowercase Latin words joined by hyphens (at most 120 characters). */
@@ -11639,6 +11819,17 @@ export interface components {
             en?: components["schemas"]["SectionName"] | null;
             ru?: components["schemas"]["SectionName"] | null;
             uz?: components["schemas"]["SectionName"] | null;
+        };
+        /** @description Feedback about a page. */
+        SendFeedback: {
+            /**
+             * @description The page it is about: a path, or a whole address on this site. Kept without its query
+             *     string, its fragment and the code of a class or a certificate.
+             */
+            page: string;
+            screenshot?: components["schemas"]["Screenshot"] | null;
+            /** @description What the person has to say (1–2000 characters, plain text). */
+            text: string;
         };
         /** @description A check as the learner sees it: never its expected values. */
         SessionCheck: {
@@ -11691,6 +11882,11 @@ export interface components {
             id: string;
             /** @description What to do (Uzbek). */
             text: string;
+        };
+        /** @description Body of `PATCH /admin/feedback/{id}`. */
+        SetFeedbackStatus: {
+            /** @description `done`, or `open` to open it again. */
+            status: components["schemas"]["FeedbackStatus"];
         };
         /** @description Body of `PUT /admin/users/{id}/roles`. */
         SetRoles: {
@@ -17855,6 +18051,302 @@ export interface operations {
             };
             /** @description Not ready */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_feedback: {
+        parameters: {
+            query?: {
+                /** @description Only open messages, or only done ones. */
+                status?: components["schemas"]["FeedbackStatus"];
+                /** @description Only messages from accounts, or only from visitors who were not signed in. */
+                sender?: "account" | "visitor";
+                /** @description Text in the message or in the page's path (at most 100 characters). */
+                q?: string;
+                /** @description Cursor from the previous page's `nextCursor`. */
+                cursor?: string;
+                /** @description Page size, 1–100 (default 20). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of messages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminFeedback"];
+                };
+            };
+            /** @description Unknown filter value */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid cursor, or too long a search text */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    feedback_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedback"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted, the screenshot too */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The storage did not delete the screenshot (`screenshot-not-deleted`); the message is still there */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_feedback_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFeedbackStatus"];
+            };
+        };
+        responses: {
+            /** @description The message */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedback"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown status */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    feedback_screenshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image (`image/png`, `image/jpeg` or `image/webp`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": components["schemas"]["ImageBytes"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such message, or it has no image */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No object storage (`storage-off`), or it does not answer (`storage-unavailable`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25412,6 +25904,91 @@ export interface operations {
             };
             /** @description No attempts left */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    send_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendFeedback"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed JSON */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The image is larger than 2 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The image is not a PNG, JPEG or WebP file, or `contentType` names another type than the file is */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No text or too long a one, a page of another site, or an image of more than 4000 pixels a side */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many messages by this account, from this address or by all signed-out visitors (`rate-limited`, with `Retry-After`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description With a screenshot: no object storage (`storage-off`), or it does not answer (`storage-unavailable`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
