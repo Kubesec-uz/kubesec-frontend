@@ -520,7 +520,7 @@ test.describe("CTF", () => {
     await expect(exported).toHaveValue(new RegExp(`slug: ${SLUG.one}`));
     const source = await exported.inputValue();
     expect(source).toContain(ids.one);
-    expect(source).toMatch(/hash: "?[0-9a-f]{64}/);
+    expect(source).toMatch(/hash: "?[0-9a-f]{8}:[0-9a-f]{64}/);
     expect(source).not.toContain(FLAGS.one);
     expect(source).toContain(TITLES.challenge.ru);
 
@@ -1063,7 +1063,7 @@ test.describe("CTF", () => {
         `UNION SELECT flag_hash FROM ctf.dynamic_flags WHERE challenge_id IN (${mine});`,
     ).map((row) => row[0] ?? "");
     expect(hashes.length).toBeGreaterThan(3);
-    for (const hash of hashes) expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    for (const hash of hashes) expect(hash).toMatch(/^[0-9a-f]{8}:[0-9a-f]{64}$/);
 
     // The administrator speaks Uzbek again, as the other stack tests expect.
     await speak(await administrator(browser), "uz");
