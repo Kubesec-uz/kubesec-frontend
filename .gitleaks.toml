@@ -1,0 +1,15 @@
+# Gitleaks: the default rules, and the one value of the history that is proven not to be a secret.
+#   gitleaks git --redact --log-opts="--all" .
+title = "kubesec-frontend"
+
+[extend]
+useDefault = true
+
+# The fixture API's made-up stream key of a live lesson ("sk_test_…"), which the browser suite
+# expects on the studio's page. Stripe's test keys look the same; the product does not use Stripe.
+[[allowlists]]
+description = "stream key of the fixture API"
+targetRules = ["stripe-access-token", "generic-api-key"]
+condition = "AND"
+paths = ['''^e2e/api/live\.ts$''']
+regexes = ['''^sk_test_''']
