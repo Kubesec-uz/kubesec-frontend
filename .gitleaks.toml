@@ -1,4 +1,4 @@
-# Gitleaks: the default rules, and the one value of the history that is proven not to be a secret.
+# Gitleaks: the default rules, and the two values of the history that are proven not to be secrets.
 #   gitleaks git --redact --log-opts="--all" .
 title = "kubesec-frontend"
 
@@ -13,3 +13,11 @@ targetRules = ["stripe-access-token", "generic-api-key"]
 condition = "AND"
 paths = ['''^e2e/api/live\.ts$''']
 regexes = ['''^sk_test_''']
+
+# The counted-up digits that stand for KUBESEC_WEB_SECRET in a unit test.
+[[allowlists]]
+description = "made-up web secret of a unit test"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/web/test/visitor\.test\.ts$''']
+regexes = ['''^0123456789abcdef0123456789abcdef$''']
