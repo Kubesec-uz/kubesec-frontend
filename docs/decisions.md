@@ -3522,9 +3522,9 @@ page's:
 ### D-19.91 — HSTS
 
 The apps send `Strict-Transport-Security: max-age=31536000` when `AUTH_URL`, the site's public
-address, is https; never by a request header. It is the value HAProxy sets for every hostname in
-production, and HAProxy replaces the app's, so a browser sees one. No `includeSubDomains` or
-`preload`: they would bind hosts these apps do not serve, and preloading is hard to take back.
+address, is https; never by a request header. In production HAProxy replaces it with its own value
+for every hostname, which adds `includeSubDomains` (backend D-279), so a browser sees one header.
+The apps leave that out: it would bind hosts they do not serve.
 
 — Why: the header also holds behind a proxy that does not set it, and local http stays usable.
 — Reverse: remove the line in `secured()`; HAProxy still sends it.

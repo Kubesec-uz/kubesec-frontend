@@ -20,7 +20,10 @@ export const FIXED_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
-/** One year, the value HAProxy sets in production (kubesec-deploy, production/haproxy). */
+/**
+ * One year. In production HAProxy replaces it with its own value, which also covers the subdomains
+ * (kubesec-deploy, production/haproxy): the apps speak only for their own host.
+ */
 export const HSTS = "max-age=31536000";
 
 /** The YouTube player of live lessons (core-api's address) and of recordings (`recordingEmbed`). */
