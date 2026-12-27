@@ -1,4 +1,4 @@
-import { WEB_URL, ADMIN_URL, API_URL, WEB_NO_BILLING_URL } from "./tests/env.ts";
+import { WEB_URL, ADMIN_URL, API_URL, WEB_BETA_URL, WEB_NO_BILLING_URL } from "./tests/env.ts";
 
 /**
  * The servers the browser checks run against: the standalone output of both apps' last build and
@@ -53,6 +53,21 @@ export const servers = [
           command: serve("web", WEB_NO_BILLING_URL),
           url: WEB_NO_BILLING_URL,
           env: env(WEB_NO_BILLING_URL, "kubesec-web"),
+        },
+      ]),
+  // The same build during the closed beta.
+  ...(process.env.WEB_BETA_URL
+    ? []
+    : [
+        {
+          name: "web-beta",
+          command: serve("web", WEB_BETA_URL),
+          url: WEB_BETA_URL,
+          env: {
+            ...env(WEB_BETA_URL, "kubesec-web"),
+            KUBESEC_BETA_INVITE_ONLY: "true",
+            KUBESEC_WEB_SECRET: "e2e-only-not-a-secret-e2e-only-not-a-secret",
+          },
         },
       ]),
   ...(process.env.ADMIN_URL

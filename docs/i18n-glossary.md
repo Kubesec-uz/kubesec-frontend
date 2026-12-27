@@ -55,6 +55,8 @@ its e-mails, the backend's texts). When a new term is needed, add it here first.
 | parol                           | пароль                                               | password                      |                                                                 |
 | email                           | email                                                | email                         | one spelling in every language                                  |
 | Tarjimalar                      | Переводы                                             | Translations                  | admin                                                           |
+| taklif kodi                     | код приглашения                                      | invite code                   |                                                                 |
+| yopiq beta                      | закрытая бета, закрытое бета-тестирование            | closed beta                   | step 22                                                         |
 | Oʻzbekcha / Русский / English   | Oʻzbekcha / Русский / English                        | Oʻzbekcha / Русский / English | the language switcher shows each name in its own language       |
 
 ## Never translated

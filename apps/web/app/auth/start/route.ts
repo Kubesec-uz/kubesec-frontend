@@ -2,6 +2,7 @@ import { safeRedirect } from "@kubesec/auth/tokens";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfigured, signIn } from "@/auth";
 import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/i18n/config";
+import { inviteOnly } from "@/lib/beta";
 import { localizedHref, routes } from "@/lib/routes";
 import { isSignInMode, signInParams } from "@/lib/sign-in";
 
@@ -33,6 +34,10 @@ export async function GET(request: NextRequest) {
     );
   }
   const mode = nextUrl.searchParams.get("mode");
+  // The closed beta: the identity server takes no registrations, our form does (D-19.93).
+  if (mode === "register" && inviteOnly()) {
+    return NextResponse.redirect(new URL(localizedHref(locale, routes.register), nextUrl));
+  }
   const redirectTo = safeRedirect(nextUrl.searchParams.get("callbackUrl"), routes.learn);
   return signIn(
     "keycloak",

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { servers } from "./stack.ts";
-import { ADMIN_URL, WEB_NO_BILLING_URL, WEB_URL } from "./tests/env.ts";
+import { ADMIN_URL, WEB_BETA_URL, WEB_NO_BILLING_URL, WEB_URL } from "./tests/env.ts";
 
 /**
  * Browser suite for both apps (real mouse clicks, axe, overflow). It builds nothing: it starts the
@@ -68,6 +68,8 @@ export default defineConfig({
       testMatch: /billing-off\.spec\.ts/,
       use: { baseURL: WEB_NO_BILLING_URL },
     },
+    // Step 22: signing up with an invite code, and the codes in the admin app.
+    { name: "beta", testMatch: /\/beta\.spec\.ts$/, use: { baseURL: WEB_BETA_URL } },
   ],
   webServer: servers.map((server) => ({
     ...server,

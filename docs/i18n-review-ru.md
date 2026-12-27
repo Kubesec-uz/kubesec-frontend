@@ -388,6 +388,29 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `auth.errors.blocked` | Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning. | Ваш аккаунт заблокирован. Свяжитесь с нами, чтобы получить помощь. | web · auth |
 | `auth.errors.config` | Kirish xizmati hozir ishlamayapti. Keyinroq urinib koʻring. | Служба входа сейчас не работает. Попробуйте позже. | web · auth |
 | `auth.errors.failed` | Kirib boʻlmadi. Qayta urinib koʻring. | Не удалось войти. Попробуйте ещё раз. | web · auth |
+| `auth.errors.invite` | Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan. Taklif kodingiz boʻlsa, boshqa email bilan roʻyxatdan oʻting yoki biz bilan bogʻlaning. | Сейчас платформа открыта только по приглашению, а этот аккаунт не приглашён. Если у вас есть код приглашения, зарегистрируйтесь с другим email или свяжитесь с нами. | web · auth |
+| `auth.signUpWithCode` | Kod bilan roʻyxatdan oʻtish | Зарегистрироваться по коду | web · auth |
+| `auth.signOut` | Hisobdan chiqish | Выйти из аккаунта | web · auth |
+| `auth.signUp.title` | Taklif kodi bilan roʻyxatdan oʻting | Регистрация по коду приглашения | web · auth |
+| `auth.signUp.lead` | KubeSec.uz hozir yopiq beta sinovida: yangi hisob ochish uchun taklif kodi kerak. Kodni sizni taklif qilgan odam beradi. | KubeSec.uz сейчас в закрытом бета-тестировании: чтобы создать аккаунт, нужен код приглашения. Его даст тот, кто вас пригласил. | web · auth |
+| `auth.signUp.code` | Taklif kodi | Код приглашения | web · auth |
+| `auth.signUp.name` | Ism va familiya | Имя и фамилия | web · auth |
+| `auth.signUp.email` | Email | Email | web · auth |
+| `auth.signUp.emailHint` | Parol oʻrnatish havolasi shu manzilga boradi. | На этот адрес придёт ссылка для установки пароля. | web · auth |
+| `auth.signUp.locale` | Til | Язык | web · auth |
+| `auth.signUp.localeHint` | Xat shu tilda boradi; sayt ham shu tilda ochiladi. | На этом языке придёт письмо и откроется сайт. | web · auth |
+| `auth.signUp.submit` | Roʻyxatdan oʻtish | Зарегистрироваться | web · auth |
+| `auth.signUp.haveAccount` | Hisobingiz bormi? <link>Kirish</link> | Уже есть аккаунт? <link>Войти</link> | web · auth |
+| `auth.signUp.rateLimited` | Hozir juda koʻp urinish boʻldi. Bir necha daqiqadan keyin qayta urinib koʻring. | Сейчас слишком много попыток. Повторите через несколько минут. | web · auth |
+| `auth.signUp.wrong.code` | Taklif kodi yaroqsiz: u xato yozilgan, muddati tugagan yoki allaqachon ishlatilgan boʻlishi mumkin. | Код приглашения не подходит: возможно, в нём опечатка, срок истёк или он уже использован. | web · auth |
+| `auth.signUp.wrong.name` | Ismingizni yozing. Unda ( ) < > / kabi belgilar boʻlmasin. | Напишите своё имя. В нём не должно быть знаков вроде ( ) < > /. | web · auth |
+| `auth.signUp.wrong.email` | Bu email manzili emas. | Это не адрес email. | web · auth |
+| `auth.signUp.sent.title` | Emailingizni tekshiring | Проверьте почту | web · auth |
+| `auth.signUp.sent.text` | Agar <b>{email}</b> manzili bilan hali hisob ochilmagan boʻlsa, unga havola yubordik. Havolani oching: u manzilni tasdiqlaydi va parol oʻrnatishni soʻraydi. Havola 3 kun amal qiladi. | Если с адресом <b>{email}</b> ещё нет аккаунта, мы отправили на него ссылку. Откройте её: она подтвердит адрес и предложит задать пароль. Ссылка действует 3 дня. | web · auth |
+| `auth.signUp.sent.nothingTitle` | Xat kelmadimi? | Письмо не пришло? | web · auth |
+| `auth.signUp.sent.nothing` | «Spam» jildini tekshiring. U yerda ham boʻlmasa, «Parolni unutdingizmi?» sahifasida shu manzilni kiriting: yangi havola keladi. | Проверьте папку «Спам». Если письма нет и там, введите этот же адрес на странице «Забыли пароль?»: придёт новая ссылка. | web · auth |
+| `auth.signUp.sent.newLink` | Yangi havola soʻrash | Запросить новую ссылку | web · auth |
+| `auth.signUp.sent.signIn` | Kirish | Войти | web · auth |
 | `confirmEmail.title.lab` | Laboratoriyani boshlash uchun emailingizni tasdiqlang | Подтвердите email, чтобы начать лабораторную | web · confirmEmail |
 | `confirmEmail.title.page` | Emailingizni tekshiring | Проверьте свой email | web · confirmEmail |
 | `confirmEmail.text` | Roʻyxatdan oʻtganingizda emailingizga tasdiqlash havolasini yuborganmiz. Xatdagi havolani oching. | При регистрации мы отправили на ваш email ссылку для подтверждения. Откройте ссылку в письме. | web · confirmEmail |
@@ -1029,6 +1052,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `errors.internal` | Xatolik yuz berdi. Qayta urinib koʻring. | Произошла ошибка. Попробуйте ещё раз. | web · errors |
 | `errors.unauthorized` | Davom etish uchun hisobingizga qaytadan kiring. | Чтобы продолжить, войдите в аккаунт заново. | web · errors |
 | `errors.accountBlocked` | Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning. | Ваш аккаунт заблокирован. Свяжитесь с нами, чтобы получить помощь. | web · errors |
+| `errors.inviteOnly` | Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan. | Сейчас платформа открыта только по приглашению, а этот аккаунт не приглашён. | web · errors |
 | `errors.emailUnverified` | Davom etish uchun avval emailingizni tasdiqlang. | Чтобы продолжить, сначала подтвердите email. | web · errors |
 | `errors.gone` | Bu maʼlumot endi mavjud emas. | Этих данных больше нет. | web · errors |
 | `errors.unprocessable` | Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshirib, qayta urinib koʻring. | Не удалось выполнить запрос. Проверьте данные и попробуйте ещё раз. | web · errors |
@@ -2450,6 +2474,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `users.open` | Ochish | Открыть | admin · users |
 | `users.blockTitle` | {name} bloklansinmi? | Заблокировать {name}? | admin · users |
 | `users.blockText` | Foydalanuvchi tizimdan chiqariladi va blok olinmaguncha kira olmaydi. | Пользователь будет выведен из системы и не сможет войти, пока блокировка не будет снята. | admin · users |
+| `users.invites` | Taklif kodlari | Коды приглашений | admin · users |
 | `courses.title` | Kurslar | Курсы | admin · courses |
 | `courses.count` | {n, number} ta kurs | {n, plural, one {# курс} few {# курса} many {# курсов} other {# курса}} | admin · courses |
 | `courses.add` | + Yangi kurs | + Новый курс | admin · courses |
@@ -2744,6 +2769,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `settings.toggles.telegram` | Telegram | Telegram | admin · settings |
 | `settings.toggles.auditLog` | Audit jurnali | Журнал аудита | admin · settings |
 | `settings.toggles.ipAllowlist` | IP manzillar roʻyxati | Список разрешённых IP-адресов | admin · settings |
+| `settings.toggles.inviteOnly` | Faqat taklif bilan roʻyxatdan oʻtish (yopiq beta) | Регистрация только по приглашению (закрытая бета) | admin · settings |
 | `settings.on` | Yoqilgan | Включено | admin · settings |
 | `settings.off` | Oʻchirilgan | Выключено | admin · settings |
 | `settings.audit` | Audit jurnali | Журнал аудита | admin · settings |
@@ -2851,6 +2877,51 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `userForm.role.support` | Qoʻllab-quvvatlash | Поддержка | admin · userForm |
 | `userForm.role.moderator` | Moderator (forum va izohlarni yashiradi) | Модератор (скрывает сообщения форума и комментарии) | admin · userForm |
 | `userForm.create` | Yaratish va taklif yuborish | Создать и отправить приглашение | admin · userForm |
+| `invites.title` | Taklif kodlari | Коды приглашений | admin · invites |
+| `invites.subtitle` | Yopiq beta davrida yangi hisob faqat kod bilan ochiladi | Во время закрытой беты новый аккаунт создаётся только по коду | admin · invites |
+| `invites.add` | + Yangi kod | + Новый код | admin · invites |
+| `invites.betaOff` | Yopiq beta oʻchirilgan: hozir hamma kodsiz roʻyxatdan oʻta oladi. Kodlarni oldindan tayyorlab qoʻyish mumkin. | Закрытая бета выключена: сейчас все могут зарегистрироваться без кода. Коды можно подготовить заранее. | admin · invites |
+| `invites.empty` | Hali kod yoʻq | Кодов пока нет | admin · invites |
+| `invites.emptyText` | Kod yarating va uni taklif qilmoqchi boʻlgan odamlarga bering. | Создайте код и передайте его тем, кого хотите пригласить. | admin · invites |
+| `invites.columns.note` | KIM UCHUN | ДЛЯ КОГО | admin · invites |
+| `invites.columns.status` | HOLAT | СТАТУС | admin · invites |
+| `invites.columns.used` | ISHLATILGAN | ИСПОЛЬЗОВАНО | admin · invites |
+| `invites.columns.expires` | MUDDATI | СРОК | admin · invites |
+| `invites.columns.createdBy` | YARATGAN | СОЗДАЛ | admin · invites |
+| `invites.columns.at` | ROʻYXATDAN OʻTGAN | РЕГИСТРАЦИЯ | admin · invites |
+| `invites.status.active` | Faol | Активен | admin · invites |
+| `invites.status.used_up` | Toʻliq ishlatilgan | Использован полностью | admin · invites |
+| `invites.status.expired` | Muddati tugagan | Срок истёк | admin · invites |
+| `invites.status.revoked` | Bekor qilingan | Отозван | admin · invites |
+| `invites.one` | Taklif kodi | Код приглашения | admin · invites |
+| `invites.facts` | Kod haqida | О коде | admin · invites |
+| `invites.used` | Ishlatilgan | Использовано | admin · invites |
+| `invites.expiresAt` | Amal qilish muddati | Действует до | admin · invites |
+| `invites.createdAt` | Yaratilgan | Создан | admin · invites |
+| `invites.createdBy` | Yaratgan administrator | Создал администратор | admin · invites |
+| `invites.revokedAt` | Bekor qilingan | Отозван | admin · invites |
+| `invites.accounts` | Shu kod bilan ochilgan hisoblar | Аккаунты, созданные по этому коду | admin · invites |
+| `invites.noAccounts` | Bu kod bilan hali hech kim roʻyxatdan oʻtmagan. | По этому коду ещё никто не зарегистрировался. | admin · invites |
+| `invites.revoke` | Kodni bekor qilish | Отозвать код | admin · invites |
+| `invites.revokeTitle` | Kod bekor qilinsinmi? | Отозвать код? | admin · invites |
+| `invites.revokeText` | Bu kod bilan boshqa hech kim roʻyxatdan oʻta olmaydi. Ochilgan hisoblar ishlashda davom etadi. Buni qaytarib boʻlmaydi. | По этому коду больше никто не сможет зарегистрироваться. Уже созданные аккаунты продолжат работать. Отменить это нельзя. | admin · invites |
+| `inviteForm.title` | Yangi taklif kodi | Новый код приглашения | admin · inviteForm |
+| `inviteForm.subtitle` | Kod bilan oddiy talaba hisobi ochiladi, rol berilmaydi | По коду создаётся обычный аккаунт студента, без ролей | admin · inviteForm |
+| `inviteForm.panel` | Kod | Код | admin · inviteForm |
+| `inviteForm.note` | Kim uchun | Для кого | admin · inviteForm |
+| `inviteForm.noteHint` | Masalan, guruh yoki tadbir nomi. Faqat administratorlar koʻradi. | Например, название группы или мероприятия. Видят только администраторы. | admin · inviteForm |
+| `inviteForm.maxUses` | Nechta hisob uchun | На сколько аккаунтов | admin · inviteForm |
+| `inviteForm.maxUsesHint` | 1 dan 1000 gacha | От 1 до 1000 | admin · inviteForm |
+| `inviteForm.days` | Necha kun amal qiladi | Сколько дней действует | admin · inviteForm |
+| `inviteForm.daysHint` | 1 dan 365 gacha | От 1 до 365 | admin · inviteForm |
+| `inviteForm.create` | Kod yaratish | Создать код | admin · inviteForm |
+| `inviteForm.created` | Kod yaratildi: {note} | Код создан: {note} | admin · inviteForm |
+| `inviteForm.copy` | Nusxalash | Скопировать | admin · inviteForm |
+| `inviteForm.copied` | Nusxalandi | Скопировано | admin · inviteForm |
+| `inviteForm.once` | Kodni hozir saqlab qoʻying: u boshqa koʻrsatilmaydi. | Сохраните код сейчас: больше он не будет показан. | admin · inviteForm |
+| `inviteForm.how` | Odamlar saytda «Roʻyxatdan oʻtish» sahifasini ochib, shu kodni kiritadi. | На сайте нужно открыть страницу «Зарегистрироваться» и ввести этот код. | admin · inviteForm |
+| `inviteForm.toList` | Kodlar roʻyxatiga | К списку кодов | admin · inviteForm |
+| `inviteForm.another` | Yana kod yaratish | Создать ещё один код | admin · inviteForm |
 | `user.inviteSent` | Taklif yuborildi | Приглашение отправлено | admin · user |
 | `user.invite` | Taklifni qayta yuborish | Отправить приглашение ещё раз | admin · user |
 | `user.resetSent` | Havola yuborildi | Ссылка отправлена | admin · user |

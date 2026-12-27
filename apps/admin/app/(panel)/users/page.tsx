@@ -73,6 +73,9 @@ async function Users({ searchParams }: { searchParams: Search }) {
             <ExportButton spec={{ kind: "users", q, ...FILTERS[filter] }}>
               {t("export")}
             </ExportButton>
+            <Button asChild {...outlineButton}>
+              <Link href={routes.invites}>{t("invites")}</Link>
+            </Button>
             <Button asChild>
               <Link href={routes.newUser}>{t("add")}</Link>
             </Button>

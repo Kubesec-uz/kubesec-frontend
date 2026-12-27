@@ -1,4 +1,4 @@
-import type { IncomingMessage } from "node:http";
+import type { IncomingHttpHeaders, IncomingMessage } from "node:http";
 import type { Paths, Schemas } from "@kubesec/api-client";
 import type { Locale } from "@kubesec/i18n";
 
@@ -14,6 +14,7 @@ export type Call = {
   contentType: string;
   /** The request's language (Accept-Language, else uz), as core-api negotiates it (D-198). */
   locale: Locale;
+  headers: IncomingHttpHeaders;
 };
 
 /**

@@ -16,6 +16,7 @@ export const PROBLEM_TEXTS = {
   unauthorized: "unauthorized",
   forbidden: "forbidden",
   "account-blocked": "accountBlocked",
+  "invite-only": "inviteOnly",
   "email-unverified": "emailUnverified",
   "not-found": "notFound",
   gone: "gone",

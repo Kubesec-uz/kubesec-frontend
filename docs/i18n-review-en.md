@@ -388,6 +388,29 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `auth.errors.blocked` | Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning. | Your account is blocked. Contact us for help. | web · auth |
 | `auth.errors.config` | Kirish xizmati hozir ishlamayapti. Keyinroq urinib koʻring. | The sign-in service isn’t working right now. Please try again later. | web · auth |
 | `auth.errors.failed` | Kirib boʻlmadi. Qayta urinib koʻring. | Couldn’t sign in. Please try again. | web · auth |
+| `auth.errors.invite` | Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan. Taklif kodingiz boʻlsa, boshqa email bilan roʻyxatdan oʻting yoki biz bilan bogʻlaning. | The platform is open by invitation only for now, and this account was not invited. If you have an invite code, sign up with another email, or contact us. | web · auth |
+| `auth.signUpWithCode` | Kod bilan roʻyxatdan oʻtish | Sign up with a code | web · auth |
+| `auth.signOut` | Hisobdan chiqish | Sign out | web · auth |
+| `auth.signUp.title` | Taklif kodi bilan roʻyxatdan oʻting | Sign up with an invite code | web · auth |
+| `auth.signUp.lead` | KubeSec.uz hozir yopiq beta sinovida: yangi hisob ochish uchun taklif kodi kerak. Kodni sizni taklif qilgan odam beradi. | KubeSec.uz is in closed beta: you need an invite code to create an account. The person who invited you has it. | web · auth |
+| `auth.signUp.code` | Taklif kodi | Invite code | web · auth |
+| `auth.signUp.name` | Ism va familiya | First and last name | web · auth |
+| `auth.signUp.email` | Email | Email | web · auth |
+| `auth.signUp.emailHint` | Parol oʻrnatish havolasi shu manzilga boradi. | The link to set your password goes to this address. | web · auth |
+| `auth.signUp.locale` | Til | Language | web · auth |
+| `auth.signUp.localeHint` | Xat shu tilda boradi; sayt ham shu tilda ochiladi. | The email and the site use this language. | web · auth |
+| `auth.signUp.submit` | Roʻyxatdan oʻtish | Sign up | web · auth |
+| `auth.signUp.haveAccount` | Hisobingiz bormi? <link>Kirish</link> | Already have an account? <link>Sign in</link> | web · auth |
+| `auth.signUp.rateLimited` | Hozir juda koʻp urinish boʻldi. Bir necha daqiqadan keyin qayta urinib koʻring. | There have been too many attempts. Try again in a few minutes. | web · auth |
+| `auth.signUp.wrong.code` | Taklif kodi yaroqsiz: u xato yozilgan, muddati tugagan yoki allaqachon ishlatilgan boʻlishi mumkin. | This invite code doesn’t work: it may be mistyped, expired or already used. | web · auth |
+| `auth.signUp.wrong.name` | Ismingizni yozing. Unda ( ) < > / kabi belgilar boʻlmasin. | Enter your name, without characters like ( ) < > /. | web · auth |
+| `auth.signUp.wrong.email` | Bu email manzili emas. | This isn’t an email address. | web · auth |
+| `auth.signUp.sent.title` | Emailingizni tekshiring | Check your email | web · auth |
+| `auth.signUp.sent.text` | Agar <b>{email}</b> manzili bilan hali hisob ochilmagan boʻlsa, unga havola yubordik. Havolani oching: u manzilni tasdiqlaydi va parol oʻrnatishni soʻraydi. Havola 3 kun amal qiladi. | If <b>{email}</b> doesn’t have an account yet, we’ve sent it a link. Open it to confirm the address and set a password. The link is valid for 3 days. | web · auth |
+| `auth.signUp.sent.nothingTitle` | Xat kelmadimi? | No email? | web · auth |
+| `auth.signUp.sent.nothing` | «Spam» jildini tekshiring. U yerda ham boʻlmasa, «Parolni unutdingizmi?» sahifasida shu manzilni kiriting: yangi havola keladi. | Check your spam folder. If it isn’t there either, enter the same address on the “Forgot password?” page: you’ll get a new link. | web · auth |
+| `auth.signUp.sent.newLink` | Yangi havola soʻrash | Request a new link | web · auth |
+| `auth.signUp.sent.signIn` | Kirish | Sign in | web · auth |
 | `confirmEmail.title.lab` | Laboratoriyani boshlash uchun emailingizni tasdiqlang | Confirm your email to start the lab | web · confirmEmail |
 | `confirmEmail.title.page` | Emailingizni tekshiring | Check your email | web · confirmEmail |
 | `confirmEmail.text` | Roʻyxatdan oʻtganingizda emailingizga tasdiqlash havolasini yuborganmiz. Xatdagi havolani oching. | When you signed up, we sent a confirmation link to your email. Open the link in the message. | web · confirmEmail |
@@ -1029,6 +1052,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `errors.internal` | Xatolik yuz berdi. Qayta urinib koʻring. | An error occurred. Please try again. | web · errors |
 | `errors.unauthorized` | Davom etish uchun hisobingizga qaytadan kiring. | Sign in to your account again to continue. | web · errors |
 | `errors.accountBlocked` | Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning. | Your account is blocked. Contact us for help. | web · errors |
+| `errors.inviteOnly` | Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan. | The platform is open by invitation only for now, and this account was not invited. | web · errors |
 | `errors.emailUnverified` | Davom etish uchun avval emailingizni tasdiqlang. | Confirm your email first to continue. | web · errors |
 | `errors.gone` | Bu maʼlumot endi mavjud emas. | This data no longer exists. | web · errors |
 | `errors.unprocessable` | Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshirib, qayta urinib koʻring. | The request couldn’t be completed. Check the data and try again. | web · errors |
@@ -2450,6 +2474,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `users.open` | Ochish | Open | admin · users |
 | `users.blockTitle` | {name} bloklansinmi? | Block {name}? | admin · users |
 | `users.blockText` | Foydalanuvchi tizimdan chiqariladi va blok olinmaguncha kira olmaydi. | The user will be signed out and can’t sign in until unblocked. | admin · users |
+| `users.invites` | Taklif kodlari | Invite codes | admin · users |
 | `courses.title` | Kurslar | Courses | admin · courses |
 | `courses.count` | {n, number} ta kurs | {n, plural, one {# course} other {# courses}} | admin · courses |
 | `courses.add` | + Yangi kurs | + New course | admin · courses |
@@ -2744,6 +2769,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `settings.toggles.telegram` | Telegram | Telegram | admin · settings |
 | `settings.toggles.auditLog` | Audit jurnali | Audit log | admin · settings |
 | `settings.toggles.ipAllowlist` | IP manzillar roʻyxati | IP allowlist | admin · settings |
+| `settings.toggles.inviteOnly` | Faqat taklif bilan roʻyxatdan oʻtish (yopiq beta) | Sign-up by invitation only (closed beta) | admin · settings |
 | `settings.on` | Yoqilgan | Enabled | admin · settings |
 | `settings.off` | Oʻchirilgan | Disabled | admin · settings |
 | `settings.audit` | Audit jurnali | Audit log | admin · settings |
@@ -2851,6 +2877,51 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `userForm.role.support` | Qoʻllab-quvvatlash | Support | admin · userForm |
 | `userForm.role.moderator` | Moderator (forum va izohlarni yashiradi) | Moderator (hides forum posts and comments) | admin · userForm |
 | `userForm.create` | Yaratish va taklif yuborish | Create and send invitation | admin · userForm |
+| `invites.title` | Taklif kodlari | Invite codes | admin · invites |
+| `invites.subtitle` | Yopiq beta davrida yangi hisob faqat kod bilan ochiladi | During the closed beta, a new account needs a code | admin · invites |
+| `invites.add` | + Yangi kod | + New code | admin · invites |
+| `invites.betaOff` | Yopiq beta oʻchirilgan: hozir hamma kodsiz roʻyxatdan oʻta oladi. Kodlarni oldindan tayyorlab qoʻyish mumkin. | The closed beta is off: anyone can sign up without a code now. You can prepare codes in advance. | admin · invites |
+| `invites.empty` | Hali kod yoʻq | No codes yet | admin · invites |
+| `invites.emptyText` | Kod yarating va uni taklif qilmoqchi boʻlgan odamlarga bering. | Create a code and give it to the people you want to invite. | admin · invites |
+| `invites.columns.note` | KIM UCHUN | FOR | admin · invites |
+| `invites.columns.status` | HOLAT | STATUS | admin · invites |
+| `invites.columns.used` | ISHLATILGAN | USED | admin · invites |
+| `invites.columns.expires` | MUDDATI | EXPIRES | admin · invites |
+| `invites.columns.createdBy` | YARATGAN | CREATED BY | admin · invites |
+| `invites.columns.at` | ROʻYXATDAN OʻTGAN | SIGNED UP | admin · invites |
+| `invites.status.active` | Faol | Active | admin · invites |
+| `invites.status.used_up` | Toʻliq ishlatilgan | Used up | admin · invites |
+| `invites.status.expired` | Muddati tugagan | Expired | admin · invites |
+| `invites.status.revoked` | Bekor qilingan | Revoked | admin · invites |
+| `invites.one` | Taklif kodi | Invite code | admin · invites |
+| `invites.facts` | Kod haqida | About the code | admin · invites |
+| `invites.used` | Ishlatilgan | Used | admin · invites |
+| `invites.expiresAt` | Amal qilish muddati | Valid until | admin · invites |
+| `invites.createdAt` | Yaratilgan | Created | admin · invites |
+| `invites.createdBy` | Yaratgan administrator | Created by | admin · invites |
+| `invites.revokedAt` | Bekor qilingan | Revoked | admin · invites |
+| `invites.accounts` | Shu kod bilan ochilgan hisoblar | Accounts created with this code | admin · invites |
+| `invites.noAccounts` | Bu kod bilan hali hech kim roʻyxatdan oʻtmagan. | Nobody has signed up with this code yet. | admin · invites |
+| `invites.revoke` | Kodni bekor qilish | Revoke code | admin · invites |
+| `invites.revokeTitle` | Kod bekor qilinsinmi? | Revoke the code? | admin · invites |
+| `invites.revokeText` | Bu kod bilan boshqa hech kim roʻyxatdan oʻta olmaydi. Ochilgan hisoblar ishlashda davom etadi. Buni qaytarib boʻlmaydi. | Nobody else can sign up with this code. Accounts already created keep working. This can’t be undone. | admin · invites |
+| `inviteForm.title` | Yangi taklif kodi | New invite code | admin · inviteForm |
+| `inviteForm.subtitle` | Kod bilan oddiy talaba hisobi ochiladi, rol berilmaydi | The code creates an ordinary student account, without roles | admin · inviteForm |
+| `inviteForm.panel` | Kod | Code | admin · inviteForm |
+| `inviteForm.note` | Kim uchun | Who it is for | admin · inviteForm |
+| `inviteForm.noteHint` | Masalan, guruh yoki tadbir nomi. Faqat administratorlar koʻradi. | For example, the name of a group or an event. Only administrators see it. | admin · inviteForm |
+| `inviteForm.maxUses` | Nechta hisob uchun | Number of accounts | admin · inviteForm |
+| `inviteForm.maxUsesHint` | 1 dan 1000 gacha | 1 to 1000 | admin · inviteForm |
+| `inviteForm.days` | Necha kun amal qiladi | Valid for, days | admin · inviteForm |
+| `inviteForm.daysHint` | 1 dan 365 gacha | 1 to 365 | admin · inviteForm |
+| `inviteForm.create` | Kod yaratish | Create code | admin · inviteForm |
+| `inviteForm.created` | Kod yaratildi: {note} | Code created: {note} | admin · inviteForm |
+| `inviteForm.copy` | Nusxalash | Copy | admin · inviteForm |
+| `inviteForm.copied` | Nusxalandi | Copied | admin · inviteForm |
+| `inviteForm.once` | Kodni hozir saqlab qoʻying: u boshqa koʻrsatilmaydi. | Save the code now: it won’t be shown again. | admin · inviteForm |
+| `inviteForm.how` | Odamlar saytda «Roʻyxatdan oʻtish» sahifasini ochib, shu kodni kiritadi. | People open the “Sign up” page of the site and enter this code. | admin · inviteForm |
+| `inviteForm.toList` | Kodlar roʻyxatiga | To the list of codes | admin · inviteForm |
+| `inviteForm.another` | Yana kod yaratish | Create another code | admin · inviteForm |
 | `user.inviteSent` | Taklif yuborildi | Invitation sent | admin · user |
 | `user.invite` | Taklifni qayta yuborish | Resend invitation | admin · user |
 | `user.resetSent` | Havola yuborildi | Link sent | admin · user |

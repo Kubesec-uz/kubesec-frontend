@@ -332,6 +332,18 @@
       "session": true
     },
     {
+      "path": "/users/invites",
+      "session": true
+    },
+    {
+      "path": "/users/invites/new",
+      "session": true
+    },
+    {
+      "path": "/users/invites/00000000-0000-7000-8000-000000007911",
+      "session": true
+    },
+    {
       "path": "/courses",
       "design": "AdminCourses",
       "session": true

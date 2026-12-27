@@ -26,6 +26,7 @@ const TOGGLES = [
   "telegram",
   "auditLog",
   "ipAllowlist",
+  "inviteOnly",
 ] as const;
 
 /**

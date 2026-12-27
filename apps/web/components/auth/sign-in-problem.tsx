@@ -2,12 +2,14 @@ import { Button } from "@kubesec/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { authConfigured } from "@/auth";
+import { signOutAction } from "@/lib/auth-actions";
 import { routes } from "@/lib/routes";
 import { startHref, type SignInMode } from "@/lib/sign-in";
 
-/** The `?error=` of the sign-in page: Auth.js codes, and `blocked` from lib/api.ts. */
+/** The `?error=` of the sign-in page: Auth.js codes, and `blocked` and `invite` from lib/api.ts. */
 function errorKey(error: string) {
-  return error === "blocked" ? "blocked" : error === "Configuration" ? "config" : "failed";
+  if (error === "blocked" || error === "invite") return error;
+  return error === "Configuration" ? "config" : "failed";
 }
 
 /**
@@ -40,6 +42,19 @@ export async function SignInProblem({
           {/* A page load, not a client-side navigation: it starts the sign-in. */}
           <a href={startHref(mode, callbackUrl, locale)}>{t("retry")}</a>
         </Button>
+      ) : null}
+      {problem === "invite" ? (
+        <>
+          <Button asChild size="xl" className="w-full py-[14px]">
+            <Link href={routes.register}>{t("signUpWithCode")}</Link>
+          </Button>
+          {/* The account that was not invited is signed in; another one cannot come in before. */}
+          <form action={signOutAction}>
+            <Button type="submit" variant="outline" size="xl" className="w-full py-[14px]">
+              {t("signOut")}
+            </Button>
+          </form>
+        </>
       ) : null}
       <Link
         href={routes.home}

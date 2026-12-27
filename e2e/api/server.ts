@@ -7,6 +7,7 @@
 import { createServer } from "node:http";
 import { isLocale, negotiateLocale } from "@kubesec/i18n";
 import { admin } from "./admin.ts";
+import { beta, signUpsOf, uninvited } from "./beta.ts";
 import { classroom } from "./classroom.ts";
 import { ctf, ctfControl, ctfStream } from "./ctf.ts";
 import { catalog } from "./catalog.ts";
@@ -47,6 +48,7 @@ content(routes);
 teach(routes);
 ctf(routes);
 feedback(routes);
+beta(routes);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", origin);
@@ -90,6 +92,10 @@ createServer(async (request, response) => {
   // For the tests: how often a user's session called checkout (not an API route).
   if (url.pathname === "/e2e/checkouts")
     return send(200, { calls: checkoutCalls.get(url.searchParams.get("user") ?? "") ?? 0 });
+
+  // For the tests: what the web app sent to sign an address up with a code (not an API route).
+  if (url.pathname === "/e2e/sign-ups")
+    return send(200, signUpsOf(url.searchParams.get("email") ?? ""));
 
   // For the tests: how often a user's visual lesson was reported complete (not an API route).
   // POST saves a user's working copy as another person would.
@@ -179,6 +185,8 @@ createServer(async (request, response) => {
       const claim = localeClaimOf(token)?.split(/[-_]/)[0];
       settingsOf(user).locale = claim && isLocale(claim) ? claim : locale;
     }
+    // The closed beta: no profile for an account that nobody invited (backend D-290).
+    if (uninvited(user)) throw new Fail(403, "invite-only");
     const bytes = await readBytes(request);
     const contentType = (request.headers["content-type"] ?? "").split(";")[0]?.trim() ?? "";
     // A file is passed on as it came; everything else the API takes is JSON.
@@ -192,6 +200,7 @@ createServer(async (request, response) => {
       bytes,
       contentType,
       locale,
+      headers: request.headers,
     });
     send(answer === undefined ? 204 : 200, answer);
   } catch (error) {

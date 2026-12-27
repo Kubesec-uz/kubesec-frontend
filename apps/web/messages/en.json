@@ -518,7 +518,36 @@
     "errors": {
       "blocked": "Your account is blocked. Contact us for help.",
       "config": "The sign-in service isn’t working right now. Please try again later.",
-      "failed": "Couldn’t sign in. Please try again."
+      "failed": "Couldn’t sign in. Please try again.",
+      "invite": "The platform is open by invitation only for now, and this account was not invited. If you have an invite code, sign up with another email, or contact us."
+    },
+    "signUpWithCode": "Sign up with a code",
+    "signOut": "Sign out",
+    "signUp": {
+      "title": "Sign up with an invite code",
+      "lead": "KubeSec.uz is in closed beta: you need an invite code to create an account. The person who invited you has it.",
+      "code": "Invite code",
+      "name": "First and last name",
+      "email": "Email",
+      "emailHint": "The link to set your password goes to this address.",
+      "locale": "Language",
+      "localeHint": "The email and the site use this language.",
+      "submit": "Sign up",
+      "haveAccount": "Already have an account? <link>Sign in</link>",
+      "rateLimited": "There have been too many attempts. Try again in a few minutes.",
+      "wrong": {
+        "code": "This invite code doesn’t work: it may be mistyped, expired or already used.",
+        "name": "Enter your name, without characters like ( ) < > /.",
+        "email": "This isn’t an email address."
+      },
+      "sent": {
+        "title": "Check your email",
+        "text": "If <b>{email}</b> doesn’t have an account yet, we’ve sent it a link. Open it to confirm the address and set a password. The link is valid for 3 days.",
+        "nothingTitle": "No email?",
+        "nothing": "Check your spam folder. If it isn’t there either, enter the same address on the “Forgot password?” page: you’ll get a new link.",
+        "newLink": "Request a new link",
+        "signIn": "Sign in"
+      }
     }
   },
   "confirmEmail": {
@@ -1375,6 +1404,7 @@
     "internal": "An error occurred. Please try again.",
     "unauthorized": "Sign in to your account again to continue.",
     "accountBlocked": "Your account is blocked. Contact us for help.",
+    "inviteOnly": "The platform is open by invitation only for now, and this account was not invited.",
     "emailUnverified": "Confirm your email first to continue.",
     "gone": "This data no longer exists.",
     "unprocessable": "The request couldn’t be completed. Check the data and try again.",

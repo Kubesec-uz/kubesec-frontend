@@ -111,7 +111,8 @@
     "reset": "Filtrlarni tozalash",
     "open": "Ochish",
     "blockTitle": "{name} bloklansinmi?",
-    "blockText": "Foydalanuvchi tizimdan chiqariladi va blok olinmaguncha kira olmaydi."
+    "blockText": "Foydalanuvchi tizimdan chiqariladi va blok olinmaguncha kira olmaydi.",
+    "invites": "Taklif kodlari"
   },
   "courses": {
     "title": "Kurslar",
@@ -502,7 +503,8 @@
       "objectStorage": "Fayl ombori (S3)",
       "telegram": "Telegram",
       "auditLog": "Audit jurnali",
-      "ipAllowlist": "IP manzillar roʻyxati"
+      "ipAllowlist": "IP manzillar roʻyxati",
+      "inviteOnly": "Faqat taklif bilan roʻyxatdan oʻtish (yopiq beta)"
     },
     "on": "Yoqilgan",
     "off": "Oʻchirilgan",
@@ -647,6 +649,59 @@
       "moderator": "Moderator (forum va izohlarni yashiradi)"
     },
     "create": "Yaratish va taklif yuborish"
+  },
+  "invites": {
+    "title": "Taklif kodlari",
+    "subtitle": "Yopiq beta davrida yangi hisob faqat kod bilan ochiladi",
+    "add": "+ Yangi kod",
+    "betaOff": "Yopiq beta oʻchirilgan: hozir hamma kodsiz roʻyxatdan oʻta oladi. Kodlarni oldindan tayyorlab qoʻyish mumkin.",
+    "empty": "Hali kod yoʻq",
+    "emptyText": "Kod yarating va uni taklif qilmoqchi boʻlgan odamlarga bering.",
+    "columns": {
+      "note": "KIM UCHUN",
+      "status": "HOLAT",
+      "used": "ISHLATILGAN",
+      "expires": "MUDDATI",
+      "createdBy": "YARATGAN",
+      "at": "ROʻYXATDAN OʻTGAN"
+    },
+    "status": {
+      "active": "Faol",
+      "used_up": "Toʻliq ishlatilgan",
+      "expired": "Muddati tugagan",
+      "revoked": "Bekor qilingan"
+    },
+    "one": "Taklif kodi",
+    "facts": "Kod haqida",
+    "used": "Ishlatilgan",
+    "expiresAt": "Amal qilish muddati",
+    "createdAt": "Yaratilgan",
+    "createdBy": "Yaratgan administrator",
+    "revokedAt": "Bekor qilingan",
+    "accounts": "Shu kod bilan ochilgan hisoblar",
+    "noAccounts": "Bu kod bilan hali hech kim roʻyxatdan oʻtmagan.",
+    "revoke": "Kodni bekor qilish",
+    "revokeTitle": "Kod bekor qilinsinmi?",
+    "revokeText": "Bu kod bilan boshqa hech kim roʻyxatdan oʻta olmaydi. Ochilgan hisoblar ishlashda davom etadi. Buni qaytarib boʻlmaydi."
+  },
+  "inviteForm": {
+    "title": "Yangi taklif kodi",
+    "subtitle": "Kod bilan oddiy talaba hisobi ochiladi, rol berilmaydi",
+    "panel": "Kod",
+    "note": "Kim uchun",
+    "noteHint": "Masalan, guruh yoki tadbir nomi. Faqat administratorlar koʻradi.",
+    "maxUses": "Nechta hisob uchun",
+    "maxUsesHint": "1 dan 1000 gacha",
+    "days": "Necha kun amal qiladi",
+    "daysHint": "1 dan 365 gacha",
+    "create": "Kod yaratish",
+    "created": "Kod yaratildi: {note}",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "once": "Kodni hozir saqlab qoʻying: u boshqa koʻrsatilmaydi.",
+    "how": "Odamlar saytda «Roʻyxatdan oʻtish» sahifasini ochib, shu kodni kiritadi.",
+    "toList": "Kodlar roʻyxatiga",
+    "another": "Yana kod yaratish"
   },
   "user": {
     "inviteSent": "Taklif yuborildi",

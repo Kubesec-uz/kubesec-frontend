@@ -10,6 +10,13 @@ export const userStatusTone = {
   blocked: "danger",
   invited: "warning",
 } as const satisfies Record<Schemas["AccountStatus"], string>;
+/** An invite code of the closed beta (step 22). */
+export const inviteTone = {
+  active: "green",
+  used_up: "muted",
+  expired: "muted",
+  revoked: "danger",
+} as const satisfies Record<Schemas["InviteCodeStatus"], string>;
 export const contentStatusTone = {
   published: "green",
   draft: "muted",

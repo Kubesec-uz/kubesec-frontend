@@ -3592,6 +3592,42 @@ studio's end dialog and the "Record" switch say the same to the teacher, and the
 - Fixtures: `e2e/api/live.ts` keeps a video per lesson with its choice and last change. Project
   `live-video`.
 
+### D-19.93 — Signing up during the closed beta is a form of this app
+
+While `KUBESEC_BETA_INVITE_ONLY=true` (`lib/beta.ts`, read per request), `/register` is not a way to
+the identity server but our own form: invite code, name, email, language (backend D-289).
+`/auth/start?mode=register` leads there too, so every button and old link works. The sign-in page
+hides its "Sign up" tab by itself: it shows it only when the realm takes registrations.
+
+- The answer page is the same whether or not the address had an account. It cannot offer "send
+  again" and always says what to do when nothing comes: "Forgot password" sends a new link.
+- A code that cannot be used has one text. Errors stand at their field; what was typed stays.
+- The form is a POST also before its script runs, so no code or address gets into an address line or
+  a log. For the same reason there is no link with the code in it.
+- An account that nobody invited (backend D-290, code `invite-only`) lands on
+  `/login?error=invite`: why, the way to the form, and "Sign out", without which another account
+  could not come in.
+
+— Rejected: showing the form on the identity server's theme (its registration is closed; it has no
+page to put it on).
+
+### D-19.94 — The web app vouches for the visitor's address
+
+`lib/visitor.ts` sends core-api the last entry of `X-Forwarded-For`, which our proxy wrote, with
+`KUBESEC_WEB_SECRET` as the proof (backend D-292). The entries before it are the visitor's own
+words. Without the secret nothing is sent, and core-api counts all such requests together. The
+sign-up is sent without the session of whoever is signed in.
+
+### D-19.95 — Invite codes in the admin app, fixtures and tests
+
+- `/users/invites` (button on the users page): the list, `/new`, and a page per code with who came
+  in and "Revoke". No design board: the tables and panels of the users pages.
+- The new code takes the place of the form, once, with "Copy" and the words that it will not be
+  shown again. It is in the page's memory only, never in an address.
+- With the beta off the list says that nobody needs a code; the settings page shows the switch.
+- Tests: a fourth web server (port 3103) runs the same build with the beta on; project `beta`,
+  fixtures `e2e/api/beta.ts`.
+
 ### D-19.96 — The feedback dialog
 
 DECISION (2026-12-27, step 22, part 3; no design board) — A round 44px button at the bottom right,

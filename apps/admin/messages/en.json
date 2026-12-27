@@ -111,7 +111,8 @@
     "reset": "Clear filters",
     "open": "Open",
     "blockTitle": "Block {name}?",
-    "blockText": "The user will be signed out and can’t sign in until unblocked."
+    "blockText": "The user will be signed out and can’t sign in until unblocked.",
+    "invites": "Invite codes"
   },
   "courses": {
     "title": "Courses",
@@ -502,7 +503,8 @@
       "objectStorage": "File storage (S3)",
       "telegram": "Telegram",
       "auditLog": "Audit log",
-      "ipAllowlist": "IP allowlist"
+      "ipAllowlist": "IP allowlist",
+      "inviteOnly": "Sign-up by invitation only (closed beta)"
     },
     "on": "Enabled",
     "off": "Disabled",
@@ -647,6 +649,59 @@
       "moderator": "Moderator (hides forum posts and comments)"
     },
     "create": "Create and send invitation"
+  },
+  "invites": {
+    "title": "Invite codes",
+    "subtitle": "During the closed beta, a new account needs a code",
+    "add": "+ New code",
+    "betaOff": "The closed beta is off: anyone can sign up without a code now. You can prepare codes in advance.",
+    "empty": "No codes yet",
+    "emptyText": "Create a code and give it to the people you want to invite.",
+    "columns": {
+      "note": "FOR",
+      "status": "STATUS",
+      "used": "USED",
+      "expires": "EXPIRES",
+      "createdBy": "CREATED BY",
+      "at": "SIGNED UP"
+    },
+    "status": {
+      "active": "Active",
+      "used_up": "Used up",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "one": "Invite code",
+    "facts": "About the code",
+    "used": "Used",
+    "expiresAt": "Valid until",
+    "createdAt": "Created",
+    "createdBy": "Created by",
+    "revokedAt": "Revoked",
+    "accounts": "Accounts created with this code",
+    "noAccounts": "Nobody has signed up with this code yet.",
+    "revoke": "Revoke code",
+    "revokeTitle": "Revoke the code?",
+    "revokeText": "Nobody else can sign up with this code. Accounts already created keep working. This can’t be undone."
+  },
+  "inviteForm": {
+    "title": "New invite code",
+    "subtitle": "The code creates an ordinary student account, without roles",
+    "panel": "Code",
+    "note": "Who it is for",
+    "noteHint": "For example, the name of a group or an event. Only administrators see it.",
+    "maxUses": "Number of accounts",
+    "maxUsesHint": "1 to 1000",
+    "days": "Valid for, days",
+    "daysHint": "1 to 365",
+    "create": "Create code",
+    "created": "Code created: {note}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "once": "Save the code now: it won’t be shown again.",
+    "how": "People open the “Sign up” page of the site and enter this code.",
+    "toList": "To the list of codes",
+    "another": "Create another code"
   },
   "user": {
     "inviteSent": "Invitation sent",

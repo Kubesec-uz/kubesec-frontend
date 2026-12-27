@@ -5,6 +5,10 @@ export const routes = {
   users: "/users",
   newUser: "/users/new",
   user: (id: string) => `/users/${id}`,
+  /** The invite codes of the closed beta (step 22). */
+  invites: "/users/invites",
+  newInvite: "/users/invites/new",
+  invite: (id: string) => `/users/invites/${id}`,
   courses: "/courses",
   newCourse: "/courses/new",
   course: (id: string) => `/courses/${id}`,

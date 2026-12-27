@@ -201,7 +201,8 @@ pnpm test           # Vitest: every package and app
 ## Browser tests (Playwright)
 
 The suite runs against production builds, which it serves on ports 3100 (web), 3101 (admin) and
-3102 (web once more, without billing), so it does not clash with `dev`. It needs no backend: the
+3102 (web once more, without billing) and
+3103 (web during the closed beta), so it does not clash with `dev`. It needs no backend: the
 fixture API in `e2e/api/` stands in for core-api and Keycloak on `http://127.0.0.1:4010`, with
 fixtures that are checked against the API's types. Playwright starts the four servers itself
 (`e2e/stack.ts`).
@@ -266,7 +267,7 @@ test stream exists and the web build has `NEXT_PUBLIC_LESSON_HLS_URL`.
 
 To use servers that are already running, set their addresses:
 `WEB_URL=http://localhost:3100 ADMIN_URL=http://localhost:3101 pnpm e2e`
-(`WEB_NO_BILLING_URL` does the same for the third one). They must use the fixture API
+(`WEB_NO_BILLING_URL` and `WEB_BETA_URL` do the same for the other two). They must use the fixture API
 (`e2e/stack.ts` has the environment). To serve a build yourself, run
 `node scripts/serve-standalone.mjs <web|admin> [port]`; `pnpm --filter @kubesec/e2e api` starts
 the fixture API alone.

@@ -91,7 +91,8 @@ export async function signInAs(page: Page, user: string) {
  * its state per user, so every test has its own. `role` is the name before the dot: the fixture
  * gives the admin role to names that start with "admin", the teacher role to names that start with
  * "teacher", the moderator role to names that start with "moderator", and an unconfirmed e-mail to
- * names that start with "yangi". `lands`: the address that opens afterwards, when it is not `to`.
+ * names that start with "yangi"; core-api's fixture refuses names that start with "uninvited", as
+ * during the closed beta, and says that the beta is off to "admin-open". `lands`: the address that opens afterwards, when it is not `to`.
  * Web paths get the `locale` prefix (uz by default) unless they have one.
  */
 export async function signIn(page: Page, { app = "web", locale = "uz", ...more }: SignIn = {}) {

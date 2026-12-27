@@ -8,6 +8,7 @@ const PLATFORM_CODES = [
   "unauthorized",
   "forbidden",
   "account-blocked",
+  "invite-only",
   "email-unverified",
   "not-found",
   "gone",

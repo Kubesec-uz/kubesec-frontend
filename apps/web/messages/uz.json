@@ -518,7 +518,36 @@
     "errors": {
       "blocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
       "config": "Kirish xizmati hozir ishlamayapti. Keyinroq urinib koʻring.",
-      "failed": "Kirib boʻlmadi. Qayta urinib koʻring."
+      "failed": "Kirib boʻlmadi. Qayta urinib koʻring.",
+      "invite": "Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan. Taklif kodingiz boʻlsa, boshqa email bilan roʻyxatdan oʻting yoki biz bilan bogʻlaning."
+    },
+    "signUpWithCode": "Kod bilan roʻyxatdan oʻtish",
+    "signOut": "Hisobdan chiqish",
+    "signUp": {
+      "title": "Taklif kodi bilan roʻyxatdan oʻting",
+      "lead": "KubeSec.uz hozir yopiq beta sinovida: yangi hisob ochish uchun taklif kodi kerak. Kodni sizni taklif qilgan odam beradi.",
+      "code": "Taklif kodi",
+      "name": "Ism va familiya",
+      "email": "Email",
+      "emailHint": "Parol oʻrnatish havolasi shu manzilga boradi.",
+      "locale": "Til",
+      "localeHint": "Xat shu tilda boradi; sayt ham shu tilda ochiladi.",
+      "submit": "Roʻyxatdan oʻtish",
+      "haveAccount": "Hisobingiz bormi? <link>Kirish</link>",
+      "rateLimited": "Hozir juda koʻp urinish boʻldi. Bir necha daqiqadan keyin qayta urinib koʻring.",
+      "wrong": {
+        "code": "Taklif kodi yaroqsiz: u xato yozilgan, muddati tugagan yoki allaqachon ishlatilgan boʻlishi mumkin.",
+        "name": "Ismingizni yozing. Unda ( ) < > / kabi belgilar boʻlmasin.",
+        "email": "Bu email manzili emas."
+      },
+      "sent": {
+        "title": "Emailingizni tekshiring",
+        "text": "Agar <b>{email}</b> manzili bilan hali hisob ochilmagan boʻlsa, unga havola yubordik. Havolani oching: u manzilni tasdiqlaydi va parol oʻrnatishni soʻraydi. Havola 3 kun amal qiladi.",
+        "nothingTitle": "Xat kelmadimi?",
+        "nothing": "«Spam» jildini tekshiring. U yerda ham boʻlmasa, «Parolni unutdingizmi?» sahifasida shu manzilni kiriting: yangi havola keladi.",
+        "newLink": "Yangi havola soʻrash",
+        "signIn": "Kirish"
+      }
     }
   },
   "confirmEmail": {
@@ -1375,6 +1404,7 @@
     "internal": "Xatolik yuz berdi. Qayta urinib koʻring.",
     "unauthorized": "Davom etish uchun hisobingizga qaytadan kiring.",
     "accountBlocked": "Hisobingiz bloklangan. Yordam uchun biz bilan bogʻlaning.",
+    "inviteOnly": "Hozircha platformaga faqat taklif bilan kirish mumkin, bu hisob esa taklif qilinmagan.",
     "emailUnverified": "Davom etish uchun avval emailingizni tasdiqlang.",
     "gone": "Bu maʼlumot endi mavjud emas.",
     "unprocessable": "Soʻrovni bajarib boʻlmadi. Maʼlumotlarni tekshirib, qayta urinib koʻring.",

@@ -657,6 +657,7 @@ export function admin(routes: ReturnType<typeof router>) {
       security: [
         { key: "auditLog", enabled: true },
         { key: "ipAllowlist", enabled: false },
+        { key: "inviteOnly", enabled: !call.user?.startsWith("admin-open") },
       ],
     };
   });
