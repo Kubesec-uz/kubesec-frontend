@@ -854,7 +854,7 @@
       "connect": "YouTube kanalini ulash",
       "disconnect": "Uzish",
       "disconnectTitle": "YouTube kanali uzilsinmi?",
-      "disconnectText": "Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi.",
+      "disconnectText": "Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi. Boshqa kanal ulansa, bu kanaldagi videolarni KubeSecʼdan yashirib boʻlmaydi.",
       "failed": "Ulanishni boshlab boʻlmadi."
     },
     "youtube": {
@@ -870,7 +870,72 @@
         "noChannel": "Bu Google hisobida YouTube kanali yoʻq.",
         "api": "YouTube kanal maʼlumotlarini bermadi. Keyinroq urinib koʻring."
       }
-    }
+    },
+    "endedHidden": "Tugagan, yozuv yopiq",
+    "manageVideo": "YouTube video",
+    "videoSettings": {
+      "title": "Darsdan keyin YouTube videolari",
+      "text": "Oʻz tanlovi boʻlmagan darslar uchun. Tugagan darslarning videolari oʻzgarmaydi."
+    },
+    "videoProblems": {
+      "title": "YouTubeʼda oʻzgarmagan videolar",
+      "text": "Bu videolarning holati hali kerakligidek emas. Ular joylashgan YouTube kanali ulangan boʻlishi kerak.",
+      "wanted": "Kerakli holat: {value}",
+      "attempts": "{n, number} ta urinish",
+      "gaveUp": "Toʻxtatildi",
+      "trying": "Urinilmoqda",
+      "retry": "Qayta urinish",
+      "unnamed": "Nomsiz dars",
+      "problem": {
+        "unavailable": "YouTube javob bermadi.",
+        "refused": "YouTube rad etdi.",
+        "not_found": "YouTube bu videoni ulangan kanalda topmadi."
+      }
+    },
+    "videoOwn": "Darsdan keyin: {value}, shu dars uchun tanlangan",
+    "videoDefault": "Darsdan keyin: {value}, platforma sozlamasi",
+    "endTextHidden": "Tomoshabinlar efirni boshqa koʻra olmaydi. Yozuv ularga koʻrsatilmaydi.",
+    "videoLoading": "YouTubeʼdan soʻralmoqda…",
+    "video": "Video"
+  },
+  "liveVideo": {
+    "title": "YouTubeʼdagi video",
+    "now": "Hozir YouTubeʼda",
+    "privacy": {
+      "private": "Yopiq (private)",
+      "unlisted": "Havola orqali (unlisted)",
+      "public": "Hammaga ochiq (public)",
+      "none": "Video hali yaratilmagan",
+      "removed": "Video YouTubeʼdan oʻchirilgan",
+      "unknown": "Holatini YouTubeʼdan oʻqib boʻlmadi"
+    },
+    "publicText": "Bu videoni hozir YouTubeʼda istalgan odam qidirib topishi mumkin.",
+    "during": "Dars tugaguncha video doim havola orqali ochiq turadi.",
+    "after": "Darsdan keyin yozuv",
+    "option": {
+      "inherit": "Platforma sozlamasi: {value}",
+      "inheritUnknown": "Platforma sozlamasi"
+    },
+    "source": {
+      "default": "Bu platforma sozlamasi, dars uchun alohida tanlanmagan.",
+      "lesson": "Bu shu dars uchun alohida tanlangan."
+    },
+    "meaning": {
+      "private": "Darsdan keyin yozuvni KubeSecʼda koʻrib boʻlmaydi.",
+      "unlisted": "Darsdan keyin yozuvni KubeSecʼda koʻrish mumkin. YouTube havolasi bor har qanday odam ham uni koʻra oladi."
+    },
+    "save": "Saqlash",
+    "change": {
+      "pending": "YouTubeʼda oʻzgartirilmoqda…",
+      "retrying": "YouTube hozircha oʻzgartirmadi. Keyingi urinish: {time}.",
+      "failed": "YouTube oʻzgartirishni bajarmadi. Administrator qayta urinib koʻrishi kerak."
+    },
+    "hide": "YouTubeʼda yashirish",
+    "hideTitle": "Video yashirilsinmi?",
+    "hideText": "Video hoziroq yopiladi. Talabalar uni KubeSecʼda ham, YouTubeʼda ham koʻra olmaydi. Uni qayta ochish uchun «Darsdan keyin yozuv» boʻlimida «Havola orqali» ni tanlang.",
+    "hideAnyway": "Baribir yashirish",
+    "cancel": "Bekor qilish",
+    "simulated": "Sinov rejimi: haqiqiy YouTubeʼda hech narsa oʻzgarmaydi."
   },
   "labTemplate": {
     "newTitle": "Yangi lab shabloni",

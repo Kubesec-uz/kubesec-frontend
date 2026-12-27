@@ -8,6 +8,7 @@ import {
   SegmentedNavLink,
   StatTile,
 } from "@kubesec/ui";
+import type { Schemas } from "@kubesec/api-client";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -17,6 +18,9 @@ import { EmptyAction } from "@/components/empty-action";
 import { ActionButton } from "@/components/forms/action-button";
 import { ProviderPanel } from "@/components/live/provider-panel";
 import { ScheduleDialog } from "@/components/live/schedule-dialog";
+import { VideoDialog } from "@/components/live/video-dialog";
+import { VideoProblems } from "@/components/live/video-problems";
+import { VideoSettings } from "@/components/live/video-settings";
 import { ListSkeleton, Loading } from "@/components/skeletons";
 import { load, loadOptional } from "@/lib/api";
 import { cancelLive, endLive } from "@/lib/actions/live";
@@ -51,14 +55,19 @@ export default function LivePage(props: { searchParams: Search }) {
 async function Live({ searchParams }: { searchParams: Search }) {
   const { filter: rawFilter, q = "", youtube, reason } = await searchParams;
   const filter = parseLiveFilter(rawFilter);
-  const [lessons, stats, providers, channel, t, locale] = await Promise.all([
-    load((api) => api.GET("/api/v1/admin/live", { params: { query: {} } })),
-    load((api) => api.GET("/api/v1/admin/live/stats")),
-    load((api) => api.GET("/api/v1/admin/live/providers")),
-    loadOptional((api) => api.GET("/api/v1/admin/live/youtube")),
-    getTranslations("live"),
-    getLocale(),
-  ]);
+  const [lessons, stats, providers, channel, settings, problems, t, tv, locale] = await Promise.all(
+    [
+      load((api) => api.GET("/api/v1/admin/live", { params: { query: {} } })),
+      load((api) => api.GET("/api/v1/admin/live/stats")),
+      load((api) => api.GET("/api/v1/admin/live/providers")),
+      loadOptional((api) => api.GET("/api/v1/admin/live/youtube")),
+      load((api) => api.GET("/api/v1/admin/live/settings")),
+      load((api) => api.GET("/api/v1/admin/live/video-problems")),
+      getTranslations("live"),
+      getTranslations("liveVideo"),
+      getLocale(),
+    ],
+  );
   const f = formatsFor(locale);
   const rows = filterLessons(lessons, filter, q);
   const available = providers.filter(({ available: on }) => on).map(({ provider }) => provider);
@@ -68,8 +77,11 @@ async function Live({ searchParams }: { searchParams: Search }) {
       <AdminPageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        actions={<ScheduleDialog providers={available} />}
+        actions={
+          <ScheduleDialog providers={available} videoAfterLesson={settings.videoAfterLesson} />
+        }
       />
+      <VideoProblems problems={problems} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
         <StatTile label={t("stats.lessons")} value={f.number(stats.monthLessons)} />
         <StatTile label={t("stats.watch")} value={f.number(stats.watchMinutes)} />
@@ -108,6 +120,8 @@ async function Live({ searchParams }: { searchParams: Search }) {
             <DataTable
               caption={t("title")}
               minWidth={760}
+              // Its buttons make this table up to 890px wide: between 760px and that it scrolls.
+              className="@min-[760px]:overflow-x-auto @min-[900px]:overflow-clip"
               rows={rows}
               rowKey={(row) => row.id}
               columns={[
@@ -134,9 +148,22 @@ async function Live({ searchParams }: { searchParams: Search }) {
                   key: "state",
                   header: t("columns.state"),
                   cell: (row) => (
-                    <Badge tone={liveTone[row.state]} className={cellBadge}>
-                      {t(`state.${row.state}`)}
-                    </Badge>
+                    <span className="flex flex-col items-start gap-1">
+                      <Badge tone={liveTone[row.state]} className={cellBadge}>
+                        {t(
+                          row.state === "ended" && row.videoAfterLesson?.effective === "private"
+                            ? "endedHidden"
+                            : `state.${row.state}`,
+                        )}
+                      </Badge>
+                      {row.videoAfterLesson && row.state !== "cancelled" ? (
+                        <span className="text-12 text-subtle">
+                          {t(row.videoAfterLesson.choice ? "videoOwn" : "videoDefault", {
+                            value: tv(`privacy.${row.videoAfterLesson.effective}`),
+                          })}
+                        </span>
+                      ) : null}
+                    </span>
                   ),
                 },
                 {
@@ -150,30 +177,14 @@ async function Live({ searchParams }: { searchParams: Search }) {
                   header: t("columns.actions"),
                   hideHeader: true,
                   align: "right",
-                  cell: (row) =>
-                    row.state === "live" ? (
-                      <ActionButton
-                        variant="danger-outline"
-                        size="compact"
-                        run={endLive.bind(null, row.id)}
-                        confirm={{ title: t("endTitle"), text: t("endText"), action: t("end") }}
-                      >
-                        {t("end")}
-                      </ActionButton>
-                    ) : row.state === "scheduled" ? (
-                      <ActionButton
-                        variant="outline"
-                        size="compact"
-                        run={cancelLive.bind(null, row.id)}
-                        confirm={{
-                          title: t("cancelTitle"),
-                          text: t("cancelText"),
-                          action: t("cancel"),
-                        }}
-                      >
-                        {t("cancel")}
-                      </ActionButton>
-                    ) : null,
+                  cell: (row) => (
+                    <div className="flex flex-col items-end gap-2">
+                      {row.videoAfterLesson ? (
+                        <VideoDialog lesson={{ id: row.id, title: row.title, state: row.state }} />
+                      ) : null}
+                      <StateAction row={row} />
+                    </div>
+                  ),
                 },
               ]}
             />
@@ -186,12 +197,51 @@ async function Live({ searchParams }: { searchParams: Search }) {
             />
           )}
         </div>
-        <ProviderPanel
-          providers={providers}
-          channel={channel}
-          returned={parseYoutubeReturn(youtube, reason)}
-        />
+        {/* A panel's 320px with its padding and border: the table beside it then scrolls sideways. */}
+        <div className="flex min-w-0 flex-[1_1_366px] flex-col gap-[18px]">
+          <ProviderPanel
+            providers={providers}
+            channel={channel}
+            returned={parseYoutubeReturn(youtube, reason)}
+          />
+          {available.includes("youtube") ? (
+            <VideoSettings current={settings.videoAfterLesson} />
+          ) : null}
+        </div>
       </div>
     </>
+  );
+}
+
+/** Ends a lesson on air, cancels a planned one. */
+function StateAction({ row }: { row: Schemas["AdminLiveLesson"] }) {
+  const t = useTranslations("live");
+  if (row.state === "live") {
+    const hidden = row.videoAfterLesson?.effective === "private";
+    return (
+      <ActionButton
+        variant="danger-outline"
+        size="compact"
+        run={endLive.bind(null, row.id)}
+        confirm={{
+          title: t("endTitle"),
+          text: t(hidden ? "endTextHidden" : "endText"),
+          action: t("end"),
+        }}
+      >
+        {t("end")}
+      </ActionButton>
+    );
+  }
+  if (row.state !== "scheduled") return null;
+  return (
+    <ActionButton
+      variant="outline"
+      size="compact"
+      run={cancelLive.bind(null, row.id)}
+      confirm={{ title: t("cancelTitle"), text: t("cancelText"), action: t("cancel") }}
+    >
+      {t("cancel")}
+    </ActionButton>
   );
 }

@@ -9,6 +9,9 @@ import { fromTashkent } from "@/lib/time";
 const byId = (id: string) => ({ params: { path: { id } } });
 const TEACHER_PAGE = 20;
 
+const afterLesson = (value: string): Schemas["VideoAfterLesson"] | null =>
+  value === "private" || value === "unlisted" ? value : null;
+
 /** "Dars rejalashtirish": a lesson for a teacher on one of the available providers. */
 export async function scheduleLive(form: FormData): Promise<ActionResult> {
   const provider = text(form, "provider");
@@ -30,6 +33,7 @@ export async function scheduleLive(form: FormData): Promise<ActionResult> {
         classId: classId || null,
         access: classId ? "class" : "public",
         description: text(form, "description") || null,
+        videoAfterLesson: afterLesson(text(form, "videoAfterLesson")),
       },
     }),
   );
@@ -54,6 +58,42 @@ export async function startLive(id: string): Promise<ActionResult> {
 
 export async function endLive(id: string): Promise<ActionResult> {
   return change((api) => api.POST("/api/v1/admin/live/{id}/end", byId(id)));
+}
+
+/** What YouTube videos become after a lesson that has no choice of its own. */
+export async function saveLiveSettings(
+  videoAfterLesson: Schemas["VideoAfterLesson"],
+): Promise<ActionResult> {
+  return change((api) => api.PUT("/api/v1/admin/live/settings", { body: { videoAfterLesson } }));
+}
+
+/** The lesson's YouTube video, read from YouTube now. */
+export async function liveVideo(id: string): Promise<ActionResult<Schemas["LiveVideo"]>> {
+  return submit((api) => api.GET("/api/v1/admin/live/{id}/video", byId(id)));
+}
+
+export async function chooseLiveVideo(
+  id: string,
+  choice: Schemas["VideoAfterLesson"] | null,
+): Promise<ActionResult<Schemas["LiveVideo"]>> {
+  return change((api) =>
+    api.PUT("/api/v1/admin/live/{id}/video", { ...byId(id), body: { afterLesson: choice } }),
+  );
+}
+
+/** "Hide on YouTube". On air the API first answers `lesson-on-air`; `confirmLive` is the second yes. */
+export async function hideLiveVideo(
+  id: string,
+  confirmLive: boolean,
+): Promise<ActionResult<Schemas["LiveVideo"]>> {
+  return change((api) =>
+    api.POST("/api/v1/admin/live/{id}/video/hide", { ...byId(id), body: { confirmLive } }),
+  );
+}
+
+/** Asks YouTube again for a change that failed. */
+export async function retryLiveVideo(id: string): Promise<ActionResult> {
+  return change((api) => api.POST("/api/v1/admin/live/{id}/video/retry", byId(id)));
 }
 
 /** Where Google asks for the channel's permission (the page goes there). */

@@ -854,7 +854,7 @@
       "connect": "Connect YouTube channel",
       "disconnect": "Disconnect",
       "disconnectTitle": "Disconnect the YouTube channel?",
-      "disconnectText": "New YouTube lessons can’t be scheduled; existing recordings are kept.",
+      "disconnectText": "New YouTube lessons can’t be scheduled; existing recordings are kept. If another channel is connected, the videos on this one can no longer be hidden from KubeSec.",
       "failed": "Couldn’t start the connection."
     },
     "youtube": {
@@ -870,7 +870,72 @@
         "noChannel": "This Google account has no YouTube channel.",
         "api": "YouTube didn’t return the channel. Try again later."
       }
-    }
+    },
+    "endedHidden": "Ended, recording private",
+    "manageVideo": "YouTube video",
+    "videoSettings": {
+      "title": "YouTube videos after the lesson",
+      "text": "For lessons without a choice of their own. Videos of lessons that are over don’t change."
+    },
+    "videoProblems": {
+      "title": "Videos not changed on YouTube",
+      "text": "These videos are not in the state they should be in. The YouTube channel they are on must be connected.",
+      "wanted": "Wanted: {value}",
+      "attempts": "{n, plural, one {# attempt} other {# attempts}}",
+      "gaveUp": "Given up",
+      "trying": "Retrying",
+      "retry": "Try again",
+      "unnamed": "Lesson without a name",
+      "problem": {
+        "unavailable": "YouTube didn’t answer.",
+        "refused": "YouTube refused.",
+        "not_found": "YouTube didn’t find this video on the connected channel."
+      }
+    },
+    "videoOwn": "After the lesson: {value}, chosen for the lesson",
+    "videoDefault": "After the lesson: {value}, platform setting",
+    "endTextHidden": "Viewers will no longer be able to watch the stream. The recording will not be shown to them.",
+    "videoLoading": "Asking YouTube…",
+    "video": "Video"
+  },
+  "liveVideo": {
+    "title": "Video on YouTube",
+    "now": "On YouTube now",
+    "privacy": {
+      "private": "Private",
+      "unlisted": "Unlisted",
+      "public": "Public",
+      "none": "No video yet",
+      "removed": "The video was deleted from YouTube",
+      "unknown": "Couldn’t read its state from YouTube"
+    },
+    "publicText": "Anyone can find this video on YouTube right now.",
+    "during": "Until the lesson ends, the video is always unlisted.",
+    "after": "Recording after the lesson",
+    "option": {
+      "inherit": "Platform setting: {value}",
+      "inheritUnknown": "Platform setting"
+    },
+    "source": {
+      "default": "This is the platform setting; nothing is chosen for the lesson itself.",
+      "lesson": "This is chosen for this lesson."
+    },
+    "meaning": {
+      "private": "After the lesson, the recording can’t be watched on KubeSec.",
+      "unlisted": "After the lesson, the recording can be watched on KubeSec. Anyone who has the YouTube link can watch it too."
+    },
+    "save": "Save",
+    "change": {
+      "pending": "Being changed on YouTube…",
+      "retrying": "YouTube hasn’t made the change yet. Next attempt: {time}.",
+      "failed": "YouTube didn’t make the change. An administrator needs to try again."
+    },
+    "hide": "Hide on YouTube",
+    "hideTitle": "Hide the video?",
+    "hideText": "The video becomes private right away. Students can’t watch it on KubeSec or on YouTube. To show it again, choose “Unlisted” under “Recording after the lesson”.",
+    "hideAnyway": "Hide anyway",
+    "cancel": "Cancel",
+    "simulated": "Test mode: nothing changes on the real YouTube."
   },
   "labTemplate": {
     "newTitle": "New lab template",

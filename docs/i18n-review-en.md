@@ -1373,6 +1373,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.room.signInOnly` | Bu darsni koʻrish uchun kiring | Sign in to watch this lesson | web · live |
 | `live.room.signInOnlyText` | Hisobingiz bilan kirgach, dars ochiladi. | The lesson opens after you sign in to your account. | web · live |
 | `live.room.signIn` | Kirish | Sign in | web · live |
+| `live.room.recordingHidden` | Dars yozib olinmoqda. Darsdan keyin yozuv bu yerda koʻrsatilmaydi. | The lesson is being recorded. The recording will not be shown here after the lesson. | web · live |
+| `live.room.noRecording` | Bu darsning yozuvi KubeSecʼda koʻrsatilmaydi. | The recording of this lesson isn’t shown on KubeSec. | web · live |
 | `live.chat.title` | Chat va savollar | Chat and questions | web · live |
 | `live.chat.tabChat` | Chat | Chat | web · live |
 | `live.chat.tabQuestions` | Savollar ({n}) | Questions ({n}) | web · live |
@@ -1404,6 +1406,33 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.chat.error.not_allowed` | Bu amalga ruxsat yoʻq. | This action isn’t allowed. | web · live |
 | `live.chat.error.not_found` | Topilmadi. | Not found. | web · live |
 | `live.chat.error.bad_message` | Xabarni yuborib boʻlmadi. | Couldn’t send the message. | web · live |
+| `liveVideo.title` | YouTubeʼdagi video | Video on YouTube | web · liveVideo |
+| `liveVideo.now` | Hozir YouTubeʼda | On YouTube now | web · liveVideo |
+| `liveVideo.privacy.private` | Yopiq (private) | Private | web · liveVideo |
+| `liveVideo.privacy.unlisted` | Havola orqali (unlisted) | Unlisted | web · liveVideo |
+| `liveVideo.privacy.public` | Hammaga ochiq (public) | Public | web · liveVideo |
+| `liveVideo.privacy.none` | Video hali yaratilmagan | No video yet | web · liveVideo |
+| `liveVideo.privacy.removed` | Video YouTubeʼdan oʻchirilgan | The video was deleted from YouTube | web · liveVideo |
+| `liveVideo.privacy.unknown` | Holatini YouTubeʼdan oʻqib boʻlmadi | Couldn’t read its state from YouTube | web · liveVideo |
+| `liveVideo.publicText` | Bu videoni hozir YouTubeʼda istalgan odam qidirib topishi mumkin. | Anyone can find this video on YouTube right now. | web · liveVideo |
+| `liveVideo.during` | Dars tugaguncha video doim havola orqali ochiq turadi. | Until the lesson ends, the video is always unlisted. | web · liveVideo |
+| `liveVideo.after` | Darsdan keyin yozuv | Recording after the lesson | web · liveVideo |
+| `liveVideo.option.inherit` | Platforma sozlamasi: {value} | Platform setting: {value} | web · liveVideo |
+| `liveVideo.option.inheritUnknown` | Platforma sozlamasi | Platform setting | web · liveVideo |
+| `liveVideo.source.default` | Bu platforma sozlamasi, dars uchun alohida tanlanmagan. | This is the platform setting; nothing is chosen for the lesson itself. | web · liveVideo |
+| `liveVideo.source.lesson` | Bu shu dars uchun alohida tanlangan. | This is chosen for this lesson. | web · liveVideo |
+| `liveVideo.meaning.private` | Darsdan keyin yozuvni KubeSecʼda koʻrib boʻlmaydi. | After the lesson, the recording can’t be watched on KubeSec. | web · liveVideo |
+| `liveVideo.meaning.unlisted` | Darsdan keyin yozuvni KubeSecʼda koʻrish mumkin. YouTube havolasi bor har qanday odam ham uni koʻra oladi. | After the lesson, the recording can be watched on KubeSec. Anyone who has the YouTube link can watch it too. | web · liveVideo |
+| `liveVideo.save` | Saqlash | Save | web · liveVideo |
+| `liveVideo.change.pending` | YouTubeʼda oʻzgartirilmoqda… | Being changed on YouTube… | web · liveVideo |
+| `liveVideo.change.retrying` | YouTube hozircha oʻzgartirmadi. Keyingi urinish: {time}. | YouTube hasn’t made the change yet. Next attempt: {time}. | web · liveVideo |
+| `liveVideo.change.failed` | YouTube oʻzgartirishni bajarmadi. Administrator qayta urinib koʻrishi kerak. | YouTube didn’t make the change. An administrator needs to try again. | web · liveVideo |
+| `liveVideo.hide` | YouTubeʼda yashirish | Hide on YouTube | web · liveVideo |
+| `liveVideo.hideTitle` | Video yashirilsinmi? | Hide the video? | web · liveVideo |
+| `liveVideo.hideText` | Video hoziroq yopiladi. Talabalar uni KubeSecʼda ham, YouTubeʼda ham koʻra olmaydi. Uni qayta ochish uchun «Darsdan keyin yozuv» boʻlimida «Havola orqali» ni tanlang. | The video becomes private right away. Students can’t watch it on KubeSec or on YouTube. To show it again, choose “Unlisted” under “Recording after the lesson”. | web · liveVideo |
+| `liveVideo.hideAnyway` | Baribir yashirish | Hide anyway | web · liveVideo |
+| `liveVideo.cancel` | Bekor qilish | Cancel | web · liveVideo |
+| `liveVideo.simulated` | Sinov rejimi: haqiqiy YouTubeʼda hech narsa oʻzgarmaydi. | Test mode: nothing changes on the real YouTube. | web · liveVideo |
 | `studio.title` | Efir studiyasi | Stream studio | web · studio |
 | `studio.side` | Efir sozlamalari va statistika | Stream settings and statistics | web · studio |
 | `studio.failed` | Amal bajarilmadi. Qayta urinib koʻring. | The action failed. Please try again. | web · studio |
@@ -1457,6 +1486,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `studio.ingest.steps.threeText` | Slaydlar yoki terminal oynasini koʻrsatish uchun | To show slides or a terminal window | web · studio |
 | `studio.ingest.steps.four` | «Start Streaming» ni bosing, soʻng shu yerda «Efirni boshlash» | Press “Start Streaming”, then “Start stream” here | web · studio |
 | `studio.ingest.steps.fourText` | Talabalar efirni faqat shundan keyin koʻradi | Students see the stream only after that | web · studio |
+| `studio.ingest.repair` | Videoni toʻgʻrilash | Put the video right | web · studio |
 | `studio.bbb.title` | BigBlueButton xonasi | BigBlueButton room | web · studio |
 | `studio.bbb.text` | Bu dars BigBlueButtonʼda oʻtadi: kalit kerak emas, xonaga moderator sifatida qoʻshilasiz. | This lesson takes place in BigBlueButton: no key is needed, and you join the room as a moderator. | web · studio |
 | `studio.bbb.join` | Moderator sifatida qoʻshilish | Join as moderator | web · studio |
@@ -1472,6 +1502,8 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `studio.settings.accessSignedIn` | Kirgan foydalanuvchilar | Signed-in users | web · studio |
 | `studio.settings.accessPublic` | Hamma | Everyone | web · studio |
 | `studio.settings.failed` | Sozlamani saqlab boʻlmadi. | Couldn’t save the setting. | web · studio |
+| `studio.settings.recordTextHidden` | Yozuv talabalarga koʻrsatilmaydi | The recording is not shown to students | web · studio |
+| `studio.endTextHidden` | Talabalar efirni boshqa koʻra olmaydi. Yozuv ularga koʻrsatilmaydi. | Students will no longer be able to watch the stream. The recording will not be shown to them. | web · studio |
 | `labsCatalogue.metaTitle` | Topshiriqli lablar | Guided labs | web · labsCatalogue |
 | `labsCatalogue.title` | Amaliyot | Practice | web · labsCatalogue |
 | `labsCatalogue.subtitle` | Haqiqiy muhitda vazifani bajaring. Qaysi buyruq bilan yechishingiz muhim emas — natija tekshiriladi. | Complete the task in a real environment. It doesn’t matter which commands you use — the result is checked. | web · labsCatalogue |
@@ -2971,7 +3003,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.providers.connect` | YouTube kanalini ulash | Connect YouTube channel | admin · live |
 | `live.providers.disconnect` | Uzish | Disconnect | admin · live |
 | `live.providers.disconnectTitle` | YouTube kanali uzilsinmi? | Disconnect the YouTube channel? | admin · live |
-| `live.providers.disconnectText` | Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi. | New YouTube lessons can’t be scheduled; existing recordings are kept. | admin · live |
+| `live.providers.disconnectText` | Yangi YouTube darslarini rejalashtirib boʻlmaydi; mavjud yozuvlar saqlanadi. Boshqa kanal ulansa, bu kanaldagi videolarni KubeSecʼdan yashirib boʻlmaydi. | New YouTube lessons can’t be scheduled; existing recordings are kept. If another channel is connected, the videos on this one can no longer be hidden from KubeSec. | admin · live |
 | `live.providers.failed` | Ulanishni boshlab boʻlmadi. | Couldn’t start the connection. | admin · live |
 | `live.youtube.connected` | YouTube kanali ulandi. | The YouTube channel is connected. | admin · live |
 | `live.youtube.denied` | Ruxsat berilmadi. Kanal ulanmadi. | Permission wasn’t granted. The channel wasn’t connected. | admin · live |
@@ -2983,6 +3015,53 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `live.youtube.refused.noRefreshToken` | Google doimiy ruxsat bermadi. Google hisobingizdagi KubeSec ruxsatini oʻchirib, qaytadan ulang. | Google didn’t grant lasting access. Remove KubeSec’s access in the Google account and connect again. | admin · live |
 | `live.youtube.refused.noChannel` | Bu Google hisobida YouTube kanali yoʻq. | This Google account has no YouTube channel. | admin · live |
 | `live.youtube.refused.api` | YouTube kanal maʼlumotlarini bermadi. Keyinroq urinib koʻring. | YouTube didn’t return the channel. Try again later. | admin · live |
+| `live.endedHidden` | Tugagan, yozuv yopiq | Ended, recording private | admin · live |
+| `live.manageVideo` | YouTube video | YouTube video | admin · live |
+| `live.videoSettings.title` | Darsdan keyin YouTube videolari | YouTube videos after the lesson | admin · live |
+| `live.videoSettings.text` | Oʻz tanlovi boʻlmagan darslar uchun. Tugagan darslarning videolari oʻzgarmaydi. | For lessons without a choice of their own. Videos of lessons that are over don’t change. | admin · live |
+| `live.videoProblems.title` | YouTubeʼda oʻzgarmagan videolar | Videos not changed on YouTube | admin · live |
+| `live.videoProblems.text` | Bu videolarning holati hali kerakligidek emas. Ular joylashgan YouTube kanali ulangan boʻlishi kerak. | These videos are not in the state they should be in. The YouTube channel they are on must be connected. | admin · live |
+| `live.videoProblems.wanted` | Kerakli holat: {value} | Wanted: {value} | admin · live |
+| `live.videoProblems.attempts` | {n, number} ta urinish | {n, plural, one {# attempt} other {# attempts}} | admin · live |
+| `live.videoProblems.gaveUp` | Toʻxtatildi | Given up | admin · live |
+| `live.videoProblems.trying` | Urinilmoqda | Retrying | admin · live |
+| `live.videoProblems.retry` | Qayta urinish | Try again | admin · live |
+| `live.videoProblems.unnamed` | Nomsiz dars | Lesson without a name | admin · live |
+| `live.videoProblems.problem.unavailable` | YouTube javob bermadi. | YouTube didn’t answer. | admin · live |
+| `live.videoProblems.problem.refused` | YouTube rad etdi. | YouTube refused. | admin · live |
+| `live.videoProblems.problem.not_found` | YouTube bu videoni ulangan kanalda topmadi. | YouTube didn’t find this video on the connected channel. | admin · live |
+| `live.videoOwn` | Darsdan keyin: {value}, shu dars uchun tanlangan | After the lesson: {value}, chosen for the lesson | admin · live |
+| `live.videoDefault` | Darsdan keyin: {value}, platforma sozlamasi | After the lesson: {value}, platform setting | admin · live |
+| `live.endTextHidden` | Tomoshabinlar efirni boshqa koʻra olmaydi. Yozuv ularga koʻrsatilmaydi. | Viewers will no longer be able to watch the stream. The recording will not be shown to them. | admin · live |
+| `live.videoLoading` | YouTubeʼdan soʻralmoqda… | Asking YouTube… | admin · live |
+| `live.video` | Video | Video | admin · live |
+| `liveVideo.title` | YouTubeʼdagi video | Video on YouTube | admin · liveVideo |
+| `liveVideo.now` | Hozir YouTubeʼda | On YouTube now | admin · liveVideo |
+| `liveVideo.privacy.private` | Yopiq (private) | Private | admin · liveVideo |
+| `liveVideo.privacy.unlisted` | Havola orqali (unlisted) | Unlisted | admin · liveVideo |
+| `liveVideo.privacy.public` | Hammaga ochiq (public) | Public | admin · liveVideo |
+| `liveVideo.privacy.none` | Video hali yaratilmagan | No video yet | admin · liveVideo |
+| `liveVideo.privacy.removed` | Video YouTubeʼdan oʻchirilgan | The video was deleted from YouTube | admin · liveVideo |
+| `liveVideo.privacy.unknown` | Holatini YouTubeʼdan oʻqib boʻlmadi | Couldn’t read its state from YouTube | admin · liveVideo |
+| `liveVideo.publicText` | Bu videoni hozir YouTubeʼda istalgan odam qidirib topishi mumkin. | Anyone can find this video on YouTube right now. | admin · liveVideo |
+| `liveVideo.during` | Dars tugaguncha video doim havola orqali ochiq turadi. | Until the lesson ends, the video is always unlisted. | admin · liveVideo |
+| `liveVideo.after` | Darsdan keyin yozuv | Recording after the lesson | admin · liveVideo |
+| `liveVideo.option.inherit` | Platforma sozlamasi: {value} | Platform setting: {value} | admin · liveVideo |
+| `liveVideo.option.inheritUnknown` | Platforma sozlamasi | Platform setting | admin · liveVideo |
+| `liveVideo.source.default` | Bu platforma sozlamasi, dars uchun alohida tanlanmagan. | This is the platform setting; nothing is chosen for the lesson itself. | admin · liveVideo |
+| `liveVideo.source.lesson` | Bu shu dars uchun alohida tanlangan. | This is chosen for this lesson. | admin · liveVideo |
+| `liveVideo.meaning.private` | Darsdan keyin yozuvni KubeSecʼda koʻrib boʻlmaydi. | After the lesson, the recording can’t be watched on KubeSec. | admin · liveVideo |
+| `liveVideo.meaning.unlisted` | Darsdan keyin yozuvni KubeSecʼda koʻrish mumkin. YouTube havolasi bor har qanday odam ham uni koʻra oladi. | After the lesson, the recording can be watched on KubeSec. Anyone who has the YouTube link can watch it too. | admin · liveVideo |
+| `liveVideo.save` | Saqlash | Save | admin · liveVideo |
+| `liveVideo.change.pending` | YouTubeʼda oʻzgartirilmoqda… | Being changed on YouTube… | admin · liveVideo |
+| `liveVideo.change.retrying` | YouTube hozircha oʻzgartirmadi. Keyingi urinish: {time}. | YouTube hasn’t made the change yet. Next attempt: {time}. | admin · liveVideo |
+| `liveVideo.change.failed` | YouTube oʻzgartirishni bajarmadi. Administrator qayta urinib koʻrishi kerak. | YouTube didn’t make the change. An administrator needs to try again. | admin · liveVideo |
+| `liveVideo.hide` | YouTubeʼda yashirish | Hide on YouTube | admin · liveVideo |
+| `liveVideo.hideTitle` | Video yashirilsinmi? | Hide the video? | admin · liveVideo |
+| `liveVideo.hideText` | Video hoziroq yopiladi. Talabalar uni KubeSecʼda ham, YouTubeʼda ham koʻra olmaydi. Uni qayta ochish uchun «Darsdan keyin yozuv» boʻlimida «Havola orqali» ni tanlang. | The video becomes private right away. Students can’t watch it on KubeSec or on YouTube. To show it again, choose “Unlisted” under “Recording after the lesson”. | admin · liveVideo |
+| `liveVideo.hideAnyway` | Baribir yashirish | Hide anyway | admin · liveVideo |
+| `liveVideo.cancel` | Bekor qilish | Cancel | admin · liveVideo |
+| `liveVideo.simulated` | Sinov rejimi: haqiqiy YouTubeʼda hech narsa oʻzgarmaydi. | Test mode: nothing changes on the real YouTube. | admin · liveVideo |
 | `labTemplate.newTitle` | Yangi lab shabloni | New lab template | admin · labTemplate |
 | `labTemplate.title` | Lab shabloni | Lab template | admin · labTemplate |
 | `labTemplate.breadcrumbNew` | Lablar va klasterlar / Shablonlar / Yangi | Labs and clusters / Templates / New | admin · labTemplate |

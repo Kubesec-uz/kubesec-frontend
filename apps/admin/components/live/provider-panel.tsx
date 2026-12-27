@@ -31,7 +31,7 @@ export function ProviderPanel({
   const youtube = available("youtube") && channel?.configured !== false;
   const bbb = available("bbb");
   return (
-    <Panel id="providers" title={t("title")} className="box-content min-w-0 flex-[1_1_320px]">
+    <Panel id="providers" title={t("title")}>
       {youtube && channel ? <Youtube channel={channel} returned={returned} /> : null}
       {bbb ? (
         <section aria-labelledby="bbb-status" className="flex flex-col gap-1.5">

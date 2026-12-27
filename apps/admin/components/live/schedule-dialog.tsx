@@ -18,12 +18,21 @@ import { useState } from "react";
 import { SOURCE_LANG } from "@/components/content";
 import { ActionForm } from "@/components/forms/action-form";
 import { scheduleLive } from "@/lib/actions/live";
+import { AfterLessonChoice } from "./after-lesson";
 import { TeacherPicker } from "./teacher-picker";
 
 /** "Dars rejalashtirish": title, time (Tashkent), length, provider and teacher. */
-export function ScheduleDialog({ providers }: { providers: Schemas["LiveProviderKind"][] }) {
+export function ScheduleDialog({
+  providers,
+  videoAfterLesson,
+}: {
+  providers: Schemas["LiveProviderKind"][];
+  /** The platform's setting for YouTube videos after the lesson. */
+  videoAfterLesson: Schemas["VideoAfterLesson"];
+}) {
   const t = useTranslations("live.schedule");
   const [open, setOpen] = useState(false);
+  const [provider, setProvider] = useState(providers[0]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -60,7 +69,14 @@ export function ScheduleDialog({ providers }: { providers: Schemas["LiveProvider
                 </Field>
               </div>
               <Field label={t("provider")}>
-                <Select name="provider" required>
+                <Select
+                  name="provider"
+                  required
+                  value={provider}
+                  onChange={({ target }) =>
+                    setProvider(providers.find((kind) => kind === target.value))
+                  }
+                >
                   {providers.map((provider) => (
                     <option key={provider} value={provider}>
                       {t(`providers.${provider}`)}
@@ -68,6 +84,7 @@ export function ScheduleDialog({ providers }: { providers: Schemas["LiveProvider
                   ))}
                 </Select>
               </Field>
+              {provider === "youtube" ? <AfterLessonChoice fallback={videoAfterLesson} /> : null}
               <TeacherPicker />
               <DialogFooter>
                 <Button type="submit" size="md" loading={pending}>
