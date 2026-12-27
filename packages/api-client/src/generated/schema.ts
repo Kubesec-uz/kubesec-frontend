@@ -1177,6 +1177,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/invite-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invite codes, newest first. */
+        get: operations["list_invite_codes"];
+        put?: never;
+        /** Makes an invite code. The answer is the only place that ever shows it. */
+        post: operations["create_invite_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invite-codes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invite code and the accounts that came in with it. */
+        get: operations["invite_code_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invite-codes/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes an invite code back: nobody signs up with it any more. Accounts made with it stay. */
+        post: operations["revoke_invite_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/labs": {
         parameters: {
             query?: never;
@@ -4637,6 +4689,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sign-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signs up with an invite code, while the closed beta is on.
+         * @description Creates an ordinary learner's account without a password and e-mails a link that confirms the
+         *     address and sets one. The answer is the same when the address has an account already; then
+         *     nothing is sent, and the code keeps its use. A wrong, used-up, expired or revoked code gets one
+         *     answer. Without the beta the route answers 404 and people register on the sign-in page.
+         */
+        post: operations["sign_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teach/content": {
         parameters: {
             query?: never;
@@ -5737,6 +5812,59 @@ export interface components {
              * @description Delay in minutes.
              */
             unlockAfterMinutes?: number | null;
+        };
+        /** @description An invite code, without the code itself: it was shown once, when it was made. */
+        AdminInviteCode: {
+            /** @description Creation (RFC 3339). */
+            createdAt: string;
+            /** @description The administrator who made it; `null` when the account is unknown. */
+            createdBy?: string | null;
+            /** @description End of its life (RFC 3339). */
+            expiresAt: string;
+            /**
+             * Format: uuid
+             * @description Id.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Accounts it may make.
+             */
+            maxUses: number;
+            /** @description Whom it is for. */
+            note: string;
+            /** @description When it was taken back (RFC 3339). */
+            revokedAt?: string | null;
+            /** @description What it is good for now. */
+            status: components["schemas"]["InviteCodeStatus"];
+            /**
+             * Format: int32
+             * @description Accounts it made.
+             */
+            used: number;
+        };
+        /** @description One invite code and who came in with it. */
+        AdminInviteCodeDetail: {
+            /** @description The accounts, newest first (at most 1000, the most a code makes). */
+            accounts: components["schemas"]["AdminInviteUse"][];
+            /** @description The code's facts. */
+            invite: components["schemas"]["AdminInviteCode"];
+        };
+        /** @description An account that came in with a code. */
+        AdminInviteUse: {
+            /** @description When the person signed up (RFC 3339). */
+            at: string;
+            /** @description Display name. */
+            displayName: string;
+            /** @description E-mail. */
+            email?: string | null;
+            /** @description `invited` until the first sign-in. */
+            status: components["schemas"]["AccountStatus"];
+            /**
+             * Format: uuid
+             * @description Keycloak user id.
+             */
+            userId: string;
         };
         /** @description A lab. */
         AdminLabContent: {
@@ -7761,6 +7889,21 @@ export interface components {
          * @enum {string}
          */
         Cover: "navy" | "blue" | "cyan" | "green" | "amber" | "rust";
+        /** @description Body of `POST /admin/invite-codes`. */
+        CreateInviteCode: {
+            /**
+             * Format: int32
+             * @description Days it lives (1–365).
+             */
+            expiresInDays: number;
+            /**
+             * Format: int32
+             * @description Accounts it may make (1–1000).
+             */
+            maxUses: number;
+            /** @description Whom it is for (1–200 characters). */
+            note: string;
+        };
         /** @description Creates a team. */
         CreateTeam: {
             /** @description Name (1 to 40 characters), unique in the event. */
@@ -7785,6 +7928,13 @@ export interface components {
              * @description Id: of the section to name, or of the page whose draft to write.
              */
             id: string;
+        };
+        /** @description A new invite code. */
+        CreatedInviteCode: {
+            /** @description The code, in groups of four. Only this answer has it: the server keeps its hash. */
+            code: string;
+            /** @description The rest. */
+            invite: components["schemas"]["AdminInviteCode"];
         };
         /** @description The id of a new lesson. */
         CreatedLesson: {
@@ -8707,6 +8857,11 @@ export interface components {
             /** @description The code. */
             inviteCode: string;
         };
+        /**
+         * @description What an invite code is good for now.
+         * @enum {string}
+         */
+        InviteCodeStatus: "active" | "used_up" | "expired" | "revoked";
         /** @description The join code of a class and the invite link that carries it. */
         JoinCode: {
             /** @description The code, upper case (input is case-insensitive). */
@@ -10647,6 +10802,41 @@ export interface components {
             nextCursor?: string | null;
         };
         /** @description One page of results. */
+        Page_AdminInviteCode: {
+            /** @description Items of this page. */
+            items: {
+                /** @description Creation (RFC 3339). */
+                createdAt: string;
+                /** @description The administrator who made it; `null` when the account is unknown. */
+                createdBy?: string | null;
+                /** @description End of its life (RFC 3339). */
+                expiresAt: string;
+                /**
+                 * Format: uuid
+                 * @description Id.
+                 */
+                id: string;
+                /**
+                 * Format: int32
+                 * @description Accounts it may make.
+                 */
+                maxUses: number;
+                /** @description Whom it is for. */
+                note: string;
+                /** @description When it was taken back (RFC 3339). */
+                revokedAt?: string | null;
+                /** @description What it is good for now. */
+                status: components["schemas"]["InviteCodeStatus"];
+                /**
+                 * Format: int32
+                 * @description Accounts it made.
+                 */
+                used: number;
+            }[];
+            /** @description Cursor for the next page; `null` on the last page. */
+            nextCursor?: string | null;
+        };
+        /** @description One page of results. */
         Page_AdminPayment: {
             /** @description Items of this page. */
             items: {
@@ -11899,6 +12089,16 @@ export interface components {
             locale: components["schemas"]["Locale"];
             /** @description Whether other users may see the profile. */
             profilePublic: boolean;
+        };
+        /** @description A sign-up with an invite code. */
+        SignUp: {
+            /** @description The invite code; spaces, hyphens and case do not matter. */
+            code: string;
+            /** @description E-mail; also the sign-in name. */
+            email: string;
+            locale?: components["schemas"]["Locale"] | null;
+            /** @description The person's name (1–80 characters). */
+            name: string;
         };
         /** @description A source a lesson's statements were checked against. */
         Source: {
@@ -18347,6 +18547,207 @@ export interface operations {
             };
             /** @description No object storage (`storage-off`), or it does not answer (`storage-unavailable`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_invite_codes: {
+        parameters: {
+            query?: {
+                /** @description Cursor from the previous page's `nextCursor`. */
+                cursor?: string;
+                /** @description Page size, 1–100 (default 20). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of codes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminInviteCode"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid cursor */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_invite_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInviteCode"];
+            };
+        };
+        responses: {
+            /** @description Made */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedInviteCode"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid note, number of uses or days */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    invite_code_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Invite code id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInviteCodeDetail"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    revoke_invite_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Invite code id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such code, or revoked already */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -29641,6 +30042,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanCard"][];
+                };
+            };
+        };
+    };
+    sign_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUp"];
+            };
+        };
+        responses: {
+            /** @description Taken: if the address has no account yet, the e-mail is on its way */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed JSON */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `sign-up-off`: the closed beta is off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `invite-code-invalid`, or invalid fields */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many tries; `Retry-After` says when to come back */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The identity provider is not configured or does not answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

@@ -37,6 +37,7 @@ const KEYS: Record<string, ErrorKey> = {
   "plan-required": "planRequired",
   forbidden: "forbidden",
   "account-blocked": "forbidden",
+  "invite-only": "forbidden",
   "not-found": "notFound",
   "not-implemented": "unavailable",
   unavailable: "unavailable",

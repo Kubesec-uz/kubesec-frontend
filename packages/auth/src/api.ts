@@ -20,6 +20,11 @@ export type ApiOptions = {
   /** Where signed-out and blocked users go. */
   signInHref: string;
   blockedHref: string;
+  /**
+   * Where an account goes that nobody invited, during the closed beta (backend D-290); without it
+   * it goes where users without the rights do.
+   */
+  uninvitedHref?: string;
   /** Where users without the rights for a page go; without it they get the error page. */
   forbiddenHref?: string;
   /** Where a learner goes when the content needs a paid plan. */
@@ -35,6 +40,7 @@ export function createApi({
   getLocale,
   signInHref,
   blockedHref,
+  uninvitedHref,
   forbiddenHref,
   plansHref,
 }: ApiOptions) {
@@ -51,6 +57,7 @@ export function createApi({
     if (!isApiError(error)) return;
     if (error.status === 401) redirect(signInHref);
     if (error.code === "account-blocked") redirect(blockedHref);
+    if (error.code === "invite-only" && uninvitedHref) redirect(uninvitedHref);
     if (error.code === "plan-required" && plansHref) redirect(plansHref);
     if (error.status === 403 && forbiddenHref) redirect(forbiddenHref);
   }
