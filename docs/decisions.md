@@ -3459,3 +3459,80 @@ modules directly again.
 — Why: one editor for staff and teachers (D-19.84); a teacher's work goes through review.
 — Reverse: delete the two pages, `components/teach/visual-editor.tsx`,
 `lib/actions/teach-visual.ts`, the `visualEditor` messages and the dependency.
+
+### D-19.89 — Security headers: where they are set
+
+- `next.config.ts` of both apps sets what is the same everywhere, on every answer, static files
+  too: `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
+- `proxy.ts` sets the Content-Security-Policy and HSTS, because they depend on the environment and
+  the images are built once for every domain. It now runs for everything but `/_next/` (and the
+  test stream): pages, 404s, redirects, route handlers. The code is `@kubesec/auth/security-headers`.
+- Pages get the policy of D-19.90. Answers that are not pages (route handlers, robots.txt, the
+  sitemap) get core-api's policy, `default-src 'none'; frame-ancestors 'none'`. Next.js keeps a
+  header the proxy has set and drops the handler's own of the same name, so the proxy's must not be
+  the weaker one: the media handlers' `default-src 'none'` is inside it.
+- The proxy does not run for the upload of a CTF file (`/api/ctf/challenges/<id>/attachments` of
+  admin): Next.js keeps a copy of a body for the proxy and cuts it at 10 MB, and the files have up
+  to 20 MiB. `next.config.ts` gives that route the same headers.
+- `frame-ancestors 'none'` and no `X-Frame-Options`: every browser the apps support knows the first.
+
+— Why: one place per app, and no answer without the headers.
+— Reverse: the old matchers in the two `proxy.ts` files, without `headers()` in `next.config.ts`.
+
+### D-19.90 — The pages' Content-Security-Policy
+
+Scripts run by a nonce. Measured before choosing (`next build`, both apps): every route was rendered
+per request already (`force-dynamic`, for the session and the run-time settings), except web's
+`/_not-found`, the 404 outside the languages. So a nonce costs no page its cache; that 404 is now
+rendered per request too. Hashes would have to list Next.js's inline scripts, which differ on every
+page. The policy, the same on all pages of an app because a client-side navigation keeps the first
+page's:
+
+| Directive                                          | web                                               | admin    | Why it is wider than `'self'`                                                                                                           |
+| -------------------------------------------------- | ------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `default-src`, `font-src`, `img-src`, `worker-src` | `'self'`                                          | `'self'` |                                                                                                                                         |
+| `script-src`                                       | `'self' 'nonce-…' 'strict-dynamic'`               | the same | Next.js's inline scripts; the chunks they load. `'self'` is for browsers without `'strict-dynamic'`. `'unsafe-eval'` in `next dev` only |
+| `style-src`                                        | `'self' 'unsafe-inline'`                          | the same | below                                                                                                                                   |
+| `connect-src`                                      | `'self'` and the sockets' hosts                   | `'self'` | live chat and lab terminal                                                                                                              |
+| `media-src`                                        | `'self' blob:`                                    | `'self'` | hls.js plays through a `blob:` address                                                                                                  |
+| `frame-src`                                        | `www.youtube.com`, `www.youtube-nocookie.com`     | `'none'` | live lessons (core-api's address), recordings                                                                                           |
+| `form-action`                                      | `'self'` and the origin of `AUTH_KEYCLOAK_ISSUER` | the same | Chrome checks a form's redirects too, and a sign-in form sent without JavaScript ends at Keycloak                                       |
+| `object-src`, `base-uri`, `frame-ancestors`        | `'none'`                                          | `'none'` |                                                                                                                                         |
+
+- `'unsafe-inline'` for styles, never for scripts. A run of the web, admin, labs and headers
+  projects under a report-only `style-src 'self'` reported 4413 `style` attributes in the server's
+  HTML (progress bars, grid sizes) and 201 `<style>` elements, made by xterm.js (the terminal) and
+  by react-remove-scroll (every dialog and select). xterm.js cannot be given a nonce.
+- The sockets: `KUBESEC_PUBLIC_API_URL` and `KUBESEC_TERMINAL_PUBLIC_URL` when both are set, else
+  every host under the site's own (`wss://*.kubesec.uz`). kubesec-deploy puts the services there, so
+  it sets neither, and the header does not carry the services' random labels (backend D-221).
+- Not in the policy because it does not apply to them: BigBlueButton, the payment page and the
+  certificates' signed links are opened as pages, not framed or fetched. Known limit: a checkout
+  form sent without JavaScript would be redirected to the payment page and Chrome would stop it.
+- A lesson video from another host needs that host in `media-src` and `connect-src`; core-api
+  gives no `playback` address yet. The fake live provider's frame (`live.invalid`) is refused; it
+  never showed anything.
+- Tests: `e2e/tests/headers.spec.ts` (project `headers`) checks the headers and walks every route
+  of `e2e/routes.json` in uz, ru and en with no violation; `watchErrors` fails the other projects on
+  one. The checks load axe through the devtools protocol, because the policy refuses an added script.
+
+— Why: a script that gets into a page does not run.
+— Reverse: remove the header in `secured()`.
+
+### D-19.91 — HSTS
+
+The apps send `Strict-Transport-Security: max-age=31536000` when `AUTH_URL`, the site's public
+address, is https; never by a request header. It is the value HAProxy sets for every hostname in
+production, and HAProxy replaces the app's, so a browser sees one. No `includeSubDomains` or
+`preload`: they would bind hosts these apps do not serve, and preloading is hard to take back.
+
+— Why: the header also holds behind a proxy that does not set it, and local http stays usable.
+— Reverse: remove the line in `secured()`; HAProxy still sends it.
+
+### D-19.92 — Gitleaks allowlist
+
+`.gitleaks.toml` extends the default rules with one exception: the made-up stream key in
+`e2e/api/live.ts`, by rule, path and prefix. The full history of all branches has no other finding.
+
+— Why: a scan that always reports a known false positive gets ignored.
+— Reverse: delete the file.

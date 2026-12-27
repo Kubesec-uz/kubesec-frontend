@@ -249,6 +249,8 @@ Each project is one file in `e2e/tests/` (`<project>.spec.ts`):
 - **locale** and **leftovers:** the language switcher, the cookie and the profile's language; and
   that Russian and English pages say nothing in Uzbek.
 - **routes:** every navigation link per role; any 5xx fails.
+- **headers:** the security headers of a page, a 404, a redirect and an API route of both apps, and
+  every route in the three languages without a violation of its Content-Security-Policy (D-19.89).
 - **billing-off:** the web app without billing offers no checkout.
 
 The routes that the route-driven projects (a11y, reduced, visual comparison) walk are in
