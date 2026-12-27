@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { locales, type Locale } from "@kubesec/i18n";
 import { expect, test, type Page } from "@playwright/test";
 import { BUSY_CODE, GOOD_CODE } from "../api/beta.ts";
+import webMessages from "../../apps/web/messages/uz.json" with { type: "json" };
 import { ADMIN_URL, API_URL, WEB_BETA_URL, WEB_URL } from "./env.ts";
-import { click, expectAccessible, signIn, signInAs, watchErrors } from "./helpers.ts";
+import { click, covered, expectAccessible, signIn, signInAs, watchErrors } from "./helpers.ts";
 
 /**
  * The closed beta (step 22, backend D-289 to D-293): /register is the site's own form with an
@@ -162,6 +163,18 @@ test.describe("without the page's script", () => {
     expect(await signUps(page, email)).toHaveLength(1);
   });
 });
+
+for (const width of [1440, 390]) {
+  test(`the feedback button lies on nothing of the form @${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/uz/register");
+    expect(await covered(page, webMessages.feedback.open)).toEqual([]);
+    await fill(page, "uz", GOOD_CODE, newEmail());
+    await send(page, "uz");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT.uz.sent);
+    expect(await covered(page, webMessages.feedback.open)).toEqual([]);
+  });
+}
 
 test("every way to register leads to the form; signing in is as before", async ({ page }) => {
   for (const [start, lands] of [

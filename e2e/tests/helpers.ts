@@ -440,3 +440,26 @@ export const charactersPerLine = (column: Locator, text: string) =>
       probe.remove();
       return paragraph.getBoundingClientRect().width / mean;
     }, text);
+
+/** The controls that the feedback button lies on although the page is scrolled to its end. */
+export const covered = (page: Page, name: string) =>
+  page.evaluate((label) => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const own = document.querySelector(`button[aria-label="${label}"]`)!;
+    const at = own.getBoundingClientRect();
+    return [...document.querySelectorAll("a[href], button, input, select, textarea, iframe")]
+      .filter((el) => {
+        if (el === own || el.closest("[aria-hidden=true], [inert]")) return false;
+        const box = el.getBoundingClientRect();
+        return (
+          box.width > 1 &&
+          box.height > 1 &&
+          getComputedStyle(el).visibility !== "hidden" &&
+          box.left < at.right &&
+          box.right > at.left &&
+          box.top < at.bottom &&
+          box.bottom > at.top
+        );
+      })
+      .map((el) => el.outerHTML.slice(0, 120));
+  }, name);
