@@ -157,6 +157,12 @@ const UNLOCALIZED = [
 export const isUnlocalized = (pathname: string) =>
   UNLOCALIZED.some((pattern) => pattern.test(pathname));
 
+/** A file by its name, not a page. */
+export const isFile = (pathname: string) => /\.(?:ico|png|svg|woff2)$/.test(pathname);
+
+/** The route handlers under /api/ (app/api): they answer with data or a file, not a page. */
+export const isHandler = (pathname: string) => /^\/api\/(auth|media)\//.test(pathname);
+
 /** Screens that need a signed-in learner. */
 const PROTECTED = [
   routes.learn,

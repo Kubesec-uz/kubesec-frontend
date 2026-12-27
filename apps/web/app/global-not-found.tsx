@@ -4,6 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { defaultLocale } from "@/i18n/config";
 import "./globals.css";
 
+/** Rendered per request: its scripts need the nonce of the request's policy (D-19.90). */
+export const dynamic = "force-dynamic";
+
 /**
  * The 404 for addresses outside the languages' routes (`/api/…`, files, an unknown first segment
  * the proxy does not see). They have no language, so the page is Uzbek. Next.js

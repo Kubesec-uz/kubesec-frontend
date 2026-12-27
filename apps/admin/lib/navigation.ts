@@ -93,6 +93,13 @@ export function isDecodable(pathname: string): boolean {
   }
 }
 
+/** A file by its name, not a page. */
+export const isFile = (pathname: string) => /\.(?:ico|png|svg|woff2)$/.test(pathname);
+
+/** The route handlers (app/api, app/exports): they answer with data or a file, not a page. */
+export const isHandler = (pathname: string) =>
+  /^\/api\/(auth|content|ctf|media)\/|^\/exports\/[^/]+\/file$/.test(pathname);
+
 /** The sign-in page with the way back. */
 export const signInHref = (callbackUrl: string) =>
   callbackUrl === "/"

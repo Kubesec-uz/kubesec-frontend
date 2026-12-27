@@ -1,4 +1,5 @@
 import path from "node:path";
+import { FIXED_HEADERS } from "@kubesec/auth/security-headers";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -20,6 +21,8 @@ const config: NextConfig = {
     "@kubesec/visual-lesson",
   ],
   poweredByHeader: false,
+  // The Content-Security-Policy and HSTS depend on the environment: proxy.ts sets them (D-19.89).
+  headers: async () => [{ source: "/:path*", headers: FIXED_HEADERS }],
   // `next dev` writes no AGENTS.md: neither the docs block nor the upgrade block (D-18.3).
   agentRules: false,
   experimental: {
