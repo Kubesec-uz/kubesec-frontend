@@ -32,7 +32,8 @@
     "ctf": "CTF",
     "docs": "Darsliklar",
     "review": "Koʻrib chiqish",
-    "visual": "Vizual darslar"
+    "visual": "Vizual darslar",
+    "feedback": "Fikrlar"
   },
   "notFound": {
     "title": "Bu sahifa klasterda topilmadi",
@@ -2341,5 +2342,46 @@
       },
       "empty": "Hali koʻrsatadigan narsa yoʻq: sahnaga tugun, darsga qadam kerak."
     }
+  },
+  "feedback": {
+    "title": "Fikrlar",
+    "subtitle": "Saytdagi “Fikr bildirish” tugmasi orqali kelgan xabarlar",
+    "filters": "Holat boʻyicha",
+    "senders": "Yuboruvchi boʻyicha",
+    "all": "Hammasi",
+    "status": {
+      "open": "Ochiq",
+      "done": "Bajarilgan"
+    },
+    "sender": {
+      "account": "Hisob bilan",
+      "visitor": "Hisobsiz"
+    },
+    "search": "Matn yoki sahifa manzili boʻyicha qidirish",
+    "empty": "Xabar yoʻq",
+    "visitor": "Hisobsiz tashrif buyuruvchi",
+    "columns": {
+      "text": "Xabar",
+      "page": "Sahifa",
+      "sender": "Yuboruvchi",
+      "sent": "Yuborilgan",
+      "status": "Holat"
+    },
+    "withScreenshot": "Skrinshot bor",
+    "one": "Fikr",
+    "breadcrumb": "Fikrlar / xabar",
+    "message": "Xabar",
+    "details": "Tafsilotlar",
+    "screenshot": "Skrinshot",
+    "screenshotAlt": "Xabarga biriktirilgan skrinshot",
+    "screenshotMissing": "Rasm saqlanmagan: xabar rasmsiz qoldi.",
+    "openImage": "Rasmni alohida ochish",
+    "email": "Email",
+    "done": "Bajarilgan vaqti",
+    "markDone": "Bajarildi deb belgilash",
+    "reopen": "Qayta ochish",
+    "delete": "Oʻchirish",
+    "deleteTitle": "Xabar oʻchirilsinmi?",
+    "deleteText": "Xabar va uning rasmi butunlay oʻchiriladi. Buni qaytarib boʻlmaydi."
   }
 }

@@ -32,7 +32,8 @@
     "ctf": "CTF",
     "docs": "Docs",
     "review": "Review",
-    "visual": "Visual lessons"
+    "visual": "Visual lessons",
+    "feedback": "Feedback"
   },
   "notFound": {
     "title": "This page was not found in the cluster",
@@ -2341,5 +2342,46 @@
       },
       "empty": "Nothing to show yet: the scene needs a node and the lesson a step."
     }
+  },
+  "feedback": {
+    "title": "Feedback",
+    "subtitle": "Messages sent with the “Send feedback” button on the site",
+    "filters": "By status",
+    "senders": "By sender",
+    "all": "All",
+    "status": {
+      "open": "Open",
+      "done": "Done"
+    },
+    "sender": {
+      "account": "With an account",
+      "visitor": "Without an account"
+    },
+    "search": "Search by text or page address",
+    "empty": "No messages",
+    "visitor": "Visitor without an account",
+    "columns": {
+      "text": "Message",
+      "page": "Page",
+      "sender": "Sender",
+      "sent": "Sent",
+      "status": "Status"
+    },
+    "withScreenshot": "Has a screenshot",
+    "one": "Feedback",
+    "breadcrumb": "Feedback / message",
+    "message": "Message",
+    "details": "Details",
+    "screenshot": "Screenshot",
+    "screenshotAlt": "Screenshot attached to the message",
+    "screenshotMissing": "The image was not saved: the message has none.",
+    "openImage": "Open the image on its own",
+    "email": "Email",
+    "done": "Done at",
+    "markDone": "Mark as done",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "deleteTitle": "Delete the message?",
+    "deleteText": "The message and its image will be deleted for good. This can’t be undone."
   }
 }

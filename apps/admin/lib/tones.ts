@@ -112,3 +112,8 @@ export const challengeDifficultyTone = {
   hard: "warning",
   insane: "danger",
 } as const satisfies Record<Schemas["ChallengeDifficulty"], string>;
+/** A message of the feedback button (step 22). */
+export const feedbackTone = {
+  open: "warning",
+  done: "green",
+} as const satisfies Record<Schemas["FeedbackStatus"], string>;

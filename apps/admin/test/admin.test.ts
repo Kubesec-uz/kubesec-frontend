@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activeSection, sidebarItems, signInHref, withQuery } from "../lib/navigation";
 
 describe("sidebar", () => {
-  it("has the v2 order with CTF and Jonli darslar between Imtihonlar and Maqolalar, then Sahifalar, Darsliklar, Koʻrib chiqish, Vizual darslar and Tarjimalar", () => {
+  it("has the v2 order with CTF and Jonli darslar between Imtihonlar and Maqolalar, then Sahifalar, Darsliklar, Koʻrib chiqish, Vizual darslar and Tarjimalar, and Fikrlar after Toʻlovlar", () => {
     expect(sidebarItems.map((i) => i.href)).toEqual([
       "/",
       "/users",
@@ -18,6 +18,7 @@ describe("sidebar", () => {
       "/content/visual",
       "/translations",
       "/payments",
+      "/feedback",
       "/settings",
     ]);
   });

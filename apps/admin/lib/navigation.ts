@@ -74,6 +74,11 @@ export const routes = {
     `/api/ctf/challenges/${id}/attachments?name=${encodeURIComponent(name)}`,
   payments: "/payments",
   payment: (id: string) => `/payments/${id}`,
+  /** What people sent with the web app's feedback button (step 22). */
+  feedback: "/feedback",
+  feedbackMessage: (id: string) => `/feedback/${id}`,
+  /** Where a message's screenshot is loaded (a route handler, not a page). */
+  feedbackScreenshot: (id: string) => `/api/feedback/${id}/screenshot`,
   /** The CSV files asked for on /users and /payments. */
   exports: "/exports",
   exportFile: (id: string) => `/exports/${id}/file`,
@@ -98,7 +103,7 @@ export const isFile = (pathname: string) => /\.(?:ico|png|svg|woff2)$/.test(path
 
 /** The route handlers (app/api, app/exports): they answer with data or a file, not a page. */
 export const isHandler = (pathname: string) =>
-  /^\/api\/(auth|content|ctf|media)\/|^\/exports\/[^/]+\/file$/.test(pathname);
+  /^\/api\/(auth|content|ctf|feedback|media)\/|^\/exports\/[^/]+\/file$/.test(pathname);
 
 /** The sign-in page with the way back. */
 export const signInHref = (callbackUrl: string) =>
@@ -116,7 +121,7 @@ export function withQuery(path: string, query: Record<string, string | null | un
  * Sidebar order (design v2: "Jonli darslar" between "Imtihonlar" and "Maqolalar"). "CTF"
  * (step 20) follows the exams; "Sahifalar" (step 20), "Darsliklar", "Koʻrib chiqish" and
  * "Vizual darslar" (step 21) and "Tarjimalar" (step 19), none of them in the design, follow the
- * content.
+ * content. "Fikrlar" (step 22), not in the design either, follows the payments.
  */
 export const sidebarItems = [
   { key: "overview", href: routes.overview },
@@ -133,6 +138,7 @@ export const sidebarItems = [
   { key: "visual", href: routes.visualLessons },
   { key: "translations", href: routes.translations },
   { key: "payments", href: routes.payments },
+  { key: "feedback", href: routes.feedback },
   { key: "settings", href: routes.settings },
 ] as const;
 
