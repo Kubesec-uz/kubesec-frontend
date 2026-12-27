@@ -60,7 +60,7 @@ export default async function InvitePage({ params }: Props) {
       <Panel id="invite-accounts" title={t("accounts")}>
         {accounts.length ? (
           <DataTable
-            caption={t("accounts")}
+            caption={tu("table")}
             minWidth={620}
             rows={accounts}
             rowKey={(row) => row.userId}

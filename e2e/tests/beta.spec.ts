@@ -168,6 +168,9 @@ test("every way to register leads to the form; signing in is as before", async (
     ["/auth/start?mode=register&locale=ru", "/ru/register"],
     ["/auth/start?mode=register&locale=uz", "/uz/register"],
   ] as const) {
+    // A path without a host: behind a proxy the server does not know its public address.
+    const answer = await page.request.get(start, { maxRedirects: 0 });
+    expect(answer.headers().location, start).toBe(lands);
     await page.goto(start);
     expect(new URL(page.url()).pathname, start).toBe(lands);
   }

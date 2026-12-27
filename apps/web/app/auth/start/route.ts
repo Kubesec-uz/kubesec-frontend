@@ -7,6 +7,13 @@ import { localizedHref, routes } from "@/lib/routes";
 import { isSignInMode, signInParams } from "@/lib/sign-in";
 
 /**
+ * A path and no host: behind a proxy `nextUrl` has the address this server listens on
+ * (`https://0.0.0.0:3000`), which no browser can open.
+ */
+const redirectTo = (path: string) =>
+  new NextResponse(null, { status: 307, headers: { location: path } });
+
+/**
  * Starts the sign-in: Authorization Code with PKCE, straight to the themed page of the identity
  * server. `/login` and `/register` redirect here, so the visitor sees one form, not two.
  *
@@ -29,19 +36,17 @@ export async function GET(request: NextRequest) {
       ? cookie
       : negotiateLocale(headers.get("accept-language"));
   if (!authConfigured) {
-    return NextResponse.redirect(
-      new URL(localizedHref(locale, `${routes.login}?error=Configuration`), nextUrl),
-    );
+    return redirectTo(localizedHref(locale, `${routes.login}?error=Configuration`));
   }
   const mode = nextUrl.searchParams.get("mode");
   // The closed beta: the identity server takes no registrations, our form does (D-19.93).
   if (mode === "register" && inviteOnly()) {
-    return NextResponse.redirect(new URL(localizedHref(locale, routes.register), nextUrl));
+    return redirectTo(localizedHref(locale, routes.register));
   }
-  const redirectTo = safeRedirect(nextUrl.searchParams.get("callbackUrl"), routes.learn);
+  const afterwards = safeRedirect(nextUrl.searchParams.get("callbackUrl"), routes.learn);
   return signIn(
     "keycloak",
-    { redirectTo },
+    { redirectTo: afterwards },
     { ...signInParams(isSignInMode(mode) ? mode : "login"), ui_locales: locale },
   );
 }
