@@ -1,11 +1,8 @@
-import { createRequire } from "node:module";
 import { LOCALE_COOKIE, locales } from "@kubesec/i18n";
 import { expect, test } from "@playwright/test";
 import routes from "../routes.json" with { type: "json" };
 import { ADMIN_URL, WEB_URL } from "./env.ts";
-import { fakeChat, localized, setProfileLocale, signIn, watchErrors } from "./helpers.ts";
-
-const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+import { fakeChat, localized, setProfileLocale, signIn, watchErrors, loadAxe } from "./helpers.ts";
 
 type AxeResult = { id: string; impact: string; nodes: { target: string[] }[] };
 
@@ -61,7 +58,7 @@ for (const locale of locales) {
         const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         expect(scrollWidth, "horizontal overflow").toBeLessThanOrEqual(width);
 
-        await page.addScriptTag({ path: axePath });
+        await loadAxe(page);
         const violations = await page.evaluate(async () => {
           // @ts-expect-error axe is injected above
           const result = await window.axe.run(document, {

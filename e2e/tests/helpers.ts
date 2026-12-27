@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { isLocale, type Locale } from "@kubesec/i18n";
 import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
@@ -342,7 +343,10 @@ export async function labControl(page: Page, user: string, body: Record<string, 
   expect(answer.ok()).toBe(true);
 }
 
-const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+
+/** Loads axe the way the devtools run code: the page's policy refuses an added script (D-19.90). */
+export const loadAxe = (page: Page) => page.evaluate(`${axe};undefined`);
 
 /** The a11y project's checks on the page as it is: no sideways overflow, no axe violations. */
 export async function expectAccessible(page: Page, width: number) {
@@ -351,7 +355,7 @@ export async function expectAccessible(page: Page, width: number) {
   await expect(page).toHaveTitle(/\S/);
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth, "horizontal overflow").toBeLessThanOrEqual(width);
-  await page.addScriptTag({ path: axePath });
+  await loadAxe(page);
   const violations = await page.evaluate(async () => {
     // @ts-expect-error axe is injected above
     const result = await window.axe.run(document, { resultTypes: ["violations"] });

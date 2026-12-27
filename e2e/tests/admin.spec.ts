@@ -1,4 +1,3 @@
-import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Schemas } from "@kubesec/api-client";
@@ -7,6 +6,7 @@ import {
   click,
   drag,
   expectAccessible,
+  loadAxe,
   moving,
   roundTrip,
   signIn,
@@ -837,8 +837,6 @@ test("lab templates: status moves follow the contract, a published version is re
   errors.expectNone();
 });
 
-const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-
 test.describe("labs at 1440 and 390", () => {
   for (const path of [
     "/labs",
@@ -856,7 +854,7 @@ test.describe("labs at 1440 and 390", () => {
         await page.evaluate(() => document.fonts.ready);
         const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         expect(scrollWidth, `horizontal overflow at ${width}`).toBeLessThanOrEqual(width);
-        await page.addScriptTag({ path: axePath });
+        await loadAxe(page);
         const violations = await page.evaluate(async () => {
           // @ts-expect-error axe is injected above
           const result = await window.axe.run(document, { resultTypes: ["violations"] });
