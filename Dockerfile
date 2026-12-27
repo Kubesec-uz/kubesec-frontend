@@ -15,7 +15,10 @@ FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4c
 # The final images run only `node server.js` or `cp`. npm, npx, corepack and yarn stay in the build
 # stages; here they go, and with them npm's bundled packages that Trivy's gate fails on (cross-spawn
 # 7.0.6, CVE-2026-137199, in npm 10.9.9 of the Node 22 image).
+# busybox comes newer from Alpine's own branch: the pinned image still has 1.38.0-r9 (CVE-2026-124747,
+# D-19.99). Remove that line when a newer Node image has the fix.
 FROM ${NODE_IMAGE} AS node-runtime
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v* \

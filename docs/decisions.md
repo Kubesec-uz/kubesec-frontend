@@ -3537,6 +3537,15 @@ The apps leave that out: it would bind hosts they do not serve.
 — Why: a scan that always reports a known false positive gets ignored.
 — Reverse: delete the file.
 
+### D-19.99 — busybox is updated on top of the pinned Node image
+
+The final images run `apk upgrade` for `busybox`, `busybox-binsh` and `ssl_client` only. Trivy finds
+CVE-2026-124747 (HIGH) in 1.38.0-r9 of the pinned Node image; Alpine's branch has the fix from r12.
+
+— Why: there is no newer Node 22 image yet, and the three packages are the only HIGH findings left.
+— Cost: these packages are not pinned; a rebuild without cache can bring a newer version of them.
+— Reverse: delete the line when a newer Node image carries the fix.
+
 ### D-19.86 — Teachers see and choose what a lesson's YouTube video becomes
 
 - Studio of a YouTube lesson: a card "Video on YouTube" under the settings. It shows the privacy
