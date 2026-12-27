@@ -19,6 +19,7 @@ export const LESSON = {
   mineYoutube: id(0xb008),
   mineBbb: id(0xb009),
   later: id(0xb00a),
+  hidden: id(0xb00b),
 } as const;
 
 const MIN = 60 * 1000;
@@ -49,6 +50,8 @@ const lesson = (key: keyof typeof LESSON, title: string, extra: Partial<Lesson>)
   recordingUrl: null,
   state: "scheduled",
   viewers: null,
+  recordingExpected: true,
+  videoAfterLesson: null,
   viewer: { canWatch: true, canModerate: false, reminder: false, denial: null },
   ...extra,
 });
@@ -87,6 +90,12 @@ const make = (user: string | null): Lesson[] => [
     endedAt: at(-3 * 24 * 60 + 90),
     recordingUrl: RECORDING_URL,
   }),
+  lesson("hidden", "Ingress va TLS: HTTPS sozlash", {
+    state: "ended",
+    startsAt: at(-2 * 24 * 60),
+    startedAt: at(-2 * 24 * 60),
+    endedAt: at(-2 * 24 * 60 + 90),
+  }),
   lesson("classOnly", "Faqat sinf a'zolari uchun dars", {
     access: "class",
     classId: id(0xa900),
@@ -115,7 +124,55 @@ const make = (user: string | null): Lesson[] => [
   }),
 ];
 
+type After = Schemas["VideoAfterLesson"];
+/** A lesson's YouTube video: made by the first key, the studio or the start of a lesson. */
+type Video = {
+  privacy: Schemas["VideoPrivacy"] | null;
+  choice: After | null;
+  change: Schemas["LiveVideoChange"] | null;
+};
+
+const change = (target: After, extra: Partial<Schemas["LiveVideoChange"]> = {}) => ({
+  target,
+  state: "done" as const,
+  attempts: 1,
+  problem: null,
+  detail: null,
+  nextAttemptAt: null,
+  removed: false,
+  updatedAt: at(0),
+  ...extra,
+});
+
+/**
+ * The setting is private. Lessons whose recording other tests watch chose `unlisted`; YouTube
+ * refused to hide the video of `hidden`, which an administrator sees.
+ */
+const makeVideos = (): [string, Video][] => [
+  [LESSON.onAir, { privacy: "unlisted", choice: "unlisted", change: null }],
+  [LESSON.ended, { privacy: "unlisted", choice: "unlisted", change: change("unlisted") }],
+  [LESSON.recording, { privacy: "unlisted", choice: "unlisted", change: change("unlisted") }],
+  [
+    LESSON.hidden,
+    {
+      privacy: "unlisted",
+      choice: null,
+      change: change("private", {
+        state: "failed",
+        attempts: 10,
+        problem: "refused",
+        detail: "YouTube refused /liveBroadcasts (403): quotaExceeded",
+      }),
+    },
+  ],
+  [LESSON.mineYoutube, { privacy: "unlisted", choice: null, change: null }],
+];
+
 const stateOf = perUser((user) => ({
+  videoAfterLesson: "private" as After,
+  videos: new Map<string, Video>(makeVideos()),
+  /** YouTube does not answer (see `liveControl`). */
+  youtubeDown: false,
   lessons: make(user === "anon" ? null : user),
   mutes: new Set<string>(),
   reminders: new Set<string>(),
@@ -128,6 +185,19 @@ const providers: Schemas["LiveProviderOption"][] = [
   { provider: "bbb", available: true },
 ];
 
+type Control = { lesson?: string; privacy?: Schemas["VideoPrivacy"]; down?: boolean };
+
+/** `POST /e2e/live?user=…`: changes a video in YouTube Studio's place, or takes YouTube away. */
+export function liveControl(user: string, { lesson: of, privacy, down }: Control) {
+  const state = stateOf(user);
+  if (down !== undefined) state.youtubeDown = down;
+  if (of && privacy) {
+    const video = state.videos.get(of) ?? { choice: null, change: null };
+    state.videos.set(of, { ...video, privacy });
+  }
+  return { ok: true };
+}
+
 export function live(routes: ReturnType<typeof router>) {
   const { get, post, put, patch, delete: remove } = routes;
   const mine = (call: Call) => stateOf(call.user ?? "anon");
@@ -136,9 +206,96 @@ export function live(routes: ReturnType<typeof router>) {
     if (!found) throw notFound();
     return found;
   };
-  /** The lesson as this caller sees it (reminder flag per caller). */
+  const videoOf = (call: Call, found: Lesson): Video => {
+    const { videos } = mine(call);
+    const video = videos.get(found.id) ?? { privacy: null, choice: null, change: null };
+    videos.set(found.id, video);
+    return video;
+  };
+  const afterOf = (call: Call, found: Lesson): Schemas["LiveVideoAfter"] | null => {
+    if (found.provider !== "youtube") return null;
+    const { choice } = videoOf(call, found);
+    const { videoAfterLesson } = mine(call);
+    return { choice, default: videoAfterLesson, effective: choice ?? videoAfterLesson };
+  };
+  const isOver = ({ state }: Lesson) => state === "ended" || state === "recording_ready";
+
+  /** Makes the wanted change, or not when YouTube is away; the recording follows, as in core-api. */
+  const makeVideo = (call: Call, found: Lesson, target: After) => {
+    const video = videoOf(call, found);
+    const down = mine(call).youtubeDown;
+    video.change = down
+      ? change(target, { state: "pending", problem: "unavailable", nextAttemptAt: at(0.5) })
+      : change(target);
+    if (!down) video.privacy = target;
+    if (!isOver(found)) return;
+    const shown = !down && target === "unlisted" && found.record;
+    found.state = shown ? "recording_ready" : "ended";
+    found.recordingUrl = shown ? RECORDING_URL : null;
+  };
+  const videoView = (call: Call, found: Lesson, staff: boolean): Schemas["LiveVideo"] => {
+    const video = videoOf(call, found);
+    const down = mine(call).youtubeDown && video.privacy !== null;
+    const told = video.change && {
+      ...video.change,
+      detail: staff ? video.change.detail : null,
+    };
+    const shown: Schemas["LiveVideo"] = {
+      privacy: down ? null : video.privacy,
+      problem: down ? "unavailable" : null,
+      detail: down && staff ? "the fake YouTube is down" : null,
+      simulated: false,
+      afterLesson: afterOf(call, found) ?? {
+        choice: null,
+        default: mine(call).videoAfterLesson,
+        effective: mine(call).videoAfterLesson,
+      },
+      change: told,
+      canHide: (found.state === "live" || isOver(found)) && (down || video.privacy !== "private"),
+    };
+    // The worker's turn: a change that waits is made by the next look.
+    if (video.change?.state === "pending" && video.change.attempts === 0) {
+      makeVideo(call, found, video.change.target);
+    }
+    return shown;
+  };
+  const youtubeOnly = (found: Lesson) => {
+    if (found.provider !== "youtube") throw new Fail(409, "conflict");
+    return found;
+  };
+  const chooseVideo = (call: Call, found: Lesson, staff: boolean) => {
+    const { afterLesson } = call.body as Schemas["LiveVideoChoice"];
+    videoOf(call, youtubeOnly(found)).choice = afterLesson;
+    if (isOver(found)) makeVideo(call, found, afterLesson ?? mine(call).videoAfterLesson);
+    return videoView(call, found, staff);
+  };
+  const hideVideo = (call: Call, found: Lesson, staff: boolean) => {
+    const { confirmLive } = call.body as Schemas["HideVideo"];
+    if (youtubeOnly(found).state === "live" && !confirmLive) {
+      throw new Fail(
+        409,
+        "lesson-on-air",
+        "Dars hozir efirda. Videoni yashirsangiz, oʻquvchilar uni koʻra olmay qoladi.",
+      );
+    }
+    videoOf(call, found).choice = "private";
+    makeVideo(call, found, "private");
+    return videoView(call, found, staff);
+  };
+  const endLesson = (call: Call, found: Lesson) => {
+    found.state = "ended";
+    found.endedAt = at(0);
+    const after = afterOf(call, found);
+    if (after) {
+      videoOf(call, found).change = change(after.effective, { state: "pending", attempts: 0 });
+    }
+  };
+
+  /** The lesson as this caller sees it (reminder flag per caller, the video for its teacher). */
   const view = (call: Call, found: Lesson): Lesson => ({
     ...found,
+    videoAfterLesson: found.mine ? afterOf(call, found) : null,
+    recordingExpected: found.record && afterOf(call, found)?.effective !== "private",
     viewer: { ...found.viewer, reminder: mine(call).reminders.has(found.id) },
   });
   const teacherOnly = (call: Call) => {
@@ -171,14 +328,22 @@ export function live(routes: ReturnType<typeof router>) {
       viewer: { canWatch: true, canModerate: true, reminder: false, denial: null },
     });
     mine(call).lessons.push(created);
-    return created;
+    videoOf(call, created).choice = draft.videoAfterLesson ?? null;
+    return view(call, created);
   });
+  get("/api/v1/live/settings", (call) => ({ videoAfterLesson: mine(call).videoAfterLesson }));
+  get("/api/v1/live/{id}/video", (call) => videoView(call, teacherOnly(call), false));
+  put("/api/v1/live/{id}/video", (call) => chooseVideo(call, teacherOnly(call), false));
+  post("/api/v1/live/{id}/video/hide", (call) => hideVideo(call, teacherOnly(call), false));
   get("/api/v1/live/providers", () => providers);
   get("/api/v1/live/attendance", () => ({ lessons: 4, averagePercent: 78 }));
   get("/api/v1/live/{id}", (call) => view(call, find(call)));
   patch("/api/v1/live/{id}", (call) => {
     const found = teacherOnly(call);
-    const patchBody = call.body as Record<string, unknown>;
+    const { videoAfterLesson, ...patchBody } = call.body as Schemas["LecturePatch"];
+    if (videoAfterLesson !== undefined) videoOf(call, found).choice = videoAfterLesson;
+    // As core-api: every update asks for an unlisted video.
+    if (found.provider === "youtube") videoOf(call, found).privacy = "unlisted";
     for (const [key, value] of Object.entries(patchBody)) {
       if (value !== null && value !== undefined) (found as Record<string, unknown>)[key] = value;
     }
@@ -198,8 +363,7 @@ export function live(routes: ReturnType<typeof router>) {
   });
   post("/api/v1/live/{id}/end", (call) => {
     const found = teacherOnly(call);
-    found.state = "ended";
-    found.endedAt = at(0);
+    endLesson(call, found);
     return view(call, found);
   });
   get("/api/v1/live/{id}/join", (call) => {
@@ -266,12 +430,22 @@ export function live(routes: ReturnType<typeof router>) {
     streamKey: "sk_test_4f9a7c21d0e8",
     backupServerUrl: null,
   };
+  /** The key of a video that is not unlisted is refused (backend D-270). */
+  const unlisted = (call: Call) => {
+    const found = teacherOnly(call);
+    if (videoOf(call, found).privacy === "unlisted") return;
+    throw new Fail(
+      409,
+      "video-not-unlisted",
+      "Darsning YouTube videosi «havola orqali» holatida emas, shuning uchun translyatsiya kaliti berilmaydi.",
+    );
+  };
   post("/api/v1/live/{id}/stream-key", (call) => {
-    teacherOnly(call);
+    unlisted(call);
     return KEY;
   });
   post("/api/v1/live/{id}/stream-key/rotate", (call) => {
-    teacherOnly(call);
+    unlisted(call);
     KEY.streamKey = `sk_test_${Math.random().toString(16).slice(2, 14)}`;
     return KEY;
   });
@@ -316,7 +490,33 @@ export function live(routes: ReturnType<typeof router>) {
       state: l.state,
       teacherId: id(0xa101),
       teacherName: l.teacherName,
+      videoAfterLesson: afterOf(call, l),
     }));
+  get("/api/v1/admin/live/settings", (call) => ({
+    videoAfterLesson: mine(call).videoAfterLesson,
+  }));
+  put("/api/v1/admin/live/settings", (call) => {
+    const { videoAfterLesson } = call.body as Schemas["LiveSettings"];
+    // Lessons that are over keep their video as it is.
+    mine(call).videoAfterLesson = videoAfterLesson;
+    return { videoAfterLesson };
+  });
+  get("/api/v1/admin/live/video-problems", (call) =>
+    mine(call).lessons.flatMap((l) => {
+      const { change: last } = videoOf(call, l);
+      return last?.problem ? [{ lessonId: l.id, title: l.title, change: last }] : [];
+    }),
+  );
+  get("/api/v1/admin/live/{id}/video", (call) => videoView(call, find(call), true));
+  put("/api/v1/admin/live/{id}/video", (call) => chooseVideo(call, find(call), true));
+  post("/api/v1/admin/live/{id}/video/hide", (call) => hideVideo(call, find(call), true));
+  post("/api/v1/admin/live/{id}/video/retry", (call) => {
+    const found = find(call);
+    const { change: last } = videoOf(call, found);
+    if (!last || last.state === "done") throw new Fail(409, "conflict");
+    makeVideo(call, found, last.target);
+    return videoView(call, found, true);
+  });
   get("/api/v1/admin/live", (call) => admin(call));
   get("/api/v1/admin/live/stats", () => ({
     monthLessons: 14,
@@ -361,6 +561,11 @@ export function live(routes: ReturnType<typeof router>) {
         provider: draft.provider,
       }),
     );
+    mine(call).videos.set(created.id, {
+      privacy: null,
+      choice: draft.videoAfterLesson ?? null,
+      change: null,
+    });
     return created;
   });
   const adminLesson = (call: Call) =>
@@ -375,7 +580,9 @@ export function live(routes: ReturnType<typeof router>) {
     ["cancel", "cancelled"],
   ] as const) {
     post(`/api/v1/admin/live/{id}/${action}` as "/api/v1/admin/live/{id}/start", (call) => {
-      find(call).state = state;
+      const found = find(call);
+      if (action === "end") endLesson(call, found);
+      else found.state = state;
       return adminLesson(call);
     });
   }

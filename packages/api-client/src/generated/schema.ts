@@ -1350,6 +1350,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/live/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The settings of every live lesson. */
+        get: operations["admin_live_settings"];
+        /** Changes the settings of every live lesson. Lessons that are over keep their video as it is. */
+        put: operations["admin_change_live_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/live/stats": {
         parameters: {
             query?: never;
@@ -1359,6 +1377,23 @@ export interface paths {
         };
         /** Numbers of the live lessons page. */
         get: operations["admin_live_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/video-problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Videos whose privacy could not be changed (yet) at YouTube, the given-up ones first. */
+        get: operations["admin_live_video_problems"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1468,6 +1503,67 @@ export interface paths {
         put?: never;
         /** Goes on air. Creates the session at the provider first. */
         post: operations["admin_start_live_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/{id}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The lesson's video at YouTube: its privacy as YouTube says it now, what it becomes after the
+         *     lesson, and the last change.
+         */
+        get: operations["admin_live_video"];
+        /**
+         * Chooses what the lesson's video becomes after the lesson. When the lesson is over, the video is
+         *     changed now; if YouTube fails, the worker goes on trying.
+         */
+        put: operations["admin_choose_live_video"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/{id}/video/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Hide on YouTube": makes the lesson's video private now and keeps it private after the lesson.
+         *     On air the first call answers 409 `lesson-on-air`; `confirmLive` hides it.
+         */
+        post: operations["admin_hide_live_video"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/live/{id}/video/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tries a change of the lesson's video that failed again: now, then as often as the first time. */
+        post: operations["admin_retry_live_video"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3579,6 +3675,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/live/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The settings that a teacher sees while planning a lesson. */
+        get: operations["get_live_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/live/{id}": {
         parameters: {
             query?: never;
@@ -3893,7 +4006,8 @@ export interface paths {
         put?: never;
         /**
          * Reveals the stream key: the assigned teacher only, from 30 minutes before the start until the
-         *     lesson ends. Answered with `Cache-Control: no-store`.
+         *     lesson ends. A YouTube video's privacy is read first: the key is given only while the video is
+         *     unlisted. Answered with `Cache-Control: no-store`.
          */
         post: operations["reveal_live_stream_key"];
         delete?: never;
@@ -3930,6 +4044,51 @@ export interface paths {
         get: operations["get_live_studio"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The lesson's video at YouTube: its privacy as YouTube says it now, what it becomes after the
+         *     lesson, and the last change (the lesson's teacher and administrators).
+         */
+        get: operations["get_live_video"];
+        /**
+         * Chooses what the lesson's video becomes after the lesson (its teacher and administrators). When
+         *     the lesson is over, the video is changed now; if YouTube fails, the worker goes on trying.
+         */
+        put: operations["choose_live_video"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/{id}/video/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Hide on YouTube": makes the lesson's video private now and keeps it private after the lesson
+         *     (its teacher and administrators). Its recording is no longer offered. On air this takes the
+         *     picture from the viewers, so the first call answers 409 `lesson-on-air`; `confirmLive` hides it.
+         */
+        post: operations["hide_live_video"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5574,6 +5733,7 @@ export interface components {
             teacherName?: string | null;
             /** @description Title. */
             title: string;
+            videoAfterLesson?: components["schemas"]["LiveVideoAfter"] | null;
         };
         /** @description A new live lesson for a teacher. */
         AdminLiveLessonDraft: {
@@ -5616,6 +5776,7 @@ export interface components {
             teacherId: string;
             /** @description Title (1–200 characters). */
             title: string;
+            videoAfterLesson?: components["schemas"]["VideoAfterLesson"] | null;
         };
         /**
          * @description Numbers of the live lessons page ("Jonli darslar"). There is no cost figure: YouTube and a
@@ -8249,6 +8410,11 @@ export interface components {
             /** @description Hidden. */
             hidden: boolean;
         };
+        /** @description Hiding a video. */
+        HideVideo: {
+            /** @description The caller knows that the lesson is on air and that its viewers lose the picture. */
+            confirmLive?: boolean;
+        };
         /** @description An unlocked hint. */
         HintBody: {
             /** @description The text. */
@@ -8915,6 +9081,7 @@ export interface components {
             startsAt: string;
             /** @description Title (1–200 characters). */
             title: string;
+            videoAfterLesson?: components["schemas"]["VideoAfterLesson"] | null;
         };
         /** @description Changes to a live lesson that has not started. Absent fields stay as they are. */
         LecturePatch: {
@@ -8950,6 +9117,7 @@ export interface components {
             startsAt?: string | null;
             /** @description Title (1–200 characters). */
             title?: string | null;
+            videoAfterLesson?: components["schemas"]["VideoAfterLesson"] | null;
         };
         /**
          * @description State of a live lesson.
@@ -9272,6 +9440,11 @@ export interface components {
             provider: components["schemas"]["LiveProviderKind"];
             /** @description Whether it is recorded. */
             record: boolean;
+            /**
+             * @description Whether the recording can be watched here, now or once it is ready. `false`: the lesson is
+             *     not recorded, or its recording is not shared.
+             */
+            recordingExpected: boolean;
             /** @description The recording (state `recording_ready`); watch it on our page, never link it elsewhere. */
             recordingUrl?: string | null;
             /** @description When it went on air (RFC 3339). */
@@ -9284,6 +9457,7 @@ export interface components {
             teacherName?: string | null;
             /** @description Title. */
             title: string;
+            videoAfterLesson?: components["schemas"]["LiveVideoAfter"] | null;
             /** @description What the caller may do. */
             viewer: components["schemas"]["LiveViewer"];
             /**
@@ -9308,6 +9482,14 @@ export interface components {
         LiveRecording: {
             /** @description Its address; `null` while the provider has none. */
             url?: string | null;
+        };
+        /** @description Settings of every live lesson. */
+        LiveSettings: {
+            /**
+             * @description What a YouTube lesson's video becomes when the lesson is over, unless the lesson has its
+             *     own choice. `private` until an administrator changes it.
+             */
+            videoAfterLesson: components["schemas"]["VideoAfterLesson"];
         };
         /** @description Numbers of a lesson. */
         LiveStats: {
@@ -9344,6 +9526,65 @@ export interface components {
             lesson: components["schemas"]["LiveLesson"];
             /** @description Numbers. */
             stats: components["schemas"]["LiveStats"];
+        };
+        /** @description A lesson's video at its provider, for the lesson's teacher and administrators. */
+        LiveVideo: {
+            /** @description What the video becomes after the lesson. */
+            afterLesson: components["schemas"]["LiveVideoAfter"];
+            /** @description Whether the video can be hidden now. */
+            canHide: boolean;
+            change?: components["schemas"]["LiveVideoChange"] | null;
+            /** @description The provider's words about `problem`, in English (administrators only, else `null`). */
+            detail?: string | null;
+            privacy?: components["schemas"]["VideoPrivacy"] | null;
+            problem?: components["schemas"]["VideoProblem"] | null;
+            /** @description Whether the privacy is made up: a development server without a real provider. */
+            simulated: boolean;
+        };
+        /** @description What a lesson's video becomes when the lesson is over, and why. */
+        LiveVideoAfter: {
+            choice?: components["schemas"]["VideoAfterLesson"] | null;
+            /** @description The setting of the platform (administrators). */
+            default: components["schemas"]["VideoAfterLesson"];
+            /** @description Which one applies: the choice, else the setting. */
+            effective: components["schemas"]["VideoAfterLesson"];
+        };
+        /** @description The last change of a video's privacy at the provider: wanted, made or given up. */
+        LiveVideoChange: {
+            /**
+             * Format: int32
+             * @description How often the provider was asked.
+             */
+            attempts: number;
+            /** @description The provider's words, in English (administrators only, else `null`). */
+            detail?: string | null;
+            /** @description When the worker tries again (RFC 3339); `null` when nothing is left to do. */
+            nextAttemptAt?: string | null;
+            problem?: components["schemas"]["VideoProblem"] | null;
+            /** @description Whether the video was deleted instead (a cancelled lesson that never went on air). */
+            removed: boolean;
+            /** @description Where the change stands. */
+            state: components["schemas"]["VideoChangeState"];
+            /** @description The privacy the video should have. */
+            target: components["schemas"]["VideoAfterLesson"];
+            /** @description When this last changed (RFC 3339). */
+            updatedAt: string;
+        };
+        /** @description What a lesson's video becomes when the lesson is over. */
+        LiveVideoChoice: {
+            afterLesson: components["schemas"]["VideoAfterLesson"] | null;
+        };
+        /** @description A video whose privacy could not be changed (yet). */
+        LiveVideoProblem: {
+            /** @description The change that failed. */
+            change: components["schemas"]["LiveVideoChange"];
+            /**
+             * Format: uuid
+             * @description The lesson.
+             */
+            lessonId: string;
+            /** @description Its title; `null` when the lesson is gone. */
+            title?: string | null;
         };
         /** @description What the caller may do with a live lesson. */
         LiveViewer: {
@@ -12474,6 +12715,26 @@ export interface components {
             /** @description `false` when the certificate was revoked. */
             valid: boolean;
         };
+        /**
+         * @description What a lesson's YouTube video becomes when the lesson is over.
+         * @enum {string}
+         */
+        VideoAfterLesson: "private" | "unlisted";
+        /**
+         * @description Where the last change of a video stands.
+         * @enum {string}
+         */
+        VideoChangeState: "pending" | "done" | "failed";
+        /**
+         * @description Who can see a lesson's video at its provider (YouTube's privacy status).
+         * @enum {string}
+         */
+        VideoPrivacy: "public" | "unlisted" | "private";
+        /**
+         * @description Why a video's privacy could not be read or changed.
+         * @enum {string}
+         */
+        VideoProblem: "unavailable" | "refused" | "not_found";
         /** @description Body of `POST /admin/visual-lessons/validate`. */
         VisualCheck: {
             /** @description The document to check. */
@@ -18573,6 +18834,95 @@ export interface operations {
             };
         };
     };
+    admin_live_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSettings"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_change_live_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveSettings"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSettings"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a setting */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     admin_live_stats: {
         parameters: {
             query?: never;
@@ -18589,6 +18939,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminLiveStats"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_live_video_problems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Problems; empty when every video is as it should be */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideoProblem"][];
                 };
             };
             /** @description No or invalid token */
@@ -19049,6 +19437,250 @@ export interface operations {
             };
             /** @description The provider is not available; try again */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The video; `problem` when its privacy could not be read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_choose_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveVideoChoice"];
+            };
+        };
+        responses: {
+            /** @description Chosen; `change` says whether the video follows already */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a YouTube lesson, or a cancelled one */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a choice */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_hide_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideVideo"];
+            };
+        };
+        responses: {
+            /** @description Hidden, or being hidden: `change` says which */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description On air and not confirmed (`lesson-on-air`); not a YouTube lesson; not started, or cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    admin_retry_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tried; `change` says how it went */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing failed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25802,6 +26434,44 @@ export interface operations {
             };
         };
     };
+    get_live_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSettings"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a teacher */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_live_lesson: {
         parameters: {
             query?: never;
@@ -26959,7 +27629,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Too early, ended, or a provider without a stream */
+            /** @description Too early, ended, a provider without a stream, or a video that is not unlisted at YouTube (`video-not-unlisted`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -27027,7 +27697,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Too early, on air, ended, or a provider without a stream */
+            /** @description Too early, on air, ended, a provider without a stream, or a video that is not unlisted at YouTube (`video-not-unlisted`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -27097,6 +27767,191 @@ export interface operations {
             };
             /** @description The provider is not available */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The video; `problem` when its privacy could not be read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not its teacher or an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    choose_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveVideoChoice"];
+            };
+        };
+        responses: {
+            /** @description Chosen; `change` says whether the video follows already */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not its teacher or an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a YouTube lesson, or a cancelled one */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a choice */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hide_live_video: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Live lesson id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideVideo"];
+            };
+        };
+        responses: {
+            /** @description Hidden, or being hidden: `change` says which */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveVideo"];
+                };
+            };
+            /** @description No or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not its teacher or an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description On air and not confirmed (`lesson-on-air`); not a YouTube lesson; not started, or cancelled */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -17,7 +17,7 @@ import { Binary, Fail, readBody, readBytes, router } from "./http.ts";
 import { control, labEvents, labs } from "./labs.ts";
 import { labsAdmin } from "./labs-admin.ts";
 import { checkoutCalls, learner, settingsOf } from "./learner.ts";
-import { live } from "./live.ts";
+import { live, liveControl } from "./live.ts";
 import { localeClaimOf, oidc, subjectOf } from "./oidc.ts";
 import { forgetPage, pages } from "./pages.ts";
 import { visual, visualCalls, visualControl } from "./visual.ts";
@@ -113,6 +113,11 @@ createServer(async (request, response) => {
   if (url.pathname === "/e2e/labs" && request.method === "POST") {
     const text = await readBody(request);
     return send(200, control(url.searchParams.get("user") ?? "", text ? JSON.parse(text) : {}));
+  }
+  // For the tests: a video changed on YouTube itself, or YouTube away (not an API route).
+  if (url.pathname === "/e2e/live" && request.method === "POST") {
+    const body = JSON.parse(await readBody(request)) as Parameters<typeof liveControl>[1];
+    return send(200, liveControl(url.searchParams.get("user") ?? "", body));
   }
   // For the tests: takes one language of a user's About page away (not an API route).
   if (url.pathname === "/e2e/pages" && request.method === "POST") {
