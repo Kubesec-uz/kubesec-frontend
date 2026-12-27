@@ -3027,5 +3027,23 @@
       "en": "inglizcha"
     },
     "saving": "Saqlanmoqda…"
+  },
+  "feedback": {
+    "open": "Fikr bildirish",
+    "title": "Fikr bildirish",
+    "lead": "Bu sahifada nima ishlamadi yoki nimani yaxshilash mumkin?",
+    "text": "Fikringiz",
+    "textMissing": "Fikringizni yozing.",
+    "page": "Sahifa manzili (oʻzi yuboriladi)",
+    "screenshot": "Skrinshot (ixtiyoriy)",
+    "screenshotChoose": "Rasm tanlash",
+    "screenshotReplace": "Boshqa rasm",
+    "screenshotRemove": "Rasmni olib tashlash",
+    "screenshotHint": "PNG, JPEG yoki WebP, 2 MB gacha.",
+    "wrongType": "Bu fayl mos emas: PNG, JPEG yoki WebP rasm tanlang.",
+    "tooLarge": "Rasm juda katta: 2 MB gacha boʻlishi kerak.",
+    "privacy": "Xabar va rasmni faqat administratorlar koʻradi. Hisobingizga kirgan boʻlsangiz, ism va emailingiz ham ularga koʻrinadi. Parol va maxfiy kodlarni yubormang.",
+    "send": "Yuborish",
+    "sent": "Rahmat! Fikringiz yuborildi."
   }
 }

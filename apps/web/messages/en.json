@@ -3027,5 +3027,23 @@
       "en": "English"
     },
     "saving": "Saving…"
+  },
+  "feedback": {
+    "open": "Send feedback",
+    "title": "Send feedback",
+    "lead": "What doesn’t work on this page, or what could be better?",
+    "text": "Your feedback",
+    "textMissing": "Write your feedback.",
+    "page": "Page address (sent automatically)",
+    "screenshot": "Screenshot (optional)",
+    "screenshotChoose": "Choose an image",
+    "screenshotReplace": "Another image",
+    "screenshotRemove": "Remove the image",
+    "screenshotHint": "PNG, JPEG or WebP, up to 2 MB.",
+    "wrongType": "This file won’t work: choose a PNG, JPEG or WebP image.",
+    "tooLarge": "The image is too large: 2 MB at most.",
+    "privacy": "Only administrators see the message and the image. If you’re signed in, they also see your name and email. Don’t send passwords or secret codes.",
+    "send": "Send",
+    "sent": "Thank you! Your feedback has been sent."
   }
 }

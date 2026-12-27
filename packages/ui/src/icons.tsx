@@ -90,6 +90,13 @@ export const CertificateIcon = (p: IconProps) => (
     <path d="M9 13.5L8 21l4-2 4 2-1-7.5" />
   </Svg>
 );
+/** The feedback button and its admin section (step 22): a speech bubble with an exclamation mark. */
+export const FeedbackIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 5h16v11h-9l-4 4v-4H4z" />
+    <path d="M12 8v3M12 13.2v.1" />
+  </Svg>
+);
 export const BookIcon = (p: IconProps) => (
   <Svg size={18} {...p}>
     <path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3z" />

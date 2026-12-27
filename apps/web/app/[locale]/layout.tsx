@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { pageAlternates, siteUrl } from "@/i18n/metadata";
 import { routing } from "@/i18n/routing";
 import { UiNavigation } from "@/i18n/ui-navigation";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         <NextIntlClientProvider>
           <UiNavigation>
             <TooltipProvider>{children}</TooltipProvider>
+            <FeedbackButton />
             <Toaster label={t("toasts")} closeLabel={t("close")} />
             <Suspense fallback={null}>
               <RouteProgress />
