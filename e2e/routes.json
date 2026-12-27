@@ -274,6 +274,10 @@
       "session": true
     },
     {
+      "path": "/live/00000000-0000-7000-8000-00000000b00b",
+      "session": true
+    },
+    {
       "path": "/live/00000000-0000-7000-8000-00000000b008/studio",
       "design": "LiveStudio",
       "session": true

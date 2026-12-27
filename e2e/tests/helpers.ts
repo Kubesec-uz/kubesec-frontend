@@ -193,6 +193,7 @@ const STATES: Record<string, string> = {
   onAir: "live",
   ended: "ended",
   recording: "recording_ready",
+  hidden: "ended",
 };
 
 export const person = {
@@ -347,6 +348,14 @@ const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.mi
 
 /** Loads axe the way the devtools run code: the page's policy refuses an added script (D-19.90). */
 export const loadAxe = (page: Page) => page.evaluate(`${axe};undefined`);
+
+/** Changes a video in YouTube Studio's place, or takes YouTube away (fixture API, `/e2e/live`). */
+export async function liveControl(page: Page, user: string, body: Record<string, unknown>) {
+  const answer = await page.request.post(`${API_URL}/e2e/live?user=${encodeURIComponent(user)}`, {
+    data: body,
+  });
+  expect(answer.ok()).toBe(true);
+}
 
 /** The a11y project's checks on the page as it is: no sideways overflow, no axe violations. */
 export async function expectAccessible(page: Page, width: number) {

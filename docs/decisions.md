@@ -3536,3 +3536,48 @@ The apps leave that out: it would bind hosts they do not serve.
 
 — Why: a scan that always reports a known false positive gets ignored.
 — Reverse: delete the file.
+### D-19.86 — Teachers see and choose what a lesson's YouTube video becomes
+
+- Studio of a YouTube lesson: a card "Video on YouTube" under the settings. It shows the privacy
+  that YouTube tells now (or that YouTube did not tell it), what the recording becomes after the
+  lesson, whether that is the platform's setting or the lesson's own choice, and what it means for
+  students in plain words. The meaning follows the select before it is saved. "Save" is a button
+  and not the select itself, because after the lesson the change reaches YouTube at once.
+- The same field stands in the web's schedule form and in the admin's schedule dialog, for YouTube
+  only. Its empty value is the platform's setting, with the setting's value in the option.
+- "Hide on YouTube" appears when the API says `canHide`. The dialog asks once; on air the API
+  answers 409 `lesson-on-air`, the dialog shows its text, and the button becomes "Hide anyway"
+  (`confirmLive`). The page does not decide by itself that a lesson is on air.
+- The card streams in after the page, so the studio does not wait for YouTube. While a change
+  waits for its first attempt, the card asks again every 6 seconds; later attempts are only named
+  with their time.
+- A key refused with `video-not-unlisted` shows the API's reason. For a planned lesson a button
+  "Put the video right" saves the lesson without a change, which makes its video unlisted again
+  (backend D-270), and asks for the key once more.
+- `video-controls.tsx` and `after-lesson.tsx` exist twice, in web and admin, with the same
+  `liveVideo` messages. A package for two small files would cost more than it saves.
+- No design board: the parts are `Card`, `Badge`, `Field`, `Select`, `Dialog` as elsewhere in the
+  studio.
+
+— Why: the owner's decision of 2026-12-27 (backend D-273): a teacher must see which one applies.
+
+### D-19.87 — Students are not promised a recording that will not come
+
+`recordingExpected` of a lesson decides. When it is false, the lesson page says that the recording
+is not shown on KubeSec, in the place of "being prepared" and of "will appear on this page"; the
+studio's end dialog and the "Record" switch say the same to the teacher, and the admin table says
+"Ended, recording private". A learner is not told about YouTube's privacy or who chose it.
+
+### D-19.88 — The admin's live page: the setting, one lesson's video, and what YouTube refused
+
+- A panel "YouTube videos after the lesson" under the provider panel holds the platform's setting;
+  it is there only when YouTube is available.
+- Each YouTube lesson names its choice under its state, and has a button "Video": a dialog with the
+  controls of D-19.86. The dialog asks YouTube when it opens, not the page for every row (one quota
+  unit each).
+- Above the figures, only when there are any: the videos that YouTube has not changed, whether the
+  server still tries or gave up, YouTube's own words, and "Try again".
+- The table needs up to 890px with its buttons. Between 760px and 900px it now scrolls sideways;
+  before, the buttons were cut off there (`DataTable` clips from 760px on).
+- Fixtures: `e2e/api/live.ts` keeps a video per lesson with its choice and last change. Project
+  `live-video`.

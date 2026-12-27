@@ -59,6 +59,8 @@ export default defineConfig({
     { name: "teach", testMatch: /\/teach\.spec\.ts$/, use: { baseURL: WEB_URL } },
     { name: "teach-content", testMatch: /\/teach-content\.spec\.ts$/, use: { baseURL: WEB_URL } },
     { name: "teach-visual", testMatch: /\/teach-visual\.spec\.ts$/, use: { baseURL: WEB_URL } },
+    // Step 22: a lesson's YouTube video in the studio, on the learner's page and in the admin app.
+    { name: "live-video", testMatch: /\/live-video\.spec\.ts$/, use: { baseURL: WEB_URL } },
     {
       name: "billing-off",
       testMatch: /billing-off\.spec\.ts/,

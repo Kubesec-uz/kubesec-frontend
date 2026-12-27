@@ -246,6 +246,9 @@ Each project is one file in `e2e/tests/` (`<project>.spec.ts`):
 - **teach**, **teach-content** and **teach-visual:** the teacher's area: who may open it, the home page, the class
   page, the public page and the administrator's switch that hides it; and a lesson text from a
   draft to "submit for review"; and the same for a visual lesson.
+- **live-video:** a lesson's YouTube video in the studio, on the student's page and in the admin
+  app: what it becomes after the lesson, hiding it, a refused stream key, and YouTube failing
+  (`POST /e2e/live?user=<name>` changes a video or takes YouTube away, `e2e/api/live.ts`).
 - **locale** and **leftovers:** the language switcher, the cookie and the profile's language; and
   that Russian and English pages say nothing in Uzbek.
 - **routes:** every navigation link per role; any 5xx fails.
