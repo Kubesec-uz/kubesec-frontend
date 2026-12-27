@@ -9,6 +9,7 @@ import { EmptyResults } from "@/components/empty-results";
 import { ReminderButton } from "@/components/live/reminder-button";
 import { ScheduleForm } from "@/components/live/schedule-form";
 import { load, loadOptional } from "@/lib/api";
+import { canHostLive } from "@/lib/roles";
 import { contentLang } from "@/lib/content-lang";
 import { formatters } from "@/lib/format";
 import { groupByDay, onAir, type Lesson } from "@/lib/live";
@@ -35,14 +36,15 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
       : [],
     Promise.resolve(new Date()),
   ]);
-  const [classes, providers] = user
+  const [classes, providers, settings] = user
     ? await Promise.all([
         loadOptional((api) =>
           api.GET("/api/v1/me/classes", { params: { query: { archived: false } } }),
         ),
         loadOptional((api) => api.GET("/api/v1/live/providers")),
+        canHostLive(user) ? loadOptional((api) => api.GET("/api/v1/live/settings")) : null,
       ])
-    : [null, null];
+    : [null, null, null];
   const teaching = (classes ?? []).filter(({ role }) => role === "teacher");
   const available = (providers ?? [])
     .filter(({ available }) => available)
@@ -168,7 +170,12 @@ export default async function LivePage({ searchParams }: { searchParams: Search 
               <h2 id="schedule-title" className="font-heading text-20 text-fg m-0 font-bold">
                 {t("schedule.heading")}
               </h2>
-              <ScheduleForm classes={teaching} providers={available} classId={classId} />
+              <ScheduleForm
+                classes={teaching}
+                providers={available}
+                classId={classId}
+                videoAfterLesson={settings?.videoAfterLesson ?? null}
+              />
             </section>
           </Card>
         ) : null}

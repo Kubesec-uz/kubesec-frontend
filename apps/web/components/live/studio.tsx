@@ -17,8 +17,10 @@ import {
   Switch,
 } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
+import type { ActionFailure } from "@kubesec/api-client/result";
+import { useProblemText } from "@/components/form-error";
 import { Link } from "@/i18n/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useLiveChat } from "@/components/live/use-live-chat";
 import {
   endLesson,
@@ -37,8 +39,11 @@ export function Studio({
   studio,
   questions,
   serverNow,
+  video,
 }: {
   serverNow: number;
+  /** The card of the lesson's YouTube video; it arrives after the page. */
+  video: ReactNode;
   studio: Schemas["LiveStudio"];
   questions: Schemas["ChatQuestion"][];
 }) {
@@ -115,6 +120,7 @@ export function Studio({
             <EndButton
               disabled={!live}
               pending={pending}
+              recordingShown={lesson.recordingExpected}
               onEnd={() =>
                 run(async () => {
                   const result = await endLesson(lesson.id);
@@ -135,7 +141,12 @@ export function Studio({
         </Card>
 
         {lesson.provider === "youtube" && studio.ingest ? (
-          <Ingest lessonId={lesson.id} ingest={studio.ingest} disabled={over} />
+          <Ingest
+            lessonId={lesson.id}
+            ingest={studio.ingest}
+            disabled={over}
+            planned={state === "scheduled"}
+          />
         ) : (
           <BbbModerator lessonId={lesson.id} />
         )}
@@ -187,6 +198,7 @@ export function Studio({
 
       <aside aria-label={t("side")} className="flex min-w-0 flex-col gap-5">
         <Settings lesson={lesson} disabled={over} />
+        {video}
         <section aria-labelledby="stats-title" className="flex flex-col gap-3">
           <h2 id="stats-title" className="font-heading text-18 text-fg m-0 font-bold">
             {t("stats.title")}
@@ -218,10 +230,13 @@ export function Studio({
 function EndButton({
   disabled,
   pending,
+  recordingShown,
   onEnd,
 }: {
   disabled: boolean;
   pending: boolean;
+  /** Whether students can watch the recording after the lesson. */
+  recordingShown: boolean;
   onEnd: () => void;
 }) {
   const t = useTranslations("studio");
@@ -234,7 +249,7 @@ function EndButton({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogTitle>{t("endTitle")}</DialogTitle>
-          <DialogDescription>{t("endText")}</DialogDescription>
+          <DialogDescription>{t(recordingShown ? "endText" : "endTextHidden")}</DialogDescription>
           <div className="flex flex-wrap justify-end gap-2.5">
             <DialogClose asChild>
               <Button variant="outline" size="md">
@@ -268,14 +283,17 @@ function Ingest({
   lessonId,
   ingest,
   disabled,
+  planned,
 }: {
   lessonId: string;
   ingest: NonNullable<Schemas["LiveStudio"]["ingest"]>;
   disabled: boolean;
+  planned: boolean;
 }) {
   const t = useTranslations("studio.ingest");
   const [key, setKey] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<ActionFailure | null>(null);
+  const problemText = useProblemText();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState(false);
   const open = ingest.keyAvailable;
@@ -285,8 +303,17 @@ function Ingest({
   const fetchKey = (rotate: boolean) =>
     start(async () => {
       const result = await revealStreamKey(lessonId, rotate);
-      setFailed(!result.ok);
+      setFailed(result.ok ? null : result);
       if (result.ok) setKey(result.data.streamKey);
+    });
+  // The API refuses the key of a video that is not unlisted (backend D-270). Saving a planned
+  // lesson, changed or not, puts its video right.
+  const wrongPrivacy = failed?.code === "video-not-unlisted";
+  const repair = () =>
+    start(async () => {
+      const saved = await updateSettings(lessonId, {});
+      if (saved.ok) fetchKey(false);
+      else setFailed(saved);
     });
 
   return (
@@ -357,8 +384,13 @@ function Ingest({
           )}
           {failed ? (
             <p role="alert" className="text-13 text-warning m-0">
-              {t("failed")}
+              {wrongPrivacy ? problemText(failed) : t("failed")}
             </p>
+          ) : null}
+          {wrongPrivacy && planned ? (
+            <Button size="compact" className="self-start" loading={pending} onClick={repair}>
+              {t("repair")}
+            </Button>
           ) : null}
         </div>
         <p className="text-13 text-warning m-0">{t("warning")}</p>
@@ -460,8 +492,9 @@ function Settings({ lesson, disabled }: { lesson: Schemas["LiveLesson"]; disable
       setFailed(!result.ok);
       if (result.ok) setValues((current) => ({ ...current, ...patch }));
     });
+  const shown = lesson.videoAfterLesson?.effective !== "private";
   const rows = [
-    ["record", t("record"), t("recordText")],
+    ["record", t("record"), t(shown ? "recordText" : "recordTextHidden")],
     ["chat", t("chat"), null],
     ["moderateQuestions", t("moderate"), t("moderateText")],
   ] as const;

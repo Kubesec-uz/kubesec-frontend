@@ -1803,7 +1803,9 @@
       "joinClass": "Join the class",
       "signInOnly": "Sign in to watch this lesson",
       "signInOnlyText": "The lesson opens after you sign in to your account.",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "recordingHidden": "The lesson is being recorded. The recording will not be shown here after the lesson.",
+      "noRecording": "The recording of this lesson isn’t shown on KubeSec."
     },
     "chat": {
       "title": "Chat and questions",
@@ -1840,6 +1842,45 @@
         "bad_message": "Couldn’t send the message."
       }
     }
+  },
+  "liveVideo": {
+    "title": "Video on YouTube",
+    "now": "On YouTube now",
+    "privacy": {
+      "private": "Private",
+      "unlisted": "Unlisted",
+      "public": "Public",
+      "none": "No video yet",
+      "removed": "The video was deleted from YouTube",
+      "unknown": "Couldn’t read its state from YouTube"
+    },
+    "publicText": "Anyone can find this video on YouTube right now.",
+    "during": "Until the lesson ends, the video is always unlisted.",
+    "after": "Recording after the lesson",
+    "option": {
+      "inherit": "Platform setting: {value}",
+      "inheritUnknown": "Platform setting"
+    },
+    "source": {
+      "default": "This is the platform setting; nothing is chosen for the lesson itself.",
+      "lesson": "This is chosen for this lesson."
+    },
+    "meaning": {
+      "private": "After the lesson, the recording can’t be watched on KubeSec.",
+      "unlisted": "After the lesson, the recording can be watched on KubeSec. Anyone who has the YouTube link can watch it too."
+    },
+    "save": "Save",
+    "change": {
+      "pending": "Being changed on YouTube…",
+      "retrying": "YouTube hasn’t made the change yet. Next attempt: {time}.",
+      "failed": "YouTube didn’t make the change. An administrator needs to try again."
+    },
+    "hide": "Hide on YouTube",
+    "hideTitle": "Hide the video?",
+    "hideText": "The video becomes private right away. Students can’t watch it on KubeSec or on YouTube. To show it again, choose “Unlisted” under “Recording after the lesson”.",
+    "hideAnyway": "Hide anyway",
+    "cancel": "Cancel",
+    "simulated": "Test mode: nothing changes on the real YouTube."
   },
   "studio": {
     "title": "Stream studio",
@@ -1901,7 +1942,8 @@
         "threeText": "To show slides or a terminal window",
         "four": "Press “Start Streaming”, then “Start stream” here",
         "fourText": "Students see the stream only after that"
-      }
+      },
+      "repair": "Put the video right"
     },
     "bbb": {
       "title": "BigBlueButton room",
@@ -1920,8 +1962,10 @@
       "accessClass": "Class members only",
       "accessSignedIn": "Signed-in users",
       "accessPublic": "Everyone",
-      "failed": "Couldn’t save the setting."
-    }
+      "failed": "Couldn’t save the setting.",
+      "recordTextHidden": "The recording is not shown to students"
+    },
+    "endTextHidden": "Students will no longer be able to watch the stream. The recording will not be shown to them."
   },
   "labsCatalogue": {
     "metaTitle": "Guided labs",

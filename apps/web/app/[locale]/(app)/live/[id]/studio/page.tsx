@@ -1,8 +1,11 @@
+import type { Schemas } from "@kubesec/api-client";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { redirect } from "@/i18n/navigation";
 import { LearnerHeader } from "@/components/app/learner-header";
 import { DotList } from "@/components/content";
+import { LessonVideo } from "@/components/live/lesson-video";
 import { Studio } from "@/components/live/studio";
 import { loadOptional } from "@/lib/api";
 import { contentLang } from "@/lib/content-lang";
@@ -43,8 +46,27 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
         </section>
       </div>
       <main className="max-w-page mx-auto box-content px-6 pt-2 pb-16">
-        <Studio studio={studio} questions={questions ?? []} serverNow={serverTime()} />
+        <Studio
+          studio={studio}
+          questions={questions ?? []}
+          serverNow={serverTime()}
+          video={
+            lesson.provider === "youtube" ? (
+              <Suspense fallback={null}>
+                <Video lesson={lesson} />
+              </Suspense>
+            ) : null
+          }
+        />
       </main>
     </>
   );
+}
+
+/** Asks YouTube through the API, so the studio does not wait for it. */
+async function Video({ lesson }: { lesson: Schemas["LiveLesson"] }) {
+  const video = await loadOptional((api) =>
+    api.GET("/api/v1/live/{id}/video", { params: { path: { id: lesson.id } } }),
+  );
+  return video ? <LessonVideo lessonId={lesson.id} state={lesson.state} video={video} /> : null;
 }

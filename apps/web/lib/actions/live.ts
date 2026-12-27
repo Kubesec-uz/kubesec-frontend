@@ -46,6 +46,9 @@ export async function setReminder(lessonId: string, on: boolean): Promise<Action
   return result;
 }
 
+const afterLesson = (value: string): Schemas["VideoAfterLesson"] | null =>
+  value === "private" || value === "unlisted" ? value : null;
+
 const changed = (lessonId: string) => {
   revalidateLocalized(routes.studio(lessonId));
   revalidateLocalized(routes.liveLesson(lessonId));
@@ -74,6 +77,33 @@ export async function updateSettings(
 ): Promise<ActionResult> {
   const result = await submit((client) =>
     client.PATCH("/api/v1/live/{id}", { params: { path: { id: lessonId } }, body: patch }),
+  );
+  if (result.ok) changed(lessonId);
+  return result;
+}
+
+/** What the lesson's YouTube video becomes after the lesson; `null`: the platform's setting. */
+export async function chooseVideo(
+  lessonId: string,
+  afterLesson: Schemas["VideoAfterLesson"] | null,
+): Promise<ActionResult> {
+  const result = await submit((client) =>
+    client.PUT("/api/v1/live/{id}/video", {
+      params: { path: { id: lessonId } },
+      body: { afterLesson },
+    }),
+  );
+  if (result.ok) changed(lessonId);
+  return result;
+}
+
+/** "Hide on YouTube". On air the API first answers `lesson-on-air`; `confirmLive` is the second yes. */
+export async function hideVideo(lessonId: string, confirmLive: boolean): Promise<ActionResult> {
+  const result = await submit((client) =>
+    client.POST("/api/v1/live/{id}/video/hide", {
+      params: { path: { id: lessonId } },
+      body: { confirmLive },
+    }),
   );
   if (result.ok) changed(lessonId);
   return result;
@@ -168,6 +198,7 @@ export async function scheduleLesson(
         classId,
         access: classId ? "class" : "public",
         description: text(form, "description") || null,
+        videoAfterLesson: afterLesson(text(form, "videoAfterLesson")),
       },
     }),
   );

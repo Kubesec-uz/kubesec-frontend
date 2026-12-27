@@ -3,8 +3,9 @@
 import type { ActionResult } from "@kubesec/api-client/result";
 import { Button, Field, Input, Select, toast } from "@kubesec/ui";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
+import { AfterLessonChoice } from "@/components/live/after-lesson";
 import { scheduleLesson } from "@/lib/actions/live";
 import { CONTENT_LANG } from "@/lib/content-lang";
 import type { Schemas } from "@kubesec/api-client";
@@ -14,10 +15,13 @@ export function ScheduleForm({
   classes,
   providers,
   classId,
+  videoAfterLesson,
 }: {
   classes: { id: string; name: string }[];
   providers: Schemas["LiveProviderKind"][];
   classId?: string;
+  /** The platform's setting for YouTube videos after the lesson; `null` when it is not known. */
+  videoAfterLesson: Schemas["VideoAfterLesson"] | null;
 }) {
   const t = useTranslations("live.schedule");
   const [result, action, pending] = useActionState(
@@ -25,6 +29,13 @@ export function ScheduleForm({
     null as ActionResult<Schemas["LiveLesson"]> | null,
   );
   const form = useRef<HTMLFormElement>(null);
+  const [provider, setProvider] = useState(providers[0]);
+  // A planned lesson starts the form anew, the choices of the last one included.
+  const [planned, setPlanned] = useState(result);
+  if (result?.ok && result !== planned) {
+    setPlanned(result);
+    setProvider(providers[0]);
+  }
   useEffect(() => {
     if (result?.ok) {
       form.current?.reset();
@@ -44,7 +55,12 @@ export function ScheduleForm({
           <Input type="number" name="durationMin" min={15} max={480} step={5} defaultValue={90} />
         </Field>
         <Field label={t("provider")}>
-          <Select name="provider" required>
+          <Select
+            name="provider"
+            required
+            value={provider}
+            onChange={({ target }) => setProvider(providers.find((kind) => kind === target.value))}
+          >
             {providers.map((provider) => (
               <option key={provider} value={provider}>
                 {t(`providers.${provider}`)}
@@ -63,6 +79,9 @@ export function ScheduleForm({
           </Select>
         </Field>
       </div>
+      {provider === "youtube" ? (
+        <AfterLessonChoice key={planned?.ok ? planned.data.id : ""} fallback={videoAfterLesson} />
+      ) : null}
       <FormError result={result} />
       <Button type="submit" size="md" loading={pending} className="self-start">
         {t("submit")}

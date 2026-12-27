@@ -122,7 +122,7 @@ export function LiveRoom({
             role="note"
             className="rounded-card border-line-accent bg-accent-soft text-14 text-body m-0 border px-4 py-3"
           >
-            {t("recording")}
+            {t(lesson.recordingExpected ? "recording" : "recordingHidden")}
           </p>
         ) : null}
       </div>
@@ -209,7 +209,7 @@ function Stage({
         <Center>
           <p className="font-heading text-24 text-fg m-0 font-bold">{t("ended")}</p>
           <p role="status" className="text-14 text-muted m-0">
-            {t("preparing", { n: 10 })}
+            {lesson.recordingExpected ? t("preparing", { n: 10 }) : t("noRecording")}
           </p>
           <Button asChild variant="outline" size="compact">
             <Link href={lesson.classId ? routes.classPage(lesson.classId) : routes.classes}>
