@@ -4,6 +4,8 @@
 # Waits until the server answers, then checks GET /:
 #   web:   a redirect to a language (/uz, /ru or /en: step 19, next-intl), whose page answers 200
 #   admin: a redirect to /signin
+# and that a malformed address is a 404, not a 500 (D-19.101; the standalone server of the image
+# failed where the one of the browser tests did not).
 set -eu
 
 app="${1:?usage: smoke-test.sh <web|admin> <base-url> [timeout-seconds]}"
@@ -26,6 +28,14 @@ until curl -s -o /dev/null "$base/"; do
   fi
   sleep 1
   elapsed=$((elapsed + 1))
+done
+
+for path in '/%E0%A4%A' '/uz/%E0%A4%A' '/users/%zz' '/api/%E0%A4%A' '/_next/static/%E0%A4%A'; do
+  status="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
+  if [ "$status" != 404 ]; then
+    echo "FAIL $app: GET $path -> $status, not 404" >&2
+    exit 1
+  fi
 done
 
 # -w prints "<status> <redirect target>"; curl does not follow redirects here.

@@ -2,10 +2,9 @@ import createMiddleware from "next-intl/middleware";
 import { allowPage, ANSWER_CSP, secured, type PageNeeds } from "@kubesec/auth/security-headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionProxy } from "@/auth";
-import { defaultLocale, isLocale, PROFILE_LOCALE_COOKIE } from "@/i18n/config";
+import { isLocale, PROFILE_LOCALE_COOKIE } from "@/i18n/config";
 import { PATHNAME_HEADER, routing } from "@/i18n/routing";
 import {
-  isDecodable,
   isFile,
   isHandler,
   isProtected,
@@ -29,17 +28,13 @@ const NEEDS: PageNeeds = {
 /**
  * Keeps the Keycloak tokens fresh, puts every page under its language (next-intl's middleware),
  * and sends signed-out visitors of the cabinet to the sign-in page in their language with the way
- * back. A path that cannot be decoded is the not-found page.
+ * back.
  */
 const pages = sessionProxy((request, signedIn) => {
   const { pathname, search } = request.nextUrl;
   // Next.js takes the nonce for its scripts from the request; next-intl passes the headers on.
   const csp = allowPage(request, NEEDS);
   const { locale, path } = splitLocale(pathname);
-  if (!isDecodable(pathname)) {
-    const notFound = new URL(`/${locale ?? defaultLocale}/_not-found`, request.nextUrl);
-    return secured(NextResponse.rewrite(notFound, { request }), csp);
-  }
   if (locale === null && signedIn) {
     // "/" and unprefixed paths: the signed-in user's profile first (D-19.12); next-intl then
     // goes by the cookie, Accept-Language and uz.

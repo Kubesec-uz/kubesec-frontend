@@ -1,24 +1,21 @@
+import { MALFORMED } from "@kubesec/auth/malformed-address";
 import { allowPage, ANSWER_CSP, secured, type PageNeeds } from "@kubesec/auth/security-headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionProxy } from "@/auth";
-import { isDecodable, isFile, isHandler, routes, signInHref } from "@/lib/navigation";
+import { isFile, isHandler, routes, signInHref } from "@/lib/navigation";
 
 /** The panel loads nothing from outside this app (D-19.90). */
 const NEEDS: PageNeeds = {};
 
 /**
- * Keeps the Keycloak tokens fresh, and sends signed-out visitors to /signin with the way back. A
- * path that cannot be decoded is the not-found page.
+ * Keeps the Keycloak tokens fresh, and sends signed-out visitors to /signin with the way back.
  */
 const pages = sessionProxy((request, signedIn) => {
   const { pathname, search } = request.nextUrl;
   // Next.js takes the nonce for its scripts from the request.
   const csp = isHandler(pathname) ? ANSWER_CSP : allowPage(request, NEEDS);
   // Any unknown path reaches the panel's catch-all, which shows the panel's not-found page.
-  if (!isDecodable(pathname)) {
-    return secured(NextResponse.rewrite(new URL("/not-found", request.nextUrl), { request }), csp);
-  }
-  if (signedIn || pathname === routes.signIn) {
+  if (signedIn || pathname === routes.signIn || pathname === MALFORMED) {
     return secured(NextResponse.next({ request }), csp);
   }
   const signIn = new URL(signInHref(pathname + search), request.nextUrl);

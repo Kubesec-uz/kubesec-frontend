@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import webRu from "../../apps/web/messages/ru.json" with { type: "json" };
 import { LESSON } from "../api/live.ts";
 import { ADMIN_URL, WEB_URL } from "./env.ts";
 import { click, localized, signIn } from "./helpers.ts";
@@ -77,6 +78,41 @@ test("route parameters that cannot name anything are a 404, not a server error",
   ])
     await expectNotFound(page, localized(path));
   expect((await page.request.get("/classes/not-a-uuid/gradebook.csv")).status()).toBe(404);
+});
+
+test.describe("malformed addresses are a 404 everywhere, signed in or not", () => {
+  // Next.js used to answer the ones after the first three with a 500, before proxy.ts ran.
+  const BROKEN = ["/%E0%A4%A", "/users/%zz", "/%", "/api/%E0%A4%A", "/%E0%A4%A.png"];
+  const FILES = ["/_next/static/%E0%A4%A", "/_next/static/chunks/%zz.js"];
+  const apps = [
+    {
+      app: "web",
+      base: WEB_URL,
+      paths: [...["uz", "ru", "en"].map((l) => `/${l}/%E0%A4%A`), "/uz/learn/%E0%A4%A"],
+    },
+    { app: "admin", base: ADMIN_URL, paths: ["/api/ctf/challenges/%E0%A4%A/attachments"] },
+  ] as const;
+  for (const { app, base, paths } of apps) {
+    test.describe(app, () => {
+      test.use({ baseURL: base });
+      test("signed out, then in", async ({ page }) => {
+        const check = async () => {
+          for (const path of [...BROKEN, ...FILES, ...paths]) {
+            const answer = await page.request.get(base + path, { maxRedirects: 0 });
+            expect(answer.status(), path).toBe(404);
+          }
+          const response = await page.goto(`${base}${app === "web" ? "/ru" : ""}/%E0%A4%A`);
+          expect(response?.status()).toBe(404);
+          await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+            app === "web" ? webRu.notFound.title : NOT_FOUND,
+          );
+        };
+        await check();
+        await signIn(page, app === "admin" ? { app, to: "/" } : {});
+        await check();
+      });
+    });
+  }
 });
 
 /**

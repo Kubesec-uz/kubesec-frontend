@@ -3684,3 +3684,19 @@ extension of the identity server. The `auth-theme` image carries it as a second 
   account exists. After too many wrong codes the text says so openly: that person has the password.
   — Why in this repository: the theme's image already goes into the server's extension directory, with the
   same tag and the same restart. — Rejected: an image and a repository of its own.
+
+### D-19.101 — A malformed address is a 404 before Next.js sees it
+
+DECISION (2026-12-28) — `instrumentation.ts` of both apps gives a request whose path does not decode
+(`/uz/%E0%A4%A`) an address that no route has (`packages/auth/src/malformed-address.ts`). The visitor
+gets the site's own not-found page in the language of the address, with status 404. In the admin app it
+is a page without the panel (`app/malformed-address`), signed in or not.
+
+- Next.js throws on such a path in several places, some before `proxy.ts` runs (`/api/…`, `/_next/…`,
+  files). The old check in `proxy.ts` rewrote to a not-found address. That passed the browser tests, but
+  the server in the production image still answered 500 for nearly all of them, so nothing here is a
+  rewrite, and `scripts/smoke-test.sh` asks the image itself.
+  — Rejected: refusing them in HAProxy (a bare page, and only in production); a server of our own around
+  Next.js (the standalone output has none).
+- Cost: it changes `http.Server.prototype.emit` of the process. A broken escape in the query is left
+  alone; the pages handle it.

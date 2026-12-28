@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   communityHref,
-  isDecodable,
   isProtected,
   isUnlocalized,
   learnItemHref,
@@ -67,16 +66,6 @@ describe("routes", () => {
     expect(learnItemHref("kurs", { slug: "lab-01", kind: "lab" })).toBe("/learn/kurs/lab/lab-01");
     expect(learnItemHref("kurs", { slug: "test", kind: "quiz" })).toBe("/learn/kurs/test");
     expect(routes.verifyCertificate("KS/1")).toBe("/verify/KS%2F1");
-  });
-});
-
-describe("paths the proxy lets through", () => {
-  it("decodes escapes, and finds a broken one", () => {
-    expect(isDecodable("/live/studio")).toBe(true);
-    expect(isDecodable("/join/AB%20CD")).toBe(true);
-    expect(isDecodable("/verify/%D0%B0")).toBe(true);
-    expect(isDecodable("/join/%E0%A4%A")).toBe(false);
-    expect(isDecodable("/courses/%")).toBe(false);
   });
 });
 

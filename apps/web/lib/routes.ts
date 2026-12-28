@@ -183,19 +183,6 @@ const PROTECTED_PATTERNS = [
   /^\/live\/[^/]+\/studio(\/|$)/,
 ];
 
-/**
- * Whether the path's percent escapes decode. Next.js answers a broken one ("/join/%E0%A4%A") in a
- * dynamic segment with a 500 before any page runs, so the proxy shows the not-found page instead.
- */
-export function isDecodable(pathname: string): boolean {
-  try {
-    decodeURIComponent(pathname);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** Whether a path without the language prefix needs a signed-in learner. */
 export function isProtected(pathname: string): boolean {
   return (

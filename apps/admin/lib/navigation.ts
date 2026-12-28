@@ -89,19 +89,6 @@ export const routes = {
   settings: "/settings",
 } as const;
 
-/**
- * Whether the path's percent escapes decode. Next.js answers a broken one ("/users/%E0%A4%A") in a
- * dynamic segment with a 500 before any page runs, so the proxy shows the not-found page instead.
- */
-export function isDecodable(pathname: string): boolean {
-  try {
-    decodeURIComponent(pathname);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** A file by its name, not a page. */
 export const isFile = (pathname: string) => /\.(?:ico|png|svg|woff2)$/.test(pathname);
 
