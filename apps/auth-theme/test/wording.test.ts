@@ -52,6 +52,15 @@ describe("wording", () => {
     expect(Object.fromEntries(uzbekDefaultSet())).toEqual(uzbek);
   });
 
+  it("says the same for a wrong password and for an address that has to wait", () => {
+    // Another text would tell a stranger that the account exists (D-19.100).
+    for (const language of LANGUAGES) {
+      const { invalidUserMessage, accountTemporarilyDisabledMessage } = shown[language];
+      expect(accountTemporarilyDisabledMessage, language).toBe(invalidUserMessage);
+      expect(invalidUserMessage, language).toContain("5");
+    }
+  });
+
   it("keeps the placeholders of the original messages in the Uzbek default set", () => {
     const source: Record<string, string> = englishSet;
     for (const [key, text] of Object.entries(uzbek)) {

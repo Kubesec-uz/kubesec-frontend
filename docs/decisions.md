@@ -3668,3 +3668,19 @@ status and sender as links, a table. `/feedback/[id]` has the text, the details 
   administrator's own token and answers `private, no-store`. No image optimizer sees it.
 - If the image cannot be deleted, core-api keeps the message and says so (backend D-297); the dialog
   closes and the page shows it.
+
+### D-19.100 — The identity server's sign-in delays are built here
+
+DECISION (2026-12-28; what they do: backend D-299) — `apps/auth-theme/sign-in-delays` is a small Java
+extension of the identity server. The `auth-theme` image carries it as a second JAR beside the theme.
+
+- Its rules (`SignInRules`, `Delays`) know nothing of the server and have unit tests, which run in the
+  image's build: Java and Maven are not needed on a developer's machine. kubesec-deploy's
+  `scripts/test-sign-in.sh` (part of `make test`) signs in at a real server with it.
+- The extension point is internal to the server, so `keycloak.version` in `pom.xml` must be the version
+  that runs; the same test checks this. An update of the server changes both.
+- The sign-in page says the same for a wrong password and for an address that has to wait, now with what
+  to do: wait 5 minutes or reset the password. Before, "temporarily blocked" told a stranger that the
+  account exists. After too many wrong codes the text says so openly: that person has the password.
+  — Why in this repository: the theme's image already goes into the server's extension directory, with the
+  same tag and the same restart. — Rejected: an image and a repository of its own.

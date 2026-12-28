@@ -23,3 +23,6 @@ Dockerfile
 
 # Dev-only HLS test stream: never part of the build context or image
 **/public/dev-hls
+
+# Built in its own stage
+**/sign-in-delays/target

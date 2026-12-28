@@ -4438,11 +4438,11 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `client_account-console` | Hisob sozlamalari | Account settings | sign-in |
 | `client_security-admin-console` | Boshqaruv paneli | Admin console | sign-in |
 | `client_realm-management` | Hudud boshqaruvi | Realm management | sign-in |
-| `invalidUserMessage` | Email yoki parol notoʻgʻri. | Invalid email or password. | sign-in |
+| `invalidUserMessage` | Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang. | Invalid email or password. After several wrong tries, wait 5 minutes or reset your password. | sign-in |
 | `invalidUsernameMessage` | Email notoʻgʻri. | Invalid email. | sign-in |
 | `invalidUsernameOrEmailMessage` | Email notoʻgʻri. | Invalid email. | sign-in |
 | `accountDisabledMessage` | Hisob bloklangan. Qoʻllab-quvvatlash xizmatiga murojaat qiling. | Your account is blocked. Please contact support. | sign-in |
-| `accountTemporarilyDisabledMessage` | Hisob vaqtincha bloklangan. Birozdan soʻng qayta urinib koʻring yoki qoʻllab-quvvatlash xizmatiga murojaat qiling. | Your account is temporarily blocked. Try again later or contact support. | sign-in |
+| `accountTemporarilyDisabledMessage` | Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang. | Invalid email or password. After several wrong tries, wait 5 minutes or reset your password. | sign-in |
 | `expiredCodeMessage` | Kirish vaqti tugadi. Qaytadan kiring. | Your sign-in timed out. Please sign in again. | sign-in |
 | `expiredActionMessage` | Amal muddati tugadi. Kirishni davom ettiring. | The action has expired. Please continue signing in. | sign-in |
 | `expiredActionTokenNoSessionMessage` | Havola muddati tugagan. | This link has expired. | sign-in |
@@ -4628,7 +4628,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `linkIdpActionTitle` | {0} hisobini bogʻlash | Link your {0} account | sign-in |
 | `accountPermanentlyDisabledMessage` | Email yoki parol notoʻgʻri. | Invalid email or password. | sign-in |
 | `accountPermanentlyDisabledMessageTotp` | Kod notoʻgʻri. | Invalid code. | sign-in |
-| `accountTemporarilyDisabledMessageTotp` | Kod notoʻgʻri. | Invalid code. | sign-in |
+| `accountTemporarilyDisabledMessageTotp` | Notoʻgʻri kodlar koʻp kiritildi. Kuting (koʻpi bilan 15 daqiqa) va qayta kiring. | Too many wrong codes. Wait (15 minutes at most) and sign in again. | sign-in |
 | `accountUpdatedTitle` | Hisob yangilandi | Account updated | sign-in |
 | `clientDelegationScopeConsentText` | {0} sizning nomingizdan ishlashiga ruxsat berasizmi? | Allow {0} to act on your behalf? | sign-in |
 | `code-clipboard-label` | Kodni koʻrsatish | Show code | sign-in |

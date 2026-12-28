@@ -212,14 +212,17 @@ const messages: Record<MessageKey_defaultSet, string> = {
   "client_realm-management": "Hudud boshqaruvi",
   client_broker: "Vositachi",
   requiredFields: "Majburiy maydonlar",
-  invalidUserMessage: "Email yoki parol notoʻgʻri.",
+  // The same words while an address waits (backend D-299): another text would tell a stranger that the
+  // account exists.
+  invalidUserMessage:
+    "Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang.",
   invalidUsernameMessage: "Email notoʻgʻri.",
   invalidUsernameOrEmailMessage: "Email notoʻgʻri.",
   invalidPasswordMessage: "Parol notoʻgʻri.",
   invalidEmailMessage: "Email manzil notoʻgʻri.",
   accountDisabledMessage: "Hisob bloklangan. Qoʻllab-quvvatlash xizmatiga murojaat qiling.",
   accountTemporarilyDisabledMessage:
-    "Hisob vaqtincha bloklangan. Birozdan soʻng qayta urinib koʻring yoki qoʻllab-quvvatlash xizmatiga murojaat qiling.",
+    "Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang.",
   expiredCodeMessage: "Kirish vaqti tugadi. Qaytadan kiring.",
   expiredActionMessage: "Amal muddati tugadi. Kirishni davom ettiring.",
   expiredActionTokenNoSessionMessage: "Havola muddati tugagan.",

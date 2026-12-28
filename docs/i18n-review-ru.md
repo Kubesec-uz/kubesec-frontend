@@ -4499,13 +4499,13 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `client_account-console` | Hisob sozlamalari | Настройки аккаунта | sign-in |
 | `client_security-admin-console` | Boshqaruv paneli | Панель управления | sign-in |
 | `requiredFields` | Majburiy maydonlar | Обязательные поля | sign-in |
-| `invalidUserMessage` | Email yoki parol notoʻgʻri. | Неверный email или пароль. | sign-in |
+| `invalidUserMessage` | Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang. | Неверный email или пароль. После нескольких ошибок подождите 5 минут или сбросьте пароль. | sign-in |
 | `invalidUsernameMessage` | Email notoʻgʻri. | Неверный email. | sign-in |
 | `invalidUsernameOrEmailMessage` | Email notoʻgʻri. | Неверный email. | sign-in |
 | `invalidPasswordMessage` | Parol notoʻgʻri. | Неверный пароль. | sign-in |
 | `invalidEmailMessage` | Email manzil notoʻgʻri. | Неверный адрес email. | sign-in |
 | `accountDisabledMessage` | Hisob bloklangan. Qoʻllab-quvvatlash xizmatiga murojaat qiling. | Аккаунт заблокирован. Обратитесь в службу поддержки. | sign-in |
-| `accountTemporarilyDisabledMessage` | Hisob vaqtincha bloklangan. Birozdan soʻng qayta urinib koʻring yoki qoʻllab-quvvatlash xizmatiga murojaat qiling. | Аккаунт временно заблокирован. Попробуйте позже или обратитесь в службу поддержки. | sign-in |
+| `accountTemporarilyDisabledMessage` | Email yoki parol notoʻgʻri. Bir necha marta xato kiritgan boʻlsangiz, 5 daqiqa kuting yoki parolni tiklang. | Неверный email или пароль. После нескольких ошибок подождите 5 минут или сбросьте пароль. | sign-in |
 | `expiredCodeMessage` | Kirish vaqti tugadi. Qaytadan kiring. | Время на вход истекло. Войдите снова. | sign-in |
 | `expiredActionMessage` | Amal muddati tugadi. Kirishni davom ettiring. | Срок действия истёк. Продолжите вход. | sign-in |
 | `expiredActionTokenNoSessionMessage` | Havola muddati tugagan. | Срок действия ссылки истёк. | sign-in |
@@ -4752,7 +4752,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `linkIdpActionMessage` | Hisobingizni {0} bilan bogʻlaysizmi? | Связать ваш аккаунт с {0}? | sign-in |
 | `accountPermanentlyDisabledMessage` | Email yoki parol notoʻgʻri. | Неверный email или пароль. | sign-in |
 | `accountPermanentlyDisabledMessageTotp` | Kod notoʻgʻri. | Неверный код. | sign-in |
-| `accountTemporarilyDisabledMessageTotp` | Kod notoʻgʻri. | Неверный код. | sign-in |
+| `accountTemporarilyDisabledMessageTotp` | Notoʻgʻri kodlar koʻp kiritildi. Kuting (koʻpi bilan 15 daqiqa) va qayta kiring. | Слишком много неверных кодов. Подождите (не больше 15 минут) и войдите снова. | sign-in |
 | `accountUpdatedTitle` | Hisob yangilandi | Аккаунт обновлён | sign-in |
 | `clientDelegationScopeConsentText` | {0} sizning nomingizdan ishlashiga ruxsat berasizmi? | Разрешить {0} действовать от вашего имени? | sign-in |
 | `code-clipboard-label` | Kodni koʻrsatish | Показать код | sign-in |

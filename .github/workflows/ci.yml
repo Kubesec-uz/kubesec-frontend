@@ -106,13 +106,14 @@ jobs:
           docker logs smoke
           docker rm --force smoke
           exit "$status"
-      # The theme image only copies its JAR into the volume at /out.
+      # The theme image only copies its two JARs into the volume at /out.
       - name: Smoke test the theme image
         if: matrix.app == 'auth-theme'
         run: |
           mkdir out
           docker run --rm --volume "$PWD/out:/out" kubesec-auth-theme:ci
           test -s out/kubesec-auth-theme.jar
+          test -s out/kubesec-sign-in-delays.jar
           unzip -l out/kubesec-auth-theme.jar | tail -n 1
       # The security gate, before anything is pushed: an image with a CRITICAL finding stops here.
       - name: Save the image for Trivy

@@ -72,7 +72,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       // them these show in English. test/wording.test.ts lists the server's keys.
       accountPermanentlyDisabledMessage: "Email yoki parol notoʻgʻri.",
       accountPermanentlyDisabledMessageTotp: "Kod notoʻgʻri.",
-      accountTemporarilyDisabledMessageTotp: "Kod notoʻgʻri.",
+      accountTemporarilyDisabledMessageTotp:
+        "Notoʻgʻri kodlar koʻp kiritildi. Kuting (koʻpi bilan 15 daqiqa) va qayta kiring.",
       accountUpdatedTitle: "Hisob yangilandi",
       clientDelegationScopeConsentText: "{0} sizning nomingizdan ishlashiga ruxsat berasizmi?",
       "code-clipboard-label": "Kodni koʻrsatish",
@@ -353,14 +354,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       "client_account-console": "Настройки аккаунта",
       "client_security-admin-console": "Панель управления",
       requiredFields: "Обязательные поля",
-      invalidUserMessage: "Неверный email или пароль.",
+      invalidUserMessage:
+        "Неверный email или пароль. После нескольких ошибок подождите 5 минут или сбросьте пароль.",
       invalidUsernameMessage: "Неверный email.",
       invalidUsernameOrEmailMessage: "Неверный email.",
       invalidPasswordMessage: "Неверный пароль.",
       invalidEmailMessage: "Неверный адрес email.",
       accountDisabledMessage: "Аккаунт заблокирован. Обратитесь в службу поддержки.",
       accountTemporarilyDisabledMessage:
-        "Аккаунт временно заблокирован. Попробуйте позже или обратитесь в службу поддержки.",
+        "Неверный email или пароль. После нескольких ошибок подождите 5 минут или сбросьте пароль.",
       expiredCodeMessage: "Время на вход истекло. Войдите снова.",
       expiredActionMessage: "Срок действия истёк. Продолжите вход.",
       expiredActionTokenNoSessionMessage: "Срок действия ссылки истёк.",
@@ -651,7 +653,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       linkIdpActionMessage: "Связать ваш аккаунт с {0}?",
       accountPermanentlyDisabledMessage: "Неверный email или пароль.",
       accountPermanentlyDisabledMessageTotp: "Неверный код.",
-      accountTemporarilyDisabledMessageTotp: "Неверный код.",
+      accountTemporarilyDisabledMessageTotp:
+        "Слишком много неверных кодов. Подождите (не больше 15 минут) и войдите снова.",
       accountUpdatedTitle: "Аккаунт обновлён",
       clientDelegationScopeConsentText: "Разрешить {0} действовать от вашего имени?",
       "code-clipboard-label": "Показать код",
@@ -861,12 +864,13 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       "client_account-console": "Account settings",
       "client_security-admin-console": "Admin console",
       "client_realm-management": "Realm management",
-      invalidUserMessage: "Invalid email or password.",
+      invalidUserMessage:
+        "Invalid email or password. After several wrong tries, wait 5 minutes or reset your password.",
       invalidUsernameMessage: "Invalid email.",
       invalidUsernameOrEmailMessage: "Invalid email.",
       accountDisabledMessage: "Your account is blocked. Please contact support.",
       accountTemporarilyDisabledMessage:
-        "Your account is temporarily blocked. Try again later or contact support.",
+        "Invalid email or password. After several wrong tries, wait 5 minutes or reset your password.",
       expiredCodeMessage: "Your sign-in timed out. Please sign in again.",
       expiredActionMessage: "The action has expired. Please continue signing in.",
       expiredActionTokenNoSessionMessage: "This link has expired.",
@@ -1088,7 +1092,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       linkIdpActionTitle: "Link your {0} account",
       accountPermanentlyDisabledMessage: "Invalid email or password.",
       accountPermanentlyDisabledMessageTotp: "Invalid code.",
-      accountTemporarilyDisabledMessageTotp: "Invalid code.",
+      accountTemporarilyDisabledMessageTotp:
+        "Too many wrong codes. Wait (15 minutes at most) and sign in again.",
       accountUpdatedTitle: "Account updated",
       clientDelegationScopeConsentText: "Allow {0} to act on your behalf?",
       "code-clipboard-label": "Show code",

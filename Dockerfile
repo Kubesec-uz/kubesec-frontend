@@ -59,7 +59,7 @@ RUN --mount=type=cache,id=kubesec-next-web,target=/repo/apps/web/.next/cache \
 
 # ── auth-theme: the sign-in pages and e-mails as a theme JAR for the identity server ──
 #   docker build --target auth-theme -t kubesec-auth-theme .
-# The image only carries the file; run it with a volume at /out and it copies the JAR there.
+# The image only carries the files; run it with a volume at /out and it copies the JARs there.
 FROM deps AS auth-theme-build
 # The JAR is put together by Maven.
 RUN apk add --no-cache maven
@@ -69,9 +69,17 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 RUN --mount=type=cache,id=maven-repo,target=/root/.m2 \
     pnpm --filter @kubesec/auth-theme build:jar
 
+# The identity server's sign-in delays (D-19.100), a second JAR; its unit tests run here.
+FROM maven:3.9.16-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b AS sign-in-delays-build
+WORKDIR /src
+COPY apps/auth-theme/sign-in-delays ./
+RUN --mount=type=cache,id=maven-repo-delays,target=/root/.m2 \
+    mvn --batch-mode --no-transfer-progress package
+
 FROM node-runtime AS auth-theme
-COPY --from=auth-theme-build /repo/apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar /theme/kubesec-auth-theme.jar
-CMD ["cp", "/theme/kubesec-auth-theme.jar", "/out/kubesec-auth-theme.jar"]
+COPY --from=auth-theme-build /repo/apps/auth-theme/dist_keycloak/kubesec-auth-theme.jar /theme/
+COPY --from=sign-in-delays-build /src/target/kubesec-sign-in-delays.jar /theme/
+CMD ["cp", "/theme/kubesec-auth-theme.jar", "/theme/kubesec-sign-in-delays.jar", "/out/"]
 
 # ── runtime: only the standalone server, its traced node_modules and static assets ──
 FROM node-runtime AS runtime
