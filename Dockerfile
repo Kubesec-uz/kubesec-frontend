@@ -70,7 +70,7 @@ RUN --mount=type=cache,id=maven-repo,target=/root/.m2 \
     pnpm --filter @kubesec/auth-theme build:jar
 
 # The identity server's sign-in delays (D-19.100), a second JAR; its unit tests run here.
-FROM maven:3.9.16-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b AS sign-in-delays-build
+FROM maven:3.10.2-eclipse-temurin-27-alpine@sha256:6fdeb96964873346e2e93372cd271dd7519251575add06a39b3a8d4268b2de44 AS sign-in-delays-build
 WORKDIR /src
 COPY apps/auth-theme/sign-in-delays ./
 RUN --mount=type=cache,id=maven-repo-delays,target=/root/.m2 \
