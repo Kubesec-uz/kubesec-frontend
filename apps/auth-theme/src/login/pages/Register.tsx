@@ -1,7 +1,16 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
 import { useState } from "react";
 import { Layout } from "../components/Layout";
-import { AuthTabs, Heading, Notice, ServerText, SUBMIT, useSending } from "../components/parts";
+import {
+  AuthTabs,
+  Heading,
+  Notice,
+  PASSWORD_RULE_ID,
+  PasswordRule,
+  ServerText,
+  SUBMIT,
+  useSending,
+} from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -84,19 +93,23 @@ export function Register({
         </Field>
         {passwordRequired ? (
           <>
-            <Field label={msg("password")} error={error("password", "password-confirm")}>
-              <Input
-                tone="card"
-                type="password"
-                name="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                placeholder={msgStr("ksPasswordPlaceholder")}
-                aria-invalid={messagesPerField.existsError("password", "password-confirm")}
-                required
-              />
-            </Field>
+            <div className="flex flex-col gap-2">
+              <Field label={msg("password")} error={error("password", "password-confirm")}>
+                <Input
+                  tone="card"
+                  type="password"
+                  name="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  placeholder={msgStr("ksPasswordPlaceholder")}
+                  aria-invalid={messagesPerField.existsError("password", "password-confirm")}
+                  aria-describedby={PASSWORD_RULE_ID}
+                  required
+                />
+              </Field>
+              <PasswordRule i18n={i18n} policies={kcContext.passwordPolicies} />
+            </div>
             {/* The design asks for the password once; the server wants it twice. */}
             <input type="hidden" name="password-confirm" value={password} />
           </>

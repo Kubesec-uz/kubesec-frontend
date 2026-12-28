@@ -1,5 +1,6 @@
 import { cn, SegmentedNav, SegmentedNavLink } from "@kubesec/ui/core";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
+import type { PasswordPolicies } from "keycloakify/login/KcContext/KcContext";
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import type { I18n } from "../i18n";
 
@@ -14,6 +15,22 @@ export function Heading({ children }: { children: ReactNode }) {
 
 export function Lead({ className, ...props }: ComponentProps<"p">) {
   return <p className={cn("text-15 text-body m-0 leading-[1.6]", className)} {...props} />;
+}
+
+export const PASSWORD_RULE_ID = "password-rule";
+
+/**
+ * What a new password has to be, under its field: the realm's own numbers, so nothing when the realm
+ * has no rule. Beside the label, not in it: it describes the field (PASSWORD_RULE_ID) and stays when
+ * an error shows.
+ */
+export function PasswordRule({ i18n, policies }: { i18n: I18n; policies?: PasswordPolicies }) {
+  if (!policies?.length) return null;
+  return (
+    <p id={PASSWORD_RULE_ID} className="text-13 text-subtle m-0">
+      {i18n.msg("ksPasswordRule", String(policies.length))}
+    </p>
+  );
 }
 
 type MessageType = "success" | "warning" | "error" | "info";

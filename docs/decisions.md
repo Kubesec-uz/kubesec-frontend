@@ -3700,3 +3700,17 @@ is a page without the panel (`app/malformed-address`), signed in or not.
   Next.js (the standalone output has none).
 - Cost: it changes `http.Server.prototype.emit` of the process. A broken escape in the query is left
   alone; the pages handle it.
+
+### D-19.102 — The password rule stands under the field
+
+DECISION (2026-12-28; the rule: backend D-300) — The sign-up page and the page for a new password (after a
+reset link, an invitation, or from the settings) say what a password has to be, in uz, ru and en
+(`PasswordRule`, `ksPasswordRule`). The number is the realm's own, which the server gives to both pages;
+a realm without a rule shows nothing.
+
+- It stands beside the label, not in the `Field`'s `hint`: a hint is part of the label, so it would become
+  part of the field's name, and it gives way to an error. This text describes the field
+  (`aria-describedby`) and stays while the error says what was wrong.
+- The page that asks for the e-mail of a reset has no password field and does not show it.
+- No check in the browser: `minlength` would answer in the browser's language, not the page's.
+- Test: `e2e/stack/password-rule.spec.ts`, at the real server in three languages.

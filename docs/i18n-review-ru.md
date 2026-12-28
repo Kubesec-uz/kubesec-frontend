@@ -4335,6 +4335,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `ksEmailPlaceholder` | siz@misol.uz | name@example.com | sign-in |
 | `ksPasswordPlaceholder` | •••••••• | •••••••• | sign-in |
 | `ksNewPasswordPlaceholder` | Yangi parol oʻylab toping | Придумайте новый пароль | sign-in |
+| `ksPasswordRule` | Kamida {0} ta istalgan belgi. Emailingiz parol boʻla olmaydi. | Не меньше {0} символов, любых. Ваш email не может быть паролем. | sign-in |
 | `ksOr` | yoki | или | sign-in |
 | `ksGithub` | GitHub orqali | Через GitHub | sign-in |
 | `ksBackToLogin` | ← Kirishga qaytish | ← Вернуться ко входу | sign-in |

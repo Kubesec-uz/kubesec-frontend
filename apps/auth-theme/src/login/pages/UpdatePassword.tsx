@@ -1,6 +1,14 @@
 import { Button, Field, Input } from "@kubesec/ui/core";
 import { Layout } from "../components/Layout";
-import { Heading, Notice, ServerText, SUBMIT, useSending } from "../components/parts";
+import {
+  Heading,
+  Notice,
+  PASSWORD_RULE_ID,
+  PasswordRule,
+  ServerText,
+  SUBMIT,
+  useSending,
+} from "../components/parts";
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 
@@ -31,19 +39,23 @@ export function UpdatePassword({
         className="flex flex-col gap-5"
         onSubmit={sending.onSubmit}
       >
-        <Field label={msg("passwordNew")} error={error("password")}>
-          <Input
-            tone="card"
-            type="password"
-            name="password-new"
-            autoComplete="new-password"
-            placeholder={msgStr("ksNewPasswordPlaceholder")}
-            aria-invalid={invalid}
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            required
-          />
-        </Field>
+        <div className="flex flex-col gap-2">
+          <Field label={msg("passwordNew")} error={error("password")}>
+            <Input
+              tone="card"
+              type="password"
+              name="password-new"
+              autoComplete="new-password"
+              placeholder={msgStr("ksNewPasswordPlaceholder")}
+              aria-invalid={invalid}
+              aria-describedby={PASSWORD_RULE_ID}
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+              required
+            />
+          </Field>
+          <PasswordRule i18n={i18n} policies={kcContext.passwordPolicies} />
+        </div>
         <Field label={msg("passwordNewConfirm")} error={error("password-confirm")}>
           <Input
             tone="card"
