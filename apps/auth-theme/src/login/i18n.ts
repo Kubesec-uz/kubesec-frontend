@@ -400,7 +400,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       "error-person-name-invalid-character": "Значение содержит недопустимый символ.",
       "error-reset-otp-missing-id": "Выберите настройку одноразового кода.",
       invalidPasswordExistingMessage: "Неверный текущий пароль.",
-      invalidPasswordBlacklistedMessage: "Недопустимый пароль: он в списке запрещённых.",
+      invalidPasswordBlacklistedMessage:
+        "Этот пароль слишком распространён, его легко подобрать. Придумайте другой.",
       invalidPasswordConfirmMessage: "Пароли не совпадают.",
       invalidTotpMessage: "Неверный одноразовый код.",
       usernameExistsMessage: "Аккаунт с этим email уже существует.",
@@ -898,7 +899,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
       "error-person-name-invalid-character": "The value contains a character that is not allowed.",
       "error-reset-otp-missing-id": "Please choose a one-time code setup.",
       invalidPasswordExistingMessage: "Your current password is incorrect.",
-      invalidPasswordBlacklistedMessage: "Invalid password: this password is on the banned list.",
+      invalidPasswordBlacklistedMessage:
+        "This password is too common and easy to guess. Choose another one.",
       invalidPasswordConfirmMessage: "Passwords don't match.",
       invalidTotpMessage: "Invalid one-time code.",
       usernameExistsMessage: "An account with this email already exists.",

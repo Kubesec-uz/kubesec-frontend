@@ -4468,7 +4468,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `error-person-name-invalid-character` | Qiymatda ruxsat etilmagan belgi bor. | The value contains a character that is not allowed. | sign-in |
 | `error-reset-otp-missing-id` | Bir martalik kod sozlamasini tanlang. | Please choose a one-time code setup. | sign-in |
 | `invalidPasswordExistingMessage` | Joriy parol notoʻgʻri. | Your current password is incorrect. | sign-in |
-| `invalidPasswordBlacklistedMessage` | Parol yaroqsiz: bu parol taqiqlangan roʻyxatda. | Invalid password: this password is on the banned list. | sign-in |
+| `invalidPasswordBlacklistedMessage` | Bu parol koʻp ishlatiladi va uni topish oson. Boshqa parol tanlang. | This password is too common and easy to guess. Choose another one. | sign-in |
 | `invalidPasswordConfirmMessage` | Parollar mos kelmadi. | Passwords don't match. | sign-in |
 | `invalidTotpMessage` | Bir martalik kod notoʻgʻri. | Invalid one-time code. | sign-in |
 | `usernameExistsMessage` | Bu email bilan hisob allaqachon mavjud. | An account with this email already exists. | sign-in |

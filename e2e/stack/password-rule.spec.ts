@@ -12,6 +12,7 @@ const LANGUAGES = {
   uz: {
     rule: "Kamida 12 ta istalgan belgi. Emailingiz parol boʻla olmaydi.",
     tooShort: "Parol yaroqsiz: kamida 12 ta belgi boʻlishi kerak.",
+    common: "Bu parol koʻp ishlatiladi va uni topish oson. Boshqa parol tanlang.",
     isEmail: "Parol yaroqsiz: email bilan bir xil boʻlmasligi kerak.",
     signUpTab: "Roʻyxatdan oʻtish",
     forgot: "Parolni unutdingizmi?",
@@ -21,6 +22,7 @@ const LANGUAGES = {
   ru: {
     rule: "Не меньше 12 символов, любых. Ваш email не может быть паролем.",
     tooShort: "Недопустимый пароль: символов должно быть не меньше 12.",
+    common: "Этот пароль слишком распространён, его легко подобрать. Придумайте другой.",
     isEmail: "Недопустимый пароль: он не должен совпадать с email.",
     signUpTab: "Регистрация",
     forgot: "Забыли пароль?",
@@ -30,6 +32,7 @@ const LANGUAGES = {
   en: {
     rule: "At least 12 characters, of any kind. Your email cannot be the password.",
     tooShort: "Invalid password: must be at least 12 characters long.",
+    common: "This password is too common and easy to guess. Choose another one.",
     isEmail: "Invalid password: must not be the same as your email.",
     signUpTab: "Sign up",
     forgot: "Forgot password?",
@@ -39,6 +42,8 @@ const LANGUAGES = {
 } as const;
 
 const SHORT = "elevenchars";
+/** Long enough, but in kubesec-backend infra/keycloak/common-passwords.txt. */
+const COMMON = "123456789012";
 
 for (const [language, words] of Object.entries(LANGUAGES)) {
   test(`sign-up and a new password show the rule in ${language} and refuse what breaks it`, async ({
@@ -63,6 +68,7 @@ for (const [language, words] of Object.entries(LANGUAGES)) {
     await page.getByLabel("Email").fill(email);
     await expect(page.locator('input[name="password"]')).toHaveAccessibleDescription(words.rule);
     await expectRefused(page, "password", SHORT, words.tooShort);
+    await expectRefused(page, "password", COMMON, words.common);
     await expectRefused(page, "password", email, words.isEmail);
     // Twelve small letters are enough: no kind of character is asked for.
     await page.locator('input[name="password"]').fill("twelveletter");
@@ -82,6 +88,7 @@ for (const [language, words] of Object.entries(LANGUAGES)) {
     const field = reset.locator('input[name="password-new"]');
     await expect(field).toHaveAccessibleDescription(words.rule);
     await expectRefused(reset, "password-new", SHORT, words.tooShort);
+    await expectRefused(reset, "password-new", COMMON, words.common);
     await expectRefused(reset, "password-new", email, words.isEmail);
     await field.fill("anotherletters");
     await reset.locator('input[name="password-confirm"]').fill("anotherletters");

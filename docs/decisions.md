@@ -3714,3 +3714,5 @@ a realm without a rule shows nothing.
 - The page that asks for the e-mail of a reset has no password field and does not show it.
 - No check in the browser: `minlength` would answer in the browser's language, not the page's.
 - Test: `e2e/stack/password-rule.spec.ts`, at the real server in three languages.
+- A leaked password (backend D-301) is refused with "too common and easy to guess. Choose another one."
+  The old text spoke of a banned list, which does not say what to do.

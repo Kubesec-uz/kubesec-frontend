@@ -4542,7 +4542,7 @@ text is a machine draft until a person has read it against the Uzbek source. Ter
 | `error-person-name-invalid-character` | Qiymatda ruxsat etilmagan belgi bor. | Значение содержит недопустимый символ. | sign-in |
 | `error-reset-otp-missing-id` | Bir martalik kod sozlamasini tanlang. | Выберите настройку одноразового кода. | sign-in |
 | `invalidPasswordExistingMessage` | Joriy parol notoʻgʻri. | Неверный текущий пароль. | sign-in |
-| `invalidPasswordBlacklistedMessage` | Parol yaroqsiz: bu parol taqiqlangan roʻyxatda. | Недопустимый пароль: он в списке запрещённых. | sign-in |
+| `invalidPasswordBlacklistedMessage` | Bu parol koʻp ishlatiladi va uni topish oson. Boshqa parol tanlang. | Этот пароль слишком распространён, его легко подобрать. Придумайте другой. | sign-in |
 | `invalidPasswordConfirmMessage` | Parollar mos kelmadi. | Пароли не совпадают. | sign-in |
 | `invalidTotpMessage` | Bir martalik kod notoʻgʻri. | Неверный одноразовый код. | sign-in |
 | `usernameExistsMessage` | Bu email bilan hisob allaqachon mavjud. | Аккаунт с этим email уже существует. | sign-in |

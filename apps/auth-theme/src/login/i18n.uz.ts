@@ -259,7 +259,8 @@ const messages: Record<MessageKey_defaultSet, string> = {
   "error-person-name-invalid-character": "Qiymatda ruxsat etilmagan belgi bor.",
   "error-reset-otp-missing-id": "Bir martalik kod sozlamasini tanlang.",
   invalidPasswordExistingMessage: "Joriy parol notoʻgʻri.",
-  invalidPasswordBlacklistedMessage: "Parol yaroqsiz: bu parol taqiqlangan roʻyxatda.",
+  invalidPasswordBlacklistedMessage:
+    "Bu parol koʻp ishlatiladi va uni topish oson. Boshqa parol tanlang.",
   invalidPasswordConfirmMessage: "Parollar mos kelmadi.",
   invalidTotpMessage: "Bir martalik kod notoʻgʻri.",
   usernameExistsMessage: "Bu email bilan hisob allaqachon mavjud.",
